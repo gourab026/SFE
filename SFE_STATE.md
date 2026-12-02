@@ -35,13 +35,18 @@ No test suites ran for these commits; each was built and checked by hand on a pr
 | bb8dfc86 | Clicking a row in a clipped column scrolls it into view |
 | 892a136e | Rebrand: README, LICENSE, Cargo metadata v0.1.0, every catalog value says SFE, sfe wordmark icon |
 | 81a5cbe8 | No letter-spaced capitals: 631 labels sentence case, tracking removed |
+| a4560274 | Fresh history: GitHub `main` is one root commit (owner's choice) |
+| 439bd208 | Command `sfe`; desktop entry and icon `app.sfe.Sfe`; install, Nix, D-Bus and QA scripts follow |
+| 511c4675 | Split button in the header; while split only one sidebar and one set of window buttons |
 
 ## Next step
 
 1. Owner tries split view (F3), the preview Open With menu, and text sharpness on the real desktop.
 2. Run the skipped suites before any merge: `./scripts/test-headless.py` for `keys::`, `i18n::`, `ui::theme::`, `ui::settings::`, `ui::window::`, then QA in the container. Expect fixes where tests match old names (Strata, capitals, manual font mode, Website link).
-3. Split view polish: hide the second half's sidebar and window buttons; remember split and direction in the session.
-4. Remaining phase 2: Backspace to parent in default mode, bulk rename, remote thumbnails off, verify-after-copy (opt-in; needs tests, not to ship untested).
+3. Split view: "F1 Shortcuts" shows in both footers; remember split and direction in the session.
+4. Bulk rename (in progress): GTK-free plan in strata-fs, dialog when Rename has 2+ items, sequential renames, one undo step per file in v1. Backspace to parent already works (checked on Xvfb).
+5. Remaining phase 2: remote thumbnails off, verify-after-copy (opt-in; needs tests, not to ship untested).
+6. End: screenshots for the GitHub README (owner asked).
 
 ## Known
 
@@ -53,4 +58,4 @@ No test suites ran for these commits; each was built and checked by hand on a pr
 - `trusted_command::tests::installed_target_outside_trust_roots_needs_an_owned_unwritable_chain` fails on the host before any SFE change (host environment; upstream runs it in its container).
 - Internal identifiers are still Strata-named (crates `strata-*`, `@strata_*` tokens, `STRATA_*` env, `io.github.lgse.Strata` app files, binary `strata`). With upstream merges gone, the reason to keep them is weaker; the owner has not yet decided whether to rename now or at packaging.
 - No SFE desktop file, D-Bus service or icon yet; packaging phase.
-- Machine: about 3 GB free RAM; use `CARGO_BUILD_JOBS=4`.
+- Machine: about 3 GB free RAM. Builds use 2 jobs (untracked `.cargo/config.toml`). Run cargo as `env -u LD_PRELOAD cargo …`: the owner's `undo` shell tool otherwise copies every build binary and fills /home.
