@@ -582,7 +582,7 @@ fn editor_layout(mode: EditorMode, action: &ActionHandle) -> ModalLayout {
     let layout = modal_layout(
         action_icon(action.definition.icon.as_deref()),
         &crate::i18n::tr(title),
-        &crate::i18n::tr("Saved as action.toml under ~/.config/strata/actions/<id>"),
+        &crate::i18n::tr("Saved as action.toml under ~/.config/sfe/actions/<id>"),
         &crate::i18n::tr(confirm),
     );
     layout.content.add_css_class("settings-action-dialog");

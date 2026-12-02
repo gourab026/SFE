@@ -166,7 +166,7 @@ pub fn config_root() -> Option<PathBuf> {
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .or_else(|| std::env::var_os("HOME").map(|p| PathBuf::from(p).join(".config")))?;
-    Some(base.join("strata/providers"))
+    Some(base.join(strata_core::product::DIR_NAME).join("providers"))
 }
 #[cfg(test)]
 mod tests;

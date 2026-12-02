@@ -309,7 +309,7 @@
   "Custom Folder Color": "フォルダーのカスタムカラー",
   "Custom actions": "カスタムアクション",
   "Custom color…": "カスタムカラー…",
-  "Custom themes live in ~/.config/strata/themes": "カスタムテーマの保存先は ~/.config/strata/themes です",
+  "Custom themes live in ~/.config/sfe/themes": "カスタムテーマの保存先は ~/.config/sfe/themes です",
   "Customize File": "ファイルをカスタマイズ",
   "Customize Folder": "フォルダーをカスタマイズ",
   "Customize columns…": "列をカスタマイズ…",

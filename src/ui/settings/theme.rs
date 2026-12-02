@@ -314,7 +314,7 @@ fn append_custom_theme_editor(
     let footer = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     footer.add_css_class("theme-library-footer");
     let location = gtk::Label::new(Some(&crate::i18n::tr(
-        "Custom themes live in ~/.config/strata/themes",
+        "Custom themes live in ~/.config/sfe/themes",
     )));
     location.set_xalign(0.0);
     location.set_hexpand(true);

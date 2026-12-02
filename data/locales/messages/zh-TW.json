@@ -699,7 +699,7 @@
   "Save over that file after confirming": "確認後覆寫該檔案",
   "Save the files in the current folder": "儲存目前資料夾中的檔案",
   "Save the name in the current folder": "在目前資料夾儲存名稱",
-  "Saved as action.toml under ~/.config/strata/actions/<id>": "已儲存為 ~/.config/strata/actions/<id> 下的 action.toml",
+  "Saved as action.toml under ~/.config/sfe/actions/<id>": "已儲存為 ~/.config/sfe/actions/<id> 下的 action.toml",
   "Scroll half a page": "捲動半頁",
   "Scroll one page": "捲動一頁",
   "Scroll the document": "捲動文件",

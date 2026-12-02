@@ -720,7 +720,7 @@
   "Save over that file after confirming": "확인 후 해당 파일에 덮어쓰기",
   "Save the files in the current folder": "현재 폴더에 파일 저장",
   "Save the name in the current folder": "현재 폴더에 해당 이름으로 저장",
-  "Saved as action.toml under ~/.config/strata/actions/<id>": "~/.config/strata/actions/<id> 아래에 action.toml로 저장됨",
+  "Saved as action.toml under ~/.config/sfe/actions/<id>": "~/.config/sfe/actions/<id> 아래에 action.toml로 저장됨",
   "Scroll half a page": "반 페이지 스크롤",
   "Scroll one page": "한 페이지 스크롤",
   "Scroll the document": "문서 스크롤",

@@ -720,7 +720,7 @@
   "Save over that file after confirming": "Sobrescribir ese archivo tras confirmar",
   "Save the files in the current folder": "Guardar los archivos en la carpeta actual",
   "Save the name in the current folder": "Guardar el nombre en la carpeta actual",
-  "Saved as action.toml under ~/.config/strata/actions/<id>": "Guardado como action.toml en ~/.config/strata/actions/<id>",
+  "Saved as action.toml under ~/.config/sfe/actions/<id>": "Guardado como action.toml en ~/.config/sfe/actions/<id>",
   "Scroll half a page": "Desplazar media página",
   "Scroll one page": "Desplazar una página",
   "Scroll the document": "Desplazar el documento",

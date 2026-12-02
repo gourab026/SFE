@@ -309,7 +309,7 @@
   "Custom Folder Color": "사용자 지정 폴더 색상",
   "Custom actions": "사용자 지정 동작",
   "Custom color…": "사용자 지정 색상…",
-  "Custom themes live in ~/.config/strata/themes": "사용자 지정 테마는 ~/.config/strata/themes에 저장됩니다",
+  "Custom themes live in ~/.config/sfe/themes": "사용자 지정 테마는 ~/.config/sfe/themes에 저장됩니다",
   "Customize File": "파일 사용자 지정",
   "Customize Folder": "폴더 사용자 지정",
   "Customize columns…": "열 사용자 지정…",

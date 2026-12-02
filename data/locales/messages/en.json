@@ -720,7 +720,7 @@
   "Save over that file after confirming": "Save over that file after confirming",
   "Save the files in the current folder": "Save the files in the current folder",
   "Save the name in the current folder": "Save the name in the current folder",
-  "Saved as action.toml under ~/.config/strata/actions/<id>": "Saved as action.toml under ~/.config/strata/actions/<id>",
+  "Saved as action.toml under ~/.config/sfe/actions/<id>": "Saved as action.toml under ~/.config/sfe/actions/<id>",
   "Scroll half a page": "Scroll half a page",
   "Scroll one page": "Scroll one page",
   "Scroll the document": "Scroll the document",

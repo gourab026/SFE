@@ -720,7 +720,7 @@
   "Save over that file after confirming": "确认后覆盖该文件",
   "Save the files in the current folder": "将文件保存到当前文件夹",
   "Save the name in the current folder": "以输入的名称保存到当前文件夹",
-  "Saved as action.toml under ~/.config/strata/actions/<id>": "保存为 ~/.config/strata/actions/<id> 下的 action.toml",
+  "Saved as action.toml under ~/.config/sfe/actions/<id>": "保存为 ~/.config/sfe/actions/<id> 下的 action.toml",
   "Scroll half a page": "滚动半页",
   "Scroll one page": "滚动一页",
   "Scroll the document": "滚动文档",

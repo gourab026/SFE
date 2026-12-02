@@ -56,7 +56,7 @@ fn source_buffers_ignore_the_users_sourceview_folders() {
     gtk_test(
         "ui::theme::tests::syntax::source_buffers_ignore_the_users_sourceview_folders",
         || {
-            let cache = gtk::glib::user_cache_dir().join("strata");
+            let cache = gtk::glib::user_cache_dir().join(strata_core::product::DIR_NAME);
             std::fs::create_dir_all(&cache).expect("cache folder");
             std::fs::write(cache.join("source-styles"), b"").expect("unwritable style folder");
             let styles = gtk::glib::user_data_dir().join("gtksourceview-5/styles");

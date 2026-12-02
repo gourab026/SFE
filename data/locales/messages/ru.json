@@ -720,7 +720,7 @@
   "Save over that file after confirming": "Перезаписать тот файл после подтверждения",
   "Save the files in the current folder": "Сохранить файлы в текущей папке",
   "Save the name in the current folder": "Сохранить с этим именем в текущей папке",
-  "Saved as action.toml under ~/.config/strata/actions/<id>": "Сохранено как action.toml в ~/.config/strata/actions/<id>",
+  "Saved as action.toml under ~/.config/sfe/actions/<id>": "Сохранено как action.toml в ~/.config/sfe/actions/<id>",
   "Scroll half a page": "Прокрутить на полстраницы",
   "Scroll one page": "Прокрутить на страницу",
   "Scroll the document": "Прокрутить документ",

@@ -309,7 +309,7 @@
   "Custom Folder Color": "Свой цвет папки",
   "Custom actions": "Пользовательские действия",
   "Custom color…": "Другой цвет…",
-  "Custom themes live in ~/.config/strata/themes": "Пользовательские темы находятся в ~/.config/strata/themes",
+  "Custom themes live in ~/.config/sfe/themes": "Пользовательские темы находятся в ~/.config/sfe/themes",
   "Customize File": "Настроить файл",
   "Customize Folder": "Настроить папку",
   "Customize columns…": "Настроить столбцы…",

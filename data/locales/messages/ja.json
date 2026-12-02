@@ -720,7 +720,7 @@
   "Save over that file after confirming": "確認後にそのファイルへ上書き保存",
   "Save the files in the current folder": "現在のフォルダーにファイルを保存",
   "Save the name in the current folder": "現在のフォルダーにその名前で保存",
-  "Saved as action.toml under ~/.config/strata/actions/<id>": "~/.config/strata/actions/<id> に action.toml として保存されます",
+  "Saved as action.toml under ~/.config/sfe/actions/<id>": "~/.config/sfe/actions/<id> に action.toml として保存されます",
   "Scroll half a page": "半ページスクロール",
   "Scroll one page": "1 ページスクロール",
   "Scroll the document": "ドキュメントをスクロール",

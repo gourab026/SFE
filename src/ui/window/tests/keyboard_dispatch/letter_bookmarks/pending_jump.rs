@@ -285,7 +285,7 @@ fn letter_bookmark_read_errors_cancel_the_menu() {
         || {
             let fixture = KeyboardFixture::new();
             PreferenceManager::shared().set_tenxer_mode(true);
-            let state = glib::user_data_dir().join("strata/letter-bookmarks.json");
+            let state = glib::user_data_dir().join(strata_core::product::DIR_NAME).join("letter-bookmarks.json");
             std::fs::create_dir_all(state.parent().expect("parent")).expect("state directory");
             for corrupt in [true, false] {
                 if corrupt {
@@ -316,7 +316,7 @@ fn nonlocal_letter_bookmark_reports_unavailable() {
         || {
             let fixture = KeyboardFixture::new();
             PreferenceManager::shared().set_tenxer_mode(true);
-            let state = glib::user_data_dir().join("strata/letter-bookmarks.json");
+            let state = glib::user_data_dir().join(strata_core::product::DIR_NAME).join("letter-bookmarks.json");
             std::fs::create_dir_all(state.parent().expect("parent")).expect("state directory");
             std::fs::write(
                 &state,

@@ -77,7 +77,7 @@ const DENSITY_STYLE_PRIORITY: u32 = STYLE_PRIORITY + 1;
 const TOKEN_STYLE_PRIORITY: u32 = DENSITY_STYLE_PRIORITY + 1;
 /// Above the token and roundness styles so the uncomposited fallback wins over them.
 const UNCOMPOSITED_STYLE_PRIORITY: u32 = TOKEN_STYLE_PRIORITY + 1;
-/// Above every Strata stylesheet, so `~/.config/strata/style.css` has the final word.
+/// Above every Strata stylesheet, so `~/.config/sfe/style.css` has the final word.
 const USER_STYLE_PRIORITY: u32 = UNCOMPOSITED_STYLE_PRIORITY + 1;
 
 const STYLE_CSS: &str = include_str!("../style.css");

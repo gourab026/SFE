@@ -720,7 +720,7 @@
   "Save over that file after confirming": "Fájl felülírása megerősítés után",
   "Save the files in the current folder": "Fájlok mentése a jelenlegi mappába",
   "Save the name in the current folder": "Név mentése a jelenlegi mappába",
-  "Saved as action.toml under ~/.config/strata/actions/<id>": "Mentve action.toml néven itt: ~/.config/strata/actions/<id>",
+  "Saved as action.toml under ~/.config/sfe/actions/<id>": "Mentve action.toml néven itt: ~/.config/sfe/actions/<id>",
   "Scroll half a page": "Görgetés fél oldallal",
   "Scroll one page": "Görgetés egy oldallal",
   "Scroll the document": "Dokumentum görgetése",

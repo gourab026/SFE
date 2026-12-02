@@ -309,7 +309,7 @@
   "Custom Folder Color": "Eigene Ordnerfarbe",
   "Custom actions": "Benutzerdefinierte Aktionen",
   "Custom color…": "Benutzerdefinierte Farbe…",
-  "Custom themes live in ~/.config/strata/themes": "Benutzerdefinierte Themes befinden sich in ~/.config/strata/themes",
+  "Custom themes live in ~/.config/sfe/themes": "Benutzerdefinierte Themes befinden sich in ~/.config/sfe/themes",
   "Customize File": "Datei anpassen",
   "Customize Folder": "Ordner anpassen",
   "Customize columns…": "Spalten anpassen…",
