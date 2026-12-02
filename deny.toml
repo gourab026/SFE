@@ -1,0 +1,81 @@
+[graph]
+all-features = true
+
+[advisories]
+ignore = [
+  # Remove the zip 8 entries once docx-rs releases on zip 9 (#2035, #2616). It reads
+  # in-memory archives through ZipArchive and by_name only, and builds zip 8 with
+  # deflate alone, without aes-crypto or legacy-zip.
+  { id = "RUSTSEC-2026-0429", reason = "zip 8 only via docx-rs, which never calls extract" },
+  { id = "RUSTSEC-2026-0367", reason = "zip 8 only via docx-rs, which never calls extract" },
+  { id = "RUSTSEC-2026-0368", reason = "zip 8 only via docx-rs, which never calls extract" },
+  { id = "RUSTSEC-2026-0369", reason = "zip 8 only via docx-rs, which never calls extract" },
+  { id = "RUSTSEC-2026-0545", reason = "zip 8 only via docx-rs, built without aes-crypto" },
+  { id = "RUSTSEC-2026-0546", reason = "zip 8 only via docx-rs, which never calls extract" },
+  { id = "RUSTSEC-2026-0547", reason = "zip 8 only via docx-rs, built without legacy-zip" },
+  { id = "RUSTSEC-2026-0548", reason = "zip 8 only via docx-rs, which never uses ZipStreamReader" },
+  # Unmaintained, with no patched version (#2616); only fitparser uses it, 0.12 included.
+  { id = "RUSTSEC-2026-0543", reason = "chrono only via fitparser, which has no chrono-free release" },
+  { id = "RUSTSEC-2026-0370", reason = "zbus 5 is required by ashpd 0.13" },
+  { id = "RUSTSEC-2026-0371", reason = "zbus 5 is required by ashpd 0.13" },
+  { id = "RUSTSEC-2026-0372", reason = "zbus 5 is required by ashpd 0.13" },
+]
+
+[licenses]
+confidence-threshold = 0.8
+allow = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-3-Clause",
+  "bzip2-1.0.6",
+  "CC0-1.0",
+  "CDLA-Permissive-2.0",
+  "ISC",
+  "MIT",
+  "MIT-0",
+  "Unicode-3.0",
+  "Unlicense",
+  "Zlib",
+]
+
+# tiny-skia dependency; its redistribution notice is in THIRD_PARTY_LICENSES.md.
+[[licenses.exceptions]]
+name = "arrayref"
+allow = ["BSD-2-Clause"]
+
+# RAW metadata dependencies; their redistribution notices are in THIRD_PARTY_LICENSES.md.
+[[licenses.exceptions]]
+name = "kamadak-exif"
+allow = ["BSD-2-Clause"]
+
+[[licenses.exceptions]]
+name = "mutate_once"
+allow = ["BSD-2-Clause"]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+highlight = "simplest-path"
+
+# The crate layering. Each entry names the only crates that may depend directly on one:
+# the interface toolkits stay in the application package, and a workspace crate is used
+# only by the layers above it (core, then preview, then fs, then desktop).
+deny = [
+  { crate = "gtk4", wrappers = ["sourceview5", "strata"] },
+  { crate = "gdk4", wrappers = ["gdk4-wayland", "gdk4-x11", "gsk4", "gtk4", "sourceview5"] },
+  { crate = "gdk4-wayland", wrappers = ["strata"] },
+  { crate = "gdk4-x11", wrappers = ["strata"] },
+  { crate = "sourceview5", wrappers = ["strata"] },
+  { crate = "gstreamer", wrappers = ["gstreamer-app", "gstreamer-base", "strata"] },
+  { crate = "gstreamer-app", wrappers = ["strata"] },
+  { crate = "strata-preview", wrappers = ["strata", "strata-fs"] },
+  { crate = "strata-fs", wrappers = ["strata", "strata-desktop"] },
+  { crate = "strata-desktop", wrappers = ["strata"] },
+  { crate = "strata-qa", wrappers = ["strata"] },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
