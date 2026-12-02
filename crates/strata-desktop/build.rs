@@ -94,16 +94,14 @@ fn configure_updater() {
     }
 }
 
-/// Store-based packages (Nix, Guix) set `STRATA_INTEGRATIONS=package` because every
-/// path the runtime installers would record changes on update. The package ships the
-/// portal, D-Bus service, and udiskie files instead.
+/// The runtime installers write Strata-named portal, D-Bus and udiskie files, so SFE
+/// builds default to package mode until it ships its own; `STRATA_INTEGRATIONS=runtime`
+/// turns them back on.
 fn configure_integrations() {
-    let Some(value) = env::var_os("STRATA_INTEGRATIONS") else {
-        return;
-    };
+    let value = env::var_os("STRATA_INTEGRATIONS").unwrap_or_default();
     match value.to_str().map(str::trim) {
-        Some("" | "runtime") => {}
-        Some("package") => println!("cargo::rustc-cfg=strata_integrations_package"),
+        Some("runtime") => {}
+        Some("" | "package") => println!("cargo::rustc-cfg=strata_integrations_package"),
         _ => panic!("STRATA_INTEGRATIONS must be \"runtime\" or \"package\", not {value:?}"),
     }
 }

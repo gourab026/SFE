@@ -32,9 +32,10 @@ fn lua_centering_rule_is_named_and_matches_only_chooser_windows() {
     assert_ne!(crate::portal::CHOOSER_APPLICATION_ID, crate::APPLICATION_ID);
     assert_eq!(
         received,
-        vec![
-            "/eval hl.window_rule({name='strata-file-chooser-center',match={class='^io[.]github[.]lgse[.]Strata[.]FileChooser$'},center=true})"
-        ]
+        vec![format!(
+            "/eval hl.window_rule({{name='strata-file-chooser-center',match={{class='{}'}},center=true}})",
+            chooser_class()
+        )]
     );
     let (installed_again, repeated) =
         install_fixture(&[b"ok"], Duration::ZERO, Duration::from_secs(2));
@@ -57,11 +58,17 @@ fn legacy_centering_probes_support_then_batches_the_filter_and_effect() {
         assert_eq!(received, centering_commands());
         assert_eq!(
             received[1],
-            "/keyword windowrule[strata-file-chooser-center]:match:class ^io[.]github[.]lgse[.]Strata[.]FileChooser$"
+            format!(
+                "/keyword windowrule[strata-file-chooser-center]:match:class {}",
+                chooser_class()
+            )
         );
         assert_eq!(
             received[2],
-            "[[BATCH]] keyword windowrule[strata-file-chooser-center]:match:class ^io[.]github[.]lgse[.]Strata[.]FileChooser$;keyword windowrule[strata-file-chooser-center]:center on"
+            format!(
+                "[[BATCH]] keyword windowrule[strata-file-chooser-center]:match:class {};keyword windowrule[strata-file-chooser-center]:center on",
+                chooser_class()
+            )
         );
     }
 }
@@ -98,4 +105,11 @@ fn placement_ipc_has_a_total_deadline_and_reply_limit() {
         &root.path().join("missing"),
         QUERY_TIMEOUT
     )));
+}
+
+fn chooser_class() -> String {
+    format!(
+        "^{}$",
+        crate::portal::CHOOSER_APPLICATION_ID.replace('.', "[.]")
+    )
 }

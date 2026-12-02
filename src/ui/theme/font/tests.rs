@@ -16,7 +16,9 @@ fn default_interface_stack_is_sans_with_red_hat_text_first() {
 fn chosen_family_leads_and_bundled_sans_follows() {
     let css = stylesheet(Some("Fixture Sans"));
     assert!(
-        css.contains(r#"font-family: "Fixture Sans", "Red Hat Text", "JetBrainsMono Nerd Font", sans-serif;"#),
+        css.contains(
+            r#"font-family: "Fixture Sans", "Red Hat Text", "JetBrainsMono Nerd Font", sans-serif;"#
+        ),
         "{css}"
     );
 }

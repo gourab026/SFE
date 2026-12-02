@@ -58,7 +58,9 @@ fn write_settings(contents: &str) {
 }
 
 fn settings_file() -> std::path::PathBuf {
-    gtk::glib::user_config_dir().join(strata_core::product::DIR_NAME).join("settings.toml")
+    gtk::glib::user_config_dir()
+        .join(strata_core::product::DIR_NAME)
+        .join("settings.toml")
 }
 
 fn write_folder_views(contents: &str) {

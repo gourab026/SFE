@@ -14,7 +14,7 @@ In scope: a default theme, interface typeface, motion rules, text reduction, and
 
 ## 2. User experience
 
-A user opens SFE for the first time. The window is black, not navy. File names are set in a calm sans; only code previews use a monospace face. The selected row is a solid copper bar with light text, the one warm thing on screen. There is no hint bar at the bottom; pressing F1 shows every shortcut, and the status area shows only counts and progress.
+A user opens SFE for the first time. The window is black, not navy. File names are set in a calm sans; only code previews use a monospace face. The selected row is a copper-tinted bar with a thin copper ring, the one warm thing on screen. There is no hint bar at the bottom; pressing F1 shows every shortcut, and the status area shows only counts and progress.
 
 Entering a folder slides the new column in from the right over 180 ms, so the user sees where they went. Moving the selection with arrow keys is instant: nothing animates on keyboard travel. Copy progress fills at a constant rate. If the desktop has animations turned off, SFE has none.
 
@@ -35,10 +35,10 @@ Failure cases: if the bundled sans cannot load, text falls back to the system sa
 | text | `#ececec` | names | 17.8:1 on bg |
 | dim_text | `#9a9a9a` | sizes, dates | 6.2:1 on surface |
 | accent | `#c8946a` | icons, focus line, links | 7.9:1 on bg, 6.6:1 on surface |
-| highlight | `#75543d` | selection fill (reference copper) | text 5.8:1 on it |
+| highlight | `#75543d` | hover and secondary highlights (reference copper) | text 5.8:1 on it |
 | danger | `#d0675c` | delete, errors | 4.8:1 on surface |
 
-The reference copper `#75543d` fails as a text colour (2.6:1 on surface), so it is used only as a fill. The accent is a lighter tint of the same hue. Choice cost: Lucide icons tinted with the accent read slightly warmer than in the reference.
+The reference copper `#75543d` fails as a text colour (2.6:1 on surface), so it is used only as a fill. The accent is a lighter tint of the same hue. Row selection is shared by every theme (`alpha(@strata_accent, 0.22)` plus an accent ring in `src/style.css`), so Graphite selection reads as tinted copper, not a solid bar; changing that rule would restyle all 96 themes. Choice cost: Lucide icons tinted with the accent read slightly warmer than in the reference.
 
 ### 3.2 Type
 

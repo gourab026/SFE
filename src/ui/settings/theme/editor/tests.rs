@@ -73,7 +73,9 @@ fn syntax_pickers_preview_cancel_and_save_to_custom_theme() {
             save.emit_clicked();
             crate::storage::writer::settle();
             let source = std::fs::read_to_string(
-                glib::user_config_dir().join(strata_core::product::DIR_NAME).join("themes/syntax-fixture.toml"),
+                glib::user_config_dir()
+                    .join(strata_core::product::DIR_NAME)
+                    .join("themes/syntax-fixture.toml"),
             )
             .expect("saved custom theme");
             let restored: ThemeTokens = toml::from_str(&source).expect("valid custom theme");

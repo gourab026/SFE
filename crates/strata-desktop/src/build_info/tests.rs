@@ -42,3 +42,11 @@ fn sfe_builds_without_updater_by_default() {
         "SFE must not ship upstream's updater unless STRATA_UPDATER=enabled"
     );
 }
+
+#[test]
+fn sfe_builds_without_runtime_integrations_by_default() {
+    assert!(
+        !runtime_integrations_enabled(),
+        "SFE must not install Strata-named portal, D-Bus or udiskie files unless STRATA_INTEGRATIONS=runtime"
+    );
+}
