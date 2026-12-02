@@ -263,7 +263,7 @@ fn fresh_preferences_still_follow_available_omarchy_theme() {
             themes.set_follow_omarchy(false);
             assert_eq!(
                 themes.current_tokens().expect("selected theme").name,
-                "Tokyo Night"
+                "SFE Graphite"
             );
         },
     );
