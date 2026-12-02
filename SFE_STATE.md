@@ -1,6 +1,6 @@
 # SFE state
 
-SFE (Smart File Explorer) is a fork of Strata (MIT). Branch `feat/sfe-phase0`, pushed to github.com/gourab026/SFE (PR #1 into `main`). GitHub Actions is turned off on that repo by the owner's choice: Strata's workflows would fail there.
+SFE (Smart File Explorer) started as a fork of Strata (MIT). On 2026-12-02 the owner chose a fresh history: github.com/gourab026/SFE `main` is one root commit, "SFE 0.1.0" (a4560274). Strata's 1,284-commit history survives only in the local branch `strata-history-backup`. The `upstream` remote and Strata's `.github` workflows, issue templates, FUNDING and dependabot files are gone. Upstream Strata fixes can no longer be merged; copy them by hand. Work happens on feature branches off `main` (now `feat/phase2`). GitHub Actions is off on the repo by the owner's choice.
 
 - Architecture spec: `docs/superpowers/specs/2026-12-02-linux-explorer-design.md`
 - Visual spec: `docs/sfe-visual/design.md`
@@ -51,6 +51,6 @@ No test suites ran for these commits; each was built and checked by hand on a pr
 - `file_providers` tests (9) fail on this host on unmodified upstream code too.
 
 - `trusted_command::tests::installed_target_outside_trust_roots_needs_an_owned_unwritable_chain` fails on the host before any SFE change (host environment; upstream runs it in its container).
-- Internal identifiers stay Strata-named on purpose (crates `strata-*`, `@strata_*` tokens, `STRATA_*` env, `io.github.lgse.Strata` app files, binary `strata`) to keep upstream merges cheap; rename at packaging.
+- Internal identifiers are still Strata-named (crates `strata-*`, `@strata_*` tokens, `STRATA_*` env, `io.github.lgse.Strata` app files, binary `strata`). With upstream merges gone, the reason to keep them is weaker; the owner has not yet decided whether to rename now or at packaging.
 - No SFE desktop file, D-Bus service or icon yet; packaging phase.
 - Machine: about 3 GB free RAM; use `CARGO_BUILD_JOBS=4`.
