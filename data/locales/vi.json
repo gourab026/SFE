@@ -1563,5 +1563,6 @@
   "Split the view": "Chia đôi khung xem",
   "Stack or place the split side by side": "Xếp chồng hoặc đặt cạnh nhau khung chia",
   "Copy to the other pane": "Sao chép sang khung bên kia",
-  "Move to the other pane": "Di chuyển sang khung bên kia"
+  "Move to the other pane": "Di chuyển sang khung bên kia",
+  "Split the view (%{keys})": "Chia đôi khung xem (%{keys})"
 }

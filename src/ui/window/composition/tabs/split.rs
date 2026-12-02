@@ -17,6 +17,34 @@ pub(super) struct Split {
     start: u64,
     end: u64,
     clicks: Vec<(glib::WeakRef<gtk::Widget>, gtk::GestureClick)>,
+    hidden_sidebar: Option<HiddenSidebar>,
+}
+
+/// The second half's sidebar, lifted out of its pane so only one shows.
+struct HiddenSidebar {
+    pane: glib::WeakRef<gtk::Paned>,
+    sidebar: gtk::Widget,
+    position: i32,
+}
+
+impl HiddenSidebar {
+    fn lift(sidebar: &gtk::Widget) -> Option<Self> {
+        let pane = sidebar.parent().and_downcast::<gtk::Paned>()?;
+        let position = pane.position();
+        pane.set_start_child(None::<&gtk::Widget>);
+        Some(Self {
+            pane: pane.downgrade(),
+            sidebar: sidebar.clone(),
+            position,
+        })
+    }
+
+    fn restore(self) {
+        if let Some(pane) = self.pane.upgrade() {
+            pane.set_start_child(Some(&self.sidebar));
+            pane.set_position(self.position);
+        }
+    }
 }
 
 impl Split {
@@ -74,12 +102,16 @@ impl TabWindow {
             .into_iter()
             .map(|tab| self.activate_on_click(tab))
             .collect();
+        second.content.header.sidebar_toggle.set_visible(false);
+        let hidden_sidebar = HiddenSidebar::lift(&second.content.sidebar.widget);
         *self.split.borrow_mut() = Some(Split {
             paned,
             start: first.id,
             end: second.id,
             clicks,
+            hidden_sidebar,
         });
+        self.place_window_buttons();
         self.mark_split_panes();
         self.share_presence();
         second.content.browser.browser().focus_active();
@@ -87,7 +119,7 @@ impl TabWindow {
 
     /// Returns both halves to ordinary tabs, keeping the active one in view.
     pub(super) fn leave_split(&self) {
-        let Some(split) = self.split.borrow_mut().take() else {
+        let Some(mut split) = self.split.borrow_mut().take() else {
             return;
         };
         for (widget, click) in &split.clicks {
@@ -95,12 +127,17 @@ impl TabWindow {
                 widget.remove_controller(click);
             }
         }
+        if let Some(hidden) = split.hidden_sidebar.take() {
+            hidden.restore();
+        }
         split.paned.set_start_child(None::<&gtk::Widget>);
         split.paned.set_end_child(None::<&gtk::Widget>);
         self.stack.remove(&split.paned);
         let tabs = self.tabs.borrow().clone();
         for tab in tabs.iter().filter(|tab| split.contains(tab.id)) {
             tab.content.overlay.remove_css_class(SPLIT_INACTIVE);
+            self.show_window_buttons(tab, true);
+            tab.content.header.sidebar_toggle.set_visible(true);
             self.stack
                 .add_named(&tab.content.overlay, Some(&tab.id.to_string()));
         }
@@ -118,6 +155,36 @@ impl TabWindow {
             };
             split.paned.set_orientation(next);
         }
+        self.place_window_buttons();
+    }
+
+    /// Keeps one set of window buttons, in the half that reaches the top-right corner.
+    fn place_window_buttons(&self) {
+        let Some((start, end, side_by_side)) = self.split.borrow().as_ref().map(|split| {
+            (
+                split.start,
+                split.end,
+                split.paned.orientation() == gtk::Orientation::Horizontal,
+            )
+        }) else {
+            return;
+        };
+        let corner = if side_by_side { end } else { start };
+        for tab in self.tabs.borrow().iter() {
+            if tab.id == start || tab.id == end {
+                self.show_window_buttons(tab, tab.id == corner);
+            }
+        }
+    }
+
+    fn show_window_buttons(&self, tab: &Tab, shown: bool) {
+        let header = &tab.content.header;
+        header
+            .minimize
+            .set_visible(shown && self.preferences.window_show_minimize());
+        header
+            .maximize
+            .set_visible(shown && self.preferences.window_show_maximize());
     }
 
     /// Marks the unfocused half so its keyboard dispatcher stands down.

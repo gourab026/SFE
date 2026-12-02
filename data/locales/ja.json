@@ -1563,5 +1563,6 @@
   "Split the view": "ビューを分割",
   "Stack or place the split side by side": "分割を上下または左右に切り替え",
   "Copy to the other pane": "もう一方のペインにコピー",
-  "Move to the other pane": "もう一方のペインに移動"
+  "Move to the other pane": "もう一方のペインに移動",
+  "Split the view (%{keys})": "ビューを分割（%{keys}）"
 }

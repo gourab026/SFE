@@ -298,6 +298,12 @@ impl TabWindow {
                 state.new_tab();
             }
         });
+        let weak = Rc::downgrade(self);
+        content.header.split.connect_clicked(move |_| {
+            if let Some(state) = weak.upgrade() {
+                state.toggle_split();
+            }
+        });
         self.tabs.borrow_mut().push(tab);
         self.strip.add(self, id, &content.browser);
         strip::install_new_tab_drop(self, &content.header.new_tab);

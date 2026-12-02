@@ -1563,5 +1563,6 @@
   "Split the view": "Dividir la vista",
   "Stack or place the split side by side": "Apilar o colocar la vista dividida en paralelo",
   "Copy to the other pane": "Copiar al otro panel",
-  "Move to the other pane": "Mover al otro panel"
+  "Move to the other pane": "Mover al otro panel",
+  "Split the view (%{keys})": "Dividir la vista (%{keys})"
 }

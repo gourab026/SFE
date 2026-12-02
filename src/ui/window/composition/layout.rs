@@ -33,9 +33,8 @@ pub(super) struct Header {
     pub(super) sidebar_toggle: SidebarToggle,
     pub(super) search: gtk::Button,
     pub(super) settings: gtk::Button,
-    #[cfg(test)]
+    pub(super) split: gtk::Button,
     pub(super) minimize: gtk::Button,
-    #[cfg(test)]
     pub(super) maximize: gtk::Button,
     pub(super) close: gtk::Button,
 }
@@ -75,6 +74,13 @@ impl Header {
         crate::ui::shortcut_reference::follow_tooltip(&search, "Search (%{keys})", search_keys);
         crate::ui::shortcut_reference::follow_label(&search, "Search (%{keys})", search_keys);
         crate::ui::tenxer_mode::hide_while_enabled(&search);
+        let split = header_action(icons::COLUMNS_2, "");
+        crate::ui::shortcut_reference::follow_tooltip(
+            &split,
+            "Split the view (%{keys})",
+            crate::ui::keys::Keys::One(crate::ui::keys::bindings::SPLIT_VIEW.shown()),
+        );
+        crate::ui::accessibility::set_label(&split, &crate::i18n::tr("Split the view"));
         let appearance =
             build_appearance_menu(browser, &browser.browser(), preferences.clone(), preview);
         let settings_label = crate::i18n::tr("Settings");
@@ -132,6 +138,7 @@ impl Header {
         );
         crate::ui::accessibility::set_label(&new_tab, &crate::i18n::tr("New tab"));
         actions.append(&new_tab);
+        actions.append(&split);
         actions.append(&search);
         actions.append(&appearance);
         actions.append(&settings);
@@ -152,9 +159,8 @@ impl Header {
             sidebar_toggle,
             search,
             settings,
-            #[cfg(test)]
+            split,
             minimize,
-            #[cfg(test)]
             maximize,
             close,
             actions,

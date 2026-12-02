@@ -1563,5 +1563,6 @@
   "Split the view": "Nézet kettéosztása",
   "Stack or place the split side by side": "A felosztott nézet egymás alá vagy mellé",
   "Copy to the other pane": "Másolás a másik panelre",
-  "Move to the other pane": "Áthelyezés a másik panelre"
+  "Move to the other pane": "Áthelyezés a másik panelre",
+  "Split the view (%{keys})": "Nézet kettéosztása (%{keys})"
 }

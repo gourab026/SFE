@@ -1563,5 +1563,6 @@
   "Split the view": "Разделить вид",
   "Stack or place the split side by side": "Расположить части вида друг над другом или рядом",
   "Copy to the other pane": "Копировать в другую панель",
-  "Move to the other pane": "Переместить в другую панель"
+  "Move to the other pane": "Переместить в другую панель",
+  "Split the view (%{keys})": "Разделить вид (%{keys})"
 }

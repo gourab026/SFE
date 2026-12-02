@@ -1563,5 +1563,6 @@
   "Split the view": "Split the view",
   "Stack or place the split side by side": "Stack or place the split side by side",
   "Copy to the other pane": "Copy to the other pane",
-  "Move to the other pane": "Move to the other pane"
+  "Move to the other pane": "Move to the other pane",
+  "Split the view (%{keys})": "Split the view (%{keys})"
 }
