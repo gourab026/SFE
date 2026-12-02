@@ -39,8 +39,7 @@ pub(super) use document_style::{register_document_buffer, register_document_view
 use document_style::{style_document_buffers, style_document_views};
 use generated_css::{frame_density_css, tokens_css};
 use gtk_settings::{
-    apply_base_variant, apply_interface_font, base_theme_import, pin_base_theme,
-    pin_font_rendering,
+    apply_base_variant, apply_interface_font, base_theme_import, pin_base_theme, pin_font_rendering,
 };
 use library::{
     azure_tokens, builtins, custom_theme_id, is_custom_theme_event, linked_theme_targets,

@@ -48,6 +48,17 @@ impl ViewState {
         }
     }
 
+    fn reveal_column_at(self: &Rc<Self>, depth: usize) {
+        let shell = self
+            .columns
+            .borrow()
+            .get(depth)
+            .map(|column| column.shell.clone());
+        if let Some(shell) = shell {
+            self.reveal_column(shell);
+        }
+    }
+
     fn clipped_column(&self, x: f64, y: f64) -> Option<(usize, Location)> {
         let page = self.scroller.width() as f32;
         self.columns
@@ -115,14 +126,16 @@ impl ViewState {
                 if resize_edge(&state, x, y).is_some() {
                     return None;
                 }
-                let target = state.clipped_column(x, y)?;
+                let (depth, location) = state.clipped_column(x, y)?;
                 let surface = gesture.widget()?;
                 let picked = surface.pick(x, y, gtk::PickFlags::DEFAULT)?;
-                (!is_file_row_target(picked)).then_some(target)
+                Some((depth, location, is_file_row_target(picked)))
             });
-            sequence.set(target.is_some());
+            // A row keeps its own click and the column scrolls into view after it.
+            let claims = target.as_ref().is_some_and(|(_, _, row)| !row);
+            sequence.set(claims);
             *pressed.borrow_mut() = target;
-            if sequence.get() {
+            if claims {
                 gesture.set_state(gtk::EventSequenceState::Claimed);
             }
         });
@@ -139,10 +152,17 @@ impl ViewState {
             if surface.drag_check_threshold(start_x as i32, start_y as i32, x as i32, y as i32) {
                 return;
             }
-            if count == 1
-                && let Some((depth, location)) = target
-                && let Some(state) = weak.upgrade()
-            {
+            let Some((depth, location, row)) = target.filter(|_| count == 1) else {
+                return;
+            };
+            if row {
+                let weak = weak.clone();
+                glib::idle_add_local_once(move || {
+                    if let Some(state) = weak.upgrade() {
+                        state.reveal_column_at(depth);
+                    }
+                });
+            } else if let Some(state) = weak.upgrade() {
                 state.reveal_column_only(depth, &location);
             }
         });
