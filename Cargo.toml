@@ -88,7 +88,7 @@ categories = ["filesystem", "gui"]
 workspace = true
 
 [features]
-default = ["rar"]
+default = []
 rar = ["strata-core/rar", "strata-fs/rar", "strata-preview/rar"]
 # The scripted `--qa` launch mode and its in-process X or Wayland input. Never in releases.
 qa = [

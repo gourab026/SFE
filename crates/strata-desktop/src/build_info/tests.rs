@@ -34,3 +34,11 @@ fn developer_build_reports_stable_build_kind() {
 fn installed_version_agrees_with_version_for_a_default_build() {
     assert_eq!(installed_version().to_string(), VERSION);
 }
+
+#[test]
+fn sfe_builds_without_updater_by_default() {
+    assert!(
+        !updater_enabled(),
+        "SFE must not ship upstream's updater unless STRATA_UPDATER=enabled"
+    );
+}

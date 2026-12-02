@@ -82,15 +82,14 @@ fn application_version() -> String {
         .expect("the root package declares its version")
 }
 
-/// Distribution packages set `STRATA_UPDATER=disabled` so their package manager
-/// owns updates. Any other value is rejected rather than shipping an updater by accident.
+/// SFE never ships upstream's updater, which trusts Strata's release key and channel:
+/// only an explicit `STRATA_UPDATER=enabled` compiles it in. Any other value is rejected
+/// rather than shipping an updater by accident.
 fn configure_updater() {
-    let Some(value) = env::var_os("STRATA_UPDATER") else {
-        return;
-    };
+    let value = env::var_os("STRATA_UPDATER").unwrap_or_default();
     match value.to_str().map(str::trim) {
-        Some("" | "enabled") => {}
-        Some("disabled") => println!("cargo::rustc-cfg=strata_updater_disabled"),
+        Some("enabled") => {}
+        Some("" | "disabled") => println!("cargo::rustc-cfg=strata_updater_disabled"),
         _ => panic!("STRATA_UPDATER must be \"enabled\" or \"disabled\", not {value:?}"),
     }
 }

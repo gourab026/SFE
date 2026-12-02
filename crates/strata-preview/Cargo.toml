@@ -12,7 +12,7 @@ publish = false
 workspace = true
 
 [features]
-default = ["rar"]
+default = []
 # RAR listing and extraction through UnRAR.
 rar = ["dep:unrar", "dep:unrar_sys", "strata-core/rar"]
 # Test-only items that other crates' tests use. Never in a release build.
