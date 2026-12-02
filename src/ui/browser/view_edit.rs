@@ -47,6 +47,10 @@ impl BrowserView {
             );
             return true;
         }
+        let targets = self.command_targets();
+        if targets.len() > 1 {
+            return self.state.show_bulk_rename_dialog(targets) || self.state.begin_rename();
+        }
         self.state.begin_rename()
     }
 

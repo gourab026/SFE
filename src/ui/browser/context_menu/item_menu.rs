@@ -256,6 +256,9 @@ impl ItemMenu {
         self.on_selection(&options.multiple.properties, |state, entries| {
             state.show_selection_properties(entries);
         });
+        self.on_selection(&options.multiple.rename, |state, entries| {
+            state.show_bulk_rename_dialog(entries);
+        });
         self.on_selection(&options.multiple.copy_paths, |_, entries| {
             copy_locations(&entries);
         });
@@ -578,9 +581,11 @@ impl ItemMenuOptions {
         self.multiple_open.group.set_visible(groupable);
         self.single_open.group_separator.set_visible(groupable);
         self.multiple_open.group_separator.set_visible(groupable);
-        self.single
+        let renameable = !is_trash_location(&target.entry.location);
+        self.single.rename.set_visible(renameable);
+        self.multiple
             .rename
-            .set_visible(!is_trash_location(&target.entry.location));
+            .set_visible(renameable && target.entries.len() > 1);
         let can_compress = target
             .entries
             .iter()

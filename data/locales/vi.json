@@ -1564,5 +1564,9 @@
   "Stack or place the split side by side": "Xếp chồng hoặc đặt cạnh nhau khung chia",
   "Copy to the other pane": "Sao chép sang khung bên kia",
   "Move to the other pane": "Di chuyển sang khung bên kia",
-  "Split the view (%{keys})": "Chia đôi khung xem (%{keys})"
+  "Split the view (%{keys})": "Chia đôi khung xem (%{keys})",
+  "Find": "Tìm",
+  "Replace with": "Thay bằng",
+  "Add numbers": "Thêm số thứ tự",
+  "Name already taken": "Tên này đã có"
 }

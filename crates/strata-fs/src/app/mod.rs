@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 mod browser;
+pub mod bulk_rename;
 mod navigation;
 mod peek;
 

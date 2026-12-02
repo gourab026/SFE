@@ -1564,5 +1564,9 @@
   "Stack or place the split side by side": "A felosztott nézet egymás alá vagy mellé",
   "Copy to the other pane": "Másolás a másik panelre",
   "Move to the other pane": "Áthelyezés a másik panelre",
-  "Split the view (%{keys})": "Nézet kettéosztása (%{keys})"
+  "Split the view (%{keys})": "Nézet kettéosztása (%{keys})",
+  "Find": "Keresés",
+  "Replace with": "Csere erre",
+  "Add numbers": "Sorszámok hozzáadása",
+  "Name already taken": "Ez a név már foglalt"
 }

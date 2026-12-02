@@ -1564,5 +1564,9 @@
   "Stack or place the split side by side": "上下或左右排列拆分视图",
   "Copy to the other pane": "复制到另一窗格",
   "Move to the other pane": "移动到另一窗格",
-  "Split the view (%{keys})": "拆分视图（%{keys}）"
+  "Split the view (%{keys})": "拆分视图（%{keys}）",
+  "Find": "查找",
+  "Replace with": "替换为",
+  "Add numbers": "添加编号",
+  "Name already taken": "名称已被占用"
 }

@@ -1564,5 +1564,9 @@
   "Stack or place the split side by side": "분할을 위아래 또는 좌우로 배치",
   "Copy to the other pane": "다른 창으로 복사",
   "Move to the other pane": "다른 창으로 이동",
-  "Split the view (%{keys})": "보기 분할(%{keys})"
+  "Split the view (%{keys})": "보기 분할(%{keys})",
+  "Find": "찾기",
+  "Replace with": "바꿀 내용",
+  "Add numbers": "번호 붙이기",
+  "Name already taken": "이미 사용 중인 이름"
 }
