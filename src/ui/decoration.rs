@@ -13,6 +13,14 @@ pub(crate) fn claim_titlebar(window: &impl IsA<gtk::Window>) {
     window.set_titlebar(Some(&placeholder));
 }
 
+/// Empty header space; the header bar drags and maximizes the window from it.
+pub(crate) fn drag_space() -> gtk::Box {
+    let space = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    space.set_hexpand(true);
+    space.add_css_class("header-drag-space");
+    space
+}
+
 /// GTK only builds its default title bar at realize time for windows it does
 /// not already consider client-decorated.
 #[cfg(test)]

@@ -233,13 +233,13 @@ impl ChooserHeader {
         bar.set_show_title_buttons(false);
         let sidebar_toggle = crate::ui::sidebar_toggle::SidebarToggle::new();
         let location = view.location_widget();
-        location.set_hexpand(true);
         let appearance = build_appearance_menu(view, browser, theme.clone(), preview);
         let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         content.set_hexpand(true);
         content.set_valign(gtk::Align::Center);
         content.append(&sidebar_toggle);
         content.append(&location);
+        content.append(&crate::ui::decoration::drag_space());
         let close = close_button(window);
         let header_actions = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         header_actions.add_css_class("header-actions");

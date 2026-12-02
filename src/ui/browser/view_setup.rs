@@ -215,6 +215,7 @@ fn breadcrumb_bar() -> (gtk::Box, gtk::ScrolledWindow, Rc<Cell<bool>>, gtk::Box)
         .child(&breadcrumbs)
         .hscrollbar_policy(gtk::PolicyType::External)
         .vscrollbar_policy(gtk::PolicyType::Never)
+        .propagate_natural_width(true)
         .hexpand(true)
         .build();
     breadcrumb_scroller.add_css_class("breadcrumb-scroller");
@@ -284,9 +285,9 @@ fn location_bar() -> LocationBar {
     global_activity_spinner.set_visible(false);
     let location_control = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     location_control.add_css_class("location-control");
-    location_control.set_hexpand(true);
     location_control.set_valign(gtk::Align::Center);
     location_control.append(&location_stack);
+    fit_location_to_trail(&location_stack, &location_control);
     location_control.append(&global_activity_spinner);
     LocationBar {
         location_entry,
@@ -299,6 +300,18 @@ fn location_bar() -> LocationBar {
         global_activity_spinner,
         location_control,
     }
+}
+
+/// The breadcrumb trail takes only its own width so the rest of the header stays a
+/// window drag area; the path entry spans the header while it is open.
+fn fit_location_to_trail(location_stack: &gtk::Stack, location_control: &gtk::Box) {
+    location_control.set_hexpand(false);
+    let control = location_control.downgrade();
+    location_stack.connect_visible_child_name_notify(move |stack| {
+        if let Some(control) = control.upgrade() {
+            control.set_hexpand(stack.visible_child_name().as_deref() == Some("entry"));
+        }
+    });
 }
 
 type PendingSubmit = Rc<RefCell<Option<Rc<dyn Fn()>>>>;

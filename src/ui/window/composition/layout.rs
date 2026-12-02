@@ -70,7 +70,6 @@ impl Header {
             });
         }
         let location = browser.location_widget();
-        location.set_hexpand(true);
         let search = header_action(icons::SEARCH, "");
         let search_keys = crate::ui::keys::Keys::One(crate::ui::keys::bindings::SEARCH.shown());
         crate::ui::shortcut_reference::follow_tooltip(&search, "Search (%{keys})", search_keys);
@@ -144,6 +143,7 @@ impl Header {
         content.set_valign(gtk::Align::Center);
         content.append(&sidebar_toggle);
         content.append(&location);
+        content.append(&crate::ui::decoration::drag_space());
         content.append(&actions);
         widget.set_title_widget(Some(&content));
         Self {
