@@ -156,7 +156,7 @@ pub mod icons {
     }
 }
 
-const FONT_VERSION: &str = "2.304";
+const FONT_VERSION: &str = "2.304-rh1";
 const ICON_TEXTURE_PX: i32 = 96;
 const ICON_TEXTURE_CACHE_LIMIT: usize = 256;
 
@@ -235,6 +235,8 @@ pub(crate) enum IconContext {
     Grid,
 }
 const JETBRAINS_MONO: &[u8] = include_bytes!("../data/fonts/JetBrainsMono[wght].ttf");
+const RED_HAT_TEXT: &[u8] = include_bytes!("../data/fonts/RedHatText[wght].ttf");
+const RED_HAT_DISPLAY: &[u8] = include_bytes!("../data/fonts/RedHatDisplay[wght].ttf");
 
 pub const CHROME_ICON_PX: i32 = 16;
 
@@ -272,14 +274,22 @@ pub fn prepare() -> Result<(), Box<dyn std::error::Error>> {
     gio::resources_register_include!("strata.gresource")?;
 
     let font_directory = glib::user_cache_dir()
-        .join("strata")
+        .join(strata_core::product::DIR_NAME)
         .join("fonts")
         .join(FONT_VERSION);
     fs::create_dir_all(&font_directory)?;
 
-    let regular = font_directory.join("JetBrainsMono.ttf");
-    write_if_changed(&regular, JETBRAINS_MONO)?;
-    register_application_fonts([regular])?;
+    let mut fonts = Vec::new();
+    for (name, bytes) in [
+        ("JetBrainsMono.ttf", JETBRAINS_MONO),
+        ("RedHatText.ttf", RED_HAT_TEXT),
+        ("RedHatDisplay.ttf", RED_HAT_DISPLAY),
+    ] {
+        let path = font_directory.join(name);
+        write_if_changed(&path, bytes)?;
+        fonts.push(path);
+    }
+    register_application_fonts(fonts)?;
 
     Ok(())
 }

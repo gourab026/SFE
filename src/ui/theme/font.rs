@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 /// The bundled interface font; the Nerd Font build covers icon glyphs it lacks.
-pub(super) const DEFAULT_FAMILIES: [&str; 2] = ["JetBrains Mono", "JetBrainsMono Nerd Font"];
+pub(super) const DEFAULT_FAMILIES: [&str; 2] = ["Red Hat Text", "JetBrainsMono Nerd Font"];
 
 /// The chosen family first, then the bundled ones, so text keeps the default
 /// look when a saved family is no longer installed.
@@ -19,7 +19,7 @@ pub(super) fn stylesheet(custom: Option<&str>) -> String {
     let stack = families(custom)
         .into_iter()
         .map(css_string)
-        .chain(["monospace".to_owned()])
+        .chain(["sans-serif".to_owned()])
         .collect::<Vec<_>>()
         .join(", ");
     format!(
@@ -51,3 +51,6 @@ fn css_string(value: &str) -> String {
     quoted.push('"');
     quoted
 }
+
+#[cfg(test)]
+mod tests;

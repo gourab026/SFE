@@ -25,6 +25,17 @@ regeneration instructions are in [`packaging/math-renderer/`](packaging/math-ren
 
 The font is distributed unmodified. Strata materializes the embedded font in its private cache at runtime so it is available without changing the user's system font installation.
 
+## Red Hat Text and Red Hat Display
+
+- Project: <https://github.com/RedHatOfficial/RedHatFont>
+- Revision: 6bb1048a6402b0076ea04f42951ec66263cd1437 (2026-04-28)
+- Copyright: The Red Hat Project Authors
+- License: SIL Open Font License 1.1
+- Included assets: `data/fonts/RedHatText[wght].ttf`, `data/fonts/RedHatDisplay[wght].ttf` (upstream `RedHatText-VF.ttf`, `RedHatDisplay-VF.ttf`)
+- Full license: [`data/licenses/RedHatFont-OFL-1.1.txt`](data/licenses/RedHatFont-OFL-1.1.txt)
+
+The fonts are distributed unmodified and materialized in SFE's private cache at runtime, like JetBrains Mono.
+
 ## Lucide
 
 - Project: <https://github.com/lucide-icons/lucide>
