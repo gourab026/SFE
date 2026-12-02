@@ -143,8 +143,8 @@ pub(super) enum SidebarSection {
 impl SidebarSection {
     pub(super) fn title(self) -> &'static str {
         match self {
-            SidebarSection::Pinned => "PINNED",
-            SidebarSection::Devices => "DEVICES",
+            SidebarSection::Pinned => "sidebar.pinned",
+            SidebarSection::Devices => "sidebar.devices",
         }
     }
 

@@ -1558,5 +1558,7 @@
   "Unsorted": "Sans tri",
   "Sort: %{field} %{direction}": "Tri : %{field} %{direction}",
   "%{field} · %{order}": "%{field} · %{order}",
-  "%{field} · case-sensitive": "%{field} · sensible à la casse"
+  "%{field} · case-sensitive": "%{field} · sensible à la casse",
+  "sidebar.pinned": "Épinglés",
+  "sidebar.devices": "Périphériques"
 }

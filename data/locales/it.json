@@ -1558,5 +1558,7 @@
   "Unsorted": "Senza ordinamento",
   "Sort: %{field} %{direction}": "Ordina: %{field} %{direction}",
   "%{field} · %{order}": "%{field} · %{order}",
-  "%{field} · case-sensitive": "%{field} · distingue maiuscole"
+  "%{field} · case-sensitive": "%{field} · distingue maiuscole",
+  "sidebar.pinned": "Fissati",
+  "sidebar.devices": "Dispositivi"
 }

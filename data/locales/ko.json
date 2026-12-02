@@ -1558,5 +1558,7 @@
   "Unsorted": "정렬 안 함",
   "Sort: %{field} %{direction}": "정렬: %{field} %{direction}",
   "%{field} · %{order}": "%{field} · %{order}",
-  "%{field} · case-sensitive": "%{field} · 대소문자 구분"
+  "%{field} · case-sensitive": "%{field} · 대소문자 구분",
+  "sidebar.pinned": "고정됨",
+  "sidebar.devices": "장치"
 }

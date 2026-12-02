@@ -301,7 +301,7 @@ pub(super) fn append_gap(
     before: Option<Location>,
     cache: &Rc<FolderDragCache>,
 ) {
-    let gap = super::sidebar_drop_feedback::row_gap(Some(&crate::i18n::tr("PINNED")));
+    let gap = super::sidebar_drop_feedback::row_gap(Some(&crate::i18n::tr("sidebar.pinned")));
     gap.add_css_class("sidebar-pin-gap");
     if after.is_none() && before.is_none() {
         gap.add_css_class("empty");

@@ -1558,5 +1558,7 @@
   "Unsorted": "Без сортировки",
   "Sort: %{field} %{direction}": "Сортировка: %{field} %{direction}",
   "%{field} · %{order}": "%{field} · %{order}",
-  "%{field} · case-sensitive": "%{field} · с учётом регистра"
+  "%{field} · case-sensitive": "%{field} · с учётом регистра",
+  "sidebar.pinned": "Закреплённые",
+  "sidebar.devices": "Устройства"
 }

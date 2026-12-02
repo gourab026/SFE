@@ -1558,5 +1558,7 @@
   "Unsorted": "不排序",
   "Sort: %{field} %{direction}": "排序：%{field} %{direction}",
   "%{field} · %{order}": "%{field} · %{order}",
-  "%{field} · case-sensitive": "%{field} · 區分大小寫"
+  "%{field} · case-sensitive": "%{field} · 區分大小寫",
+  "sidebar.pinned": "已釘選",
+  "sidebar.devices": "裝置"
 }

@@ -1558,5 +1558,7 @@
   "Unsorted": "Unsortiert",
   "Sort: %{field} %{direction}": "Sortierung: %{field} %{direction}",
   "%{field} · %{order}": "%{field} · %{order}",
-  "%{field} · case-sensitive": "%{field} · Groß-/Kleinschreibung"
+  "%{field} · case-sensitive": "%{field} · Groß-/Kleinschreibung",
+  "sidebar.pinned": "Angeheftet",
+  "sidebar.devices": "Geräte"
 }

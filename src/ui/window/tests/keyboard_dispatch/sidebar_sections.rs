@@ -232,7 +232,7 @@ fn the_icon_rail_keeps_collapsed_sections_and_folds_them_from_the_chevron() {
             state.set_rail(true);
             let toggle = section_toggle(state);
             assert!(toggle.is_visible());
-            assert_eq!(toggle.tooltip_text().as_deref(), Some("PINNED"));
+            assert_eq!(toggle.tooltip_text().as_deref(), Some("Pinned"));
             assert!(!badge(&toggle).is_visible());
             for row in pinned_rows(state) {
                 assert!(!row.is_mapped(), "the rail keeps the section collapsed");

@@ -1558,5 +1558,7 @@
   "Unsorted": "Unsorted",
   "Sort: %{field} %{direction}": "Sort: %{field} %{direction}",
   "%{field} · %{order}": "%{field} · %{order}",
-  "%{field} · case-sensitive": "%{field} · case-sensitive"
+  "%{field} · case-sensitive": "%{field} · case-sensitive",
+  "sidebar.pinned": "Pinned",
+  "sidebar.devices": "Devices"
 }

@@ -1558,5 +1558,7 @@
   "Unsorted": "並べ替えなし",
   "Sort: %{field} %{direction}": "並べ替え: %{field} %{direction}",
   "%{field} · %{order}": "%{field} · %{order}",
-  "%{field} · case-sensitive": "%{field} · 大文字と小文字を区別"
+  "%{field} · case-sensitive": "%{field} · 大文字と小文字を区別",
+  "sidebar.pinned": "ピン留め",
+  "sidebar.devices": "デバイス"
 }

@@ -1558,5 +1558,7 @@
   "Unsorted": "Rendezetlen",
   "Sort: %{field} %{direction}": "Rendezés: %{field} %{direction}",
   "%{field} · %{order}": "%{field} · %{order}",
-  "%{field} · case-sensitive": "%{field} · kis- és nagybetűk"
+  "%{field} · case-sensitive": "%{field} · kis- és nagybetűk",
+  "sidebar.pinned": "Rögzítve",
+  "sidebar.devices": "Eszközök"
 }
