@@ -339,7 +339,7 @@ fn append_section(parent: &gtk::Box, title: &str, shortcuts: &[Shortcut], compac
 
 fn section_heading(title: &str, count: usize) -> gtk::Box {
     let heading = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-    let label = gtk::Label::new(Some(&crate::i18n::tr(title).to_uppercase()));
+    let label = gtk::Label::new(Some(&crate::i18n::tr(title)));
     label.add_css_class("shortcut-reference-heading");
     heading.append(&label);
     let count = gtk::Label::new(Some(&count.to_string()));
