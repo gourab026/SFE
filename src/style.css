@@ -7647,3 +7647,13 @@ popover.settings-action-library > contents {
 menubutton.sort-menu-button > button {
   color: @strata_text;
 }
+
+.split-view > separator {
+  background: @strata_border;
+  min-width: 1px;
+  min-height: 1px;
+}
+
+.tab-context.split-inactive .breadcrumbs {
+  opacity: 0.55;
+}

@@ -101,11 +101,15 @@ pub(super) fn install_on(
     controllers
 }
 
-/// A hidden or untargetable root, such as a background tab, takes no input.
+/// A hidden or untargetable root, such as a background tab, takes no input; nor
+/// does the unfocused half of a split view, which a click makes active first.
 pub(super) fn accepts_input(root: &glib::WeakRef<gtk::Widget>) -> bool {
-    root.upgrade()
-        .is_some_and(|root| root.is_mapped() && root.can_target())
+    root.upgrade().is_some_and(|root| {
+        root.is_mapped() && root.can_target() && !root.has_css_class(SPLIT_INACTIVE)
+    })
 }
+
+pub(super) const SPLIT_INACTIVE: &str = "split-inactive";
 
 /// The sidebar or file drag that Escape cancels at window level.
 pub(super) fn active_item_drag() -> Option<gtk::gdk::Drag> {

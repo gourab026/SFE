@@ -1560,5 +1560,9 @@
   "%{field} · %{order}": "%{field} · %{order}",
   "%{field} · case-sensitive": "%{field} · 区分大小写",
   "sidebar.pinned": "已固定",
-  "sidebar.devices": "设备"
+  "sidebar.devices": "设备",
+  "Split the view": "拆分视图",
+  "Stack or place the split side by side": "上下或左右排列拆分视图",
+  "Copy to the other pane": "复制到另一窗格",
+  "Move to the other pane": "移动到另一窗格"
 }

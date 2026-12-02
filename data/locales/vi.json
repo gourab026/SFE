@@ -1560,5 +1560,9 @@
   "%{field} · %{order}": "%{field} · %{order}",
   "%{field} · case-sensitive": "%{field} · phân biệt chữ hoa/thường",
   "sidebar.pinned": "Đã ghim",
-  "sidebar.devices": "Thiết bị"
+  "sidebar.devices": "Thiết bị",
+  "Split the view": "Chia đôi khung xem",
+  "Stack or place the split side by side": "Xếp chồng hoặc đặt cạnh nhau khung chia",
+  "Copy to the other pane": "Sao chép sang khung bên kia",
+  "Move to the other pane": "Di chuyển sang khung bên kia"
 }

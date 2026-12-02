@@ -1560,5 +1560,9 @@
   "%{field} · %{order}": "%{field} · %{order}",
   "%{field} · case-sensitive": "%{field} · sensible à la casse",
   "sidebar.pinned": "Épinglés",
-  "sidebar.devices": "Périphériques"
+  "sidebar.devices": "Périphériques",
+  "Split the view": "Diviser la vue",
+  "Stack or place the split side by side": "Empiler ou juxtaposer la vue divisée",
+  "Copy to the other pane": "Copier dans l’autre volet",
+  "Move to the other pane": "Déplacer dans l’autre volet"
 }

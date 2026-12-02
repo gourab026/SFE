@@ -1560,5 +1560,9 @@
   "%{field} · %{order}": "%{field} · %{order}",
   "%{field} · case-sensitive": "%{field} · Groß-/Kleinschreibung",
   "sidebar.pinned": "Angeheftet",
-  "sidebar.devices": "Geräte"
+  "sidebar.devices": "Geräte",
+  "Split the view": "Ansicht teilen",
+  "Stack or place the split side by side": "Geteilte Ansicht stapeln oder nebeneinander",
+  "Copy to the other pane": "In den anderen Bereich kopieren",
+  "Move to the other pane": "In den anderen Bereich verschieben"
 }

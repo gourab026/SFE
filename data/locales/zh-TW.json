@@ -1560,5 +1560,9 @@
   "%{field} · %{order}": "%{field} · %{order}",
   "%{field} · case-sensitive": "%{field} · 區分大小寫",
   "sidebar.pinned": "已釘選",
-  "sidebar.devices": "裝置"
+  "sidebar.devices": "裝置",
+  "Split the view": "分割檢視",
+  "Stack or place the split side by side": "上下或左右排列分割檢視",
+  "Copy to the other pane": "複製到另一個窗格",
+  "Move to the other pane": "移動到另一個窗格"
 }

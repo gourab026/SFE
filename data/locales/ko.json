@@ -1560,5 +1560,9 @@
   "%{field} · %{order}": "%{field} · %{order}",
   "%{field} · case-sensitive": "%{field} · 대소문자 구분",
   "sidebar.pinned": "고정됨",
-  "sidebar.devices": "장치"
+  "sidebar.devices": "장치",
+  "Split the view": "보기 분할",
+  "Stack or place the split side by side": "분할을 위아래 또는 좌우로 배치",
+  "Copy to the other pane": "다른 창으로 복사",
+  "Move to the other pane": "다른 창으로 이동"
 }

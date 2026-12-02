@@ -79,6 +79,10 @@ catalog! {
             [Binding::ctrl_shift(Key::Tab), Binding::ctrl(Key::Page_Up)];
         TAB_MOVE_LEFT: Command "tab_move_left" = Binding::ctrl_shift(Key::Page_Up);
         TAB_MOVE_RIGHT: Command "tab_move_right" = Binding::ctrl_shift(Key::Page_Down);
+        SPLIT_VIEW: Command "split_view" = Binding::plain(Key::F3);
+        SPLIT_DIRECTION: Command "split_direction" = Binding::shift(Key::F3);
+        SPLIT_COPY: Command "copy_to_other_pane" = Binding::shift(Key::F5);
+        SPLIT_MOVE: Command "move_to_other_pane" = Binding::shift(Key::F6);
         TAB_NUMBERS: Digits = Digits::new(
             Modifiers::CONTROL_MASK.union(Modifiers::SHIFT_MASK),
             9,

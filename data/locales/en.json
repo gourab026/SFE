@@ -1560,5 +1560,9 @@
   "%{field} · %{order}": "%{field} · %{order}",
   "%{field} · case-sensitive": "%{field} · case-sensitive",
   "sidebar.pinned": "Pinned",
-  "sidebar.devices": "Devices"
+  "sidebar.devices": "Devices",
+  "Split the view": "Split the view",
+  "Stack or place the split side by side": "Stack or place the split side by side",
+  "Copy to the other pane": "Copy to the other pane",
+  "Move to the other pane": "Move to the other pane"
 }

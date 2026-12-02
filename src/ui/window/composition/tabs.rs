@@ -22,6 +22,7 @@ use crate::{
 
 use super::{WindowContent, layout, tenxer_splash};
 
+mod split;
 mod strip;
 use strip::TabStrip;
 
@@ -65,6 +66,7 @@ pub(in crate::ui::window) struct TabWindow {
     presence: Cell<(Presence, bool)>,
     restoring: Cell<bool>,
     persist: bool,
+    split: RefCell<Option<split::Split>>,
 }
 
 impl TabWindow {
@@ -100,6 +102,7 @@ impl TabWindow {
             presence: Cell::new((Presence::default(), false)),
             restoring: Cell::new(false),
             persist,
+            split: RefCell::new(None),
             drag_token: glib::uuid_string_random().to_string(),
         });
         state.strip.install_drop(&state);
@@ -141,6 +144,7 @@ impl TabWindow {
         let retained = state.clone();
         window.connect_unrealize(move |window| {
             PreferenceManager::shared().release_bindings_within(window);
+            retained.leave_split();
             for tab in retained.tabs.take() {
                 retained.stack.remove(&tab.content.overlay);
                 tab.content.destroy();
@@ -191,7 +195,10 @@ impl TabWindow {
             .tabs
             .borrow()
             .iter()
-            .map(|tab| (tab.id == self.active.get(), tab.content.browser.clone()))
+            .map(|tab| {
+                let shown = tab.id == self.active.get() || self.split_contains(tab.id);
+                (shown, tab.content.browser.clone())
+            })
             .collect();
         for (active, browser) in browsers {
             let presence = if active { presence } else { Presence::Hidden };
@@ -318,6 +325,17 @@ impl TabWindow {
         if self.active.get() == id || self.blocked() {
             return;
         }
+        if !self.split_contains(id) {
+            self.leave_split();
+        }
+        self.select_pane(id);
+    }
+
+    /// Makes `id` the active tab; a split half stays where it is.
+    fn select_pane(&self, id: u64) {
+        if self.active.get() == id || self.blocked() {
+            return;
+        }
         let Some(tab) = self.tabs.borrow().iter().find(|tab| tab.id == id).cloned() else {
             return;
         };
@@ -343,7 +361,11 @@ impl TabWindow {
         }
         self.active.set(id);
         self.share_presence();
-        self.stack.set_visible_child(&tab.content.overlay);
+        if self.split_contains(id) {
+            self.mark_split_panes();
+        } else {
+            self.stack.set_visible_child(&tab.content.overlay);
+        }
         tab.content.activate_actions(&window);
         self.refresh_chrome();
         self.strip.select(id);
@@ -410,6 +432,9 @@ impl TabWindow {
         }]
         .id;
         drop(tabs);
+        if self.split_contains(id) {
+            self.leave_split();
+        }
         if self.active.get() == id {
             self.select(next);
         }
@@ -775,6 +800,14 @@ impl TabWindow {
             self.move_active_tab(-1);
         } else if press.is(TAB_MOVE_RIGHT) {
             self.move_active_tab(1);
+        } else if press.is(SPLIT_VIEW) {
+            self.toggle_split();
+        } else if press.is(SPLIT_DIRECTION) {
+            self.flip_split();
+        } else if press.is(SPLIT_COPY) {
+            self.transfer_to_other_pane(false);
+        } else if press.is(SPLIT_MOVE) {
+            self.transfer_to_other_pane(true);
         } else if let Some(digit) = tab_number(press) {
             self.select_index(tab_index(digit));
         }
@@ -819,6 +852,10 @@ pub(in crate::ui::window) fn is_tab_shortcut(press: &KeyPress) -> bool {
         TAB_PREVIOUS,
         TAB_MOVE_LEFT,
         TAB_MOVE_RIGHT,
+        SPLIT_VIEW,
+        SPLIT_DIRECTION,
+        SPLIT_COPY,
+        SPLIT_MOVE,
     ]) || tab_number(press).is_some()
 }
 

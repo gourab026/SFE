@@ -1560,5 +1560,9 @@
   "%{field} · %{order}": "%{field} · %{order}",
   "%{field} · case-sensitive": "%{field} · distingue mayúsculas",
   "sidebar.pinned": "Fijados",
-  "sidebar.devices": "Dispositivos"
+  "sidebar.devices": "Dispositivos",
+  "Split the view": "Dividir la vista",
+  "Stack or place the split side by side": "Apilar o colocar la vista dividida en paralelo",
+  "Copy to the other pane": "Copiar al otro panel",
+  "Move to the other pane": "Mover al otro panel"
 }

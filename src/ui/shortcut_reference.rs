@@ -1258,6 +1258,13 @@ const DEFAULT_TOOLS: &[Shortcut] = &[
         "Move the active tab left / right",
     ),
     SELECT_TAB,
+    row(One(SPLIT_VIEW.shown()), "Split the view"),
+    row(
+        One(SPLIT_DIRECTION.shown()),
+        "Stack or place the split side by side",
+    ),
+    row(One(SPLIT_COPY.shown()), "Copy to the other pane"),
+    row(One(SPLIT_MOVE.shown()), "Move to the other pane"),
     row(One(TERMINAL.shown()), "Open a terminal"),
     row(One(REFRESH.shown()), "Refresh"),
     row(One(HIDDEN_FILES.shown()), "Show or hide hidden files"),
@@ -1410,6 +1417,13 @@ const TENXER_TABS: &[Shortcut] = &[
         "Move the active tab left / right",
     ),
     SELECT_TAB,
+    row(One(SPLIT_VIEW.shown()), "Split the view"),
+    row(
+        One(SPLIT_DIRECTION.shown()),
+        "Stack or place the split side by side",
+    ),
+    row(One(SPLIT_COPY.shown()), "Copy to the other pane"),
+    row(One(SPLIT_MOVE.shown()), "Move to the other pane"),
 ];
 
 const GLOBAL_SEARCH: &[Shortcut] = &[

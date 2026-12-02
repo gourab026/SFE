@@ -1560,5 +1560,9 @@
   "%{field} · %{order}": "%{field} · %{order}",
   "%{field} · case-sensitive": "%{field} · 大文字と小文字を区別",
   "sidebar.pinned": "ピン留め",
-  "sidebar.devices": "デバイス"
+  "sidebar.devices": "デバイス",
+  "Split the view": "ビューを分割",
+  "Stack or place the split side by side": "分割を上下または左右に切り替え",
+  "Copy to the other pane": "もう一方のペインにコピー",
+  "Move to the other pane": "もう一方のペインに移動"
 }

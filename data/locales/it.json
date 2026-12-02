@@ -1560,5 +1560,9 @@
   "%{field} · %{order}": "%{field} · %{order}",
   "%{field} · case-sensitive": "%{field} · distingue maiuscole",
   "sidebar.pinned": "Fissati",
-  "sidebar.devices": "Dispositivi"
+  "sidebar.devices": "Dispositivi",
+  "Split the view": "Dividi la vista",
+  "Stack or place the split side by side": "Impila o affianca la vista divisa",
+  "Copy to the other pane": "Copia nell’altro riquadro",
+  "Move to the other pane": "Sposta nell’altro riquadro"
 }
