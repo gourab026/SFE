@@ -42,10 +42,10 @@ Then:
 git clone https://github.com/gourab026/SFE.git
 cd SFE
 cargo build --release
-./target/release/strata
+./target/release/sfe
 ```
 
-Use the release build for everyday use: debug builds (`target/debug`) play video and scroll noticeably slower. The binary is still called `strata` until packaging lands. If previews, thumbnails or drives misbehave, open **Settings → Diagnostics** and press **Run**; it names any missing package.
+Use the release build for everyday use: debug builds (`target/debug`) play video and scroll noticeably slower. If previews, thumbnails or drives misbehave, open **Settings → Diagnostics** and press **Run**; it names any missing package.
 
 ## Planned
 

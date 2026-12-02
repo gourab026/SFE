@@ -4,6 +4,6 @@
   <gresource prefix="/io/github/lgse/Strata">
     <file>brand/strata-logo-white.svg</file>
     <file>icons/scalable/actions/strata-arrow-down.svg</file>
-    <file>icons/scalable/apps/io.github.lgse.Strata.svg</file>
+    <file>icons/scalable/apps/app.sfe.Sfe.svg</file>
   </gresource>
 </gresources>

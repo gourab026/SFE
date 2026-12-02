@@ -80,7 +80,7 @@ launch_app() {
   setsid env -i --chdir="$(cat "$session/fixture")" PATH="$PATH" "${environment[@]}" \
     "${qa_environment[@]}" "${variables[@]}" \
     STRATA_INPUT_LOG="$shared/input.log" MESA_SHADER_CACHE_DIR="$session/shaders" \
-    "${CARGO_TARGET_DIR:?}/debug/strata" --qa "$(cat "$session/fixture")" \
+    "${CARGO_TARGET_DIR:?}/debug/sfe" --qa "$(cat "$session/fixture")" \
     < "$session/in" > "$session/replies" 2> "$session/strata.log" &
   echo "$!" > "$session/app.pid"
   # Holds the command pipe open read-write, so a send never blocks on a dead reader.

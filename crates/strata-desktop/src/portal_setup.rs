@@ -173,7 +173,7 @@ fn install_file_manager_at(
     }
 
     let service = include_str!("../../../data/io.github.lgse.Strata.FileManager1.service")
-        .replace("/usr/bin/strata", executable);
+        .replace("/usr/bin/sfe", executable);
     let state_directory = context.data_home.join(FILE_MANAGER_STATE_DIRECTORY);
     if read_file_manager_state(&state_directory)?.is_none() {
         let state = FileManagerInstallState {

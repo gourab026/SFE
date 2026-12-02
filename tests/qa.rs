@@ -103,7 +103,7 @@ use variables::{Places, Run, substitute, substitute_text, unescape, variables};
 
 // scripts/test_qa_drive.py checks qa-drive.sh against the launch values in this file.
 const REPOSITORY: &str = env!("CARGO_MANIFEST_DIR");
-const BINARY: &str = env!("CARGO_BIN_EXE_strata");
+const BINARY: &str = env!("CARGO_BIN_EXE_sfe");
 const DEFAULT_WAIT: Duration = Duration::from_millis(15_000);
 const LAUNCH_TIMEOUT: Duration = Duration::from_secs(90);
 const COMMAND_TIMEOUT: Duration = Duration::from_secs(90);

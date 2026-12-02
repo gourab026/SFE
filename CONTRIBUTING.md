@@ -132,7 +132,7 @@ Generate and profile deterministic large directories with:
 ```bash
 ./scripts/generate-fixture.sh target/fixtures
 cargo build --release
-STRATA_BINARY=target/release/strata ./scripts/profile-fixture.sh target/fixtures/100000
+STRATA_BINARY=target/release/sfe ./scripts/profile-fixture.sh target/fixtures/100000
 ```
 
 See [the performance baseline](docs/performance-baseline.md) for recorded results and measurement guidance.

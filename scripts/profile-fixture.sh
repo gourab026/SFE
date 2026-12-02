@@ -3,7 +3,7 @@ set -euo pipefail
 
 fixture="${1:?usage: $0 FIXTURE_DIRECTORY [TIMEOUT_SECONDS]}"
 timeout_seconds="${2:-15}"
-binary="${STRATA_BINARY:-target/debug/strata}"
+binary="${STRATA_BINARY:-target/debug/sfe}"
 
 if [[ ! -x "$binary" ]]; then
   echo "$binary does not exist; run cargo build first" >&2
