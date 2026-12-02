@@ -68,6 +68,7 @@ pub mod icons {
     pub const CORNER_DOWN_RIGHT: &str = "strata-corner-down-right";
     pub const FUNNEL: &str = "strata-funnel";
     pub const COLUMNS: &str = "strata-columns";
+    pub const COLUMNS_2: &str = "strata-columns-2";
     pub const ICONS: &str = "strata-icons";
     pub const HOME: &str = "strata-house";
     pub const LIBRARY: &str = "strata-library";
