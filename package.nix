@@ -48,14 +48,14 @@ let
         ''
           install -Dm644 ${source} "$out/${target}"
           substituteInPlace "$out/${target}" \
-            --replace-quiet /usr/bin/strata "$strata" \
+            --replace-quiet /usr/bin/sfe "$strata" \
             --replace-quiet @STRATA_EXECUTABLE@ "$strata"
         ''
       ) files
     );
 in
 rustPlatform.buildRustPackage (finalAttrs: {
-  pname = "strata";
+  pname = "sfe";
   version = manifest.package.version;
   src = lib.fileset.toSource {
     root = ./.;
@@ -109,16 +109,16 @@ rustPlatform.buildRustPackage (finalAttrs: {
   STRATA_SANDBOX_GDK_PIXBUF_MODULE_FILE = "${librsvg}/lib/gdk-pixbuf-2.0/2.10.0/loaders.cache";
 
   postInstall = ''
-    install -Dm644 data/io.github.lgse.Strata.desktop \
-      "$out/share/applications/io.github.lgse.Strata.desktop"
-    substituteInPlace "$out/share/applications/io.github.lgse.Strata.desktop" \
-      --replace-fail 'Exec=strata' "Exec=$out/bin/strata"
-    install -Dm644 data/icons/scalable/apps/io.github.lgse.Strata.svg \
-      "$out/share/icons/hicolor/scalable/apps/io.github.lgse.Strata.svg"
+    install -Dm644 data/app.sfe.Sfe.desktop \
+      "$out/share/applications/app.sfe.Sfe.desktop"
+    substituteInPlace "$out/share/applications/app.sfe.Sfe.desktop" \
+      --replace-fail 'Exec=sfe' "Exec=$out/bin/sfe"
+    install -Dm644 data/icons/scalable/apps/app.sfe.Sfe.svg \
+      "$out/share/icons/hicolor/scalable/apps/app.sfe.Sfe.svg"
     install -Dm644 data/io.github.lgse.Strata.FileManager1.service \
       "$out/share/strata/io.github.lgse.Strata.FileManager1.service"
     substituteInPlace "$out/share/strata/io.github.lgse.Strata.FileManager1.service" \
-      --replace-fail /usr/bin/strata "$out/bin/strata"
+      --replace-fail /usr/bin/sfe "$out/bin/sfe"
     install -Dm644 ${./nix/install-source.toml} "$out/share/strata/install-source.toml"
     install -Dm644 LICENSE "$out/share/licenses/strata/LICENSE"
     install -Dm644 THIRD_PARTY_LICENSES.md "$out/share/licenses/strata/THIRD_PARTY_LICENSES.md"
@@ -148,12 +148,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
 
   meta = {
     inherit (manifest.package) description;
-    homepage = "https://github.com/lgse/strata";
+    homepage = "https://github.com/gourab026/SFE";
     license = [ lib.licenses.mit ] ++ lib.optional rarSupport lib.licenses.unfreeRedistributable;
     platforms = [
       "x86_64-linux"
       "aarch64-linux"
     ];
-    mainProgram = "strata";
+    mainProgram = "sfe";
   };
 })

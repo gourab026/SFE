@@ -84,6 +84,10 @@ repository.workspace = true
 keywords = ["file-manager", "gtk4", "linux", "wayland"]
 categories = ["filesystem", "gui"]
 
+[[bin]]
+name = "sfe"
+path = "src/main.rs"
+
 [lints]
 workspace = true
 

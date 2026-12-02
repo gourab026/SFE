@@ -10,7 +10,7 @@ pub const DISPLAY_NAME: &str = "SFE";
 /// Directory name under the XDG config, state, cache, data and runtime roots.
 pub const DIR_NAME: &str = "sfe";
 /// The bundled application icon keeps its upstream resource name until SFE has its own art.
-pub const ICON_NAME: &str = "io.github.lgse.Strata";
+pub const ICON_NAME: &str = "app.sfe.Sfe";
 
 #[cfg(test)]
 mod tests;

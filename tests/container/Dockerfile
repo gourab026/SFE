@@ -73,6 +73,6 @@ RUN find crates -type f ! -name Cargo.toml -delete \
     && mkdir src && printf 'fn main() {}\n' > src/main.rs \
     && printf 'fn main() {}\n' > build.rs \
     && cargo build --locked --bin strata \
-    && rm -rf src build.rs crates target/debug/strata target/debug/deps/strata* \
+    && rm -rf src build.rs crates target/debug/sfe target/debug/deps/strata* \
         target/debug/deps/libstrata* target/debug/.fingerprint/strata-* \
         target/debug/build/strata-*
