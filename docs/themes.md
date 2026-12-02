@@ -1,6 +1,6 @@
 # Themes
 
-Strata styles the interface with nine semantic color tokens. Bundled themes are the fallback on any Linux desktop; Tokyo Night is the default, and Azure Glow is used when a saved theme ID is not recognized. Settings presents all 95 bundled themes in one searchable, light/dark-filterable scrolling catalog.
+Strata styles the interface with nine semantic color tokens. Bundled themes are the fallback on any Linux desktop; SFE Graphite is the default, and Azure Glow is used when a saved theme ID is not recognized. Settings presents all 96 bundled themes in one searchable, light/dark-filterable scrolling catalog.
 
 ## System light/dark mode
 
