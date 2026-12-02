@@ -1564,5 +1564,9 @@
   "Stack or place the split side by side": "Empiler ou juxtaposer la vue divisée",
   "Copy to the other pane": "Copier dans l’autre volet",
   "Move to the other pane": "Déplacer dans l’autre volet",
-  "Split the view (%{keys})": "Diviser la vue (%{keys})"
+  "Split the view (%{keys})": "Diviser la vue (%{keys})",
+  "Find": "Rechercher",
+  "Replace with": "Remplacer par",
+  "Add numbers": "Ajouter des numéros",
+  "Name already taken": "Ce nom est déjà pris"
 }

@@ -36,6 +36,7 @@ const SIZE_NOTICE_DURATION: Duration = Duration::from_millis(1200);
 pub(in crate::ui) type PlaybackHandoff = Rc<dyn Fn(&Location) -> Option<Duration>>;
 
 mod archive;
+mod bulk_rename;
 pub(super) mod camera_scroll;
 mod clipboard;
 mod collection;
@@ -319,6 +320,7 @@ pub(super) struct ViewState {
     result_selection: result_selection::ResultSelection,
     #[cfg(test)]
     send_to_menu_test_override: RefCell<Option<SendToMenuTestOverride>>,
+    bulk_rename: RefCell<Option<bulk_rename::Run>>,
     browser: Rc<Browser>,
 }
 

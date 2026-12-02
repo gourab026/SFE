@@ -1564,5 +1564,9 @@
   "Stack or place the split side by side": "Stack or place the split side by side",
   "Copy to the other pane": "Copy to the other pane",
   "Move to the other pane": "Move to the other pane",
-  "Split the view (%{keys})": "Split the view (%{keys})"
+  "Split the view (%{keys})": "Split the view (%{keys})",
+  "Find": "Find",
+  "Replace with": "Replace with",
+  "Add numbers": "Add numbers",
+  "Name already taken": "Name already taken"
 }

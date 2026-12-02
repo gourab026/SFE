@@ -1564,5 +1564,9 @@
   "Stack or place the split side by side": "Geteilte Ansicht stapeln oder nebeneinander",
   "Copy to the other pane": "In den anderen Bereich kopieren",
   "Move to the other pane": "In den anderen Bereich verschieben",
-  "Split the view (%{keys})": "Ansicht teilen (%{keys})"
+  "Split the view (%{keys})": "Ansicht teilen (%{keys})",
+  "Find": "Suchen",
+  "Replace with": "Ersetzen durch",
+  "Add numbers": "Nummern anfügen",
+  "Name already taken": "Name bereits vergeben"
 }

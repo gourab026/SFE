@@ -1564,5 +1564,9 @@
   "Stack or place the split side by side": "Impila o affianca la vista divisa",
   "Copy to the other pane": "Copia nell’altro riquadro",
   "Move to the other pane": "Sposta nell’altro riquadro",
-  "Split the view (%{keys})": "Dividi la vista (%{keys})"
+  "Split the view (%{keys})": "Dividi la vista (%{keys})",
+  "Find": "Trova",
+  "Replace with": "Sostituisci con",
+  "Add numbers": "Aggiungi numeri",
+  "Name already taken": "Nome già in uso"
 }

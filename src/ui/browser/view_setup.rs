@@ -461,6 +461,7 @@ fn new_view_state(parts: StateParts) -> Rc<ViewState> {
         result_selection: result_selection::ResultSelection::default(),
         #[cfg(test)]
         send_to_menu_test_override: RefCell::new(None),
+        bulk_rename: RefCell::new(None),
         browser,
     })
 }

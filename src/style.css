@@ -7669,3 +7669,20 @@ menubutton.preview-header-action {
   min-width: 0;
   background: transparent;
 }
+
+.bulk-rename-preview {
+  padding: 4px 2px;
+}
+
+.bulk-rename-row {
+  padding: 2px 0;
+}
+
+.bulk-rename-original,
+.bulk-rename-unchanged {
+  color: @strata_dim_text;
+}
+
+.bulk-rename-original {
+  font-size: 0.9em;
+}

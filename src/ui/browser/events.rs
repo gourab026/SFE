@@ -326,6 +326,7 @@ impl ViewState {
     }
 
     fn on_rename_completed(self: &Rc<Self>, request_id: crate::services::OperationRequestId) {
+        self.bulk_rename_completed(request_id);
         self.complete_pending_rename(request_id);
         self.end_typed_rename(request_id, true);
         self.complete_typed_placement(request_id);
@@ -352,6 +353,9 @@ impl ViewState {
         request_id: Option<crate::services::OperationRequestId>,
         message: &str,
     ) {
+        if self.bulk_rename_failed(request_id, message) {
+            return;
+        }
         self.fail_pending_rename_from_browser(request_id);
         if self.take_recovered_item().is_some() {
             self.cancel_new_entry();
