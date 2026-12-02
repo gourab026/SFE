@@ -37,7 +37,7 @@ mermaid-svg = "0.7.0"
 pango = "0.22.9"
 poppler = { package = "poppler-rs", version = "0.26.0" }
 pulldown-cmark = { version = "0.13", default-features = false }
-quick-xml = "0.41.0"
+quick-xml = "0.42.0"
 regex = "1.13.1"
 resvg = { version = "0.48.1", default-features = false, features = ["text", "system-fonts"] }
 ring = "0.17.14"
