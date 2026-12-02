@@ -138,6 +138,7 @@ impl TabWindow {
             tab.content.overlay.remove_css_class(SPLIT_INACTIVE);
             self.show_window_buttons(tab, true);
             tab.content.header.sidebar_toggle.set_visible(true);
+            tab.content.footer.shortcuts.show_hint_here(true);
             self.stack
                 .add_named(&tab.content.overlay, Some(&tab.id.to_string()));
         }
@@ -158,7 +159,7 @@ impl TabWindow {
         self.place_window_buttons();
     }
 
-    /// Keeps one set of window buttons, in the half that reaches the top-right corner.
+    /// Keeps one set of window buttons, top right, and one F1 hint, bottom left.
     fn place_window_buttons(&self) {
         let Some((start, end, side_by_side)) = self.split.borrow().as_ref().map(|split| {
             (
@@ -169,10 +170,15 @@ impl TabWindow {
         }) else {
             return;
         };
-        let corner = if side_by_side { end } else { start };
+        let top_right = if side_by_side { end } else { start };
+        let bottom_left = if side_by_side { start } else { end };
         for tab in self.tabs.borrow().iter() {
             if tab.id == start || tab.id == end {
-                self.show_window_buttons(tab, tab.id == corner);
+                self.show_window_buttons(tab, tab.id == top_right);
+                tab.content
+                    .footer
+                    .shortcuts
+                    .show_hint_here(tab.id == bottom_left);
             }
         }
     }

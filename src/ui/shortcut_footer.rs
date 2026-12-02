@@ -177,6 +177,11 @@ impl ShortcutFooter {
         });
     }
 
+    /// Hides the F1 hint in a split half that does not own the bottom-left corner.
+    pub fn show_hint_here(&self, shown: bool) {
+        self.more.set_visible(shown && self.show_hints.get());
+    }
+
     pub fn connect_clipboard(&self, clipboard: &gdk::Clipboard) -> glib::SignalHandlerId {
         let label = self.paste.downgrade();
         let generation = Rc::new(Cell::new(0));
