@@ -9,7 +9,7 @@ SFE is early. It runs well enough for daily use on the author's machine, but the
 - **Columns, list and icon views.** Folders open to the right, and the arrow keys move between them.
 - **Split view.** F3 opens the current folder beside the one you're in. Shift+F3 stacks the two halves instead. Shift+F5 copies the selection to the other half, Shift+F6 moves it.
 - **Previews without opening anything.** Space previews video, audio, images, PDFs, code, Markdown and archives. Two halves of a split view can preview two files at once.
-- **Your own players and editors.** The arrow next to a preview's open button lists the apps installed for that file type. Picking one pauses the preview, and a video continues from the same second.
+- **Your own players and editors.** The arrow next to a preview's open button lists the apps installed for that file type. Picking one pauses the preview; in mpv, VLC, Celluloid or MPlayer the video continues from the same second.
 - **Tabs**, global search, custom actions, network shares and phones through GVfs.
 - **Every command has a key.** F1 lists them all, and Settings → Keyboard rebinds them.
 - **96 themes.** The default is SFE Graphite: black, grey and one copper accent.
@@ -45,7 +45,7 @@ cargo build --release
 ./target/release/strata
 ```
 
-The binary is still called `strata` until packaging lands. If previews, thumbnails or drives misbehave, open **Settings → Diagnostics** and press **Run**; it names any missing package.
+Use the release build for everyday use: debug builds (`target/debug`) play video and scroll noticeably slower. The binary is still called `strata` until packaging lands. If previews, thumbnails or drives misbehave, open **Settings → Diagnostics** and press **Run**; it names any missing package.
 
 ## Planned
 
