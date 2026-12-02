@@ -10,6 +10,7 @@ pub(super) struct Header {
     pub(super) title: gtk::Label,
     pub(super) metadata: Metadata,
     pub(super) open: gtk::Button,
+    pub(super) open_with: gtk::MenuButton,
     pub(super) model_spinner: gtk::Spinner,
     pub(super) document_view_icon: gtk::Image,
     pub(super) document_view_button: gtk::Button,
@@ -32,6 +33,7 @@ impl Header {
         let icon = crate::assets::chrome_icon(crate::assets::icons::DOCUMENTS);
         let title = title_label();
         let open = open_button(allow_external_open);
+        let open_with = super::open_with_menu::button(&open);
         let model_spinner = model_spinner();
         let document_view_icon = crate::assets::primary_icon(crate::assets::icons::FILE_CODE, 16);
         let document_view_button = document_view_button(&document_view_icon);
@@ -57,6 +59,7 @@ impl Header {
         row.append(&find_button);
         row.append(&model_spinner);
         row.append(&open);
+        row.append(&open_with);
         row.append(&wrap);
         row.append(&close);
         Self {
@@ -66,6 +69,7 @@ impl Header {
             title,
             metadata,
             open,
+            open_with,
             model_spinner,
             document_view_icon,
             document_view_button,

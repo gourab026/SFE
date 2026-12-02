@@ -84,6 +84,25 @@ pub(in crate::ui) fn context_menu_option(
     button
 }
 
+/// A row naming an installed application, with its own icon; the name is the
+/// application's, never translated.
+pub(in crate::ui) fn context_menu_app_option(app: &gtk::gio::AppInfo) -> gtk::Button {
+    let button = presentation::menu_item_button();
+    let icon = app
+        .icon()
+        .map_or_else(gtk::Image::new, |icon| gtk::Image::from_gicon(&icon));
+    icon.set_pixel_size(15);
+    let (row, _) = option_row(
+        &icon,
+        &app.display_name(),
+        ContextHint::None,
+        (&button, "folder-context"),
+    );
+    button.add_css_class("folder-context-option");
+    button.set_child(Some(&row));
+    button
+}
+
 pub(in crate::ui::browser) fn context_menu_danger_option(
     icon: &str,
     label: &str,

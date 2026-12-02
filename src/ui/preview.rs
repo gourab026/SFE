@@ -174,6 +174,7 @@ struct PreviewState {
     raw_details_scroll: gtk::ScrolledWindow,
     raw_metadata_load: RefCell<Option<super::raw_details::MetadataLoad>>,
     open: gtk::Button,
+    open_with: gtk::MenuButton,
     allow_external_open: bool,
     wrap: gtk::ToggleButton,
     text_view: RefCell<Option<sourceview5::View>>,

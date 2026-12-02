@@ -24,7 +24,7 @@ use focus::{context_filter_or_search_active, current_context_position, schedule_
 pub(in crate::ui) use folder_menu::install_folder_context_menu;
 pub(in crate::ui) use item_menu::{install_item_context_menu, install_resolved_item_context_menu};
 pub(in crate::ui::browser) use options::context_menu_danger_option;
-pub(in crate::ui) use options::context_menu_option;
+pub(in crate::ui) use options::{context_menu_app_option, context_menu_option};
 pub(in crate::ui) use popover::{context_menu_popover, show_context_popover};
 use popover::{install_secondary_release_retarget, show_model_context_popover};
 #[cfg(test)]

@@ -3,6 +3,7 @@
 use super::*;
 
 mod header;
+mod open_with_menu;
 
 use header::Header;
 
@@ -125,6 +126,7 @@ impl PreviewDrawer {
 
     pub fn observe_browser(&self, browser: &Rc<Browser>) {
         self.follow_operations(browser);
+        open_with_menu::wire(self, browser);
         let weak_state = Rc::downgrade(&self.state);
         let weak_browser = Rc::downgrade(browser);
         self.state.open.connect_clicked(move |_| {
@@ -298,6 +300,7 @@ impl PreviewState {
             raw_details_scroll: parts.raw_details_scroll,
             raw_metadata_load: RefCell::new(None),
             open: header.open.clone(),
+            open_with: header.open_with.clone(),
             allow_external_open: parts.allow_external_open,
             wrap: header.wrap.clone(),
             text_view: RefCell::new(None),

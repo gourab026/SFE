@@ -145,6 +145,11 @@ impl Choices {
         }
     }
 
+    /// Recently used then recommended applications, for a short menu.
+    pub(in crate::ui) fn suggested(&self) -> impl Iterator<Item = &gio::AppInfo> {
+        self.recent.iter().chain(&self.recommended)
+    }
+
     fn is_empty(&self) -> bool {
         self.recent.is_empty() && self.recommended.is_empty() && self.other.is_empty()
     }
