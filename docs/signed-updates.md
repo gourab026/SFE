@@ -1,12 +1,12 @@
 # Signed in-app updates
 
-Strata authenticates in-place updates in process. Users need neither the GitHub
+SFE authenticates in-place updates in process. Users need neither the GitHub
 CLI nor a GitHub account, token, keyring, OpenSSL command, or signing tool.
 Package-managed installations still use their package manager.
 
 ## Trust and format
 
-`data/update-keys.json` is the trust store compiled into Strata. It contains raw
+`data/update-keys.json` is the trust store compiled into SFE. It contains raw
 32-byte Ed25519 public keys encoded as lowercase hexadecimal. Private keys must
 never enter the repository or a release artifact. A key ID is the lowercase
 SHA-256 of the raw public key, not of its textual encoding.

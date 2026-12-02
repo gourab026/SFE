@@ -1,6 +1,6 @@
 # Unsafe Code Policy
 
-Strata is a safe-Rust codebase by default. Unsafe code is an exception for a narrow platform boundary, not a general implementation tool.
+SFE is a safe-Rust codebase by default. Unsafe code is an exception for a narrow platform boundary, not a general implementation tool.
 
 ## Requirements
 
@@ -38,7 +38,7 @@ CI runs Clippy with warnings treated as errors, so violations block merges.
 
 Location: `src/assets.rs::register_application_fonts`
 
-Reason: Fontconfig exposes application-private font registration through its C API, and the available safe wrapper does not expose that capability. Strata uses three small FFI calls during single-threaded startup and presents the rest of the application with a safe function.
+Reason: Fontconfig exposes application-private font registration through its C API, and the available safe wrapper does not expose that capability. SFE uses three small FFI calls during single-threaded startup and presents the rest of the application with a safe function.
 
 The operations are individually scoped and document:
 
@@ -53,17 +53,17 @@ If a maintained safe API gains this capability, this exception should be removed
 
 Location: `src/main.rs::print_command_line_error`
 
-Reason: when Strata is already running, the primary instance handles the
+Reason: when SFE is already running, the primary instance handles the
 command line, so `eprintln!` would write a usage error to the primary's log
 while the invoking command exits silently. GIO forwards
 `g_application_command_line_printerr` to the caller's stderr, but gio-rs binds
-only `printerr_literal`, which needs GLib 2.80, above the 2.72 Strata supports.
+only `printerr_literal`, which needs GLib 2.80, above the 2.72 SFE supports.
 
 The call passes a fixed `"%s"` format and exactly one NUL-terminated argument,
 so message text is never read as a format. The command line, the format literal
 and the message `CString` all outlive the call, and GLib copies the text before
 it returns. A message containing an interior NUL cannot become a `CString` and
-is dropped rather than truncated. Remove this exception when Strata requires
+is dropped rather than truncated. Remove this exception when SFE requires
 GLib 2.80.
 
 ### Verified Trash result
@@ -73,11 +73,11 @@ Location: `crates/strata-fs/src/adapters/local_operations/environment.rs::System
 Reason: GLib can return FALSE from `g_file_trash` without setting an error
 (GLib #4060). gio-rs asserts in debug builds that FALSE always carries an
 error, so its safe `trash()` would panic there, and in release builds it
-cannot tell that failure apart. Strata calls `g_file_trash` directly and treats
+cannot tell that failure apart. SFE calls `g_file_trash` directly and treats
 FALSE without an error as "not moved".
 
 The file and cancellable outlive the call, and the error out-pointer starts
-null. When GLib sets it, ownership transfers to Strata, which takes it with
+null. When GLib sets it, ownership transfers to SFE, which takes it with
 `from_glib_full`; otherwise nothing is freed. The call runs only off the main
 thread. Callers re-check the item's identity afterwards, so a TRUE that moved
 nothing is caught too.
@@ -88,7 +88,7 @@ Location: `crates/strata-fs/src/adapters/local_operations/native_fs.rs::file_han
 
 Reason: on NFS and ext2/3/4 without birth times, a freed inode number goes straight to the next
 file, and only the file handle's generation tells the two apart. rustix does not wrap
-`name_to_handle_at`, so Strata calls it through `libc` with a `struct file_handle` sized for
+`name_to_handle_at`, so SFE calls it through `libc` with a `struct file_handle` sized for
 `MAX_HANDLE_SZ` (128 bytes), stating that size in `handle_bytes`, and a NUL-terminated name; the
 call keeps no pointer. It keeps a 64-bit digest of the handle type and bytes, not the handle.
 
@@ -109,17 +109,17 @@ Location: `crates/strata-fs/src/adapters/gio_close.rs::Closable::close_in_backgr
 
 Reason: GLib closes an enumerator or stream still open at its last unref in place, so one
 the UI thread lets go of would close there, waiting on a dead NFS or SMB server, a stopped
-FUSE daemon or a GVfs backend. Strata starts the close with `g_file_enumerator_close_async`
+FUSE daemon or a GVfs backend. SFE starts the close with `g_file_enumerator_close_async`
 or `g_input_stream_close_async`, which run it on GLib's worker pool or, for GVfs, without
 blocking. gio-rs requires a Rust callback, which glib-rs binds to the thread that started the
 close; a close that outlives a test would then abort the next test that dispatches the default
-main context. Strata passes no callback, which GIO annotates as allowed.
+main context. SFE passes no callback, which GIO annotates as allowed.
 
 The object is alive for the call, and GLib holds its own reference until the close ends. The
 cancellable, callback and user data are null. The calls run only on the UI thread, and only
 when no other operation is pending on the object; `Closing` rechecks pending objects until
 then. Written streams are never closed this way, as their close reports lost data. A GVfs stream
-whose open succeeded just as it was cancelled never reaches Strata: GLib frees it, and it closes
+whose open succeeded just as it was cancelled never reaches SFE: GLib frees it, and it closes
 in place (see [Off the interface thread](filesystem-compatibility.md#off-the-interface-thread)).
 The regression test closes a probe enumerator and stream let go after and during a call, and
 requires each close to run off the UI thread.
@@ -130,7 +130,7 @@ Location: `crates/strata-fs/src/adapters/local_files/monitors.rs::BareMonitor`
 
 Reason: GLib's inotify backend creates, cancels and delivers every file and directory monitor
 under one global lock, and creating one walks the watched path, which blocks on a mount that
-stopped answering. Strata therefore creates and cancels every monitor (open folders, the Trash,
+stopped answering. SFE therefore creates and cancels every monitor (open folders, the Trash,
 its own settings files, custom themes and the Omarchy theme folders) on one serial worker thread,
 which `gio::FileMonitor` (not `Send`) cannot cross without a wrapper.
 

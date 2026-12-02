@@ -1,6 +1,6 @@
 # Hardened configuration
 
-Strata's defaults already isolate the riskiest work: previews and thumbnails are
+SFE's defaults already isolate the riskiest work: previews and thumbnails are
 parsed inside a [bubblewrap sandbox](preview-sandbox.md) with no network, no
 session bus, and resource limits, and in-app updates are
 [signature-checked](signed-updates.md). This page lists the further choices
@@ -67,7 +67,7 @@ you have read, and run actions that modify files on copies first.
 
 ## Remote locations
 
-Strata connects to a remote location only when you open it. Remote image and
+SFE connects to a remote location only when you open it. Remote image and
 video previews are copied to a private, size-limited temporary file and parsed by
 the same sandbox as local files. To keep network browsing out of the way, turn
 off **Show Network in sidebar** under **Items shown in sidebar** in

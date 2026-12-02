@@ -57,12 +57,6 @@ pub(super) fn about_page() -> gtk::Widget {
     let links = settings_group(&content, "LINKS");
     for (label, icon, uri, detail) in [
         (
-            "Website",
-            icons::GLOBE,
-            "https://stratafiles.io/".to_owned(),
-            "",
-        ),
-        (
             "Source code",
             icons::CODE_XML,
             crate::build_info::REPOSITORY.to_owned(),

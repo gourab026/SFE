@@ -1,8 +1,8 @@
 # Keymap
 
-Strata's shortcuts can be changed, added or removed, separately for the default
+SFE's shortcuts can be changed, added or removed, separately for the default
 map and for [10xer mode](10xer-mode.md). Use **Settings → Keyboard**, or edit
-`settings.toml` while Strata is closed. This guide covers
+`settings.toml` while SFE is closed. This guide covers
 what can be rebound and how the two ways work. How keys are matched on each
 layout is in [Keyboard shortcuts](keyboard-shortcuts.md).
 
@@ -93,7 +93,7 @@ the focused folder** do nothing.
 
 `escape`, `activate` (Enter), `focus_next` (Tab), `focus_previous` (Shift+Tab)
 and `up`, `down`, `left` and `right` are structural. Another key on one of them
-acts as the key itself wherever Strata or GTK handles that key: in the file
+acts as the key itself wherever SFE or GTK handles that key: in the file
 list, the sidebar, dialogs, menus, the file chooser and Settings. **h j k l**
 are the shipped arrows of this kind. **Escape** always cancels, even when the
 `escape` entry leaves it out.
@@ -178,16 +178,16 @@ toggle_sidebar = ["<Control>n", "F9"]
   `bracketleft`. Write Shift out (`<Shift>g`); `G` alone means plain **g**,
   which is logged as a warning. Digits are digit-row positions, and a plain
   digit also accepts the Shift AZERTY needs.
-- An id Strata does not know, an entry that is not a list, or a key Strata
+- An id SFE does not know, an entry that is not a list, or a key SFE
   cannot read is logged once with the file's path and kept in the file, and that
   action keeps its shipped keys. A newer version's entries therefore survive an
   older version's save. **Reset all** keeps the ids it does not know. Tables
-  other than `default` and `tenxer` under `[keymap]` are dropped when Strata
+  other than `default` and `tenxer` under `[keymap]` are dropped when SFE
   saves.
 - Keys a file adds beyond the shipped ones are checked like keys captured in
   Settings when the tables are first built. Each problem is logged once with
   the file, table, id, key and finding, and the entry still applies.
 
-Strata reads the file at launch, so a hand edit made while it runs takes effect
+SFE reads the file at launch, so a hand edit made while it runs takes effect
 on the next launch, and a change saved from Settings meanwhile overwrites it. See
 [the keymap preference](preferences.md#keymap) for how it is stored and applied.

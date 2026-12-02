@@ -1,13 +1,13 @@
 # Administrator access
 
-Strata opens local folders the user can't read or enter, such as a backup tool's root-owned
+SFE opens local folders the user can't read or enter, such as a backup tool's root-owned
 folder on an external drive, through GVfs's `admin://` backend. GVfs runs every operation in
-those folders as root after polkit authorizes it, so Strata itself never runs as root.
+those folders as root after polkit authorizes it, so SFE itself never runs as root.
 
 ## Opening a folder as administrator
 
 A folder the user can't read or enter shows a lock icon, and assistive technology hears
-"Folder that requires administrator access". Strata learns this with the rest of the folder's
+"Folder that requires administrator access". SFE learns this with the rest of the folder's
 metadata, using `access(2)` so that ACLs count.
 
 - **Opening it** switches the tab to the folder's `admin://` form, such as
@@ -22,7 +22,7 @@ metadata, using `access(2)` so that ACLs count.
 
 Opening an `admin://` address mounts it if needed, then reads the folder before replacing the
 current one, so the polkit prompt appears while the previous folder is still open. Cancelling or
-failing the prompt leaves that folder open and shows nothing. Strata never shows its own password
+failing the prompt leaves that folder open and shows nothing. SFE never shows its own password
 form for `admin://`.
 
 **Open as Administrator** is offered only where GIO supports the `admin` scheme, and never in the
@@ -31,7 +31,7 @@ system file chooser.
 ## What GVfs does
 
 - **The prompt.** The first mount starts `gvfsd-admin` through `pkexec`. The session's polkit
-  authentication agent shows the prompt, not Strata.
+  authentication agent shows the prompt, not SFE.
 - **The helper.** It keeps running as root after its clients exit. While it runs, a new mount
   needs no prompt.
 - **Every operation is authorized separately.** GVfs asks polkit about each one for the calling
@@ -39,9 +39,9 @@ system file chooser.
   prompts again. A first visit may therefore prompt twice: once for the helper and once for the
   first read.
 - **How a refusal looks.** A refused or dismissed prompt fails the operation with
-  `PERMISSION_DENIED`, which Strata treats as "not authorized" rather than as an error.
-- **The mount is private to Strata.** Each process gets its own mount, which other programs, the
-  sidebar's devices and GIO's unmount calls can't see, so Strata can't unmount it.
+  `PERMISSION_DENIED`, which SFE treats as "not authorized" rather than as an error.
+- **The mount is private to SFE.** Each process gets its own mount, which other programs, the
+  sidebar's devices and GIO's unmount calls can't see, so SFE can't unmount it.
 
 ## While browsing as administrator
 
@@ -62,7 +62,7 @@ belong to root and that deleted items skip Trash.
   items will be deleted. A folder is never replaced, and Merge isn't offered.
 - **Open in Terminal, custom actions, compress, extract and running programs** stay unavailable,
   as on every non-local location.
-- **Session restore** skips admin tabs, so Strata never prompts at startup.
+- **Session restore** skips admin tabs, so SFE never prompts at startup.
 
 ## Disabled on purpose
 
@@ -74,7 +74,7 @@ belong to root and that deleted items skip Trash.
   GVfs gives the admin mount only to the process that asked for it, and `admin://` files have no
   local path. Another application would have to ask for administrator access on its own, with
   another prompt, or couldn't read the file at all if it only accepts paths. To use a file
-  elsewhere, preview it in Strata or copy it to a folder you own.
+  elsewhere, preview it in SFE or copy it to a folder you own.
 
 Previews still work. Image and video previews copy the file to a private temporary file (mode
 `0600`) that is deleted when the preview changes, like every other non-local preview; see

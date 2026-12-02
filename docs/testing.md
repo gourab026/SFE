@@ -169,7 +169,7 @@ runs unmask `/proc/*` inside the test container so bubblewrap can mount its own
 private `/proc`; the decoder's sandbox and the container's seccomp policy remain
 enabled. Docker's outer seccomp/AppArmor profiles and system-path masks must be
 disabled for the nested namespace and mount operations. This applies only to the
-disposable test container; Strata still launches its normal bubblewrap decoder
+disposable test container; SFE still launches its normal bubblewrap decoder
 sandbox. Neither engine uses privileged mode or mounts desktop sockets.
 Updating the image inputs is an intentional rendering
 environment change and requires reviewing the visual baselines.
@@ -461,7 +461,7 @@ at start-up are built once per `./scripts/qa.sh` rather than in every run's
 fresh `XDG_CACHE_HOME`; helper and `foreign` processes a step starts run
 without it. `scripts/qa.sh` mounts a tmpfs on the container's `/tmp`, which
 holds every run's fixture, HOME, and runtime directory. `/tmp` is then a mount
-point of its own, the one Strata resolves for a path there instead of `/`;
+point of its own, the one SFE resolves for a path there instead of `/`;
 fixtures and HOME share one device, so Trash and its restore work within it,
 and `/dev/shm` is another volume. Nothing in `/tmp` outlives the container,
 since artifacts and the Cargo cache are under `/workspace/target`. The tmpfs
@@ -508,7 +508,7 @@ it covers writing, running, and debugging a scenario.
 
 ### Accessible names are product surface
 
-The runner finds an entry because Strata names it. Those names live in
+The runner finds an entry because SFE names it. Those names live in
 `src/ui/accessibility.rs` and exist for screen readers first: an entry row is
 labeled with its name and described as `Folder` or `File`, a pane is labeled
 with its directory and described with its presentation, the focusable surface
@@ -792,15 +792,15 @@ then leaves the pasted file neither selected nor focused.
 
 ## Main-thread I/O audit
 
-Strata must not touch the disk on the GTK main thread (see
+SFE must not touch the disk on the GTK main thread (see
 [`docs/architecture.md`](architecture.md)). Runtime asserts catch calls that go
-through Strata's own seams; two opt-in tools catch the rest, including GLib and
+through SFE's own seams; two opt-in tools catch the rest, including GLib and
 GTK internals and closes triggered by drops. Neither is a CI job: run them before
 pushing a change that moves work on or off the UI thread.
 
 `scripts/trace-main-io.py` runs a QA selection (every scenario by default)
 through `scripts/qa.sh` with `STRATA_QA_MAIN_IO` set, so the runner
-(`tests/qa/main_io.rs`) starts each Strata launch under `strace`: the
+(`tests/qa/main_io.rs`) starts each SFE launch under `strace`: the
 application, its restarts, the portal backend and the second instances `launch`
 steps start. Only the initial thread, which runs GTK's main loop, is traced, so
 workers keep their normal timing. Arguments other than the script's own go to
@@ -820,9 +820,9 @@ call is classified by its path, after resolving descriptors and `*at` folders:
 - **user**: the scenario's fixture tree, `HOME`, the Trash, the user's
   `gtksourceview-5` and `gstreamer-1.0` folders, `/tmp`, `/run/media`, `/media`,
   `/mnt` and GVfs mounts. Always a violation.
-- **settings**: Strata's own settings, state, caches and runtime files (`strata`
+- **settings**: SFE's own settings, state, caches and runtime files (`strata`
   under the XDG folders, the shared thumbnail cache, GTK bookmarks, portal files,
-  Omarchy's theme state and Strata's install folder). A violation unless a
+  Omarchy's theme state and SFE's install folder). A violation unless a
   documented exception below covers it.
 - **toolkit**: system paths and the toolkit's own files (fonts, icons, Mesa,
   audio configuration, GTK settings, MIME associations, recently
@@ -845,13 +845,13 @@ non-zero when it finds a violation. `tests/qa/main-io-allowlist.toml` holds
 only documented exceptions, each with its reason; the script refuses entries for
 user paths. The documented exceptions are:
 
-- Strata's reads of its settings and state at startup, which stay synchronous.
-- The bundled font, which Strata writes at startup and fontconfig reads whenever
+- SFE's reads of its settings and state at startup, which stay synchronous.
+- The bundled font, which SFE writes at startup and fontconfig reads whenever
   it lays out text.
 - GIO's checks of an application's program while it lists or launches
   applications (`GDesktopAppInfo`), a toolkit exception.
 
-`--stacks` adds the Strata frames of every reported call, named from the binary's
+`--stacks` adds the SFE frames of every reported call, named from the binary's
 symbol table; it leaves plain `read` and `write` untraced and is slow, so use it
 on a selection.
 
@@ -859,7 +859,7 @@ Limits: page faults on mapped files and waits on another thread, such as a
 synchronous D-Bus call or a mutex held by a worker, make no traced call. The stall
 watchdog covers those. Set `STRATA_UI_STALL_MS` (for example `250`) to start a
 thread that posts to the main context every 100 ms; when the main loop has not run
-it within the limit, Strata logs the call the UI thread is blocked in, read from
+it within the limit, SFE logs the call the UI thread is blocked in, read from
 `/proc`:
 
 ```text
@@ -868,7 +868,7 @@ UI thread ran again after 2400 ms
 ```
 
 The watchdog is off unless the variable is set. `scripts/qa.sh` forwards it to
-every Strata launch, and `--stall-ms` passes it to an audit run, whose report
+every SFE launch, and `--stall-ms` passes it to an audit run, whose report
 lists the logged stalls per scenario. Debug builds stall at start-up while the
 first window is built, and more so under `strace`.
 

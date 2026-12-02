@@ -300,7 +300,7 @@ traits and compares without I/O.
 
 Every mutating `OperationProvider` entry, Empty Trash and a drive's unmount hold an
 `ActiveOperation` (`adapters/local_operations/release.rs`) until their final event. It registers
-the operation in `services/file_activity.rs`, the in-memory registry of Strata's own reads and
+the operation in `services/file_activity.rs`, the in-memory registry of SFE's own reads and
 running operations, and releases what the operation changes: it fences those paths against new
 reads, stops the registered reads under them (previews, thumbnails, sandboxes, metadata probes and
 background listings) and waits for them within a budget. Readers register at the funnels they
@@ -309,7 +309,7 @@ already share, and preview drawers and thumbnails follow the registry's notices 
 `holders.rs` names the program that still has a file open; see
 [Files that are still open](filesystem-compatibility.md#files-that-are-still-open).
 
-Every hidden name Strata creates in a user's folder, and every one earlier builds created, is in
+Every hidden name SFE creates in a user's folder, and every one earlier builds created, is in
 the pure table `model/hidden_names.rs`, which adapters take their names from and which classifies a
 listed name by its whole form. `app/browser/leftovers.rs` classifies a settled column's names in
 memory, hides them while `file_activity` shows an operation in that folder, and emits
@@ -405,7 +405,7 @@ for readers that do no I/O; `adapters/volume/mount_lanes.rs`, which bounds the f
 monitors and other requests it admits to a mount that stops answering;
 `adapters/local_files/monitors.rs`, the one worker that creates and cancels file monitors;
 `adapters/gio_close.rs`, which closes the enumerators and streams the interface lets go of in the
-background (GLib still closes a GVfs stream whose open succeeded just as it was cancelled); and `storage/writer.rs`, the background writer for Strata's own settings and state. See
+background (GLib still closes a GVfs stream whose open succeeded just as it was cancelled); and `storage/writer.rs`, the background writer for SFE's own settings and state. See
 [Unresponsive mounts](filesystem-compatibility.md#unresponsive-mounts) and the [main-thread I/O
 audit](testing.md#main-thread-io-audit).
 
@@ -579,7 +579,7 @@ handler, it reads presses through `ui::keys` and matches catalog bindings (see
 [keyboard shortcuts](keyboard-shortcuts.md)). Its ordered stages preserve shortcut precedence: modal and editing ownership, window/file commands,
 focus traversal, transient dismissal, then item/directory navigation. The private
 `commands.rs`, `focus.rs`, and `items.rs` modules implement those responsibilities without
-introducing another browser controller. A stage returning `None` continues through Strata's
+introducing another browser controller. A stage returning `None` continues through SFE's
 handlers; `Some(Propagation::Proceed)` ends dispatch and leaves the event to GTK. In
 particular, editable controls and native single-pane selection must not fall through to
 browser commands. Search, jump to folder, open terminal, refresh, and arrow scope

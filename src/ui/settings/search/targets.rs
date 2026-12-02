@@ -372,13 +372,7 @@ pub(super) const TARGETS: &[Target] = &[
         id: "version",
         page: "about",
         title: "Version information",
-        aliases: "strata build commit toolkit gtk copy author",
-    },
-    Target {
-        id: "website",
-        page: "about",
-        title: "Website",
-        aliases: "links stratafiles home",
+        aliases: "sfe build commit toolkit gtk copy author",
     },
     Target {
         id: "source",

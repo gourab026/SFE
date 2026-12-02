@@ -1,6 +1,6 @@
 # Distribution packaging
 
-Strata's proposed AUR packages are generated from the same template and both install `/usr/bin/strata`. They are not published yet; AUR publication remains disabled until a maintainer account and both package bases are available:
+SFE's proposed AUR packages are generated from the same template and both install `/usr/bin/strata`. They are not published yet; AUR publication remains disabled until a maintainer account and both package bases are available:
 
 | Package | Tracks | Example `pkgver` |
 | --- | --- | --- |
@@ -9,7 +9,7 @@ Strata's proposed AUR packages are generated from the same template and both ins
 
 They declare `provides=("strata=${pkgver}")` and conflict with each other, reserving the `strata` name for a future source-built package.
 
-Strata's third channel, nightly, is deliberately not packaged. Every nightly has its own release tag in the download URL, and `makepkg` fetches `source` before `pkgver()` runs, so no package can discover the newest nightly and download it in one build. Pinning each nightly instead would mean an AUR push per nightly. Nightly users install manually and update in-app, which already supports the channel. Both install the prebuilt release archive rather than compiling: `options=('!strip')` keeps the binary byte-identical to the published artifact, so `gh attestation verify` still matches the file pacman installed.
+SFE's third channel, nightly, is deliberately not packaged. Every nightly has its own release tag in the download URL, and `makepkg` fetches `source` before `pkgver()` runs, so no package can discover the newest nightly and download it in one build. Pinning each nightly instead would mean an AUR push per nightly. Nightly users install manually and update in-app, which already supports the channel. Both install the prebuilt release archive rather than compiling: `options=('!strip')` keeps the binary byte-identical to the published artifact, so `gh attestation verify` still matches the file pacman installed.
 
 ## Layout
 
@@ -39,13 +39,13 @@ aur_helpers = ["yay", "paru", "pikaur", "trizen"]
 alternate_package = "strata-rc-bin"
 ```
 
-There is no `update_command`. pacman cannot update an AUR package -- no configured repository carries `strata-bin`, so `pacman -Syu strata-bin` fails with `target not found` -- and which helper to name depends on what the user has installed. The marker lists candidates and Strata names the first one on `PATH`, falling back to generic AUR-helper wording when none is.
+There is no `update_command`. pacman cannot update an AUR package -- no configured repository carries `strata-bin`, so `pacman -Syu strata-bin` fails with `target not found` -- and which helper to name depends on what the user has installed. The marker lists candidates and SFE names the first one on `PATH`, falling back to generic AUR-helper wording when none is.
 
-`channel` is the packaging channel, named after the package (`stable`, `rc`). Strata maps it onto its own persisted channel -- `rc` becomes `preview`, the in-app channel that accepts alpha, beta, and RC builds -- and then locks the **Settings -> Updates** channel selector to it. The channel is a property of the installed package, not a preference: switching channels means installing the other package.
+`channel` is the packaging channel, named after the package (`stable`, `rc`). SFE maps it onto its own persisted channel -- `rc` becomes `preview`, the in-app channel that accepts alpha, beta, and RC builds -- and then locks the **Settings -> Updates** channel selector to it. The channel is a property of the installed package, not a preference: switching channels means installing the other package.
 
-Strata reads it once at start-up, relative to its own install prefix (`<prefix>/share/strata/install-source.toml`). When it is present, Strata checks the AUR first and reports a release only after that package version is available. **Settings → Updates** opens the installed AUR helper in a terminal with a full-system update command, or opens the package’s AUR page when no supported helper is available. Strata looks for the helpers on `PATH` once per run, off the interface thread, when it first needs the update method; a helper installed while Strata runs is offered after a restart. `services::install_update` still refuses to replace the package-owned binary outright. Every field is optional and unknown keys are ignored, so the parser can evolve without breaking an older binary. A marker that exists but cannot be parsed still counts as packaged, which fails safe.
+SFE reads it once at start-up, relative to its own install prefix (`<prefix>/share/strata/install-source.toml`). When it is present, SFE checks the AUR first and reports a release only after that package version is available. **Settings → Updates** opens the installed AUR helper in a terminal with a full-system update command, or opens the package’s AUR page when no supported helper is available. SFE looks for the helpers on `PATH` once per run, off the interface thread, when it first needs the update method; a helper installed while SFE runs is offered after a restart. `services::install_update` still refuses to replace the package-owned binary outright. Every field is optional and unknown keys are ignored, so the parser can evolve without breaking an older binary. A marker that exists but cannot be parsed still counts as packaged, which fails safe.
 
-This is currently an official Strata metadata format for these two AUR packages, not a public cross-distribution packaging API. Supporting Debian, RPM, Flatpak, or other providers requires an explicit design for ownership, availability checks, channels, and update actions rather than assuming AUR semantics. The [COPR package](#fedora-copr) avoids the question by compiling the updater out and installing no marker.
+This is currently an official SFE metadata format for these two AUR packages, not a public cross-distribution packaging API. Supporting Debian, RPM, Flatpak, or other providers requires an explicit design for ownership, availability checks, channels, and update actions rather than assuming AUR semantics. The [COPR package](#fedora-copr) avoids the question by compiling the updater out and installing no marker.
 
 The [Nix package](#nix) is the one other marker. It installs `nix/install-source.toml` (`manager = "Nix"`, `package = "strata"`, nothing else) so Diagnostics reports `Installed by Nix as strata.` It is safe only because that package compiles with `STRATA_UPDATER=disabled`: `update_method()` treats every marker as an AUR install, so a Nix build with the updater enabled would query the AUR for a package named `strata`. Give the marker a provider field before enabling the updater for Nix.
 
@@ -94,32 +94,32 @@ Verify any change to this with `vercmp` directly. The download URL always uses t
 
 ### Expected `namcap` output
 
-`namcap` reports `bubblewrap` as an unnecessary dependency. It is required: Strata executes `bwrap` to sandbox every preview and thumbnail render, and `namcap` only inspects ELF linkage, not processes a program spawns. The packaging CI job fails on `E:` lines only, so this warning does not break the build.
+`namcap` reports `bubblewrap` as an unnecessary dependency. It is required: SFE executes `bwrap` to sandbox every preview and thumbnail render, and `namcap` only inspects ELF linkage, not processes a program spawns. The packaging CI job fails on `E:` lines only, so this warning does not break the build.
 
 ## Desktop metadata
 
 The launcher and application icon are installed from the release archive, not from this repository, so the package always matches the binary it ships. Releases published before desktop metadata was added to the archive produce a package with a working `strata` command and no launcher; `package()` prints a warning rather than failing, so the package stays installable. Drop the conditional once the oldest release either package pins carries the metadata.
 
-The archive also ships `io.github.lgse.Strata.FileManager1.service`, which users can install under `$XDG_DATA_HOME/dbus-1/services` to make Strata the D-Bus-activatable owner of `org.freedesktop.FileManager1`. Packages must not install it into a system service directory: multiple files providing that name in one directory are selected arbitrarily, and merely installing Strata must not change the user's preferred file manager. They may install the inactive template under `/usr/share/strata` so users can opt in without downloading the archive. Keep activation an explicit per-user choice as documented in the README. Packages must not run `--install-udiskie-unlock` in `package()` or a pacman hook.
+The archive also ships `io.github.lgse.Strata.FileManager1.service`, which users can install under `$XDG_DATA_HOME/dbus-1/services` to make SFE the D-Bus-activatable owner of `org.freedesktop.FileManager1`. Packages must not install it into a system service directory: multiple files providing that name in one directory are selected arbitrarily, and merely installing SFE must not change the user's preferred file manager. They may install the inactive template under `/usr/share/strata` so users can opt in without downloading the archive. Keep activation an explicit per-user choice as documented in the README. Packages must not run `--install-udiskie-unlock` in `package()` or a pacman hook.
 
 ### D-Bus activation and desktop portals
 
-The FileManager1 service starts Strata with `--gapplication-service`, and the
+The FileManager1 service starts SFE with `--gapplication-service`, and the
 FileChooser portal backend service starts it with `--portal`. For both launch
-modes, Strata re-executes before GTK initialization with `no-portals` added to
+modes, SFE re-executes before GTK initialization with `no-portals` added to
 `GDK_DEBUG`, preserving other debug flags. Keep those service arguments when
 adapting the activation commands for a package.
 
 This avoids a circular wait with desktop portals that synchronously dispatch
 `OpenDirectory` to `FileManager1.ShowItems` or `OpenFile` to the FileChooser
 backend: GTK can query the same portal's host registry during startup, before
-Strata can answer. With GTK 4.24.1 and xdg-desktop-portal 1.22.1, that cycle
+SFE can answer. With GTK 4.24.1 and xdg-desktop-portal 1.22.1, that cycle
 delays cold activation for approximately 25 seconds and stalls other portal
 consumers.
 
 This is a compatibility mitigation for the activated process, not a replacement
 for asynchronous dispatch in the desktop portal. GTK portal integration is
-disabled for that process's lifetime, and later launches of Strata reuse that
+disabled for that process's lifetime, and later launches of SFE reuse that
 process until it exits. Programs it launches, file providers, and a restart from
 Settings get the original `GDK_DEBUG` back; ordinary application launches
 never acquire the override. Do not set `GDK_DEBUG=no-portals` globally to
@@ -135,7 +135,7 @@ The default folder handler stays a user-level `xdg-mime` association because it 
 
 ## Fedora COPR
 
-`packaging/rpm/strata.spec.in` builds Strata from source for [COPR](https://copr.fedorainfracloud.org), which serves it as a dnf repository for Fedora on `x86_64` and `aarch64`. `scripts/build_srpm.py` renders the spec for a release tag and writes a source RPM holding three files: a `git archive` of the tag, a tarball of vendored crates, and the rendered spec.
+`packaging/rpm/strata.spec.in` builds SFE from source for [COPR](https://copr.fedorainfracloud.org), which serves it as a dnf repository for Fedora on `x86_64` and `aarch64`. `scripts/build_srpm.py` renders the spec for a release tag and writes a source RPM holding three files: a `git archive` of the tag, a tarball of vendored crates, and the rendered spec.
 
 ```
 packaging/rpm/
@@ -216,7 +216,7 @@ Debian/Ubuntu, Flatpak, and AppImage each have their own dependency, sandboxing,
 
 ### Building without the in-app updater
 
-A distribution whose own packages deliver Strata updates builds with the updater compiled out:
+A distribution whose own packages deliver SFE updates builds with the updater compiled out:
 
 ```bash
 STRATA_UPDATER=disabled cargo build --locked --release
@@ -226,7 +226,7 @@ Such a build never checks for, downloads, or installs a release. Settings has no
 
 ### Building with package-provided integrations
 
-A package that cannot let Strata write its own integration files at runtime, because the executable path changes on every update (Nix, Guix, and other store-based or self-contained layouts), builds with the runtime installers compiled out:
+A package that cannot let SFE write its own integration files at runtime, because the executable path changes on every update (Nix, Guix, and other store-based or self-contained layouts), builds with the runtime installers compiled out:
 
 ```bash
 STRATA_INTEGRATIONS=package cargo build --locked --release

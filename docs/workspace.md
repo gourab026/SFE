@@ -1,6 +1,6 @@
 # Workspace crates
 
-Strata is one Cargo workspace. The root package `strata` is the GTK application. The code
+SFE is one Cargo workspace. The root package `strata` is the GTK application. The code
 that does not need GTK lives in crates under `crates/`, so a second interface can use it.
 
 | Crate | Holds | Depends on |

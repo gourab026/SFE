@@ -352,7 +352,7 @@ Every mode has a compact footer with **F1 · Shortcuts** on the left and clipboa
 **Copy path** copies the literal local path, without shell quoting, so it can be
 pasted into a file dialog. Local folder paths end in `/`; file paths do not.
 For a selection, paths are separated by newlines. Remote locations are copied
-as URIs. If a local filename is not valid UTF-8, Strata copies a `file://` URI
+as URIs. If a local filename is not valid UTF-8, SFE copies a `file://` URI
 instead so the clipboard text still identifies the exact file. When pasting a
 path into a shell command, quote it for that shell yourself.
 

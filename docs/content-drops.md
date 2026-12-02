@@ -1,6 +1,6 @@
 # Dropping content from other applications
 
-Besides files, Strata accepts content dragged from a web browser or another
+Besides files, SFE accepts content dragged from a web browser or another
 application: an image, selected text, or a web address. Drop it on a folder row,
 a pane's background, a breadcrumb, a sidebar folder, or a tab, in any view. It
 is saved as a new file in that folder:
@@ -34,13 +34,13 @@ applies to these drops as to file drops.
 
 ## Web links
 
-Dropping an address never contacts it: Strata writes a link file holding the
+Dropping an address never contacts it: SFE writes a link file holding the
 address and nothing is downloaded, even when the address is an image. Use the
 browser itself to save what an address points to.
 
 The link is a freedesktop `Type=Link` desktop entry with no `Exec` key, so it can
-never run a program, and it is not executable. Opening it in Strata hands the
-address to the default web browser. Strata only treats a `.desktop` file this
+never run a program, and it is not executable. Opening it in SFE hands the
+address to the default web browser. SFE only treats a `.desktop` file this
 way when it is such a link to a credential-free HTTP or HTTPS address; any
 other desktop entry, including an application launcher, opens as before.
 

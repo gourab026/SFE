@@ -1,6 +1,6 @@
-# Contributing to Strata
+# Contributing to SFE
 
-Thanks for helping build Strata. The project is early, so discuss large changes in an issue before investing in an implementation.
+Thanks for helping build SFE. The project is early, so discuss large changes in an issue before investing in an implementation.
 
 ## Development setup
 
@@ -162,4 +162,4 @@ Maintained README media and visual-regression test baselines remain versioned.
 
 ## Asset policy
 
-Only package assets Strata uses. Bundled icons use `strata-` names to avoid collisions, while their upstream origin is recorded in [third-party notices](THIRD_PARTY_LICENSES.md). Do not add generated placeholders or assets of unclear provenance.
+Only package assets SFE uses. Bundled icons use `strata-` names to avoid collisions, while their upstream origin is recorded in [third-party notices](THIRD_PARTY_LICENSES.md). Do not add generated placeholders or assets of unclear provenance.

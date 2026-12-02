@@ -6,9 +6,9 @@ members = ["crates/*"]
 
 [workspace.package]
 edition = "2024"
-authors = ["LGSE Ltd."]
+authors = ["Gourab Dasgupta", "LGSE Ltd."]
 license = "MIT"
-repository = "https://github.com/LGSE/strata"
+repository = "https://github.com/gourab026/SFE"
 
 # Versions shared by the root package and the crates under crates/.
 [workspace.dependencies]
@@ -75,7 +75,7 @@ strata-test-support = { version = "0.0.0", path = "crates/strata-test-support" }
 
 [package]
 name = "strata"
-version = "1.2.2"
+version = "0.1.0"
 edition.workspace = true
 description = "A fast, keyboard-first file manager for Linux"
 authors.workspace = true
