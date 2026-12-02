@@ -1568,5 +1568,8 @@
   "Find": "Suchen",
   "Replace with": "Ersetzen durch",
   "Add numbers": "Nummern anfügen",
-  "Name already taken": "Name bereits vergeben"
+  "Name already taken": "Name bereits vergeben",
+  "Thumbnails on network drives": "Vorschaubilder auf Netzlaufwerken",
+  "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "Lädt Bilder und Videos von Netzwerkorten, um Vorschaubilder zu zeichnen. Aus hält entfernte Ordner schnell und spart Daten.",
+  "settings_keywords.network-thumbnails": "darstellung netzwerk entfernt smb sftp nas vorschaubilder bilder daten"
 }

@@ -387,6 +387,18 @@ fn append_file_icon_colors_option(content: &gtk::Box, preferences: &Rc<Preferenc
         PreferenceManager::set_stl_thumbnails,
     );
     group.append(&row);
+    let (row, toggle) = super::settings_option(
+        "Thumbnails on network drives",
+        "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.",
+        preferences.network_thumbnails(),
+    );
+    bind_switch(
+        preferences,
+        &toggle,
+        PreferenceManager::network_thumbnails,
+        PreferenceManager::set_network_thumbnails,
+    );
+    group.append(&row);
 }
 
 fn append_omarchy_variant_option(

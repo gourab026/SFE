@@ -137,6 +137,15 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn network_thumbnails(&self) -> bool {
+        self.preferences.borrow().network_thumbnails
+    }
+
+    pub fn set_network_thumbnails(&self, enabled: bool) {
+        self.preferences.borrow_mut().network_thumbnails = enabled;
+        self.save_preferences();
+    }
+
     pub fn set_thumbnail_workers(&self, workers: usize) {
         self.preferences.borrow_mut().thumbnail_workers =
             workers.clamp(1, crate::sandbox::browser::MAX_WORKERS);
