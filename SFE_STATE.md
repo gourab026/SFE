@@ -38,15 +38,18 @@ No test suites ran for these commits; each was built and checked by hand on a pr
 | a4560274 | Fresh history: GitHub `main` is one root commit (owner's choice) |
 | 439bd208 | Command `sfe`; desktop entry and icon `app.sfe.Sfe`; install, Nix, D-Bus and QA scripts follow |
 | 511c4675 | Split button in the header; while split only one sidebar and one set of window buttons |
+| 44c50895 | Bulk rename: 2+ items → dialog (find/replace, numbers, live preview, clash checks); sequential renames, one undo step each; planner `strata-fs app::bulk_rename` has 4 passing unit tests |
+| 71abd738 | Split: F1 hint shown once (bottom-left half) |
+| ca1639bc | Setting "Thumbnails on network drives", off by default (GVfs locations only) |
 
 ## Next step
 
-1. Owner tries split view (F3), the preview Open With menu, and text sharpness on the real desktop.
-2. Run the skipped suites before any merge: `./scripts/test-headless.py` for `keys::`, `i18n::`, `ui::theme::`, `ui::settings::`, `ui::window::`, then QA in the container. Expect fixes where tests match old names (Strata, capitals, manual font mode, Website link).
-3. Split view: "F1 Shortcuts" shows in both footers; remember split and direction in the session.
-4. Bulk rename (in progress): GTK-free plan in strata-fs, dialog when Rename has 2+ items, sequential renames, one undo step per file in v1. Backspace to parent already works (checked on Xvfb).
-5. Remaining phase 2: remote thumbnails off, verify-after-copy (opt-in; needs tests, not to ship untested).
-6. End: screenshots for the GitHub README (owner asked).
+1. Owner tries on the real desktop: split (button or F3), bulk rename (select files, F2), network thumbnails setting, text sharpness.
+2. Run the skipped suites before trusting a release: `./scripts/test-headless.py` for `keys::`, `i18n::`, `ui::theme::`, `ui::settings::`, `ui::window::`, `ui::preferences::`, then QA in the container. Expect fixes where tests match old names (Strata, capitals, manual font mode, Website link, binary `strata`).
+3. Bulk rename v2: one undo step for the whole batch (needs undo-engine tests, `undo/group.rs`).
+4. Verify-after-copy: opt-in only, and only with tests; not to ship untested.
+5. Split view: remember split and direction in the session; F3 conflicts possible on some desktops.
+6. End: screenshots for the GitHub README (owner asked), then decide on renaming internal `strata-*` names.
 
 ## Known
 
