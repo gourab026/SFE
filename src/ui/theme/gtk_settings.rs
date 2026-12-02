@@ -7,14 +7,14 @@ use gtk::{glib, prelude::*};
 
 use super::font;
 
-/// GTK's automatic font rendering hints glyph outlines but not their metrics,
-/// so GPU glyph atlas slots are sized from unhinted extents and lose the top
-/// pixel row at some sizes (GNOME/gtk#8395). Manual rendering hints metrics
-/// too and follows the desktop's hinting settings. Application values outrank
-/// the settings portal, so this holds for the whole process.
-pub(super) fn pin_manual_font_rendering() {
+/// Manual rendering rounds every glyph advance to whole pixels, which suits
+/// Strata's monospace default but squeezes a proportional interface face
+/// (spaces vanish, letters bunch). SFE uses automatic rendering; GTK may then
+/// clip the top pixel row of some glyphs at some sizes (GNOME/gtk#8395).
+/// Application values outrank the settings portal for the whole process.
+pub(super) fn pin_font_rendering() {
     if let Some(settings) = gtk::Settings::default() {
-        set_enum_setting(&settings, "gtk-font-rendering", "manual");
+        set_enum_setting(&settings, "gtk-font-rendering", "automatic");
     }
 }
 

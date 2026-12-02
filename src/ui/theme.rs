@@ -40,7 +40,7 @@ use document_style::{style_document_buffers, style_document_views};
 use generated_css::{frame_density_css, tokens_css};
 use gtk_settings::{
     apply_base_variant, apply_interface_font, base_theme_import, pin_base_theme,
-    pin_manual_font_rendering,
+    pin_font_rendering,
 };
 use library::{
     azure_tokens, builtins, custom_theme_id, is_custom_theme_event, linked_theme_targets,
@@ -307,7 +307,7 @@ impl ThemeManager {
             }
         }));
         super::motion::sync_toolkit();
-        pin_manual_font_rendering();
+        pin_font_rendering();
         pin_base_theme();
         self.install_provider();
         self.apply_base_stylesheet();
