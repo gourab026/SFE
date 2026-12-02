@@ -14,7 +14,7 @@ pub(crate) fn result_rows(root: &gtk::Widget) -> Vec<gtk::Widget> {
         .collect()
 }
 
-/// Browser windows are titled "<folder> — Strata", so "Strata" matches every one.
+/// Browser windows are titled "<folder> — SFE", so "SFE" matches every one.
 fn titled(window: &gtk::Window, title: &str) -> bool {
     window.title().is_some_and(|actual| {
         actual == title

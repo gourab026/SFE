@@ -34,7 +34,7 @@ use gtk::{gio, glib, prelude::*};
 
 use ui::UnlockTarget;
 
-const APPLICATION_ID: &str = "io.github.lgse.Strata";
+const APPLICATION_ID: &str = strata_core::product::APPLICATION_ID;
 const CAIRO_SELECTED_BY_STRATA: &str = "STRATA_CAIRO_SELECTED_BY_STRATA";
 const GVFS_PROBE_ARGUMENT: &str = "--gvfs-probe";
 const GVFS_PROBE_TIMEOUT: Duration = Duration::from_secs(2);
@@ -543,7 +543,7 @@ fn leave_launch_folder() {
 
 fn install_application_identity() {
     glib::set_prgname(Some(APPLICATION_ID));
-    glib::set_application_name("Strata");
+    glib::set_application_name(strata_core::product::DISPLAY_NAME);
 }
 
 fn install_x11_program_class() {

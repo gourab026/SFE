@@ -74,7 +74,7 @@ impl LocalActionRunner {
 
 // Falls back to the user's cache directory, never a shared temp directory.
 fn runtime_root() -> PathBuf {
-    glib::user_runtime_dir().join("strata")
+    glib::user_runtime_dir().join(strata_core::product::DIR_NAME)
 }
 
 impl ActionRunner for LocalActionRunner {

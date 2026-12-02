@@ -34,7 +34,7 @@ use crate::adapters::gio_close;
 use crate::model::{FileEntry, Location};
 
 const BACKEND_NAME: &str = "org.freedesktop.impl.portal.desktop.strata";
-pub(crate) const CHOOSER_APPLICATION_ID: &str = "io.github.lgse.Strata.FileChooser";
+pub(crate) const CHOOSER_APPLICATION_ID: &str = strata_core::product::CHOOSER_APPLICATION_ID;
 pub(crate) const FILE_CHOOSER_VERSION: u32 = 4;
 const MAX_ACTIVE_REQUESTS: usize = 16;
 const MAX_CHOICES: usize = 16;
@@ -209,7 +209,7 @@ impl FileChooserBackend {
 
 pub(crate) fn run(#[cfg(feature = "qa")] qa: Option<crate::qa::Session>) -> glib::ExitCode {
     glib::set_prgname(Some(CHOOSER_APPLICATION_ID));
-    glib::set_application_name("Strata");
+    glib::set_application_name(strata_core::product::DISPLAY_NAME);
 
     // Keep worker-thread invocations queued until GTK is ready on this thread.
     let context = glib::MainContext::default();

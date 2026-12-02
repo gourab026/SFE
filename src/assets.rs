@@ -291,7 +291,7 @@ pub fn register_icon_theme() {
     // Desktop shells resolve the window icon by matching the application ID to a
     // desktop entry, but GTK also needs the name to expose the bundled icon on its
     // own surfaces and on compositors that accept a toplevel icon.
-    gtk::Window::set_default_icon_name(crate::APPLICATION_ID);
+    gtk::Window::set_default_icon_name(strata_core::product::ICON_NAME);
 }
 
 pub fn primary_icon(name: &str, pixel_size: i32) -> gtk::Image {

@@ -16,6 +16,7 @@ pub mod i18n;
 pub mod logging;
 pub mod metrics;
 pub mod model;
+pub mod product;
 pub mod storage;
 pub mod trusted_command;
 pub mod util;

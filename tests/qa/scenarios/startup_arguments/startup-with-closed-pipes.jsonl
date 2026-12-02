@@ -2,12 +2,12 @@
 {"fs":{"path":"closed-pipe-target","mkdir":true},"variants":["stdout"]}
 {"fs":{"path":"closed-pipe-target/target.txt","write":"pipe regression\n"},"variants":["stdout"]}
 {"restart":{"directory":"$fixture/closed-pipe-target","env":{"RUST_LOG":"trace"},"stdout":"closed","stderr":"null"},"variants":["stdout"]}
-{"wait":{"some_window":{"title":"Strata","holds":{"present":{"named":"target.txt","within":{"window":true}}}}},"message":"primary startup with closed output pipes","variants":["stdout"]}
+{"wait":{"some_window":{"title":"SFE","holds":{"present":{"named":"target.txt","within":{"window":true}}}}},"message":"primary startup with closed output pipes","variants":["stdout"]}
 {"fs":{"path":"closed-pipe-target","mkdir":true},"variants":["stderr"]}
 {"fs":{"path":"closed-pipe-target/target.txt","write":"pipe regression\n"},"variants":["stderr"]}
 {"restart":{"directory":"$fixture/closed-pipe-target","env":{"RUST_LOG":"trace"},"stdout":"null","stderr":"closed"},"variants":["stderr"]}
-{"wait":{"some_window":{"title":"Strata","holds":{"present":{"named":"target.txt","within":{"window":true}}}}},"message":"primary startup with closed output pipes","variants":["stderr"]}
+{"wait":{"some_window":{"title":"SFE","holds":{"present":{"named":"target.txt","within":{"window":true}}}}},"message":"primary startup with closed output pipes","variants":["stderr"]}
 {"fs":{"path":"closed-pipe-target","mkdir":true},"variants":["both"]}
 {"fs":{"path":"closed-pipe-target/target.txt","write":"pipe regression\n"},"variants":["both"]}
 {"restart":{"directory":"$fixture/closed-pipe-target","env":{"RUST_LOG":"trace"},"stdout":"closed","stderr":"closed"},"variants":["both"]}
-{"wait":{"some_window":{"title":"Strata","holds":{"present":{"named":"target.txt","within":{"window":true}}}}},"message":"primary startup with closed output pipes","variants":["both"]}
+{"wait":{"some_window":{"title":"SFE","holds":{"present":{"named":"target.txt","within":{"window":true}}}}},"message":"primary startup with closed output pipes","variants":["both"]}

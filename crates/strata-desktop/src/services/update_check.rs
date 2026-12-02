@@ -266,7 +266,7 @@ fn resolve_commit(release: &mut ReleaseMetadata) {
 }
 
 fn cache_dir() -> PathBuf {
-    glib::user_cache_dir().join("strata")
+    glib::user_cache_dir().join(strata_core::product::DIR_NAME)
 }
 
 fn update_check_cache_path() -> PathBuf {
