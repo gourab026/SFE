@@ -1568,5 +1568,8 @@
   "Find": "Найти",
   "Replace with": "Заменить на",
   "Add numbers": "Добавить номера",
-  "Name already taken": "Это имя уже занято"
+  "Name already taken": "Это имя уже занято",
+  "Thumbnails on network drives": "Миниатюры на сетевых дисках",
+  "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "Загружает изображения и видео из сетевых расположений, чтобы показать миниатюры. Если выключено, удалённые папки открываются быстрее и расходуется меньше трафика.",
+  "settings_keywords.network-thumbnails": "оформление сеть удалённый smb sftp nas миниатюры изображения трафик"
 }

@@ -184,7 +184,9 @@ pub(super) fn set_thumbnail_or_icon(
             Path::new(entry.location.uri_value().unwrap_or_default()),
             Some(ThumbnailKind::Camera),
         );
-    } else if let Some((mirror_path, kind)) = remote_mirror_thumbnail(entry) {
+    } else if let Some((mirror_path, kind)) = remote_mirror_thumbnail(entry)
+        && super::preferences::PreferenceManager::shared().network_thumbnails()
+    {
         request(&mirror_path, Some(kind));
     } else {
         show_fallback_icon(image, fallback_icon, icon_size);

@@ -303,6 +303,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "appearance 3d stl models printing mesh rendered thumbnails icons",
     },
     Target {
+        id: "network-thumbnails",
+        page: "theme",
+        title: "Thumbnails on network drives",
+        aliases: "appearance network remote smb sftp nas thumbnails pictures data",
+    },
+    Target {
         id: "file-icon-colors",
         page: "theme",
         title: "File icon colors",

@@ -1568,5 +1568,8 @@
   "Find": "찾기",
   "Replace with": "바꿀 내용",
   "Add numbers": "번호 붙이기",
-  "Name already taken": "이미 사용 중인 이름"
+  "Name already taken": "이미 사용 중인 이름",
+  "Thumbnails on network drives": "네트워크 드라이브 미리보기 이미지",
+  "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "네트워크 위치의 사진과 동영상을 내려받아 미리보기 이미지를 그립니다. 끄면 원격 폴더가 빨라지고 데이터를 아낍니다.",
+  "settings_keywords.network-thumbnails": "모양 네트워크 원격 smb sftp nas 미리보기 사진 데이터"
 }
