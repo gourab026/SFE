@@ -1,6 +1,6 @@
 # SFE state
 
-SFE (Smart File Explorer) started as a fork of Strata (MIT). On 2026-12-02 the owner chose a fresh history: github.com/gourab026/SFE `main` is one root commit, "SFE 0.1.0" (a4560274). Strata's 1,284-commit history survives only in the local branch `strata-history-backup`. The `upstream` remote and Strata's `.github` workflows, issue templates, FUNDING and dependabot files are gone. Upstream Strata fixes can no longer be merged; copy them by hand. Work happens on feature branches off `main` (now `feat/phase2`). GitHub Actions is off on the repo by the owner's choice.
+SFE (Smart File Explorer) started as a fork of Strata (MIT). On 2026-12-02 the owner chose a fresh history: github.com/gourab026/SFE `main` is one root commit, "SFE 0.1.0" (a587f7a1). Strata's 1,284-commit history survives only in the local branch `strata-history-backup`. The `upstream` remote and Strata's `.github` workflows, issue templates, FUNDING and dependabot files are gone. Upstream Strata fixes can no longer be merged; copy them by hand. Work happens on feature branches off `main` (now `feat/phase2`). GitHub Actions is off on the repo by the owner's choice.
 
 - Architecture spec: `docs/superpowers/specs/2026-12-02-linux-explorer-design.md`
 - Visual spec: `docs/sfe-visual/design.md`
@@ -35,12 +35,12 @@ No test suites ran for these commits; each was built and checked by hand on a pr
 | bb8dfc86 | Clicking a row in a clipped column scrolls it into view |
 | 892a136e | Rebrand: README, LICENSE, Cargo metadata v0.1.0, every catalog value says SFE, sfe wordmark icon |
 | 81a5cbe8 | No letter-spaced capitals: 631 labels sentence case, tracking removed |
-| a4560274 | Fresh history: GitHub `main` is one root commit (owner's choice) |
-| 439bd208 | Command `sfe`; desktop entry and icon `app.sfe.Sfe`; install, Nix, D-Bus and QA scripts follow |
-| 511c4675 | Split button in the header; while split only one sidebar and one set of window buttons |
-| 44c50895 | Bulk rename: 2+ items → dialog (find/replace, numbers, live preview, clash checks); sequential renames, one undo step each; planner `strata-fs app::bulk_rename` has 4 passing unit tests |
-| 71abd738 | Split: F1 hint shown once (bottom-left half) |
-| ca1639bc | Setting "Thumbnails on network drives", off by default (GVfs locations only) |
+| a587f7a1 | Fresh history: GitHub `main` is one root commit (owner's choice) |
+| 25d0d905 | Command `sfe`; desktop entry and icon `app.sfe.Sfe`; install, Nix, D-Bus and QA scripts follow |
+| a12a47dc | Split button in the header; while split only one sidebar and one set of window buttons |
+| 576b7df1 | Bulk rename: 2+ items → dialog (find/replace, numbers, live preview, clash checks); sequential renames, one undo step each; planner `strata-fs app::bulk_rename` has 4 passing unit tests |
+| da264612 | Split: F1 hint shown once (bottom-left half) |
+| b86d5263 | Setting "Thumbnails on network drives", off by default (GVfs locations only) |
 
 ## Done (2026-12-07)
 
@@ -48,15 +48,15 @@ Each fix has a regression test that failed before the fix and passes after, run 
 
 | Commit | What | Proof |
 |---|---|---|
-| 8b80def5 | Open With history was written to Strata's `~/.local/share/strata/recent-apps.toml`; now under `sfe` (old SFE history there is not migrated, it mixes Strata's) | `recent_apps::` 19 pass, new path test was red first |
-| 0ef26051 | Docs name the `sfe` paths for settings, tabs, actions, providers, themes, `style.css`, folder views, letter bookmarks (portal, udiskie, install-source really still use `strata`) | review |
-| fbac41b8 | Preview Open With chevron: GTK 4.24 `MenuButton` frees a create-popup callback on every dispose without clearing it, so a window or tab with a preview could crash with "double free or corruption" on close. Now one popover, refilled on show; a stale lookup adds nothing | `preview::tests::open_with` (mutation: guard removed → red) |
-| b26b8d90 | Split view dropped every per-tab key in both halves, and after leaving split (reparenting unrealized the tab, which ran close-tab teardown). Escape no longer cancelled an inline rename, so a later click away committed the name. Split now marks moving tabs (`TAB_MOVING`); the two one-shot unrealize teardowns skip them | `tabs::tests::split` (red: "a dispatcher claims Escape") |
-| cf285591 | Docs: fresh installs select SFE Graphite, not Tokyo Night | review |
-| a6b9289b | Tests expect SFE window titles and sentence-case VISUAL/UNSET text (rename fallout) | the 5 tests pass |
-| df8511b7 | README shows SFE screenshots (columns, split, bulk rename; private Xvfb, throwaway home, metadata stripped); Strata media removed | links checked |
+| b8fbdf64 | Open With history was written to Strata's `~/.local/share/strata/recent-apps.toml`; now under `sfe` (old SFE history there is not migrated, it mixes Strata's) | `recent_apps::` 19 pass, new path test was red first |
+| e4e150f0 | Docs name the `sfe` paths for settings, tabs, actions, providers, themes, `style.css`, folder views, letter bookmarks (portal, udiskie, install-source really still use `strata`) | review |
+| 92a3e3ca | Preview Open With chevron: GTK 4.24 `MenuButton` frees a create-popup callback on every dispose without clearing it, so a window or tab with a preview could crash with "double free or corruption" on close. Now one popover, refilled on show; a stale lookup adds nothing | `preview::tests::open_with` (mutation: guard removed → red) |
+| 3c56ad08 | Split view dropped every per-tab key in both halves, and after leaving split (reparenting unrealized the tab, which ran close-tab teardown). Escape no longer cancelled an inline rename, so a later click away committed the name. Split now marks moving tabs (`TAB_MOVING`); the two one-shot unrealize teardowns skip them | `tabs::tests::split` (red: "a dispatcher claims Escape") |
+| 8ac2b243 | Docs: fresh installs select SFE Graphite, not Tokyo Night | review |
+| c64c08f3 | Tests expect SFE window titles and sentence-case VISUAL/UNSET text (rename fallout) | the 5 tests pass |
+| 2b284d3d | README shows SFE screenshots (columns, split, bulk rename; private Xvfb, throwaway home, metadata stripped); Strata media removed | links checked |
 
-Validation run on 2026-12-07 (host, `./scripts/test-headless.py -- ui::window:: ui::preview::`, 1,405 tests built): 482 passed, 6 failed. Five were rename fallout, fixed in a6b9289b and rerun green. `keyboard_dispatch::icon_motion::tenxer_icons_move_spatially_open_explicitly_and_peek` failed once under full load (`h` landed elsewhere) and passed 4 of 4 alone: timing-flaky (`pump(30)`). Re-driven with real X input on a private Xvfb, debug build from b26b8d90: rename + Escape + click away left the file named as before in the new half, the clicked half and after leaving split; Up moved the cursor in each; closing a tab, then the window, each after using the preview's Open With menu, exited without a crash. `target/release/sfe` (Dec 2) has none of these fixes. Not run: fmt/clippy (pre-push), CodeScene (no `CS_ACCESS_TOKEN`), the other suites below, QA container.
+Validation run on 2026-12-07 (host, `./scripts/test-headless.py -- ui::window:: ui::preview::`, 1,405 tests built): 482 passed, 6 failed. Five were rename fallout, fixed in c64c08f3 and rerun green. `keyboard_dispatch::icon_motion::tenxer_icons_move_spatially_open_explicitly_and_peek` failed once under full load (`h` landed elsewhere) and passed 4 of 4 alone: timing-flaky (`pump(30)`). Re-driven with real X input on a private Xvfb, debug build from 3c56ad08: rename + Escape + click away left the file named as before in the new half, the clicked half and after leaving split; Up moved the cursor in each; closing a tab, then the window, each after using the preview's Open With menu, exited without a crash. `target/release/sfe` (Dec 2) has none of these fixes. Not run: fmt/clippy (pre-push), CodeScene (no `CS_ACCESS_TOKEN`), the other suites below, QA container.
 
 ## Next step
 
