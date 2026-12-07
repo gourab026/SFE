@@ -1574,5 +1574,6 @@
   "Name already taken": "Name already taken",
   "Thumbnails on network drives": "Thumbnails on network drives",
   "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.",
-  "settings_keywords.network-thumbnails": "appearance network remote smb sftp nas thumbnails pictures data"
+  "settings_keywords.network-thumbnails": "appearance network remote smb sftp nas thumbnails pictures data",
+  "Copy or move here": "Copy or move here"
 }

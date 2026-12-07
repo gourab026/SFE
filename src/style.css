@@ -7696,3 +7696,40 @@ menubutton.column-header-action > button:not(:focus-visible),
 .preview-header-action:not(:focus-visible) {
   box-shadow: inset 0 0 0 1px @strata_control_border;
 }
+
+/* The card that follows dragged files; extra outlined layers stand for more items. */
+.drag-card {
+  background: @strata_muted;
+  border: 1px solid @strata_accent;
+  color: @strata_text;
+  margin: 0 12px 12px 0;
+  padding: 10px 14px;
+}
+
+.drag-card.multiple {
+  box-shadow:
+    5px 5px 0 -1px @strata_muted,
+    5px 5px 0 0 alpha(@strata_accent, 0.45),
+    10px 10px 0 -1px @strata_muted,
+    10px 10px 0 0 alpha(@strata_accent, 0.25);
+}
+
+.drag-card-badge {
+  background: @strata_accent;
+  color: @strata_bg;
+  font-weight: bold;
+  margin: -4px -6px 0 8px;
+  padding: 0 6px;
+}
+
+.drag-card-action {
+  color: @strata_accent;
+  margin-top: 8px;
+}
+
+.drop-verb {
+  color: @strata_accent;
+  font-size: 0.85em;
+  margin: 0 6px;
+}
+

@@ -1574,5 +1574,6 @@
   "Name already taken": "名稱已被使用",
   "Thumbnails on network drives": "網路磁碟機上的縮圖",
   "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "從網路位置下載圖片和影片以繪製縮圖。關閉後遠端資料夾更快，也更省流量。",
-  "settings_keywords.network-thumbnails": "外觀 網路 遠端 smb sftp nas 縮圖 圖片 流量"
+  "settings_keywords.network-thumbnails": "外觀 網路 遠端 smb sftp nas 縮圖 圖片 流量",
+  "Copy or move here": "複製或移動到此處"
 }

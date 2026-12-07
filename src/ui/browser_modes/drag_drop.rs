@@ -194,6 +194,7 @@ impl ItemDragDrop {
             intent: start.intent.clone(),
         };
         drag.connect_prepare(move |drag, x, y| source.prepare(drag, x, y));
+        browser::install_drag_card(&drag);
         let dragged_row = row.downgrade();
         let weak_state_for_begin = self.state.clone();
         drag.connect_drag_begin(move |_, _| {
@@ -303,6 +304,7 @@ fn mark_drop_destination(row: &glib::WeakRef<gtk::Widget>, hovered: bool) {
     } else {
         row.remove_css_class("drop-destination");
     }
+    browser::drag_card::mark_target(&row, hovered);
 }
 
 /// The folder a dropped-on item opens.
@@ -360,9 +362,6 @@ impl ItemDragSource {
         } else {
             vec![entry]
         };
-        if let Some((texture, hot_x, hot_y)) = browser::drag_preview_icon(&row, &entries) {
-            source.set_icon(Some(&texture), hot_x, hot_y);
-        }
         browser::file_drag_content(source, &entries)
     }
 

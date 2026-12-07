@@ -1574,5 +1574,6 @@
   "Name already taken": "Ce nom est déjà pris",
   "Thumbnails on network drives": "Miniatures sur les lecteurs réseau",
   "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "Télécharge les images et vidéos des emplacements réseau pour en dessiner les miniatures. Désactivé, les dossiers distants restent rapides et économisent des données.",
-  "settings_keywords.network-thumbnails": "apparence réseau distant smb sftp nas miniatures images données"
+  "settings_keywords.network-thumbnails": "apparence réseau distant smb sftp nas miniatures images données",
+  "Copy or move here": "Copier ou déplacer ici"
 }

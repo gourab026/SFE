@@ -1574,5 +1574,6 @@
   "Name already taken": "Ez a név már foglalt",
   "Thumbnails on network drives": "Bélyegképek hálózati meghajtókon",
   "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "Képek és videók letöltése hálózati helyekről a bélyegképekhez. Kikapcsolva a távoli mappák gyorsak maradnak, és kevesebb adat fogy.",
-  "settings_keywords.network-thumbnails": "megjelenés hálózat távoli smb sftp nas bélyegképek képek adat"
+  "settings_keywords.network-thumbnails": "megjelenés hálózat távoli smb sftp nas bélyegképek képek adat",
+  "Copy or move here": "Másolás vagy áthelyezés ide"
 }

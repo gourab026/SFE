@@ -1154,5 +1154,8 @@
   "“%{group}” has no key, so this action cannot run.": "„%{group}“ hat keine Taste, daher kann diese Aktion nicht ausgeführt werden.",
   "Custom action %{number}": "Benutzerdefinierte Aktion %{number}",
   "Rename %{value1}": "%{value1} umbenennen",
-  "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "%{done} von %{total} umbenannt. „%{name}“ wurde nicht umbenannt: %{reason}"
+  "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "%{done} von %{total} umbenannt. „%{name}“ wurde nicht umbenannt: %{reason}",
+  "Copy to %{name}": "Nach %{name} kopieren",
+  "Move to %{name}": "Nach %{name} verschieben",
+  "Copy or move to %{name}": "Nach %{name} kopieren oder verschieben"
 }

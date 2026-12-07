@@ -521,7 +521,7 @@ fn install_result_interactions(
     let model_for_drag = model.clone();
     drag.connect_prepare(move |source, _, _| {
         let item = weak_item.upgrade()?;
-        let widget = weak_widget.upgrade()?;
+        weak_widget.upgrade()?;
         let position = item.position();
         let positions: Vec<_> = if selection_for_drag.is_selected(position) {
             (0..selection_for_drag.n_items())
@@ -537,13 +537,9 @@ fn install_result_interactions(
         source.set_actions(crate::ui::browser::drag_actions_for_modifiers(
             source.current_event_state(),
         ));
-        if let Some((texture, hot_x, hot_y)) =
-            crate::ui::browser::drag_preview_icon(&widget, &entries)
-        {
-            source.set_icon(Some(&texture), hot_x, hot_y);
-        }
         crate::ui::browser::file_drag_content(source, &entries)
     });
+    crate::ui::browser::install_drag_card(&drag);
     widget.add_controller(drag.clone());
     widget.add_controller(click.clone());
     drag.group_with(&click);

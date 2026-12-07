@@ -1574,5 +1574,6 @@
   "Name already taken": "その名前は使用中です",
   "Thumbnails on network drives": "ネットワークドライブのサムネイル",
   "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "ネットワーク上の画像や動画をダウンロードしてサムネイルを描きます。オフにするとリモートフォルダーが速くなり、通信量も節約できます。",
-  "settings_keywords.network-thumbnails": "外観 ネットワーク リモート smb sftp nas サムネイル 画像 通信量"
+  "settings_keywords.network-thumbnails": "外観 ネットワーク リモート smb sftp nas サムネイル 画像 通信量",
+  "Copy or move here": "ここにコピーまたは移動"
 }

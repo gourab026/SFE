@@ -352,13 +352,9 @@ fn install_preview_drag(widget: &impl IsA<gtk::Widget>, state: &Rc<PreviewState>
     drag.connect_prepare(move |source, _, _| {
         let state = weak.upgrade()?;
         let entries = preview_drag_entries(state.current.borrow().as_ref())?;
-        if let Some((texture, hot_x, hot_y)) =
-            super::browser::drag_preview_icon(&state.header_handle, &entries)
-        {
-            source.set_icon(Some(&texture), hot_x, hot_y);
-        }
         super::browser::file_drag_content(source, &entries)
     });
+    super::browser::install_drag_card(&drag);
     let weak = Rc::downgrade(state);
     drag.connect_drag_begin(move |_, _| {
         if let Some(state) = weak.upgrade() {

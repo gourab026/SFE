@@ -1154,5 +1154,8 @@
   "“%{group}” has no key, so this action cannot run.": "“%{group}” has no key, so this action cannot run.",
   "Custom action %{number}": "Custom action %{number}",
   "Rename %{value1}": "Rename %{value1}",
-  "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}"
+  "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}",
+  "Copy to %{name}": "Copy to %{name}",
+  "Move to %{name}": "Move to %{name}",
+  "Copy or move to %{name}": "Copy or move to %{name}"
 }

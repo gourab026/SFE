@@ -1154,5 +1154,8 @@
   "“%{group}” has no key, so this action cannot run.": "“%{group}”沒有按鍵，因此無法執行此操作。",
   "Custom action %{number}": "自訂動作 %{number}",
   "Rename %{value1}": "重新命名 %{value1}",
-  "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "已重新命名 %{done}/%{total} 項。「%{name}」無法重新命名：%{reason}"
+  "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "已重新命名 %{done}/%{total} 項。「%{name}」無法重新命名：%{reason}",
+  "Copy to %{name}": "複製到 %{name}",
+  "Move to %{name}": "移動到 %{name}",
+  "Copy or move to %{name}": "複製或移動到 %{name}"
 }

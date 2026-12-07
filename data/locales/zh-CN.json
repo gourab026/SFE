@@ -1574,5 +1574,6 @@
   "Name already taken": "名称已被占用",
   "Thumbnails on network drives": "网络驱动器上的缩略图",
   "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "从网络位置下载图片和视频以绘制缩略图。关闭后远程文件夹更快，也更省流量。",
-  "settings_keywords.network-thumbnails": "外观 网络 远程 smb sftp nas 缩略图 图片 流量"
+  "settings_keywords.network-thumbnails": "外观 网络 远程 smb sftp nas 缩略图 图片 流量",
+  "Copy or move here": "复制或移动到此处"
 }

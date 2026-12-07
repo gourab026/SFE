@@ -8,7 +8,7 @@ use crate::ui::browser::{
     ViewState, arm_spring_load_navigation,
     clipboard::{
         FileDropState, PreparedFileDrop, clear_active_drag, drag_actions_for_modifiers,
-        drag_preview_icon, file_drag_content, file_drag_hover_target, file_drop_action,
+        file_drag_content, file_drag_hover_target, file_drop_action,
         prepare_file_drop_target,
     },
     content_drop::{DropHandler, attach_drop_target, commit_dropped_value},
@@ -34,6 +34,7 @@ fn track_drop_hover(
         } else {
             row.remove_css_class("drop-destination");
         }
+        crate::ui::browser::drag_card::mark_target(row.upcast_ref(), hovered);
     }
     arm_spring_load_navigation(drop_state, target, navigate);
     action
@@ -85,6 +86,7 @@ impl RowHandle {
         drag.set_propagation_phase(gtk::PropagationPhase::Capture);
         let handle = self.clone();
         drag.connect_prepare(move |source, x, y| handle.prepare_drag(source, x, y));
+        crate::ui::browser::install_drag_card(&drag);
         let dragged_row = row.downgrade();
         let weak_state_for_begin = self.context.state.clone();
         let pending_activation_for_drag = self.pointer.pending_activation.clone();
@@ -153,9 +155,6 @@ impl RowHandle {
         } else {
             dragged_listing_entries(&self.context, &state, position)?
         };
-        if let Some((texture, hot_x, hot_y)) = drag_preview_icon(&prepare_row, &entries) {
-            source.set_icon(Some(&texture), hot_x, hot_y);
-        }
         file_drag_content(source, &entries)
     }
 

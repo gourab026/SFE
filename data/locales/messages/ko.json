@@ -1154,5 +1154,8 @@
   "“%{group}” has no key, so this action cannot run.": "“%{group}”에 키가 없으므로 이 작업을 실행할 수 없습니다.",
   "Custom action %{number}": "사용자 지정 동작 %{number}",
   "Rename %{value1}": "%{value1} 이름 바꾸기",
-  "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "%{total}개 중 %{done}개의 이름을 바꿨습니다. “%{name}”의 이름은 바꾸지 못했습니다: %{reason}"
+  "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "%{total}개 중 %{done}개의 이름을 바꿨습니다. “%{name}”의 이름은 바꾸지 못했습니다: %{reason}",
+  "Copy to %{name}": "%{name}(으)로 복사",
+  "Move to %{name}": "%{name}(으)로 이동",
+  "Copy or move to %{name}": "%{name}(으)로 복사 또는 이동"
 }
