@@ -1659,5 +1659,7 @@
   "The files are identical.": "Hai tệp giống hệt nhau.",
   "The files differ. One of them is not text, so there are no lines to compare.": "Hai tệp khác nhau. Một tệp không phải văn bản nên không có dòng nào để so sánh.",
   "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "Hai tệp khác nhau. Một tệp lớn hơn 2 MB nên không so sánh từng dòng.",
-  "Only the first 20,000 lines of the comparison are shown.": "Chỉ hiển thị 20.000 dòng đầu của kết quả so sánh."
+  "Only the first 20,000 lines of the comparison are shown.": "Chỉ hiển thị 20.000 dòng đầu của kết quả so sánh.",
+  "Git status": "Trạng thái Git",
+  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Đánh dấu tệp và thư mục bị xung đột, đã sửa đổi, đã đưa vào stage và chưa theo dõi trong kho Git."
 }

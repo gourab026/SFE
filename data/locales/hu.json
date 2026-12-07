@@ -1659,5 +1659,7 @@
   "The files are identical.": "A fájlok azonosak.",
   "The files differ. One of them is not text, so there are no lines to compare.": "A fájlok eltérnek. Az egyik nem szöveg, így nincsenek összehasonlítható sorok.",
   "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "A fájlok eltérnek. Az egyik nagyobb 2 MB-nál, ezért a sorokat nem hasonlítja össze.",
-  "Only the first 20,000 lines of the comparison are shown.": "Csak az összehasonlítás első 20 000 sora látható."
+  "Only the first 20,000 lines of the comparison are shown.": "Csak az összehasonlítás első 20 000 sora látható.",
+  "Git status": "Git-állapot",
+  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Megjelöli a Git-tárolók ütköző, módosított, előkészített és nem követett fájljait és mappáit."
 }

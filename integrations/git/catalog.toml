@@ -1,0 +1,18 @@
+schema_version = 1
+id = "git"
+name = "Git status"
+description = "Marks conflicted, modified, staged and untracked files and folders in Git repositories."
+category = "version-control"
+maintainer = "gourab026"
+runtime = "python3"
+entry = "provider.py"
+
+[icons]
+conflict = "conflict.png"
+modified = "modified.png"
+staged = "staged.png"
+untracked = "untracked.png"
+
+[[requirements]]
+command = "git"
+packages = { pacman = "git", apt = "git", dnf = "git", zypper = "git" }

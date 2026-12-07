@@ -1659,5 +1659,7 @@
   "The files are identical.": "兩個檔案完全相同。",
   "The files differ. One of them is not text, so there are no lines to compare.": "兩個檔案不同。其中一個不是文字，無法逐行比較。",
   "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "兩個檔案不同。其中一個大於 2 MB，因此不逐行比較。",
-  "Only the first 20,000 lines of the comparison are shown.": "僅顯示比較結果的前 20,000 行。"
+  "Only the first 20,000 lines of the comparison are shown.": "僅顯示比較結果的前 20,000 行。",
+  "Git status": "Git 狀態",
+  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "標記 Git 儲存庫中有衝突、已修改、已暫存和未追蹤的檔案與資料夾。"
 }

@@ -1659,5 +1659,7 @@
   "The files are identical.": "두 파일이 같습니다.",
   "The files differ. One of them is not text, so there are no lines to compare.": "두 파일이 다릅니다. 하나가 텍스트가 아니어서 줄 단위로 비교할 수 없습니다.",
   "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "두 파일이 다릅니다. 하나가 2MB보다 커서 줄 단위로 비교하지 않습니다.",
-  "Only the first 20,000 lines of the comparison are shown.": "비교 결과의 처음 20,000줄만 표시합니다."
+  "Only the first 20,000 lines of the comparison are shown.": "비교 결과의 처음 20,000줄만 표시합니다.",
+  "Git status": "Git 상태",
+  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Git 저장소에서 충돌, 수정, 스테이징, 추적 안 됨 상태인 파일과 폴더를 표시합니다."
 }

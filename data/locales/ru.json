@@ -1659,5 +1659,7 @@
   "The files are identical.": "Файлы одинаковы.",
   "The files differ. One of them is not text, so there are no lines to compare.": "Файлы различаются. Один из них не текстовый, поэтому построчно их не сравнить.",
   "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "Файлы различаются. Один из них больше 2 МБ, поэтому строки не сравниваются.",
-  "Only the first 20,000 lines of the comparison are shown.": "Показаны только первые 20 000 строк сравнения."
+  "Only the first 20,000 lines of the comparison are shown.": "Показаны только первые 20 000 строк сравнения.",
+  "Git status": "Состояние Git",
+  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Отмечает файлы и папки с конфликтами, изменённые, в индексе и неотслеживаемые в репозиториях Git."
 }
