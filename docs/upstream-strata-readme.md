@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="docs/assets/logos/strata-tokyo-night.svg" alt="Strata logo" width="160">
-
 # Strata
 
 **Navigate every layer.** A fast, keyboard-first file manager for modern Linux desktops.
@@ -10,13 +8,6 @@
 [![Latest release](https://img.shields.io/github/v/release/lgse/strata?display_name=tag&sort=semver)](https://github.com/lgse/strata/releases/latest)
 [![License: MIT](https://img.shields.io/github/license/lgse/strata)](LICENSE)
 [![Linux](https://img.shields.io/badge/platform-Linux-FCC624?logo=linux&logoColor=black)](#technical-specifications)
-
-<picture>
-  <source media="(prefers-reduced-motion: no-preference)" srcset="docs/assets/strata-demo.gif">
-  <img src="docs/assets/strata-columns.png" alt="Strata showing Columns, Icons, and List views, search, a context menu, file properties, and settings" width="1280">
-</picture>
-
-<sub>The animation respects reduced-motion preferences. View the [static preview](docs/assets/strata-columns.png).</sub>
 
 </div>
 
@@ -804,8 +795,6 @@ matching rules, storage, examples, and limitations.
 Open **Settings → Appearance** from the gear menu or with <kbd>Ctrl</kbd>+<kbd>,</kbd>. Theme changes apply immediately across the interface.
 
 Use **Search settings** to filter options across pages and navigate to the closest match, including keywords such as “font size.” In compact windows, the magnifying-glass button opens the search field. Clear the query or press <kbd>Esc</kbd> in the field to restore all settings.
-
-![Strata Appearance settings showing theme following options, the current theme, and the searchable theme library](docs/assets/strata-themes.png)
 
 ### Follow system light/dark mode
 
