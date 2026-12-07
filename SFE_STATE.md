@@ -74,9 +74,24 @@ Scoped tests with `./scripts/test-headless.py` on the host; each new regression 
 
 Not run: QA container (pinned image unavailable), CodeScene (no token). Host-only failures unchanged: `file_providers` (9), `trusted_command` trust-root test, the umask-dependent merge read-only test.
 
+## Done (2026-12-07, evening): look and Theme page
+
+Owner's picks are in `docs/superpowers/research/2026-12-07-theme-settings.md` (Owner's choices). Host checks only: format and clippy (`-D warnings`) pass with cargo on the host, because the pinned image is unavailable. Tests are scoped with `-j 1`.
+
+| Commit | What | Proof |
+|---|---|---|
+| 3e970d96 | Optional theme colors for folder and file icons, selection, drop target and button frames | `ui::theme::tests::components` |
+| c8f899da | New default look: SFE Tide, JetBrains Mono, file icons in theme colors | `ui::theme::`, `ui::preferences::`, fresh-profile screenshot |
+| b8883473 | Drag card (names, count, "+ Move to Design") and "+ Move here" on the target; only the innermost target's decision shows | `drag_card::`, `ui::browser::clipboard::`, real drag on Xvfb |
+| 10f52b89 | Folder-and-prompt logo (About, app icon); spaced header buttons | `assets::`, `composition::tabs`, screenshots |
+| b62a81be | Editor: Interface parts (unset until chosen) and readability warning; catalog test shares the floors | `editor::tests`, `readability::tests` |
+| 19395960 | Import/Export theme (untrusted file: non-blocking open, regular file, 64 KiB, validated, never replaces) | `ui::theme::transfer`, `settings::theme::transfer` |
+| 1232b05f | Custom CSS row: Edit, Import (whole file shown, written only on Apply), Remove; `style.css.bak` kept | `ui::theme::custom_css`, `settings::theme::custom_css` |
+| bbe02301 | "Try an accent" swatches from bundled themes open the editor with only the accent changed | `accent_quick_tweak…`, `every_accent_swatch…`; `ui::settings::` 174 pass |
+
 ## Next step
 
-1. Settings → Theme: custom fonts, user-chosen free icon packs, zen colour sets, glitch and particle effects, per-component advanced editing (owner's request; research first).
+1. Theme slice 5: font downloads and font files from disk; icon packs (Phosphor, Tabler, Material Symbols, Iconoir, Material Icon Theme, Seti, Papirus download-only, installed, custom); header effects (off by default, follow Reduce motion); palettes Zenbones, Kanso, Nightfox, Mellow, Kanagawa Lotus. Downloads: pinned SHA-256, HTTPS, user data dir, never executed.
 2. Owner tries the `.deb` on the real desktop. A package built on Kali needs glibc 2.43; build on the oldest target release for wider installs.
 3. Decide on renaming internal `strata-*` names (portal and FileManager1 bus names still say Strata).
 4. Before pushing: `./scripts/quality.sh fmt` and `clippy`, and `scripts/code-health.sh --changed` with a token.
@@ -90,4 +105,4 @@ Not run: QA container (pinned image unavailable), CodeScene (no token). Host-onl
 
 - `trusted_command::tests::installed_target_outside_trust_roots_needs_an_owned_unwritable_chain` fails on the host before any SFE change (host environment; upstream runs it in its container).
 - Internal identifiers are still Strata-named (crates `strata-*`, `@strata_*` tokens, `STRATA_*` env, `io.github.lgse.Strata` app files, binary `strata`). With upstream merges gone, the reason to keep them is weaker; the owner has not yet decided whether to rename now or at packaging.
-- Machine: about 3 GB free RAM. Builds use 2 jobs (untracked `.cargo/config.toml`). Run cargo as `env -u LD_PRELOAD cargo …`: the owner's `undo` shell tool otherwise copies every build binary and fills /home.
+- Machine: about 3 GB free RAM. Build and test with `-j 1`: on 2026-12-07 a 2-job build plus Firefox ran the machine out of memory and ended the desktop session. Screenshot scripts must kill their private session's daemons. Run cargo as `env -u LD_PRELOAD cargo …`: the owner's `undo` shell tool otherwise copies every build binary and fills /home.
