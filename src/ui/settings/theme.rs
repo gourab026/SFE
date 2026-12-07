@@ -25,6 +25,7 @@ use super::{
     page_content, scrollable_page,
 };
 
+mod custom_css;
 mod editor;
 #[cfg(test)]
 mod tests;
@@ -143,6 +144,7 @@ pub(super) fn theme_page(
         PreferenceManager::set_reduce_motion,
     );
     motion.append(&row);
+    custom_css::append_custom_css_option(&content, &themes);
 
     let scroller = scrollable_page(&content, None);
     bind_theme_source_switches(&themes, &follow_system, &follow_omarchy);

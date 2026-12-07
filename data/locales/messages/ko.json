@@ -1163,5 +1163,7 @@
   "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "배경 위의 흐린 텍스트를 읽기 어렵습니다(%{ratio}:1, 필요: %{floor}:1).",
   "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "패널 위의 흐린 텍스트를 읽기 어렵습니다(%{ratio}:1, 필요: %{floor}:1).",
   "Could not import the theme: %{error}": "테마를 가져올 수 없습니다: %{error}",
-  "Could not export the theme: %{error}": "테마를 내보낼 수 없습니다: %{error}"
+  "Could not export the theme: %{error}": "테마를 내보낼 수 없습니다: %{error}",
+  "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "사용자 CSS를 “%{name}”(으)로 바꿀까요? 현재 파일은 style.css.bak으로 보관됩니다.",
+  "Could not change the custom CSS: %{error}": "사용자 CSS를 변경할 수 없습니다: %{error}"
 }

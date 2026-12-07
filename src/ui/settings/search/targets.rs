@@ -273,6 +273,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "appearance colors custom themes add edit light dark import export file parts contrast",
     },
     Target {
+        id: "custom-css",
+        page: "theme",
+        title: "Custom CSS",
+        aliases: "appearance stylesheet style css rules override advanced import",
+    },
+    Target {
         id: "interface-font",
         page: "theme",
         title: "Interface font",

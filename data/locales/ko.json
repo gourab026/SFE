@@ -1590,5 +1590,16 @@
   "Theme imported.": "테마를 가져왔습니다.",
   "Theme exported.": "테마를 내보냈습니다.",
   "This file is not an SFE theme.": "이 파일은 SFE 테마가 아닙니다.",
-  "The theme file is too large.": "테마 파일이 너무 큽니다."
+  "The theme file is too large.": "테마 파일이 너무 큽니다.",
+  "CUSTOM CSS": "사용자 CSS",
+  "Custom CSS": "사용자 CSS",
+  "Edit CSS": "CSS 편집",
+  "Import CSS": "CSS 가져오기",
+  "CSS files": "CSS 파일",
+  "Rules in ~/.config/sfe/style.css load after the theme and apply as soon as you save the file.": "~/.config/sfe/style.css의 규칙은 테마 다음에 불러오며 파일을 저장하는 즉시 적용됩니다.",
+  "Custom CSS applied.": "사용자 CSS를 적용했습니다.",
+  "Custom CSS removed. A copy is kept as style.css.bak.": "사용자 CSS를 제거했습니다. 사본은 style.css.bak으로 보관됩니다.",
+  "This file is not a text file.": "이 파일은 텍스트 파일이 아닙니다.",
+  "The CSS file is too large.": "CSS 파일이 너무 큽니다.",
+  "settings_keywords.custom-css": "모양 스타일시트 스타일 css 규칙 재정의 고급 가져오기"
 }

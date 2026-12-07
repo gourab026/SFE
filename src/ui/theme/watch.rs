@@ -77,7 +77,7 @@ impl ThemeManager {
 
     /// A missing or unreadable file clears the provider, so deleting
     /// `style.css` restores Strata's own appearance without a restart.
-    fn refresh_user_stylesheet(self: &Rc<Self>) {
+    pub(super) fn refresh_user_stylesheet(self: &Rc<Self>) {
         let read = crate::storage::writer::run(read_user_stylesheet);
         let weak = Rc::downgrade(self);
         glib::MainContext::default().spawn_local(async move {

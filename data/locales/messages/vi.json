@@ -1163,5 +1163,7 @@
   "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "Văn bản mờ khó đọc trên nền (%{ratio}:1; cần %{floor}:1).",
   "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "Văn bản mờ khó đọc trên các bảng (%{ratio}:1; cần %{floor}:1).",
   "Could not import the theme: %{error}": "Không thể nhập chủ đề: %{error}",
-  "Could not export the theme: %{error}": "Không thể xuất chủ đề: %{error}"
+  "Could not export the theme: %{error}": "Không thể xuất chủ đề: %{error}",
+  "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "Thay CSS tùy chỉnh bằng “%{name}”? Tệp hiện tại được giữ là style.css.bak.",
+  "Could not change the custom CSS: %{error}": "Không thể thay đổi CSS tùy chỉnh: %{error}"
 }

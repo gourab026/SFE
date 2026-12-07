@@ -1163,5 +1163,7 @@
   "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "背景上の淡い文字が読みにくくなっています（%{ratio}:1、必要値 %{floor}:1）。",
   "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "パネル上の淡い文字が読みにくくなっています（%{ratio}:1、必要値 %{floor}:1）。",
   "Could not import the theme: %{error}": "テーマをインポートできませんでした: %{error}",
-  "Could not export the theme: %{error}": "テーマをエクスポートできませんでした: %{error}"
+  "Could not export the theme: %{error}": "テーマをエクスポートできませんでした: %{error}",
+  "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "カスタム CSS を「%{name}」に置き換えますか？現在のファイルは style.css.bak として残ります。",
+  "Could not change the custom CSS: %{error}": "カスタム CSS を変更できませんでした: %{error}"
 }

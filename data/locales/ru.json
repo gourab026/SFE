@@ -1590,5 +1590,16 @@
   "Theme imported.": "Тема импортирована.",
   "Theme exported.": "Тема экспортирована.",
   "This file is not an SFE theme.": "Этот файл не является темой SFE.",
-  "The theme file is too large.": "Файл темы слишком большой."
+  "The theme file is too large.": "Файл темы слишком большой.",
+  "CUSTOM CSS": "СВОЙ CSS",
+  "Custom CSS": "Свой CSS",
+  "Edit CSS": "Изменить CSS",
+  "Import CSS": "Импортировать CSS",
+  "CSS files": "Файлы CSS",
+  "Rules in ~/.config/sfe/style.css load after the theme and apply as soon as you save the file.": "Правила из ~/.config/sfe/style.css загружаются после темы и применяются, как только вы сохраните файл.",
+  "Custom CSS applied.": "Свой CSS применён.",
+  "Custom CSS removed. A copy is kept as style.css.bak.": "Свой CSS удалён. Копия сохранена как style.css.bak.",
+  "This file is not a text file.": "Этот файл не является текстовым.",
+  "The CSS file is too large.": "Файл CSS слишком большой.",
+  "settings_keywords.custom-css": "оформление таблица стилей стиль css правила переопределить дополнительно импорт"
 }

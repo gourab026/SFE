@@ -1590,5 +1590,16 @@
   "Theme imported.": "Tema importado.",
   "Theme exported.": "Tema exportado.",
   "This file is not an SFE theme.": "Este archivo no es un tema de SFE.",
-  "The theme file is too large.": "El archivo de tema es demasiado grande."
+  "The theme file is too large.": "El archivo de tema es demasiado grande.",
+  "CUSTOM CSS": "CSS PERSONALIZADO",
+  "Custom CSS": "CSS personalizado",
+  "Edit CSS": "Editar CSS",
+  "Import CSS": "Importar CSS",
+  "CSS files": "Archivos CSS",
+  "Rules in ~/.config/sfe/style.css load after the theme and apply as soon as you save the file.": "Las reglas de ~/.config/sfe/style.css se cargan después del tema y se aplican en cuanto guardas el archivo.",
+  "Custom CSS applied.": "CSS personalizado aplicado.",
+  "Custom CSS removed. A copy is kept as style.css.bak.": "CSS personalizado eliminado. Se conserva una copia como style.css.bak.",
+  "This file is not a text file.": "Este archivo no es un archivo de texto.",
+  "The CSS file is too large.": "El archivo CSS es demasiado grande.",
+  "settings_keywords.custom-css": "apariencia hoja de estilos estilo css reglas anular avanzado importar"
 }

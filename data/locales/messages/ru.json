@@ -1163,5 +1163,7 @@
   "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "Приглушённый текст плохо читается на фоне (%{ratio}:1; нужно %{floor}:1).",
   "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "Приглушённый текст плохо читается на панелях (%{ratio}:1; нужно %{floor}:1).",
   "Could not import the theme: %{error}": "Не удалось импортировать тему: %{error}",
-  "Could not export the theme: %{error}": "Не удалось экспортировать тему: %{error}"
+  "Could not export the theme: %{error}": "Не удалось экспортировать тему: %{error}",
+  "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "Заменить свой CSS на «%{name}»? Текущий файл сохранится как style.css.bak.",
+  "Could not change the custom CSS: %{error}": "Не удалось изменить свой CSS: %{error}"
 }

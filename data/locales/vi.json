@@ -1590,5 +1590,16 @@
   "Theme imported.": "Đã nhập chủ đề.",
   "Theme exported.": "Đã xuất chủ đề.",
   "This file is not an SFE theme.": "Tệp này không phải là chủ đề SFE.",
-  "The theme file is too large.": "Tệp chủ đề quá lớn."
+  "The theme file is too large.": "Tệp chủ đề quá lớn.",
+  "CUSTOM CSS": "CSS TÙY CHỈNH",
+  "Custom CSS": "CSS tùy chỉnh",
+  "Edit CSS": "Sửa CSS",
+  "Import CSS": "Nhập CSS",
+  "CSS files": "Tệp CSS",
+  "Rules in ~/.config/sfe/style.css load after the theme and apply as soon as you save the file.": "Các quy tắc trong ~/.config/sfe/style.css được tải sau chủ đề và áp dụng ngay khi bạn lưu tệp.",
+  "Custom CSS applied.": "Đã áp dụng CSS tùy chỉnh.",
+  "Custom CSS removed. A copy is kept as style.css.bak.": "Đã gỡ CSS tùy chỉnh. Một bản sao được giữ là style.css.bak.",
+  "This file is not a text file.": "Tệp này không phải là tệp văn bản.",
+  "The CSS file is too large.": "Tệp CSS quá lớn.",
+  "settings_keywords.custom-css": "giao diện bảng kiểu kiểu css quy tắc ghi đè nâng cao nhập"
 }

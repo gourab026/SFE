@@ -1590,5 +1590,16 @@
   "Theme imported.": "テーマをインポートしました。",
   "Theme exported.": "テーマをエクスポートしました。",
   "This file is not an SFE theme.": "このファイルは SFE のテーマではありません。",
-  "The theme file is too large.": "テーマファイルが大きすぎます。"
+  "The theme file is too large.": "テーマファイルが大きすぎます。",
+  "CUSTOM CSS": "カスタム CSS",
+  "Custom CSS": "カスタム CSS",
+  "Edit CSS": "CSS を編集",
+  "Import CSS": "CSS をインポート",
+  "CSS files": "CSS ファイル",
+  "Rules in ~/.config/sfe/style.css load after the theme and apply as soon as you save the file.": "~/.config/sfe/style.css のルールはテーマの後に読み込まれ、ファイルを保存するとすぐに適用されます。",
+  "Custom CSS applied.": "カスタム CSS を適用しました。",
+  "Custom CSS removed. A copy is kept as style.css.bak.": "カスタム CSS を削除しました。コピーは style.css.bak として残しています。",
+  "This file is not a text file.": "このファイルはテキストファイルではありません。",
+  "The CSS file is too large.": "CSS ファイルが大きすぎます。",
+  "settings_keywords.custom-css": "外観 スタイルシート スタイル css ルール 上書き 詳細 インポート"
 }

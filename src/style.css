@@ -5831,6 +5831,26 @@ entry.theme-search {
   margin-top: 6px;
 }
 
+.custom-css-confirm {
+  padding: 12px 18px;
+  border-top: 1px solid @strata_border;
+}
+
+.custom-css-preview {
+  font-family: monospace;
+  font-size: 0.9em;
+  color: @strata_dim_text;
+}
+
+.theme-transfer-status {
+  padding: 8px 18px;
+  color: @strata_dim_text;
+}
+
+.theme-transfer-status.theme-editor-warning {
+  color: @strata_danger;
+}
+
 .settings-content-scroll,
 .settings-content-scroll viewport {
   background: transparent;

@@ -1590,5 +1590,16 @@
   "Theme imported.": "主题已导入。",
   "Theme exported.": "主题已导出。",
   "This file is not an SFE theme.": "此文件不是 SFE 主题。",
-  "The theme file is too large.": "主题文件过大。"
+  "The theme file is too large.": "主题文件过大。",
+  "CUSTOM CSS": "自定义 CSS",
+  "Custom CSS": "自定义 CSS",
+  "Edit CSS": "编辑 CSS",
+  "Import CSS": "导入 CSS",
+  "CSS files": "CSS 文件",
+  "Rules in ~/.config/sfe/style.css load after the theme and apply as soon as you save the file.": "~/.config/sfe/style.css 中的规则在主题之后加载，保存文件后立即生效。",
+  "Custom CSS applied.": "已应用自定义 CSS。",
+  "Custom CSS removed. A copy is kept as style.css.bak.": "已移除自定义 CSS。副本保存在 style.css.bak。",
+  "This file is not a text file.": "此文件不是文本文件。",
+  "The CSS file is too large.": "CSS 文件过大。",
+  "settings_keywords.custom-css": "外观 样式表 样式 css 规则 覆盖 高级 导入"
 }

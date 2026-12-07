@@ -1163,5 +1163,7 @@
   "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "A halvány szöveg nehezen olvasható a háttéren (%{ratio}:1; legalább %{floor}:1 kell).",
   "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "A halvány szöveg nehezen olvasható a paneleken (%{ratio}:1; legalább %{floor}:1 kell).",
   "Could not import the theme: %{error}": "A téma nem importálható: %{error}",
-  "Could not export the theme: %{error}": "A téma nem exportálható: %{error}"
+  "Could not export the theme: %{error}": "A téma nem exportálható: %{error}",
+  "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "Lecseréli az egyéni CSS-t erre: „%{name}”? A jelenlegi fájl style.css.bak néven megmarad.",
+  "Could not change the custom CSS: %{error}": "Az egyéni CSS nem módosítható: %{error}"
 }

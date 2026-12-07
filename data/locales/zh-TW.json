@@ -1590,5 +1590,16 @@
   "Theme imported.": "主題已匯入。",
   "Theme exported.": "主題已匯出。",
   "This file is not an SFE theme.": "此檔案不是 SFE 主題。",
-  "The theme file is too large.": "主題檔案過大。"
+  "The theme file is too large.": "主題檔案過大。",
+  "CUSTOM CSS": "自訂 CSS",
+  "Custom CSS": "自訂 CSS",
+  "Edit CSS": "編輯 CSS",
+  "Import CSS": "匯入 CSS",
+  "CSS files": "CSS 檔案",
+  "Rules in ~/.config/sfe/style.css load after the theme and apply as soon as you save the file.": "~/.config/sfe/style.css 中的規則會在主題之後載入，儲存檔案後立即生效。",
+  "Custom CSS applied.": "已套用自訂 CSS。",
+  "Custom CSS removed. A copy is kept as style.css.bak.": "已移除自訂 CSS。副本保存在 style.css.bak。",
+  "This file is not a text file.": "此檔案不是文字檔。",
+  "The CSS file is too large.": "CSS 檔案過大。",
+  "settings_keywords.custom-css": "外觀 樣式表 樣式 css 規則 覆寫 進階 匯入"
 }

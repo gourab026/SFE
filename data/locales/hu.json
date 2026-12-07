@@ -1590,5 +1590,16 @@
   "Theme imported.": "Téma importálva.",
   "Theme exported.": "Téma exportálva.",
   "This file is not an SFE theme.": "Ez a fájl nem SFE-téma.",
-  "The theme file is too large.": "A témafájl túl nagy."
+  "The theme file is too large.": "A témafájl túl nagy.",
+  "CUSTOM CSS": "EGYÉNI CSS",
+  "Custom CSS": "Egyéni CSS",
+  "Edit CSS": "CSS szerkesztése",
+  "Import CSS": "CSS importálása",
+  "CSS files": "CSS-fájlok",
+  "Rules in ~/.config/sfe/style.css load after the theme and apply as soon as you save the file.": "A ~/.config/sfe/style.css szabályai a téma után töltődnek be, és a fájl mentésekor azonnal érvénybe lépnek.",
+  "Custom CSS applied.": "Az egyéni CSS alkalmazva.",
+  "Custom CSS removed. A copy is kept as style.css.bak.": "Az egyéni CSS eltávolítva. Egy másolat style.css.bak néven megmaradt.",
+  "This file is not a text file.": "Ez a fájl nem szövegfájl.",
+  "The CSS file is too large.": "A CSS-fájl túl nagy.",
+  "settings_keywords.custom-css": "megjelenés stíluslap stílus css szabályok felülírás haladó importálás"
 }

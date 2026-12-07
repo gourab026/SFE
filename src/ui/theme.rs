@@ -27,6 +27,7 @@ mod listeners;
 mod omarchy;
 mod omarchy_state;
 mod portal_text_scale;
+mod custom_css;
 pub(crate) mod readability;
 mod transfer;
 mod roundness;

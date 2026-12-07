@@ -60,22 +60,39 @@ fn invalid(message: &'static str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidInput, message)
 }
 
-fn read_theme_file(path: &Path) -> io::Result<ThemeTokens> {
+/// Reads a regular, UTF-8 file of at most `limit` bytes; anything else fails with
+/// `unreadable` or `too_large`, which are catalog keys.
+pub(super) fn read_untrusted_text(
+    path: &Path,
+    limit: u64,
+    unreadable: &'static str,
+    too_large: &'static str,
+) -> io::Result<String> {
     // Non-blocking, so a named pipe cannot stall the open.
     let file: File = OpenOptions::new()
         .read(true)
         .custom_flags(libc::O_NONBLOCK | libc::O_NOCTTY)
         .open(path)?;
     if !file.metadata()?.is_file() {
-        return Err(invalid("This file is not an SFE theme."));
+        return Err(invalid(unreadable));
     }
     let mut text = String::new();
-    file.take(IMPORT_LIMIT + 1)
+    file.take(limit + 1)
         .read_to_string(&mut text)
-        .map_err(|_| invalid("This file is not an SFE theme."))?;
-    if text.len() as u64 > IMPORT_LIMIT {
-        return Err(invalid("The theme file is too large."));
+        .map_err(|_| invalid(unreadable))?;
+    if text.len() as u64 > limit {
+        return Err(invalid(too_large));
     }
+    Ok(text)
+}
+
+fn read_theme_file(path: &Path) -> io::Result<ThemeTokens> {
+    let text = read_untrusted_text(
+        path,
+        IMPORT_LIMIT,
+        "This file is not an SFE theme.",
+        "The theme file is too large.",
+    )?;
     let mut tokens: ThemeTokens =
         toml::from_str(&text).map_err(|_| invalid("This file is not an SFE theme."))?;
     if tokens.name.trim().is_empty()

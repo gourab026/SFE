@@ -1163,5 +1163,7 @@
   "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "Il testo attenuato è difficile da leggere sullo sfondo (%{ratio}:1; serve %{floor}:1).",
   "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "Il testo attenuato è difficile da leggere sui pannelli (%{ratio}:1; serve %{floor}:1).",
   "Could not import the theme: %{error}": "Impossibile importare il tema: %{error}",
-  "Could not export the theme: %{error}": "Impossibile esportare il tema: %{error}"
+  "Could not export the theme: %{error}": "Impossibile esportare il tema: %{error}",
+  "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "Sostituire il CSS personalizzato con “%{name}”? Il file attuale resta come style.css.bak.",
+  "Could not change the custom CSS: %{error}": "Impossibile modificare il CSS personalizzato: %{error}"
 }
