@@ -354,13 +354,17 @@ fn unsupported_trash_fallback_explains_and_focuses_cancel() {
                     (
                         "Delete without Trash",
                         "Delete 2 items",
-                        "These items will be deleted without using Trash. Strata can't undo this; whether they can be recovered depends on the storage provider.",
+                        format!(
+                            "These items will be deleted without using Trash. {} can't undo this; whether they can be recovered depends on the storage provider.",
+                            strata_core::product::DISPLAY_NAME
+                        ),
                     )
                 } else {
                     (
                         "Delete Permanently",
                         "Permanently delete 2 items",
-                        "These items will be permanently deleted. This action cannot be undone.",
+                        "These items will be permanently deleted. This action cannot be undone."
+                            .to_owned(),
                     )
                 };
                 let unsupported = |id| {
@@ -406,7 +410,7 @@ fn unsupported_trash_fallback_explains_and_focuses_cancel() {
                 assert_eq!(
                     (
                         has_label(&window, "This location doesn't support Trash."),
-                        has_label(&window, explanation),
+                        has_label(&window, &explanation),
                         initial_focus.as_deref(),
                         focused_button_label(&window).as_deref(),
                     ),

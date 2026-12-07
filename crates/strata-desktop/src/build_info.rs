@@ -46,53 +46,75 @@ pub fn build_kind() -> BuildKind {
 /// `STRATA_UPDATER=enabled`, which SFE never ships.
 pub fn updater_enabled() -> bool {
     #[cfg(any(test, feature = "test-support"))]
-    match UPDATER_FOR_TEST.load(std::sync::atomic::Ordering::Relaxed) {
-        UPDATER_ON_FOR_TEST => return true,
-        UPDATER_OFF_FOR_TEST => return false,
-        _ => {}
+    if let Some(enabled) = UPDATER_FOR_TEST.get() {
+        return enabled;
     }
     !cfg!(strata_updater_disabled)
 }
 
+/// Whether this build installs its own desktop integrations (file chooser portal,
+/// FileManager1 service, Omarchy shortcuts, udiskie hook) at runtime. SFE builds
+/// ship them as packages unless built with `STRATA_INTEGRATIONS=runtime`.
+pub fn runtime_integrations_enabled() -> bool {
+    #[cfg(any(test, feature = "test-support"))]
+    if let Some(enabled) = RUNTIME_INTEGRATIONS_FOR_TEST.get() {
+        return enabled;
+    }
+    !cfg!(strata_integrations_package)
+}
+
+/// A build setting that a test process can force either way.
 #[cfg(any(test, feature = "test-support"))]
-const UPDATER_ON_FOR_TEST: u8 = 1;
+struct TestOverride(std::sync::atomic::AtomicU8);
+
 #[cfg(any(test, feature = "test-support"))]
-const UPDATER_OFF_FOR_TEST: u8 = 2;
+impl TestOverride {
+    const fn new() -> Self {
+        Self(std::sync::atomic::AtomicU8::new(0))
+    }
+
+    fn set(&self, enabled: bool) {
+        self.0
+            .store(1 + u8::from(enabled), std::sync::atomic::Ordering::Relaxed);
+    }
+
+    fn get(&self) -> Option<bool> {
+        match self.0.load(std::sync::atomic::Ordering::Relaxed) {
+            0 => None,
+            value => Some(value == 2),
+        }
+    }
+}
+
 #[cfg(any(test, feature = "test-support"))]
-static UPDATER_FOR_TEST: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+static UPDATER_FOR_TEST: TestOverride = TestOverride::new();
+#[cfg(any(test, feature = "test-support"))]
+static RUNTIME_INTEGRATIONS_FOR_TEST: TestOverride = TestOverride::new();
 
 /// Process-wide, so only for isolated GTK test processes.
 #[cfg(any(test, feature = "test-support"))]
 pub fn disable_updater_for_test() {
-    UPDATER_FOR_TEST.store(UPDATER_OFF_FOR_TEST, std::sync::atomic::Ordering::Relaxed);
+    UPDATER_FOR_TEST.set(false);
 }
 
 /// Shows the updater's pages even in a build without it. Process-wide, so only for
 /// isolated GTK test processes.
 #[cfg(any(test, feature = "test-support"))]
 pub fn enable_updater_for_test() {
-    UPDATER_FOR_TEST.store(UPDATER_ON_FOR_TEST, std::sync::atomic::Ordering::Relaxed);
+    UPDATER_FOR_TEST.set(true);
 }
-
-/// Whether this build installs its own desktop integrations (file chooser portal,
-/// FileManager1 service, Omarchy shortcuts, udiskie hook) at runtime. Store-based
-/// packages turn that off with `STRATA_INTEGRATIONS=package` and ship the files.
-pub fn runtime_integrations_enabled() -> bool {
-    #[cfg(any(test, feature = "test-support"))]
-    if RUNTIME_INTEGRATIONS_DISABLED_FOR_TEST.load(std::sync::atomic::Ordering::Relaxed) {
-        return false;
-    }
-    !cfg!(strata_integrations_package)
-}
-
-#[cfg(any(test, feature = "test-support"))]
-static RUNTIME_INTEGRATIONS_DISABLED_FOR_TEST: std::sync::atomic::AtomicBool =
-    std::sync::atomic::AtomicBool::new(false);
 
 /// Process-wide, so only for isolated GTK test processes.
 #[cfg(any(test, feature = "test-support"))]
 pub fn disable_runtime_integrations_for_test() {
-    RUNTIME_INTEGRATIONS_DISABLED_FOR_TEST.store(true, std::sync::atomic::Ordering::Relaxed);
+    RUNTIME_INTEGRATIONS_FOR_TEST.set(false);
+}
+
+/// Builds the runtime integration rows even in a package-mode build. Process-wide,
+/// so only for isolated GTK test processes.
+#[cfg(any(test, feature = "test-support"))]
+pub fn enable_runtime_integrations_for_test() {
+    RUNTIME_INTEGRATIONS_FOR_TEST.set(true);
 }
 
 /// The version this build identifies as, for update-channel comparisons.

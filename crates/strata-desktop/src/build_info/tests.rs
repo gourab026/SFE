@@ -4,8 +4,8 @@ use super::*;
 
 #[test]
 fn package_metadata_is_available_to_the_about_page() {
-    assert_eq!(REPOSITORY, "https://github.com/LGSE/strata");
-    assert_eq!(AUTHOR, "LGSE Ltd.");
+    assert_eq!(REPOSITORY, "https://github.com/gourab026/SFE");
+    assert_eq!(AUTHOR, "Gourab Dasgupta:LGSE Ltd.");
 }
 
 /// The default `RELEASE_TAG` injected by `build.rs` (no `STRATA_RELEASE_TAG`

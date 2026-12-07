@@ -274,6 +274,7 @@ fn settings_row_polls_only_while_its_settings_layer_is_shown() {
         [("PATH", bin.path())],
         || {
             crate::ui::prepare_portal_ui();
+            crate::build_info::enable_runtime_integrations_for_test();
             seed_omarchy();
             let bin = PathBuf::from(std::env::var_os("PATH").expect("isolated PATH"));
             let row = settings_row();
@@ -286,7 +287,7 @@ fn settings_row_polls_only_while_its_settings_layer_is_shown() {
             let window = gtk::Window::builder().child(&overlay).build();
             window.present();
             wait_until(
-                || has_action_label(&row, "Use Strata"),
+                || has_action_label(&row, &crate::i18n::tr("Use Strata")),
                 "construction reload to finish",
             );
 
@@ -319,6 +320,7 @@ fn settings_row_polls_availability_while_hidden() {
         [("PATH", bin.path())],
         || {
             crate::ui::prepare_portal_ui();
+            crate::build_info::enable_runtime_integrations_for_test();
             seed_omarchy();
             let bin = PathBuf::from(std::env::var_os("PATH").expect("isolated PATH"));
             let row = settings_row();
@@ -327,7 +329,7 @@ fn settings_row_polls_availability_while_hidden() {
                 "row should start hidden before status returns"
             );
             wait_until(
-                || has_action_label(&row, "Use Strata"),
+                || has_action_label(&row, &crate::i18n::tr("Use Strata")),
                 "construction reload to finish",
             );
             assert!(
