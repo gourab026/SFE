@@ -14,7 +14,7 @@ It owns the serialized schema, change notifications, and widget bindings for eve
 settings consumer, theme-related or not. `ui::theme::ThemeManager` separately owns
 the theme catalog, shared CSS application, custom themes, system light/dark mode following, and Omarchy following;
 it reads preferences through the `PreferenceManager` and reapplies shared CSS when
-appearance preferences change. Fresh installations select Tokyo Night, unless an
+appearance preferences change. Fresh installations select SFE Graphite, unless an
 available Omarchy theme is followed automatically. Saved theme choices remain
 unchanged. Folder peeking is off by default when no value is saved; explicitly
 saved choices are preserved. Enable it under **Settings → General → Browsing**.
