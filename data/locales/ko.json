@@ -1399,7 +1399,7 @@
   "settings_keywords.subfolders": "필터 검색 재귀 중첩 디렉터리",
   "settings_keywords.tenxer": "탐색 키보드 모달 프롬프트 바닥글 명령 실험적",
   "settings_keywords.text": "모양 글꼴 폰트 타이포그래피 픽셀 확대 배율 크기",
-  "settings_keywords.themes": "모양 색상 사용자 지정 테마 추가 편집 라이트 다크",
+  "settings_keywords.themes": "모양 색상 사용자 지정 테마 추가 편집 라이트 다크 가져오기 내보내기 파일 요소 대비",
   "settings_keywords.thumbnail-workers": "성능 병렬 동시 실행 메모리 샌드박스 디코더 썸네일",
   "settings_keywords.transfers": "파일 전송 복사 이동 묻기 드라이브 공유 볼륨",
   "settings_keywords.type-search": "필터 키보드 입력 창",
@@ -1583,5 +1583,12 @@
   "Button frames": "버튼 테두리",
   "Interface parts": "인터페이스 요소",
   "Theme default": "테마 기본값",
-  "Use theme default": "테마 기본값 사용"
+  "Use theme default": "테마 기본값 사용",
+  "Import theme": "테마 가져오기",
+  "Export theme": "테마 내보내기",
+  "Theme files": "테마 파일",
+  "Theme imported.": "테마를 가져왔습니다.",
+  "Theme exported.": "테마를 내보냈습니다.",
+  "This file is not an SFE theme.": "이 파일은 SFE 테마가 아닙니다.",
+  "The theme file is too large.": "테마 파일이 너무 큽니다."
 }

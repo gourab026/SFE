@@ -1399,7 +1399,7 @@
   "settings_keywords.subfolders": "フィルター 検索 再帰 入れ子 ディレクトリ",
   "settings_keywords.tenxer": "閲覧 キーボード モーダル プロンプト フッター コマンド 実験的",
   "settings_keywords.text": "外観 フォント 書体 タイポグラフィ ピクセル ズーム 拡大縮小 スケーリング サイズ",
-  "settings_keywords.themes": "外観 色 カラー カスタム テーマ 追加 編集 ライト ダーク",
+  "settings_keywords.themes": "外観 色 カラー カスタム テーマ 追加 編集 ライト ダーク インポート エクスポート ファイル 部位 コントラスト",
   "settings_keywords.thumbnail-workers": "パフォーマンス 並列 同時実行 メモリ サンドボックス デコーダー サムネイル",
   "settings_keywords.transfers": "ファイル転送 転送 コピー 移動 確認 ドライブ 共有 ボリューム",
   "settings_keywords.type-search": "フィルター 絞り込み キーボード 入力 ペイン",
@@ -1583,5 +1583,12 @@
   "Button frames": "ボタンの枠",
   "Interface parts": "インターフェースの部位",
   "Theme default": "テーマの既定",
-  "Use theme default": "テーマの既定を使う"
+  "Use theme default": "テーマの既定を使う",
+  "Import theme": "テーマをインポート",
+  "Export theme": "テーマをエクスポート",
+  "Theme files": "テーマファイル",
+  "Theme imported.": "テーマをインポートしました。",
+  "Theme exported.": "テーマをエクスポートしました。",
+  "This file is not an SFE theme.": "このファイルは SFE のテーマではありません。",
+  "The theme file is too large.": "テーマファイルが大きすぎます。"
 }

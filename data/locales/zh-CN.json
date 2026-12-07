@@ -1399,7 +1399,7 @@
   "settings_keywords.subfolders": "筛选 搜索 递归 子文件夹 多层 嵌套 目录",
   "settings_keywords.tenxer": "浏览 键盘 模式 vim yazi 输入栏 底栏 命令 实验性",
   "settings_keywords.text": "外观 字体大小 文字大小 字号 排版 像素 缩放 放大",
-  "settings_keywords.themes": "外观 颜色 配色 自定义 主题 添加 编辑 浅色 深色 自定义主题 配色方案",
+  "settings_keywords.themes": "外观 颜色 配色 自定义 主题 添加 编辑 浅色 深色 自定义主题 配色方案 导入 导出 文件 部件 对比度",
   "settings_keywords.thumbnail-workers": "性能 并行 并发 cpu 内存 沙盒 解码器 线程 缩略图 工作进程",
   "settings_keywords.transfers": "文件传输 传输 复制 移动 询问 驱动器 共享 跨卷 卷 拖拽",
   "settings_keywords.type-search": "筛选 键盘 键入 输入 搜索 窗格",
@@ -1583,5 +1583,12 @@
   "Button frames": "按钮边框",
   "Interface parts": "界面部件",
   "Theme default": "主题默认",
-  "Use theme default": "使用主题默认"
+  "Use theme default": "使用主题默认",
+  "Import theme": "导入主题",
+  "Export theme": "导出主题",
+  "Theme files": "主题文件",
+  "Theme imported.": "主题已导入。",
+  "Theme exported.": "主题已导出。",
+  "This file is not an SFE theme.": "此文件不是 SFE 主题。",
+  "The theme file is too large.": "主题文件过大。"
 }

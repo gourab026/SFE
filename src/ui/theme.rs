@@ -28,6 +28,7 @@ mod omarchy;
 mod omarchy_state;
 mod portal_text_scale;
 pub(crate) mod readability;
+mod transfer;
 mod roundness;
 mod source_style;
 mod system_appearance;

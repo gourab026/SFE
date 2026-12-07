@@ -1161,5 +1161,7 @@
   "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "背景上的文字难以阅读（%{ratio}:1；需要 %{floor}:1）。",
   "Text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "面板上的文字难以阅读（%{ratio}:1；需要 %{floor}:1）。",
   "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "背景上的暗淡文字难以阅读（%{ratio}:1；需要 %{floor}:1）。",
-  "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "面板上的暗淡文字难以阅读（%{ratio}:1；需要 %{floor}:1）。"
+  "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "面板上的暗淡文字难以阅读（%{ratio}:1；需要 %{floor}:1）。",
+  "Could not import the theme: %{error}": "无法导入主题：%{error}",
+  "Could not export the theme: %{error}": "无法导出主题：%{error}"
 }

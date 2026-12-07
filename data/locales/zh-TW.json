@@ -1355,7 +1355,7 @@
   "settings_keywords.subfolders": "篩選 搜尋 遞迴 巢狀 目錄",
   "settings_keywords.tenxer": "瀏覽 鍵盤 強制回應 提示 頁尾 指令 實驗性",
   "settings_keywords.text": "外觀 字型 排版 像素 縮放 縮放比例",
-  "settings_keywords.themes": "外觀 顏色 自訂 佈景主題 新增 編輯 淺色 深色",
+  "settings_keywords.themes": "外觀 顏色 自訂 佈景主題 新增 編輯 淺色 深色 匯入 匯出 檔案 元件 對比度",
   "settings_keywords.thumbnail-workers": "效能 平行 並行 cpu 記憶體 沙箱 解碼器 集區",
   "settings_keywords.transfers": "檔案 傳輸 複製 移動 詢問 磁碟機 共享 跨磁碟區",
   "settings_keywords.type-search": "篩選 鍵盤 輸入 面板",
@@ -1583,5 +1583,12 @@
   "Button frames": "按鈕邊框",
   "Interface parts": "介面元件",
   "Theme default": "主題預設",
-  "Use theme default": "使用主題預設"
+  "Use theme default": "使用主題預設",
+  "Import theme": "匯入主題",
+  "Export theme": "匯出主題",
+  "Theme files": "主題檔案",
+  "Theme imported.": "主題已匯入。",
+  "Theme exported.": "主題已匯出。",
+  "This file is not an SFE theme.": "此檔案不是 SFE 主題。",
+  "The theme file is too large.": "主題檔案過大。"
 }

@@ -1399,7 +1399,7 @@
   "settings_keywords.subfolders": "filtro busca recursiva aninhadas diretórios",
   "settings_keywords.tenxer": "navegação teclado modal prompts rodapé comandos experimental",
   "settings_keywords.text": "aparência fonte tipografia pixels zoom escala tamanho",
-  "settings_keywords.themes": "aparência cores temas personalizados adicionar editar claro escuro",
+  "settings_keywords.themes": "aparência cores temas personalizados adicionar editar claro escuro importar exportar arquivo partes contraste",
   "settings_keywords.thumbnail-workers": "desempenho paralelo simultaneidade processador memória isolamento decodificadores miniaturas",
   "settings_keywords.transfers": "transferências arquivos copiar mover perguntar unidade compartilhamento volume",
   "settings_keywords.type-search": "filtro filtrar teclado digitação painel",
@@ -1583,5 +1583,12 @@
   "Button frames": "Molduras dos botões",
   "Interface parts": "Partes da interface",
   "Theme default": "Padrão do tema",
-  "Use theme default": "Usar o padrão do tema"
+  "Use theme default": "Usar o padrão do tema",
+  "Import theme": "Importar tema",
+  "Export theme": "Exportar tema",
+  "Theme files": "Arquivos de tema",
+  "Theme imported.": "Tema importado.",
+  "Theme exported.": "Tema exportado.",
+  "This file is not an SFE theme.": "Este arquivo não é um tema do SFE.",
+  "The theme file is too large.": "O arquivo de tema é grande demais."
 }

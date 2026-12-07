@@ -1161,5 +1161,7 @@
   "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "O texto está difícil de ler sobre o fundo (%{ratio}:1; precisa de %{floor}:1).",
   "Text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "O texto está difícil de ler nos painéis (%{ratio}:1; precisa de %{floor}:1).",
   "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "O texto esmaecido está difícil de ler sobre o fundo (%{ratio}:1; precisa de %{floor}:1).",
-  "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "O texto esmaecido está difícil de ler nos painéis (%{ratio}:1; precisa de %{floor}:1)."
+  "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "O texto esmaecido está difícil de ler nos painéis (%{ratio}:1; precisa de %{floor}:1).",
+  "Could not import the theme: %{error}": "Não foi possível importar o tema: %{error}",
+  "Could not export the theme: %{error}": "Não foi possível exportar o tema: %{error}"
 }

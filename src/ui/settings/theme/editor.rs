@@ -296,21 +296,24 @@ fn editor_actions(manager: Rc<ThemeManager>, form: ThemeEditorForm) -> gtk::Box 
     actions
 }
 
-fn save_error_text(error: &std::io::Error) -> String {
-    // Validation errors carry an English catalog key; other errors come from the OS
-    // or from refusing the theme file's destination.
+/// The translated text of a validation error, which carries an English catalog key;
+/// none for errors from the OS or from refusing the theme file's destination.
+pub(super) fn catalog_message(error: &std::io::Error) -> Option<String> {
     let refused_destination = error
         .get_ref()
         .is_some_and(|inner| inner.is::<crate::storage::DestinationError>());
-    if error.kind() == std::io::ErrorKind::InvalidInput && !refused_destination {
-        crate::i18n::tr(&error.to_string())
-    } else {
+    (error.kind() == std::io::ErrorKind::InvalidInput && !refused_destination)
+        .then(|| crate::i18n::tr(&error.to_string()))
+}
+
+fn save_error_text(error: &std::io::Error) -> String {
+    catalog_message(error).unwrap_or_else(|| {
         rust_i18n::t!(
             "Could not save the theme: %{error}",
             error = crate::services::io_error_detail(error)
         )
         .into_owned()
-    }
+    })
 }
 
 #[derive(Clone, Copy)]

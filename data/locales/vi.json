@@ -1399,7 +1399,7 @@
   "settings_keywords.subfolders": "bộ lọc tìm kiếm đệ quy lồng nhau thư mục",
   "settings_keywords.tenxer": "duyệt bàn phím chế độ lời nhắc chân trang lệnh thử nghiệm",
   "settings_keywords.text": "giao diện phông chữ kiểu chữ điểm ảnh thu phóng tỷ lệ kích thước",
-  "settings_keywords.themes": "giao diện màu sắc chủ đề tùy chỉnh thêm sửa sáng tối",
+  "settings_keywords.themes": "giao diện màu sắc chủ đề tùy chỉnh thêm sửa sáng tối nhập xuất tệp thành phần độ tương phản",
   "settings_keywords.thumbnail-workers": "hiệu năng song song đồng thời bộ nhớ hộp cát bộ giải mã ảnh thu nhỏ",
   "settings_keywords.transfers": "truyền tệp sao chép di chuyển hỏi ổ đĩa chia sẻ phân vùng",
   "settings_keywords.type-search": "bộ lọc lọc bàn phím gõ ngăn",
@@ -1583,5 +1583,12 @@
   "Button frames": "Khung nút",
   "Interface parts": "Thành phần giao diện",
   "Theme default": "Mặc định của chủ đề",
-  "Use theme default": "Dùng mặc định của chủ đề"
+  "Use theme default": "Dùng mặc định của chủ đề",
+  "Import theme": "Nhập chủ đề",
+  "Export theme": "Xuất chủ đề",
+  "Theme files": "Tệp chủ đề",
+  "Theme imported.": "Đã nhập chủ đề.",
+  "Theme exported.": "Đã xuất chủ đề.",
+  "This file is not an SFE theme.": "Tệp này không phải là chủ đề SFE.",
+  "The theme file is too large.": "Tệp chủ đề quá lớn."
 }

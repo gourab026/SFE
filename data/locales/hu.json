@@ -1399,7 +1399,7 @@
   "settings_keywords.subfolders": "szűrés keresés rekurzív beágyazott könyvtárak",
   "settings_keywords.tenxer": "tallózás billentyűzet modális felszólítások lábléc parancsok kísérleti",
   "settings_keywords.text": "megjelenés betűkészlet tipográfia képpontok nagyítás méretezés",
-  "settings_keywords.themes": "megjelenés színek egyéni témák hozzáadás szerkesztés világos sötét",
+  "settings_keywords.themes": "megjelenés színek egyéni témák hozzáadás szerkesztés világos sötét importálás exportálás fájl elemek kontraszt",
   "settings_keywords.thumbnail-workers": "teljesítmény párhuzamos egyidejűség cpu memória homokozó dekódoló készlet",
   "settings_keywords.transfers": "fájlátvitelek másolás áthelyezés kérdezés meghajtó megosztás kötetek közötti",
   "settings_keywords.type-search": "szűrés billentyűzet gépelés panel",
@@ -1583,5 +1583,12 @@
   "Button frames": "Gombkeretek",
   "Interface parts": "Felületi elemek",
   "Theme default": "Téma alapértelmezése",
-  "Use theme default": "Téma alapértelmezése"
+  "Use theme default": "Téma alapértelmezése",
+  "Import theme": "Téma importálása",
+  "Export theme": "Téma exportálása",
+  "Theme files": "Témafájlok",
+  "Theme imported.": "Téma importálva.",
+  "Theme exported.": "Téma exportálva.",
+  "This file is not an SFE theme.": "Ez a fájl nem SFE-téma.",
+  "The theme file is too large.": "A témafájl túl nagy."
 }

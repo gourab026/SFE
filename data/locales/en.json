@@ -1399,7 +1399,7 @@
   "settings_keywords.subfolders": "filter search recursive nested directories",
   "settings_keywords.tenxer": "browsing keyboard modal prompts footer commands experimental",
   "settings_keywords.text": "appearance font typography pixels zoom scaling",
-  "settings_keywords.themes": "appearance colors custom themes add edit light dark",
+  "settings_keywords.themes": "appearance colors custom themes add edit light dark import export file parts contrast",
   "settings_keywords.thumbnail-workers": "performance parallel concurrency cpu memory sandbox decoder pool",
   "settings_keywords.transfers": "file transfers copy move ask drive share cross volume",
   "settings_keywords.type-search": "filter keyboard typing pane",
@@ -1583,5 +1583,12 @@
   "Button frames": "Button frames",
   "Interface parts": "Interface parts",
   "Theme default": "Theme default",
-  "Use theme default": "Use theme default"
+  "Use theme default": "Use theme default",
+  "Import theme": "Import theme",
+  "Export theme": "Export theme",
+  "Theme files": "Theme files",
+  "Theme imported.": "Theme imported.",
+  "Theme exported.": "Theme exported.",
+  "This file is not an SFE theme.": "This file is not an SFE theme.",
+  "The theme file is too large.": "The theme file is too large."
 }

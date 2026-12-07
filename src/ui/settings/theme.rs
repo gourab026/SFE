@@ -28,6 +28,7 @@ use super::{
 mod editor;
 #[cfg(test)]
 mod tests;
+mod transfer;
 use editor::theme_editor;
 
 pub(super) struct ThemePage {
@@ -320,8 +321,12 @@ fn append_custom_theme_editor(
     location.set_hexpand(true);
     location.set_wrap(true);
     footer.append(&location);
+    let transfer = transfer::transfer_actions(themes);
+    footer.append(&transfer.import);
+    footer.append(&transfer.export);
     footer.append(&add);
     content.append(&footer);
+    content.append(&transfer.status);
     bind_new_custom_themes(custom, themes);
     let editor = theme_editor(themes.clone());
     editor.revealer.set_reveal_child(false);
@@ -853,20 +858,23 @@ fn bind_catalog_filter(
 }
 
 fn add_theme_card_button() -> gtk::Button {
-    let add = gtk::Button::new();
-    add.add_css_class("add-theme-card");
-    add.set_has_frame(false);
-    let add_content = gtk::Box::new(gtk::Orientation::Horizontal, 7);
-    add_content.set_halign(gtk::Align::Center);
-    add_content.set_valign(gtk::Align::Center);
-    let plus = crate::assets::primary_icon(icons::PLUS, 16);
-    let add_label = gtk::Label::new(Some(&crate::i18n::tr("Add theme")));
-    add_label.set_wrap(true);
-    add_label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-    add_content.append(&plus);
-    add_content.append(&add_label);
-    add.set_child(Some(&add_content));
-    add
+    library_button(icons::PLUS, "Add theme")
+}
+
+fn library_button(icon: &str, label: &str) -> gtk::Button {
+    let button = gtk::Button::new();
+    button.add_css_class("add-theme-card");
+    button.set_has_frame(false);
+    let content = gtk::Box::new(gtk::Orientation::Horizontal, 7);
+    content.set_halign(gtk::Align::Center);
+    content.set_valign(gtk::Align::Center);
+    let label = gtk::Label::new(Some(&crate::i18n::tr(label)));
+    label.set_wrap(true);
+    label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    content.append(&crate::assets::primary_icon(icon, 16));
+    content.append(&label);
+    button.set_child(Some(&content));
+    button
 }
 
 fn bind_new_custom_themes(custom: &gtk::FlowBox, themes: &Rc<ThemeManager>) {

@@ -270,7 +270,7 @@ pub(super) const TARGETS: &[Target] = &[
         id: "themes",
         page: "theme",
         title: "Theme library",
-        aliases: "appearance colors custom themes add edit light dark",
+        aliases: "appearance colors custom themes add edit light dark import export file parts contrast",
     },
     Target {
         id: "interface-font",
