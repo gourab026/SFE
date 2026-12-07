@@ -59,6 +59,20 @@ impl Browser {
         self.replay_rename(true, generation)
     }
 
+    /// Replays the next rename of a bulk rename once this operation has finished.
+    pub(in crate::app::browser) fn continue_batched_rename(
+        self: &Rc<Self>,
+        redo: bool,
+        generation: u64,
+    ) {
+        let weak = Rc::downgrade(self);
+        glib::idle_add_local_once(move || {
+            if let Some(browser) = weak.upgrade() {
+                browser.replay_rename(redo, generation);
+            }
+        });
+    }
+
     fn replay_rename(self: &Rc<Self>, redo: bool, generation: u64) -> bool {
         if self.current_operation.get().is_some() {
             return false;

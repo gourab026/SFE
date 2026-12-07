@@ -7,9 +7,12 @@ use crate::{
     services::{ItemIdentity, MoveRecord, PlacedSnapshot, RenameRecord, UndoMoveItem},
 };
 
+mod batch;
 mod group;
 mod merge;
 mod moves;
+
+pub(super) use batch::{in_replay_batch, new_undo_batch, next_batched_rename, replay_batch_of};
 
 pub(super) use merge::{MergeUndoState, retain_merge_records};
 pub(super) use moves::{move_records, moved_target, record_replaced_originals, undo_move_parents};
@@ -198,6 +201,7 @@ pub(super) struct PendingUndo {
     /// Rename only redo when they actually reverted.
     pub(super) completed: Option<UndoEntry>,
     pub(super) claimed: bool,
+    pub(super) batch: Option<u64>,
 }
 
 pub(super) const MAX_UNDO_HISTORY: usize = 32;
@@ -209,6 +213,9 @@ pub(super) struct UndoState {
     pub(super) redo: Vec<PendingUndo>,
     pub(super) group_folder: Option<Location>,
     pub(super) group_rename_finished: bool,
+    pub(super) next_batch: u64,
+    /// The batch a finishing replay's counterpart joins.
+    pub(super) replay_batch: Option<u64>,
 }
 
 impl UndoState {
@@ -231,25 +238,8 @@ impl UndoState {
     }
 
     pub(super) fn push_entry(&mut self, redo: bool, entry: UndoEntry) {
-        let generation = self.next_generation.saturating_add(1);
-        self.next_generation = generation;
-        let stack = self.stack_mut(redo);
-        stack.push(PendingUndo {
-            background: false,
-            generation,
-            completed: None,
-            entry,
-            claimed: false,
-        });
-        while stack.len() > MAX_UNDO_HISTORY {
-            let Some(index) = stack[..stack.len() - 1]
-                .iter()
-                .position(|pending| !pending.claimed)
-            else {
-                break;
-            };
-            stack.remove(index);
-        }
+        let batch = self.replay_batch;
+        self.push_batched(redo, entry, batch);
     }
 }
 
@@ -259,13 +249,17 @@ thread_local! {
 }
 
 pub(super) fn push_pending_undo(entry: UndoEntry) {
+    push_pending_undo_batched(entry, None);
+}
+
+pub(super) fn push_pending_undo_batched(entry: UndoEntry, batch: Option<u64>) {
     if entry.is_empty() || entry.places_as_administrator() {
         return;
     }
     PENDING_UNDO.with(|pending| {
         let mut pending = pending.borrow_mut();
         pending.redo.retain(|entry| entry.claimed);
-        pending.push_entry(false, entry);
+        pending.push_batched(false, entry, batch);
         pending.fold_group_tail();
     });
 }

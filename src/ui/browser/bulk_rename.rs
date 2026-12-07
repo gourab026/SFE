@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! Renames several selected items at once: find and replace, optional
-//! numbers, a live preview, then one rename after another. Each rename keeps
-//! its own undo step, and a failure stops the rest.
+//! numbers, a live preview, then one rename after another. One undo reverts
+//! the whole batch, and a failure stops the rest.
 
 use std::cell::RefCell;
 use std::collections::{HashSet, VecDeque};
@@ -294,6 +294,7 @@ impl ViewState {
 
     fn start_bulk_rename(self: &Rc<Self>, pending: VecDeque<(FileEntry, String)>) {
         let total = pending.len();
+        self.browser.begin_undo_batch();
         *self.bulk_rename.borrow_mut() = Some(Run {
             pending,
             total,
@@ -310,6 +311,7 @@ impl ViewState {
             .and_then(|run| run.pending.front().cloned())
         else {
             self.bulk_rename.take();
+            self.browser.end_undo_batch();
             return;
         };
         if let Some(run) = self.bulk_rename.borrow_mut().as_mut() {
@@ -384,6 +386,7 @@ impl ViewState {
         let Some(run) = self.bulk_rename.take() else {
             return;
         };
+        self.browser.end_undo_batch();
         let message = rust_i18n::t!(
             "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}",
             done = run.done,

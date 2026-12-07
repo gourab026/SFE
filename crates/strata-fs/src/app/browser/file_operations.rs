@@ -14,10 +14,21 @@ use crate::{
 };
 
 use super::operation_start::OperationDestination;
-use super::undo::{UndoEntry, push_pending_undo, retarget_created_undo};
+use super::undo::{
+    UndoEntry, new_undo_batch, push_pending_undo, push_pending_undo_batched, retarget_created_undo,
+};
 use super::{Browser, BrowserEvent};
 
 impl Browser {
+    /// Records the renames that follow as one undo step, until [`Self::end_undo_batch`].
+    pub fn begin_undo_batch(&self) {
+        self.undo_batch.set(Some(new_undo_batch()));
+    }
+
+    pub fn end_undo_batch(&self) {
+        self.undo_batch.set(None);
+    }
+
     pub fn rename(
         self: &Rc<Self>,
         entry: FileEntry,
@@ -158,7 +169,10 @@ impl Browser {
             if pending.new_item {
                 retarget_created_undo(old_location, location.clone());
             } else {
-                push_pending_undo(UndoEntry::Rename(pending.record(location)));
+                push_pending_undo_batched(
+                    UndoEntry::Rename(pending.record(location)),
+                    self.undo_batch.get(),
+                );
             }
             let mut renamed = pending.renamed.clone();
             renamed.location = location.clone();

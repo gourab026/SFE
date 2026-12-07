@@ -357,7 +357,8 @@ impl Browser {
         let refresh_depths = self.take_rescan_depths();
         // Flush observers run before the undo claim is consumed, as on the provider path.
         let trashed = context.location_changes.trashed.take();
-        completion.undoing = self.finish_replay_claims(&event, &trashed);
+        let (undoing, batched) = self.finish_replay_claims(&event, &trashed);
+        completion.undoing = undoing;
         completion.record_trash_undo(&event, &trashed, push_pending_undo);
         self.finish_transfer(&mut completion, &event, &trashed);
         self.publish_finished_removal(&completion, &event);
@@ -379,6 +380,9 @@ impl Browser {
                 depths: refresh_depths,
             });
         }
+        if let Some((redo, generation)) = batched {
+            self.continue_batched_rename(redo, generation);
+        }
     }
 
     fn end_rename_operation(&self, context: &OperationContext) {
@@ -397,21 +401,27 @@ impl Browser {
         depths
     }
 
-    /// Returns whether the operation was an undo or redo replay.
+    /// Returns whether the operation was an undo or redo replay, and the next
+    /// rename of its batch to replay.
     fn finish_replay_claims(
         &self,
         event: &OperationEvent,
         trashed: &HashMap<Location, ItemIdentity>,
-    ) -> bool {
+    ) -> (bool, Option<(bool, u64)>) {
+        let mut batched = None;
         let undoing = self.undo_claim.take();
         if let Some((generation, entry)) = &undoing {
-            finish_claimed_replay(false, *generation, entry, (event, trashed));
+            batched = finish_claimed_replay(false, *generation, entry, (event, trashed))
+                .map(|next| (false, next));
         }
         let redoing = self.redo_claim.take();
         if let Some((generation, entry)) = &redoing {
-            finish_claimed_replay(true, *generation, entry, (event, trashed));
+            batched = batched.or(
+                finish_claimed_replay(true, *generation, entry, (event, trashed))
+                    .map(|next| (true, next)),
+            );
         }
-        undoing.is_some() || redoing.is_some()
+        (undoing.is_some() || redoing.is_some(), batched)
     }
 
     fn publish_finished_removal(&self, completion: &OperationCompletion, event: &OperationEvent) {

@@ -5,6 +5,7 @@ use crate::services::{PlacedSnapshot, ReplacedOriginal};
 use fixtures::*;
 
 mod archive;
+mod batch;
 mod copy;
 mod creation;
 mod fixtures;

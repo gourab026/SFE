@@ -7,18 +7,21 @@ use crate::{
     services::{ItemIdentity, OperationEvent},
 };
 
+use crate::app::browser::undo::{in_replay_batch, next_batched_rename, replay_batch_of};
+
 use super::{
     UndoEntry, completed_replay_items, deleted_locations, finish_replay,
     mark_replay_item_completed, moved_locations, push_pending_redo, push_regenerated_undo,
     record_replaced_originals,
 };
 
+/// Returns the generation of the batch's next rename, which the replay continues with.
 pub(super) fn finish_claimed_replay(
     redo: bool,
     generation: u64,
     entry: &UndoEntry,
     (event, trashed): (&OperationEvent, &HashMap<Location, ItemIdentity>),
-) {
+) -> Option<u64> {
     for location in &replay_completed_locations(redo, entry, event) {
         mark_replay_item_completed(redo, generation, location);
     }
@@ -28,10 +31,12 @@ pub(super) fn finish_claimed_replay(
     } else {
         completed_replay_items(redo, generation).filter(|completed| !completed.is_empty())
     };
+    let batch = replay_batch_of(redo, generation);
     finish_replay(redo, generation, succeeded);
     if let Some(applied) = applied {
-        push_applied_replay(redo, applied, trashed);
+        in_replay_batch(batch, || push_applied_replay(redo, applied, trashed));
     }
+    next_batched_rename(redo, batch.filter(|_| succeeded)?)
 }
 
 /// A restore replay marks each landed item from progress events; a delete

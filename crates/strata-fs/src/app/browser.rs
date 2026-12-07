@@ -593,6 +593,8 @@ pub struct Browser {
     transfer_report: RefCell<TransferReport>,
     undo_claim: RefCell<Option<(u64, UndoEntry)>>,
     redo_claim: RefCell<Option<(u64, UndoEntry)>>,
+    /// The bulk rename whose renames this browser records as one undo step.
+    undo_batch: Cell<Option<u64>>,
     next_request: Cell<u64>,
     pending_sort: Cell<Option<(u64, usize)>>,
     requested_sort: RefCell<Option<(metadata_fills::SortPass, Location)>>,
@@ -678,6 +680,7 @@ impl Browser {
             transfer_report: RefCell::new(TransferReport::default()),
             undo_claim: RefCell::new(None),
             redo_claim: RefCell::new(None),
+            undo_batch: Cell::new(None),
             next_request: Cell::new(1),
             pending_sort: Cell::new(None),
             requested_sort: RefCell::new(None),
