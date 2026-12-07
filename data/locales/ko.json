@@ -1602,5 +1602,11 @@
   "This file is not a text file.": "이 파일은 텍스트 파일이 아닙니다.",
   "The CSS file is too large.": "CSS 파일이 너무 큽니다.",
   "settings_keywords.custom-css": "모양 스타일시트 스타일 css 규칙 재정의 고급 가져오기",
-  "Try an accent": "강조색 바꿔 보기"
+  "Try an accent": "강조색 바꿔 보기",
+  "Font files": "글꼴 파일",
+  "Add font file": "글꼴 파일 추가",
+  "Add .ttf, .otf or .ttc files for SFE alone. New fonts appear under Interface font after SFE restarts.": "SFE에서만 쓸 .ttf, .otf, .ttc 파일을 추가합니다. 새 글꼴은 SFE를 다시 시작하면 인터페이스 글꼴에 나타납니다.",
+  "The font file is too large.": "글꼴 파일이 너무 큽니다.",
+  "This file is not a font SFE can use.": "이 파일은 SFE에서 쓸 수 있는 글꼴이 아닙니다.",
+  "settings_keywords.font-files": "모양 글꼴 서체 파일 추가 설치 ttf otf"
 }

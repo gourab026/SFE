@@ -1166,5 +1166,9 @@
   "Could not export the theme: %{error}": "Không thể xuất chủ đề: %{error}",
   "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "Thay CSS tùy chỉnh bằng “%{name}”? Tệp hiện tại được giữ là style.css.bak.",
   "Could not change the custom CSS: %{error}": "Không thể thay đổi CSS tùy chỉnh: %{error}",
-  "Use the %{theme} accent": "Dùng màu nhấn của %{theme}"
+  "Use the %{theme} accent": "Dùng màu nhấn của %{theme}",
+  "Added %{family}. Restart SFE to use it.": "Đã thêm %{family}. Khởi động lại SFE để dùng.",
+  "Removed %{family}.": "Đã xóa %{family}.",
+  "Removed %{family}. The interface font is back to the default.": "Đã xóa %{family}. Phông chữ giao diện đã trở về mặc định.",
+  "Could not change the font files: %{error}": "Không thể thay đổi tệp phông chữ: %{error}"
 }

@@ -1166,5 +1166,9 @@
   "Could not export the theme: %{error}": "テーマをエクスポートできませんでした: %{error}",
   "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "カスタム CSS を「%{name}」に置き換えますか？現在のファイルは style.css.bak として残ります。",
   "Could not change the custom CSS: %{error}": "カスタム CSS を変更できませんでした: %{error}",
-  "Use the %{theme} accent": "%{theme} のアクセントを使う"
+  "Use the %{theme} accent": "%{theme} のアクセントを使う",
+  "Added %{family}. Restart SFE to use it.": "%{family} を追加しました。使うには SFE を再起動してください。",
+  "Removed %{family}.": "%{family} を削除しました。",
+  "Removed %{family}. The interface font is back to the default.": "%{family} を削除しました。インターフェイスのフォントは既定に戻りました。",
+  "Could not change the font files: %{error}": "フォントファイルを変更できませんでした: %{error}"
 }

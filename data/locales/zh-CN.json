@@ -1602,5 +1602,11 @@
   "This file is not a text file.": "此文件不是文本文件。",
   "The CSS file is too large.": "CSS 文件过大。",
   "settings_keywords.custom-css": "外观 样式表 样式 css 规则 覆盖 高级 导入",
-  "Try an accent": "试试强调色"
+  "Try an accent": "试试强调色",
+  "Font files": "字体文件",
+  "Add font file": "添加字体文件",
+  "Add .ttf, .otf or .ttc files for SFE alone. New fonts appear under Interface font after SFE restarts.": "添加仅供 SFE 使用的 .ttf、.otf 或 .ttc 文件。重启 SFE 后，新字体会出现在“界面字体”中。",
+  "The font file is too large.": "字体文件过大。",
+  "This file is not a font SFE can use.": "此文件不是 SFE 可以使用的字体。",
+  "settings_keywords.font-files": "外观 字体 字型 文件 添加 安装 ttf otf"
 }

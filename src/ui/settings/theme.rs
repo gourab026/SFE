@@ -27,6 +27,7 @@ use super::{
 
 mod custom_css;
 mod editor;
+mod font_files;
 #[cfg(test)]
 mod tests;
 mod transfer;
@@ -455,6 +456,7 @@ fn append_text_size_option(content: &gtk::Box, preferences: &Rc<PreferenceManage
         "The typeface for menus, file lists, and dialogs. File previews keep a monospace font.",
         &interface_font_choice(preferences),
     ));
+    font_files::append_font_files(&group, preferences);
     let text_size_control = number_stepper(TextSize::MIN, TextSize::MAX, 1);
     crate::ui::accessibility::set_label(
         &text_size_control,

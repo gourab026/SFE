@@ -1602,5 +1602,11 @@
   "This file is not a text file.": "Ce fichier n’est pas un fichier texte.",
   "The CSS file is too large.": "Le fichier CSS est trop volumineux.",
   "settings_keywords.custom-css": "apparence feuille de style css règles remplacer avancé importer",
-  "Try an accent": "Essayer un accent"
+  "Try an accent": "Essayer un accent",
+  "Font files": "Fichiers de police",
+  "Add font file": "Ajouter un fichier de police",
+  "Add .ttf, .otf or .ttc files for SFE alone. New fonts appear under Interface font after SFE restarts.": "Ajoutez des fichiers .ttf, .otf ou .ttc pour SFE uniquement. Les nouvelles polices apparaissent dans Police de l’interface après le redémarrage de SFE.",
+  "The font file is too large.": "Le fichier de police est trop volumineux.",
+  "This file is not a font SFE can use.": "Ce fichier n’est pas une police utilisable par SFE.",
+  "settings_keywords.font-files": "apparence police fichier ajouter installer ttf otf"
 }

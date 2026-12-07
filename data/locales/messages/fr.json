@@ -1166,5 +1166,9 @@
   "Could not export the theme: %{error}": "Impossible d’exporter le thème : %{error}",
   "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "Remplacer votre CSS personnalisé par « %{name} » ? Votre fichier actuel est conservé dans style.css.bak.",
   "Could not change the custom CSS: %{error}": "Impossible de modifier le CSS personnalisé : %{error}",
-  "Use the %{theme} accent": "Utiliser l’accent de %{theme}"
+  "Use the %{theme} accent": "Utiliser l’accent de %{theme}",
+  "Added %{family}. Restart SFE to use it.": "%{family} ajoutée. Redémarrez SFE pour l’utiliser.",
+  "Removed %{family}.": "%{family} supprimée.",
+  "Removed %{family}. The interface font is back to the default.": "%{family} supprimée. La police de l’interface revient à la valeur par défaut.",
+  "Could not change the font files: %{error}": "Impossible de modifier les fichiers de police : %{error}"
 }

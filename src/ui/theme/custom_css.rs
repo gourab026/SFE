@@ -103,7 +103,8 @@ impl ThemeManager {
     }
 }
 
-fn run<T: Send + 'static>(
+/// Runs `work` on the writer thread and hands its result to `done` on the main loop.
+pub(crate) fn run<T: Send + 'static>(
     work: impl FnOnce() -> io::Result<T> + Send + 'static,
     done: impl FnOnce(io::Result<T>) + 'static,
 ) {

@@ -1602,5 +1602,11 @@
   "This file is not a text file.": "Tệp này không phải là tệp văn bản.",
   "The CSS file is too large.": "Tệp CSS quá lớn.",
   "settings_keywords.custom-css": "giao diện bảng kiểu kiểu css quy tắc ghi đè nâng cao nhập",
-  "Try an accent": "Thử màu nhấn"
+  "Try an accent": "Thử màu nhấn",
+  "Font files": "Tệp phông chữ",
+  "Add font file": "Thêm tệp phông chữ",
+  "Add .ttf, .otf or .ttc files for SFE alone. New fonts appear under Interface font after SFE restarts.": "Thêm tệp .ttf, .otf hoặc .ttc chỉ dành cho SFE. Phông chữ mới xuất hiện trong Phông chữ giao diện sau khi SFE khởi động lại.",
+  "The font file is too large.": "Tệp phông chữ quá lớn.",
+  "This file is not a font SFE can use.": "Tệp này không phải phông chữ SFE dùng được.",
+  "settings_keywords.font-files": "giao diện phông chữ kiểu chữ tệp thêm cài đặt ttf otf"
 }

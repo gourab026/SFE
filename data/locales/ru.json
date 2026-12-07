@@ -1602,5 +1602,11 @@
   "This file is not a text file.": "Этот файл не является текстовым.",
   "The CSS file is too large.": "Файл CSS слишком большой.",
   "settings_keywords.custom-css": "оформление таблица стилей стиль css правила переопределить дополнительно импорт",
-  "Try an accent": "Попробовать акцент"
+  "Try an accent": "Попробовать акцент",
+  "Font files": "Файлы шрифтов",
+  "Add font file": "Добавить файл шрифта",
+  "Add .ttf, .otf or .ttc files for SFE alone. New fonts appear under Interface font after SFE restarts.": "Добавьте файлы .ttf, .otf или .ttc только для SFE. Новые шрифты появятся в списке «Шрифт интерфейса» после перезапуска SFE.",
+  "The font file is too large.": "Файл шрифта слишком большой.",
+  "This file is not a font SFE can use.": "Этот файл не является шрифтом, который может использовать SFE.",
+  "settings_keywords.font-files": "оформление шрифт гарнитура файл добавить установить ttf otf"
 }

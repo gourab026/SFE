@@ -1166,5 +1166,9 @@
   "Could not export the theme: %{error}": "無法匯出主題：%{error}",
   "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "要用「%{name}」取代自訂 CSS 嗎？目前的檔案會保存為 style.css.bak。",
   "Could not change the custom CSS: %{error}": "無法變更自訂 CSS：%{error}",
-  "Use the %{theme} accent": "使用 %{theme} 的強調色"
+  "Use the %{theme} accent": "使用 %{theme} 的強調色",
+  "Added %{family}. Restart SFE to use it.": "已新增 %{family}。重新啟動 SFE 後即可使用。",
+  "Removed %{family}.": "已移除 %{family}。",
+  "Removed %{family}. The interface font is back to the default.": "已移除 %{family}。介面字型已恢復為預設。",
+  "Could not change the font files: %{error}": "無法變更字型檔案：%{error}"
 }

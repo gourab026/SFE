@@ -5866,6 +5866,14 @@ button.theme-accent-swatch:focus-visible {
   box-shadow: 0 0 0 2px @strata_accent;
 }
 
+.font-file-list {
+  padding: 0 18px 8px;
+}
+
+.font-file-row {
+  padding: 4px 0;
+}
+
 .custom-css-confirm {
   padding: 12px 18px;
   border-top: 1px solid @strata_border;

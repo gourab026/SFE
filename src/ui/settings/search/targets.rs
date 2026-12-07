@@ -285,6 +285,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "appearance font typeface family typography",
     },
     Target {
+        id: "font-files",
+        page: "theme",
+        title: "Font files",
+        aliases: "appearance font typeface file add install ttf otf",
+    },
+    Target {
         id: "text",
         page: "theme",
         title: "Text size",

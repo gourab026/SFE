@@ -3,7 +3,7 @@
 use std::{
     fmt,
     fs::{self, File, OpenOptions},
-    io::{self, Write},
+    io::{self, Read, Write},
     os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt},
     path::{Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
@@ -203,6 +203,24 @@ pub fn atomic_write_config_unless_changed(
         |file| file.write_all(contents),
         |destination| Ok(file_stamp(destination) == expected),
     )
+}
+
+/// Reads a file the user chose, up to `limit` bytes. A pipe or device cannot stall the
+/// open; anything but a regular file is `InvalidInput`, and a larger file `FileTooLarge`.
+pub fn read_untrusted(path: &Path, limit: u64) -> io::Result<Vec<u8>> {
+    let file = OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_NONBLOCK | libc::O_NOCTTY)
+        .open(path)?;
+    if !file.metadata()?.is_file() {
+        return Err(io::ErrorKind::InvalidInput.into());
+    }
+    let mut bytes = Vec::new();
+    file.take(limit + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > limit {
+        return Err(io::ErrorKind::FileTooLarge.into());
+    }
+    Ok(bytes)
 }
 
 pub fn atomic_write(path: &Path, contents: &[u8]) -> io::Result<()> {

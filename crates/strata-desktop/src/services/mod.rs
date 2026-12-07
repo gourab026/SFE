@@ -6,6 +6,7 @@ pub mod package_manager;
 mod release_channel;
 pub mod update_check;
 mod update_install;
+pub mod user_fonts;
 
 pub(crate) use strata_fs::services::*;
 

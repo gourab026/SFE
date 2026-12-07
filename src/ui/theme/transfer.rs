@@ -4,9 +4,7 @@
 //! with a size cap, parsed, and saved through the same validation as the editor.
 
 use std::{
-    fs::{File, OpenOptions},
-    io::{self, Read},
-    os::unix::fs::OpenOptionsExt,
+    io,
     path::{Path, PathBuf},
     rc::Rc,
 };
@@ -68,22 +66,12 @@ pub(super) fn read_untrusted_text(
     unreadable: &'static str,
     too_large: &'static str,
 ) -> io::Result<String> {
-    // Non-blocking, so a named pipe cannot stall the open.
-    let file: File = OpenOptions::new()
-        .read(true)
-        .custom_flags(libc::O_NONBLOCK | libc::O_NOCTTY)
-        .open(path)?;
-    if !file.metadata()?.is_file() {
-        return Err(invalid(unreadable));
-    }
-    let mut text = String::new();
-    file.take(limit + 1)
-        .read_to_string(&mut text)
-        .map_err(|_| invalid(unreadable))?;
-    if text.len() as u64 > limit {
-        return Err(invalid(too_large));
-    }
-    Ok(text)
+    let bytes = crate::storage::read_untrusted(path, limit).map_err(|error| match error.kind() {
+        io::ErrorKind::FileTooLarge => invalid(too_large),
+        io::ErrorKind::NotFound | io::ErrorKind::PermissionDenied => error,
+        _ => invalid(unreadable),
+    })?;
+    String::from_utf8(bytes).map_err(|_| invalid(unreadable))
 }
 
 fn read_theme_file(path: &Path) -> io::Result<ThemeTokens> {

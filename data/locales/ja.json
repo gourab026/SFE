@@ -1602,5 +1602,11 @@
   "This file is not a text file.": "このファイルはテキストファイルではありません。",
   "The CSS file is too large.": "CSS ファイルが大きすぎます。",
   "settings_keywords.custom-css": "外観 スタイルシート スタイル css ルール 上書き 詳細 インポート",
-  "Try an accent": "アクセントを試す"
+  "Try an accent": "アクセントを試す",
+  "Font files": "フォントファイル",
+  "Add font file": "フォントファイルを追加",
+  "Add .ttf, .otf or .ttc files for SFE alone. New fonts appear under Interface font after SFE restarts.": "SFE 専用に .ttf、.otf、.ttc ファイルを追加します。新しいフォントは SFE の再起動後に「インターフェイスのフォント」に表示されます。",
+  "The font file is too large.": "フォントファイルが大きすぎます。",
+  "This file is not a font SFE can use.": "このファイルは SFE で使えるフォントではありません。",
+  "settings_keywords.font-files": "外観 フォント 書体 ファイル 追加 インストール ttf otf"
 }

@@ -3086,6 +3086,7 @@ dependencies = [
  "serde_json",
  "serde_norway",
  "sha2",
+ "skrifa",
  "strata-core",
  "strata-fs",
  "strata-test-support",

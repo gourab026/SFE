@@ -1166,5 +1166,9 @@
   "Could not export the theme: %{error}": "A téma nem exportálható: %{error}",
   "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "Lecseréli az egyéni CSS-t erre: „%{name}”? A jelenlegi fájl style.css.bak néven megmarad.",
   "Could not change the custom CSS: %{error}": "Az egyéni CSS nem módosítható: %{error}",
-  "Use the %{theme} accent": "A(z) %{theme} kiemelőszínének használata"
+  "Use the %{theme} accent": "A(z) %{theme} kiemelőszínének használata",
+  "Added %{family}. Restart SFE to use it.": "%{family} hozzáadva. Indítsa újra az SFE-t a használatához.",
+  "Removed %{family}.": "%{family} eltávolítva.",
+  "Removed %{family}. The interface font is back to the default.": "%{family} eltávolítva. A felület betűkészlete visszaállt az alapértelmezettre.",
+  "Could not change the font files: %{error}": "Nem sikerült módosítani a betűtípusfájlokat: %{error}"
 }

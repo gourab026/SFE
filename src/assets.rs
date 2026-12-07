@@ -292,7 +292,8 @@ pub fn prepare() -> Result<(), Box<dyn std::error::Error>> {
         write_if_changed(&path, bytes)?;
         fonts.push(path);
     }
-    register_application_fonts(fonts)?;
+    let user_fonts = crate::services::user_fonts::installed(&crate::services::user_fonts::directory());
+    register_application_fonts(fonts, user_fonts)?;
 
     Ok(())
 }
@@ -1045,7 +1046,8 @@ fn write_if_changed(path: &Path, contents: &[u8]) -> io::Result<()> {
     reason = "Fontconfig exposes application-font registration only through its C FFI"
 )]
 fn register_application_fonts(
-    paths: impl IntoIterator<Item = PathBuf>,
+    bundled: Vec<PathBuf>,
+    user: Vec<PathBuf>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     // SAFETY: This no-argument Fontconfig call returns a borrowed process-global
     // configuration. We check it for null before passing it to any other FFI call.
@@ -1054,15 +1056,22 @@ fn register_application_fonts(
         return Err("Fontconfig did not provide a current configuration".into());
     }
 
-    for path in paths {
-        let path = CString::new(path.as_os_str().as_bytes())?;
+    let bundled_count = bundled.len();
+    for (index, path) in bundled.into_iter().chain(user).enumerate() {
+        let Ok(name) = CString::new(path.as_os_str().as_bytes()) else {
+            tracing::warn!(path = %path.display(), "skipped a font file with an unusable path");
+            continue;
+        };
 
-        // SAFETY: `config` was checked above. `path` is a valid, NUL-terminated C string
+        // SAFETY: `config` was checked above. `name` is a valid, NUL-terminated C string
         // that remains alive for the call, and Fontconfig copies rather than retains it.
         let registered =
-            unsafe { fontconfig_sys::FcConfigAppFontAddFile(config, path.as_ptr().cast()) };
+            unsafe { fontconfig_sys::FcConfigAppFontAddFile(config, name.as_ptr().cast()) };
         if registered == 0 {
-            return Err("Fontconfig could not register a bundled font".into());
+            if index < bundled_count {
+                return Err("Fontconfig could not register a bundled font".into());
+            }
+            tracing::warn!(path = %path.display(), "Fontconfig could not load a user font");
         }
     }
 

@@ -1602,5 +1602,11 @@
   "This file is not a text file.": "Ez a fájl nem szövegfájl.",
   "The CSS file is too large.": "A CSS-fájl túl nagy.",
   "settings_keywords.custom-css": "megjelenés stíluslap stílus css szabályok felülírás haladó importálás",
-  "Try an accent": "Próbáljon ki egy kiemelőszínt"
+  "Try an accent": "Próbáljon ki egy kiemelőszínt",
+  "Font files": "Betűtípusfájlok",
+  "Add font file": "Betűtípusfájl hozzáadása",
+  "Add .ttf, .otf or .ttc files for SFE alone. New fonts appear under Interface font after SFE restarts.": "Adjon hozzá .ttf, .otf vagy .ttc fájlokat csak az SFE számára. Az új betűtípusok az SFE újraindítása után jelennek meg a Felület betűkészlete alatt.",
+  "The font file is too large.": "A betűtípusfájl túl nagy.",
+  "This file is not a font SFE can use.": "Ez a fájl nem olyan betűtípus, amelyet az SFE használni tud.",
+  "settings_keywords.font-files": "megjelenés betűtípus fájl hozzáadás telepítés ttf otf"
 }

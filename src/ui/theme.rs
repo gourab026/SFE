@@ -19,6 +19,7 @@ use crate::services::LoadHandle;
 
 mod color;
 mod custom_css;
+pub(crate) use custom_css::run as run_io;
 mod document_style;
 mod font;
 mod generated_css;
