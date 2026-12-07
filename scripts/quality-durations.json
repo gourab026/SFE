@@ -2531,7 +2531,7 @@
   "tests::missing_proc_root_is_an_empty_identity": 0.01,
   "tests::only_a_readable_matching_marker_is_fresh": 0.01,
   "tests::preview_helper_rejects_non_utf8_instead_of_changing_paths": 0.01,
-  "tests::version_line_is_the_package_name_and_installed_version": 0.01,
+  "tests::version_line_is_the_command_name_and_installed_version": 0.01,
   "the_harness_starts_costly_runs_first_and_names_select_whole_scenarios": 0.01,
   "trusted_command::tests::configured_directories_search_after_fixed_roots_and_must_sit_under_a_trust_root": 0.01,
   "trusted_command::tests::configured_directory_cannot_launder_an_untrusted_helper": 0.01,

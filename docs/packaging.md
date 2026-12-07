@@ -210,9 +210,37 @@ It stays disabled unless the repository variable `COPR_PUBLISH_ENABLED` is exact
 
 COPR API tokens expire after 180 days. Renew the token on the same page and replace `COPR_CONFIG` before it expires; an expired token fails the publish job, which can then be rerun manually.
 
+## Debian and Ubuntu
+
+`scripts/package-deb.sh` builds `target/package/sfe_<version>_<arch>.deb` from the
+checkout. It compiles a release `sfe` with `STRATA_UPDATER=disabled` and
+`STRATA_INTEGRATIONS=package` set explicitly, strips it, and lets `dpkg-shlibdeps`
+work out the library dependencies; the preview, thumbnail and network helpers that
+Diagnostics checks for are `Recommends`. It needs `dpkg-dev` and `binutils`, and runs
+`desktop-file-validate` when it is installed. `SFE_BINARY=<path>` packages an
+existing binary instead, which must have been built with the same two settings.
+The library versions come from the build machine, so build on the oldest release
+the package should install on: a package built on Debian testing or Kali requires
+their newer glibc.
+
+```bash
+./scripts/package-deb.sh
+sudo apt install ./target/package/sfe_*.deb
+```
+
+The package installs `/usr/bin/sfe` and the `app.sfe.Sfe` desktop entry and icon.
+The file chooser backend (`strata.portal` and its D-Bus service, `Exec=/usr/bin/sfe
+--portal`), the FileManager1 service and an example `portals.conf` go under
+`/usr/share/sfe` as inactive templates, per [Desktop metadata](#desktop-metadata):
+xdg-desktop-portal can fall back to any installed backend when no configured one
+matches, so a system-wide backend would not stay unused. `/usr/share/doc/sfe/README.Debian`,
+from `packaging/deb/README.Debian`, gives the per-user copies that enable each one
+and the udiskie `event_hook` entry that the **Unlock encrypted volumes** row points
+to. The bus names are still Strata's, which the binary claims.
+
 ## Other distributions
 
-Debian/Ubuntu, Flatpak, and AppImage each have their own dependency, sandboxing, update, and review requirements and are tracked as separate issues. The AUR marker must not be reused for them until those provider-specific semantics are designed; the Nix marker above and the COPR package rely on the updater being compiled out, not on such a design.
+Flatpak and AppImage each have their own dependency, sandboxing, update, and review requirements and are tracked as separate issues. The AUR marker must not be reused for them until those provider-specific semantics are designed; the Nix marker above and the COPR package rely on the updater being compiled out, not on such a design.
 
 ### Building without the in-app updater
 

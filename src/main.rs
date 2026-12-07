@@ -166,7 +166,7 @@ fn should_select_cairo(
 fn version_line() -> String {
     format!(
         "{} {}",
-        env!("CARGO_PKG_NAME"),
+        env!("CARGO_BIN_NAME"),
         build_info::displayed_version()
     )
 }

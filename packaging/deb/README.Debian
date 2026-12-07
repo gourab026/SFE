@@ -1,0 +1,49 @@
+SFE for Debian and Ubuntu
+=========================
+
+Installing this package sets no default on purpose: each integration below is
+an opt-in for your own account. A desktop that has no file manager for folders
+yet may still pick SFE, because its menu entry says it opens folders.
+
+Open folders in SFE
+
+    xdg-mime default app.sfe.Sfe.desktop inode/directory
+
+File chooser (other applications' Open and Save dialogs)
+
+Copy the backend into your account, then name it in your portal configuration.
+The example keeps the GTK backend as the fallback: replace gtk with your
+desktop's own backend if it uses another. Remove the three files to undo.
+
+    mkdir -p ~/.local/share/xdg-desktop-portal/portals ~/.local/share/dbus-1/services \
+        ~/.config/xdg-desktop-portal
+    cp /usr/share/sfe/strata.portal ~/.local/share/xdg-desktop-portal/portals/
+    cp /usr/share/sfe/org.freedesktop.impl.portal.desktop.strata.service \
+        ~/.local/share/dbus-1/services/
+    cp /usr/share/sfe/portals.conf ~/.config/xdg-desktop-portal/portals.conf
+    systemctl --user restart xdg-desktop-portal
+
+Show in folder (org.freedesktop.FileManager1)
+
+Applications that reveal a file ask whoever owns this bus name. To make that
+SFE, copy the template into your own D-Bus services; remove the copy to give
+the role back.
+
+    mkdir -p ~/.local/share/dbus-1/services
+    cp /usr/share/sfe/io.github.lgse.Strata.FileManager1.service \
+        ~/.local/share/dbus-1/services/
+
+Unlock encrypted drives from udiskie
+
+To have SFE ask for the passphrase when udiskie finds a LUKS drive, add these
+entries to ~/.config/udiskie/config.yml, merging them with any program_options
+and device_config you already have, then restart udiskie:
+
+    program_options:
+      event_hook: ["/usr/bin/sfe", "--udiskie-hook", "{event}", "{id_usage}", "{device_file}", "{id_uuid}"]
+      password_prompt: false
+    device_config:
+      - is_luks: true
+        automount: false
+
+Updates come from new versions of this package; SFE has no in-app updater here.

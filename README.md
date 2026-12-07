@@ -52,13 +52,15 @@ cargo build --release
 ./target/release/sfe
 ```
 
+To install it as a Debian or Ubuntu package with a menu entry instead, run `./scripts/package-deb.sh` and `sudo apt install ./target/package/sfe_*.deb`; `/usr/share/doc/sfe/README.Debian` explains how to make it the default file manager and file chooser.
+
 Use the release build for everyday use: debug builds (`target/debug`) play video and scroll noticeably slower. If previews, thumbnails or drives misbehave, open **Settings → Diagnostics** and press **Run**; it names any missing package.
 
 ## Planned
 
 - A terminal version (TUI) that shares the same engine, settings and themes
 - Sandboxed WebAssembly plugins
-- Flatpak, .deb and AppImage packages
+- Flatpak and AppImage packages
 - Retro themes: 8-bit, 1-bit and green phosphor
 
 Design notes live in [`docs/superpowers/`](docs/superpowers/) and [`docs/sfe-visual/design.md`](docs/sfe-visual/design.md).

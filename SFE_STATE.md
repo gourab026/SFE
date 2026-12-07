@@ -58,17 +58,28 @@ Each fix has a regression test that failed before the fix and passes after, run 
 
 Validation run on 2026-12-07 (host, `./scripts/test-headless.py -- ui::window:: ui::preview::`, 1,405 tests built): 482 passed, 6 failed. Five were rename fallout, fixed in c64c08f3 and rerun green. `keyboard_dispatch::icon_motion::tenxer_icons_move_spatially_open_explicitly_and_peek` failed once under full load (`h` landed elsewhere) and passed 4 of 4 alone: timing-flaky (`pump(30)`). Re-driven with real X input on a private Xvfb, debug build from 3c56ad08: rename + Escape + click away left the file named as before in the new half, the clicked half and after leaving split; Up moved the cursor in each; closing a tab, then the window, each after using the preview's Open With menu, exited without a crash. `target/release/sfe` (Dec 2) has none of these fixes. Not run: fmt/clippy (pre-push), CodeScene (no `CS_ACCESS_TOKEN`), the other suites below, QA container.
 
+## Done (2026-12-07, later)
+
+Scoped tests with `./scripts/test-headless.py` on the host; each new regression test was red without its fix (mutation checked).
+
+| Commit | What | Proof |
+|---|---|---|
+| (pushed) | Entering split no longer stops the active preview | `tabs::tests::split::moving_tabs_in_and_out_of_split_keeps_their_previews` |
+| (pushed) | Bulk rename: one Ctrl+Z undoes the whole batch, one redo repeats it | `app::browser::tests::undo::batch` |
+| bd675c6b | Markdown preview joins a paragraph's lines (CommonMark soft breaks); release notes keep them | `strata-preview` markdown tests |
+| 24775274 | Split view and its direction come back with the saved tabs; no F3 conflicts found in the app | `split_view_and_its_direction_return_with_the_saved_tabs`, `tabs_session` |
+| ed353086 | Batch undo test holds the shared main context (flaked in parallel runs) | `app::browser::` 417 pass |
+| 8f8ea987 | Settings → General → File transfers → Verify copies (off by default): each local copy is read back and compared before it is kept; mismatch fails the item and keeps what was there. Not covered: `sftp://` and other GIO copies, and the publish fallback that copies an already checked stage | `local_operations::tests::verify`, `verifying_copies_applies_before_settings_and_follows_changes_across_windows`, `i18n::` |
+| (packaging) | `scripts/package-deb.sh` builds `sfe_<ver>_<arch>.deb` (desktop entry, icon; portal backend and FileManager1 service as opt-in templates; README.Debian with the udiskie hook); `sfe --version` says `sfe` | package built and inspected; `tests::version_line` |
+
+Not run: QA container (pinned image unavailable), CodeScene (no token). Host-only failures unchanged: `file_providers` (9), `trusted_command` trust-root test, the umask-dependent merge read-only test.
+
 ## Next step
 
-1. `cargo build --release` first (the release binary predates these fixes), then the owner tries on the real desktop: split (button or F3; keys now work in both halves), bulk rename (select files, F2), the preview's Open With chevron, network thumbnails setting, text sharpness.
-2. Run the skipped suites before trusting a release: `./scripts/test-headless.py` for `keys::`, `i18n::`, `ui::theme::`, `ui::settings::`, `ui::preferences::`, then QA in the container. Expect fixes where tests match old names (Strata, capitals, manual font mode, Website link, binary `strata`). `ui::window::` and `ui::preview::` are done (above).
-3. Markdown preview turns single newlines inside a paragraph into line breaks (CommonMark: a space), so hard-wrapped docs render ragged.
-4. Entering split stops the active preview (`preview/drawer.rs` stops on unrealize); reselecting restarts it.
-5. Bulk rename v2: one undo step for the whole batch (needs undo-engine tests, `undo/group.rs`).
-6. Verify-after-copy: opt-in only, and only with tests; not to ship untested.
-7. Split view: remember split and direction in the session; F3 conflicts possible on some desktops.
-8. Decide on renaming internal `strata-*` names.
-9. Before pushing `feat/phase2`: `./scripts/quality.sh fmt` and `clippy`, and `scripts/code-health.sh --changed` with a token.
+1. Settings → Theme: custom fonts, user-chosen free icon packs, zen colour sets, glitch and particle effects, per-component advanced editing (owner's request; research first).
+2. Owner tries the `.deb` on the real desktop. A package built on Kali needs glibc 2.43; build on the oldest target release for wider installs.
+3. Decide on renaming internal `strata-*` names (portal and FileManager1 bus names still say Strata).
+4. Before pushing: `./scripts/quality.sh fmt` and `clippy`, and `scripts/code-health.sh --changed` with a token.
 
 ## Known
 
@@ -79,5 +90,4 @@ Validation run on 2026-12-07 (host, `./scripts/test-headless.py -- ui::window:: 
 
 - `trusted_command::tests::installed_target_outside_trust_roots_needs_an_owned_unwritable_chain` fails on the host before any SFE change (host environment; upstream runs it in its container).
 - Internal identifiers are still Strata-named (crates `strata-*`, `@strata_*` tokens, `STRATA_*` env, `io.github.lgse.Strata` app files, binary `strata`). With upstream merges gone, the reason to keep them is weaker; the owner has not yet decided whether to rename now or at packaging.
-- No SFE desktop file, D-Bus service or icon yet; packaging phase.
 - Machine: about 3 GB free RAM. Builds use 2 jobs (untracked `.cargo/config.toml`). Run cargo as `env -u LD_PRELOAD cargo …`: the owner's `undo` shell tool otherwise copies every build binary and fills /home.
