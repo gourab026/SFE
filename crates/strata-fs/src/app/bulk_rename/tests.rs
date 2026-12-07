@@ -57,9 +57,18 @@ fn find_and_replace_changes_names_but_not_extensions() {
     );
 }
 
+/// Batch, other names in the folder, rule, index of the item that must block, and why.
+type ClashCase = (
+    &'static [&'static str],
+    &'static [&'static str],
+    RenameRule,
+    usize,
+    &'static str,
+);
+
 #[test]
 fn blocks_every_name_that_could_overwrite_or_clash() {
-    let cases: &[(&[&str], &[&str], RenameRule, usize, &str)] = &[
+    let cases: &[ClashCase] = &[
         (
             &["old.txt"],
             &["new.txt"],
