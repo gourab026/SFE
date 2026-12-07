@@ -140,6 +140,7 @@ impl RowActions {
         main.add_css_class("settings-action-button");
         main.add_css_class("download-row-main");
         let status = gtk::Label::new(None);
+        status.add_css_class("settings-control-label");
         let status_box = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         status_box.add_css_class("download-row-status");
         status_box.set_halign(gtk::Align::Center);
