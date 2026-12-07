@@ -42,14 +42,33 @@ No test suites ran for these commits; each was built and checked by hand on a pr
 | 71abd738 | Split: F1 hint shown once (bottom-left half) |
 | ca1639bc | Setting "Thumbnails on network drives", off by default (GVfs locations only) |
 
+## Done (2026-12-07)
+
+Each fix has a regression test that failed before the fix and passes after, run with `./scripts/test-headless.py` on the host.
+
+| Commit | What | Proof |
+|---|---|---|
+| 62579941 | Open With history was written to Strata's `~/.local/share/strata/recent-apps.toml`; now under `sfe` (old SFE history there is not migrated, it mixes Strata's) | `recent_apps::` 19 pass, new path test was red first |
+| 2d2f3ae1 | Docs name the `sfe` paths for settings, tabs, actions, providers, themes, `style.css`, folder views, letter bookmarks (portal, udiskie, install-source really still use `strata`) | review |
+| 4fb7d611 | Preview Open With chevron: GTK 4.24 `MenuButton` frees a create-popup callback on every dispose without clearing it, so a window or tab with a preview could crash with "double free or corruption" on close. Now one popover, refilled on show; a stale lookup adds nothing | `preview::tests::open_with` (mutation: guard removed → red) |
+| 42839bc1 | Split view dropped every per-tab key in both halves, and after leaving split (reparenting unrealized the tab, which ran close-tab teardown). Escape no longer cancelled an inline rename, so a later click away committed the name. Split now marks moving tabs (`TAB_MOVING`); the two one-shot unrealize teardowns skip them | `tabs::tests::split` (red: "a dispatcher claims Escape") |
+| fca08c6f | Docs: fresh installs select SFE Graphite, not Tokyo Night | review |
+| 18d00835 | Tests expect SFE window titles and sentence-case VISUAL/UNSET text (rename fallout) | the 5 tests pass |
+| 3574bb74 | README shows SFE screenshots (columns, split, bulk rename; private Xvfb, throwaway home, metadata stripped); Strata media removed | links checked |
+
+Validation run on 2026-12-07 (host, `./scripts/test-headless.py -- ui::window:: ui::preview::`, 1,405 tests built): 482 passed, 6 failed. Five were rename fallout, fixed in 18d00835 and rerun green. `keyboard_dispatch::icon_motion::tenxer_icons_move_spatially_open_explicitly_and_peek` failed once under full load (`h` landed elsewhere) and passed 4 of 4 alone: timing-flaky (`pump(30)`). Not run: fmt/clippy (pre-push), CodeScene (no `CS_ACCESS_TOKEN`), the other suites below, QA container.
+
 ## Next step
 
-1. Owner tries on the real desktop: split (button or F3), bulk rename (select files, F2), network thumbnails setting, text sharpness.
-2. Run the skipped suites before trusting a release: `./scripts/test-headless.py` for `keys::`, `i18n::`, `ui::theme::`, `ui::settings::`, `ui::window::`, `ui::preferences::`, then QA in the container. Expect fixes where tests match old names (Strata, capitals, manual font mode, Website link, binary `strata`).
-3. Bulk rename v2: one undo step for the whole batch (needs undo-engine tests, `undo/group.rs`).
-4. Verify-after-copy: opt-in only, and only with tests; not to ship untested.
-5. Split view: remember split and direction in the session; F3 conflicts possible on some desktops.
-6. End: screenshots for the GitHub README (owner asked), then decide on renaming internal `strata-*` names.
+1. Owner tries on the real desktop: split (button or F3; keys now work in both halves), bulk rename (select files, F2), the preview's Open With chevron, network thumbnails setting, text sharpness.
+2. Run the skipped suites before trusting a release: `./scripts/test-headless.py` for `keys::`, `i18n::`, `ui::theme::`, `ui::settings::`, `ui::preferences::`, then QA in the container. Expect fixes where tests match old names (Strata, capitals, manual font mode, Website link, binary `strata`). `ui::window::` and `ui::preview::` are done (above).
+3. Markdown preview turns single newlines inside a paragraph into line breaks (CommonMark: a space), so hard-wrapped docs render ragged.
+4. Entering split stops the active preview (`preview/drawer.rs` stops on unrealize); reselecting restarts it.
+5. Bulk rename v2: one undo step for the whole batch (needs undo-engine tests, `undo/group.rs`).
+6. Verify-after-copy: opt-in only, and only with tests; not to ship untested.
+7. Split view: remember split and direction in the session; F3 conflicts possible on some desktops.
+8. Decide on renaming internal `strata-*` names.
+9. Before pushing `feat/phase2`: `./scripts/quality.sh fmt` and `clippy`, and `scripts/code-health.sh --changed` with a token.
 
 ## Known
 
