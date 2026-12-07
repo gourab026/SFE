@@ -39,7 +39,11 @@ fn imported_css_is_written_only_after_apply() {
             row.ask("mine.css", css.clone());
             assert!(row.confirm.reveals_child());
             assert!(row.question.text().contains("mine.css"));
-            assert_eq!(row.preview.text(), css, "the whole file is shown before Apply");
+            assert_eq!(
+                row.preview.text(),
+                css,
+                "the whole file is shown before Apply"
+            );
             row.close_confirm();
             crate::storage::writer::settle();
             assert_eq!(stylesheet(), None, "cancel writes nothing");
@@ -50,7 +54,10 @@ fn imported_css_is_written_only_after_apply() {
             assert_eq!(stylesheet().as_deref(), Some(css.as_str()));
             assert_eq!(row.status.text(), "Custom CSS applied.");
             row.apply();
-            assert!(!row.confirm.reveals_child(), "a second Apply has nothing to write");
+            assert!(
+                !row.confirm.reveals_child(),
+                "a second Apply has nothing to write"
+            );
         },
     );
 }

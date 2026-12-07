@@ -8,8 +8,7 @@ use crate::ui::browser::{
     ViewState, arm_spring_load_navigation,
     clipboard::{
         FileDropState, PreparedFileDrop, clear_active_drag, drag_actions_for_modifiers,
-        file_drag_content, file_drag_hover_target, file_drop_action,
-        prepare_file_drop_target,
+        file_drag_content, file_drag_hover_target, file_drop_action, prepare_file_drop_target,
     },
     content_drop::{DropHandler, attach_drop_target, commit_dropped_value},
 };

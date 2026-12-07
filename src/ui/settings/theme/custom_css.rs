@@ -155,21 +155,20 @@ impl CssRow {
                 .map(|name| name.to_string_lossy().into_owned())
                 .unwrap_or_default();
             let shown = row.clone();
-            row.themes.read_stylesheet_import(path, move |read| match read {
-                Ok(css) => shown.ask(&name, css),
-                Err(error) => shown.show_failure(&error),
-            });
+            row.themes
+                .read_stylesheet_import(path, move |read| match read {
+                    Ok(css) => shown.ask(&name, css),
+                    Err(error) => shown.show_failure(&error),
+                });
         });
     }
 
     /// Shows the start of the chosen file and waits for Apply.
     fn ask(&self, name: &str, css: String) {
-        self.question.set_text(
-            &rust_i18n::t!(
-                "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.",
-                name = name
-            ),
-        );
+        self.question.set_text(&rust_i18n::t!(
+            "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.",
+            name = name
+        ));
         self.preview.set_text(&css);
         self.pending.replace(Some(css));
         self.status.set_visible(false);
@@ -187,22 +186,24 @@ impl CssRow {
         };
         self.confirm.set_reveal_child(false);
         let row = self.clone();
-        self.themes.replace_user_stylesheet(css, move |result| match result {
-            Ok(()) => show_done(&row.status, &crate::i18n::tr("Custom CSS applied.")),
-            Err(error) => row.show_failure(&error),
-        });
+        self.themes
+            .replace_user_stylesheet(css, move |result| match result {
+                Ok(()) => show_done(&row.status, &crate::i18n::tr("Custom CSS applied.")),
+                Err(error) => row.show_failure(&error),
+            });
     }
 
     fn remove(&self) {
         self.close_confirm();
         let row = self.clone();
-        self.themes.remove_user_stylesheet(move |result| match result {
-            Ok(()) => show_done(
-                &row.status,
-                &crate::i18n::tr("Custom CSS removed. A copy is kept as style.css.bak."),
-            ),
-            Err(error) => row.show_failure(&error),
-        });
+        self.themes
+            .remove_user_stylesheet(move |result| match result {
+                Ok(()) => show_done(
+                    &row.status,
+                    &crate::i18n::tr("Custom CSS removed. A copy is kept as style.css.bak."),
+                ),
+                Err(error) => row.show_failure(&error),
+            });
     }
 
     fn show_failure(&self, error: &std::io::Error) {
@@ -220,9 +221,10 @@ fn show_done(status: &gtk::Label, text: &str) {
 
 fn show_error(status: &gtk::Label, detail: &str) {
     status.add_css_class("theme-editor-warning");
-    status.set_text(
-        &rust_i18n::t!("Could not change the custom CSS: %{error}", error = detail),
-    );
+    status.set_text(&rust_i18n::t!(
+        "Could not change the custom CSS: %{error}",
+        error = detail
+    ));
     status.set_visible(true);
 }
 

@@ -58,7 +58,10 @@ fn imports_add_a_new_theme_and_never_replace_one() {
             fs::write(&first, theme_file("Imported fixture", "#123abc")).expect("fixture");
 
             let id = import(&manager, &first).expect("valid theme imports");
-            assert_eq!(manager.current_tokens().expect("selected").accent, "#123abc");
+            assert_eq!(
+                manager.current_tokens().expect("selected").accent,
+                "#123abc"
+            );
             let saved = themes_directory().join(format!("{id}.toml"));
             let original = fs::read(&saved).expect("saved theme");
 
@@ -94,7 +97,10 @@ fn imports_refuse_files_that_are_not_themes() {
             for (name, contents) in [
                 ("bad-color.toml", Some(bad_color)),
                 ("oversized.toml", Some(oversized)),
-                ("binary.toml", Some(String::from_utf8_lossy(&[0xff, 0, 1]).into())),
+                (
+                    "binary.toml",
+                    Some(String::from_utf8_lossy(&[0xff, 0, 1]).into()),
+                ),
                 ("pipe.toml", None),
                 ("/dev/null", None),
                 ("", None),

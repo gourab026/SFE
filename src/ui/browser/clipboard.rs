@@ -16,8 +16,8 @@ use crate::ui::browser::content_drop::{
 use crate::ui::browser::paths::{can_remove_location, is_trash_location};
 use crate::ui::browser::transfer::ConflictFocus;
 use formats::ClipboardFiles;
-use gtk::prelude::*;
 use gtk::glib;
+use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::{Rc, Weak};

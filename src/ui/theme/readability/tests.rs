@@ -8,7 +8,12 @@ fn readability_names_each_pair_below_its_floor() {
     let readable = azure_tokens();
     assert!(readability_issues(&readable).is_empty());
     for (text, dim_text, surface, failing) in [
-        ("#777777", None, None, vec![ReadabilityCheck::TextOnBackground]),
+        (
+            "#777777",
+            None,
+            None,
+            vec![ReadabilityCheck::TextOnBackground],
+        ),
         (
             "#ffffff",
             Some("#3a3a3a"),

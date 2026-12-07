@@ -3,9 +3,9 @@
 use std::collections::HashSet;
 
 use crate::ui::theme::{
-    Theme, azure_tokens, blend, builtins, canonical_color, color_to_hex,
-    custom_theme_id, merge_builtin_and_custom_themes, readability::readability_issues, slugify,
-    title_case_slug, validate_tokens,
+    Theme, azure_tokens, blend, builtins, canonical_color, color_to_hex, custom_theme_id,
+    merge_builtin_and_custom_themes, readability::readability_issues, slugify, title_case_slug,
+    validate_tokens,
 };
 
 #[test]

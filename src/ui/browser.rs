@@ -42,9 +42,9 @@ mod clipboard;
 mod collection;
 mod columns;
 mod content_drop;
-pub(in crate::ui) mod drag_card;
 pub(super) mod context_menu;
 mod customization;
+pub(in crate::ui) mod drag_card;
 pub(super) use customization::show_customize_modal;
 mod desktop;
 mod destination;
@@ -84,7 +84,6 @@ mod view_state;
 
 #[cfg(test)]
 pub(super) use crate::ui::browser::clipboard::clipboard_mark;
-pub(in crate::ui) use crate::ui::browser::drag_card::install as install_drag_card;
 #[cfg(feature = "qa")]
 pub(crate) use crate::ui::browser::clipboard::formats::read_mime_bytes;
 pub(super) use crate::ui::browser::clipboard::{
@@ -110,6 +109,7 @@ pub(super) use crate::ui::browser::context_menu::{
     install_item_context_menu, install_resolved_item_context_menu,
 };
 pub(super) use crate::ui::browser::desktop::{launch_terminal, open_location_at};
+pub(in crate::ui) use crate::ui::browser::drag_card::install as install_drag_card;
 #[cfg(test)]
 pub(in crate::ui) use crate::ui::browser::entry::catppuccin;
 pub(super) use crate::ui::browser::entry::{

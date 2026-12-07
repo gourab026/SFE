@@ -18,6 +18,7 @@ use super::preferences::{
 use crate::services::LoadHandle;
 
 mod color;
+mod custom_css;
 mod document_style;
 mod font;
 mod generated_css;
@@ -27,12 +28,11 @@ mod listeners;
 mod omarchy;
 mod omarchy_state;
 mod portal_text_scale;
-mod custom_css;
 pub(crate) mod readability;
-mod transfer;
 mod roundness;
 mod source_style;
 mod system_appearance;
+mod transfer;
 mod watch;
 mod weak_registry;
 

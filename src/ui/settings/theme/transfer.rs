@@ -58,10 +58,14 @@ fn choose_import(button: &gtk::Button, themes: &Rc<ThemeManager>, status: &gtk::
                 return;
             };
             themes.import_theme(path, move |result| {
-                show(&status, result.map(|_| crate::i18n::tr("Theme imported.")), |error| {
-                    rust_i18n::t!("Could not import the theme: %{error}", error = error)
-                        .into_owned()
-                });
+                show(
+                    &status,
+                    result.map(|_| crate::i18n::tr("Theme imported.")),
+                    |error| {
+                        rust_i18n::t!("Could not import the theme: %{error}", error = error)
+                            .into_owned()
+                    },
+                );
             });
         },
     );
@@ -83,9 +87,13 @@ fn choose_export(button: &gtk::Button, themes: &Rc<ThemeManager>, status: &gtk::
 fn export_to(themes: &ThemeManager, path: PathBuf, status: &gtk::Label) {
     let status = status.clone();
     themes.export_theme(path, move |result| {
-        show(&status, result.map(|()| crate::i18n::tr("Theme exported.")), |error| {
-            rust_i18n::t!("Could not export the theme: %{error}", error = error).into_owned()
-        });
+        show(
+            &status,
+            result.map(|()| crate::i18n::tr("Theme exported.")),
+            |error| {
+                rust_i18n::t!("Could not export the theme: %{error}", error = error).into_owned()
+            },
+        );
     });
 }
 

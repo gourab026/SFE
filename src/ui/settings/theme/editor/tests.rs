@@ -358,7 +358,11 @@ fn readability_warning_follows_the_draft() {
             let background = manager.starter_tokens().background;
             text.set_rgba(&gdk::RGBA::parse(&background).expect("theme color"));
             assert!(warning.is_visible());
-            assert!(warning.text().contains("Text is hard to read on the background"));
+            assert!(
+                warning
+                    .text()
+                    .contains("Text is hard to read on the background")
+            );
             let readable = if super::super::theme_background_is_light(&background) {
                 "#000000"
             } else {

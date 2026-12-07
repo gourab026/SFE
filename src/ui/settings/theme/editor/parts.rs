@@ -88,9 +88,7 @@ impl PartPickers {
         let was_syncing = self.preview.syncing.replace(true);
         for row in self.rows.iter() {
             let chosen = row.field.slot(tokens).clone();
-            let shown = chosen
-                .clone()
-                .unwrap_or_else(|| row.field.fallback(tokens));
+            let shown = chosen.clone().unwrap_or_else(|| row.field.fallback(tokens));
             if let Ok(color) = gdk::RGBA::parse(&shown) {
                 row.picker.set_rgba(&color);
             }
