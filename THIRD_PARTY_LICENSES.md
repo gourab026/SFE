@@ -69,6 +69,15 @@ The SVG geometry is unchanged. Each `var(--vscode-ctp-*)` color is resolved at r
 
 Downloaded icons are unmodified; at render time `currentColor` becomes the accent and strokes are scaled like the Lucide icons.
 
+## Phosphor Icons and Iconoir
+
+| Pack | Project | Revision | Copyright | Licence |
+| --- | --- | --- | --- | --- |
+| Phosphor | <https://github.com/phosphor-icons/core> | `2b75f3ad12b420c9504ef05df8d2564a28f8500e` | 2023 Phosphor Icons | MIT, [`data/licenses/Phosphor-MIT.txt`](data/licenses/Phosphor-MIT.txt) |
+| Iconoir | <https://github.com/iconoir-icons/iconoir> | `39834e3f193bc0cca2c36bebb6a650471977433d` | 2021 Luca Burgio | MIT, [`data/licenses/Iconoir-MIT.txt`](data/licenses/Iconoir-MIT.txt) |
+
+No icons from either pack are in the source tree or packages. `data/icons/packs.toml` pins the regular-weight icons SFE downloads when one of these packs is chosen, and they are used unmodified apart from drawing `currentColor` in the accent.
+
 ## Tinted Theming schemes
 
 - Project: <https://github.com/tinted-theming/schemes>

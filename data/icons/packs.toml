@@ -528,3 +528,932 @@ sha256 = "754eb01b8dae67c5f1d184f21c8ae61444b4fe76643482aa1e52f964c24bbc51"
 url = "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/x.svg"
 size = 406
 sha256 = "9350785360414c39450c3505f17d1745e55a7534edace8548e30cf49e3727d43"
+
+[[packs]]
+id = "phosphor"
+name = "Phosphor"
+license = "MIT"
+source = "https://github.com/phosphor-icons/core"
+revision = "2b75f3ad12b420c9504ef05df8d2564a28f8500e"
+
+[packs.icons."app-window"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/app-window.svg"
+size = 302
+sha256 = "652a65a43b5d8981c0146731c7ede101690636c90ac26c118a50b0ab73309be5"
+
+[packs.icons."arrow-down"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/arrow-down.svg"
+size = 239
+sha256 = "cc6416ae83e20660f14b11f5525c6d05ee679c3f26cee41b696cb37aa905d4f5"
+
+[packs.icons."arrow-down-wide-narrow"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/sort-descending.svg"
+size = 385
+sha256 = "d6991d8da61038967df2cbc908d84cfe7a0fd9626ca3f021c89a84b76f0f517b"
+
+[packs.icons."arrow-left"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/arrow-left.svg"
+size = 248
+sha256 = "3c2001cf957d182fc54927e4b286cc8cf66dd97830f441ca2650d42a63a9006a"
+
+[packs.icons."arrow-right"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/arrow-right.svg"
+size = 245
+sha256 = "e45bc4a12592b8723110db42c6deffdf177e4fe7704cf50324963fa0a59b2d74"
+
+[packs.icons."arrow-up"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/arrow-up.svg"
+size = 257
+sha256 = "361aa9f9c52a759bf598faf6ed38ccd426f949f541d662c65b5b5d868fa76980"
+
+[packs.icons."arrow-up-narrow-wide"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/sort-ascending.svg"
+size = 407
+sha256 = "a9791208ad848f553cc7eb38a6adaf3dedcbb5922841dd05c683d123fd6272f6"
+
+[packs.icons."audio-lines"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/waveform.svg"
+size = 380
+sha256 = "8f6a47cff9b0fb3a8f25fe411b9cc1b24d063d6577c8d07cc53b0e9b080afaa0"
+
+[packs.icons."blocks"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/puzzle-piece.svg"
+size = 774
+sha256 = "65f4ee4f170f7d9771917c4c271e21525d1af7c478b2700b8d0fcbb91683839c"
+
+[packs.icons."box"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/cube.svg"
+size = 402
+sha256 = "7c0f13cb492d0dd212e48ab259dabec4627df32d71aa00ce31b3228c0f35112b"
+
+[packs.icons."bug"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/bug.svg"
+size = 724
+sha256 = "05041640c72e5cccc75ffe9b5138ff173c8097ee75183f231deeadcdf108dd0a"
+
+[packs.icons."check"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/check.svg"
+size = 215
+sha256 = "cbb89a8c42f283d4f846eb935e05d88c1be04462f16480e068c0f82b9ce40b12"
+
+[packs.icons."chevron-down"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/caret-down.svg"
+size = 214
+sha256 = "53f0cf2d0b144ac3cb07e353e0cd0853ffb3ed432d741460ce288edfcb0924b1"
+
+[packs.icons."chevron-right"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/caret-right.svg"
+size = 219
+sha256 = "e6dec01e074807965b7f3146b976a9b5e82c31d9c2c88aeb52e77cc2ab16c1d7"
+
+[packs.icons."circle-check"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/check-circle.svg"
+size = 339
+sha256 = "e02a080c3d1a758de5c5fd41abd913dec4cffbc70fe1e9637dbf7ce35f377055"
+
+[packs.icons."circle-x"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/x-circle.svg"
+size = 404
+sha256 = "cff9cacbd83ab11a01585dc63af07d289479bdb332708b0de2ad4c953f67d223"
+
+[packs.icons."clipboard-paste"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/clipboard-text.svg"
+size = 471
+sha256 = "1b1116133ad78d227c8d77f52856bde049dc02a351a1810d5dc91b2475cb873f"
+
+[packs.icons."clock"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/clock.svg"
+size = 287
+sha256 = "b8c6c2899d2b9af48a55ba02ba6d7faf89b757915772dd24f5397f7b0d02aa5c"
+
+[packs.icons."cloud"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/cloud.svg"
+size = 277
+sha256 = "a72f1f201500924d20a30d7190a3277e411ab526d5b71a6f6a91b0812a09c669"
+
+[packs.icons."code-xml"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/code.svg"
+size = 451
+sha256 = "882462ff89cc7b864cb2af1a3a2660bd796f01bdac35b6d4cff7c131fb74e3dc"
+
+[packs.icons."cog"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/gear.svg"
+size = 1977
+sha256 = "5c0cb3ba307c72babf78d952d9140c682ff30307fedc7fbb87c9a293c1e2fd64"
+
+[packs.icons."columns"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/columns.svg"
+size = 322
+sha256 = "8b4196e037ffb15d68f031b437fa081c6c1907e17ca58225bdf6e3bd6c4e1ecd"
+
+[packs.icons."columns-2"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/square-split-horizontal.svg"
+size = 235
+sha256 = "d37901731a53cc0edb101f8587af0a8122ad31d4c5b78c45453f1d6c1d26df70"
+
+[packs.icons."copy"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/copy.svg"
+size = 279
+sha256 = "5a892fc6a72866e60c67db2088a87653cf44b57b1a5d183b36e950cdc5dd66b3"
+
+[packs.icons."corner-down-left"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/arrow-elbow-down-left.svg"
+size = 251
+sha256 = "667d82b68aee2d7823efee351164ece1f22194506b645a65ecd9b9ba947c9985"
+
+[packs.icons."corner-down-right"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/arrow-elbow-down-right.svg"
+size = 266
+sha256 = "79a6415d7e98d919d4cf438b68537b18bcd3f97bf599c93b8cce9eed8f5c7db4"
+
+[packs.icons."disc"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/disc.svg"
+size = 374
+sha256 = "3d9b64f3b0e47c89af963cc0373d31416435b4f7970b6b7c12d12c3911f3576d"
+
+[packs.icons."download"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/download.svg"
+size = 423
+sha256 = "af9fcd16c155e5c113bdebe14790ccdf28738d06acd39da936bf33b4721c09d5"
+
+[packs.icons."eject"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/eject.svg"
+size = 453
+sha256 = "f13694244b5fdbb6cf6be9a23bd3aa3bec12d6f80101247faf7b95d976570e0a"
+
+[packs.icons."external-link"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/arrow-square-out.svg"
+size = 347
+sha256 = "8610e8f5c7d4952ae1ada34ef56fa7cbab1780bc85f25a5c9482b74144790fc8"
+
+[packs.icons."eye"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/eye.svg"
+size = 701
+sha256 = "91d39f20bf95e0f36c07bd79b83a85fe6ff4ca20e2759c4afee7419ef80403fe"
+
+[packs.icons."eye-off"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/eye-slash.svg"
+size = 1000
+sha256 = "070b0296a7df89ebf4cec12436e323b5531d458aa9aed3608924085889e1fd17"
+
+[packs.icons."file-archive"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/file-archive.svg"
+size = 461
+sha256 = "d753fe7a6e30fbfbfcbe5a837678a8e815eeae28b85c2d1af4fab8663fcfdd0f"
+
+[packs.icons."file-code"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/file-code.svg"
+size = 517
+sha256 = "41566f7e1917e5d6d7520fd133a5905bd6b809453acca2d1203600a531a57180"
+
+[packs.icons."file-plus"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/file-plus.svg"
+size = 409
+sha256 = "3b8413ff4a86a81cc9b32b2fa49c7088eaf40637637b7c18dc35c08b880eb56a"
+
+[packs.icons."file-spreadsheet"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/file-xls.svg"
+size = 1002
+sha256 = "c370ac77a9f4f10a04d0e5c929b4ffaab1a850b7e72d67d2cd8bb7a9ee5c6259"
+
+[packs.icons."file-terminal"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/terminal-window.svg"
+size = 375
+sha256 = "5ee2be45ae5f7ff95d51e142baad1103cd8b473f89e69f983f3f5b40c884327d"
+
+[packs.icons."file-text"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/file-text.svg"
+size = 416
+sha256 = "9a580a038cce9f6dd223597864abe1b5c5c03bf8176d2f7171574598468b16f7"
+
+[packs.icons."file-type"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/text-aa.svg"
+size = 562
+sha256 = "e964560ce335191f6bfc660ee8be894d6459561516152f9fceaddb0b8d00b0d2"
+
+[packs.icons."folder"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/folder.svg"
+size = 305
+sha256 = "4a882bcd4a91ae0a01887024f08d358932f183b6b171e87a3e48c5910364d507"
+
+[packs.icons."folder-archive"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/archive.svg"
+size = 339
+sha256 = "bde81c0c44e80a7b8bf97f29ec11488c1b48998f2f74b2eb29e13ef8c1975e75"
+
+[packs.icons."folder-input"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/tray-arrow-down.svg"
+size = 544
+sha256 = "5636f01085ff8972bab12eb36730e55e12b7d26cfca27d426fdc83a922e1eb03"
+
+[packs.icons."folder-lock"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/folder-lock.svg"
+size = 453
+sha256 = "8cd9bb1948d0a6074e39825f9db50466356ab66aaba9fa5268f0db27a681aefe"
+
+[packs.icons."folder-open"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/folder-open.svg"
+size = 423
+sha256 = "9157518d00547242d3986c4fdaaf44a62ef056caf3ecee0c88137529947170ea"
+
+[packs.icons."folder-output"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/tray-arrow-up.svg"
+size = 569
+sha256 = "2073e95049dd76d7e7ab2d80689eb5d12a2be3ae68e1cefe2674d118f9c261c7"
+
+[packs.icons."folder-plus"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/folder-plus.svg"
+size = 418
+sha256 = "576f2e68f6adf880e3334363b1d3baa2bd07ef41b7ae04a77cbe4eea240e62df"
+
+[packs.icons."funnel"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/funnel.svg"
+size = 385
+sha256 = "26b847aa9f8566707443669502dcf08bf0a2d1d3cfb2dc1136842f4033104abb"
+
+[packs.icons."git-branch"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/git-branch.svg"
+size = 411
+sha256 = "3aaa3ec833418cdce445f8e1f901ab4021a9de02264610563e51e7109511b816"
+
+[packs.icons."globe"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/globe.svg"
+size = 856
+sha256 = "3b53d207c09fc72de699c8b2149892e065b570b3ae144412ae53244b0a0f7977"
+
+[packs.icons."hard-drive"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/hard-drive.svg"
+size = 260
+sha256 = "6f113d180d03e93df3dd8d650e85dbb11547537efc333b261d32f5b3dc47d2e8"
+
+[packs.icons."house"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/house.svg"
+size = 356
+sha256 = "180e9259e99e23da197b59b19394d006d6a5d33e384cc2b9c8381cb0214a5716"
+
+[packs.icons."icons"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/squares-four.svg"
+size = 552
+sha256 = "f70d6b20e08e028ab5b1714077681910a2431092cf7a23b82366ddaec554ab87"
+
+[packs.icons."image"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/image.svg"
+size = 400
+sha256 = "642a0575f7b5a7ea2f5fefa6f27a5dc57683911845b85213a7e33652c2a3179d"
+
+[packs.icons."info"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/info.svg"
+size = 348
+sha256 = "438a1f319d53d86e840af73fb7b1d224c9224a437b9fa449a4e2cb45a82a3552"
+
+[packs.icons."key"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/key.svg"
+size = 640
+sha256 = "61694102f24a2eb4ce68f337fb6bf81090aef219328cb10dc2bd3f3c9e2ea266"
+
+[packs.icons."key-round"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/key.svg"
+size = 640
+sha256 = "61694102f24a2eb4ce68f337fb6bf81090aef219328cb10dc2bd3f3c9e2ea266"
+
+[packs.icons."keyboard"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/keyboard.svg"
+size = 513
+sha256 = "96646775c552eb7944a88071ec3d7b93f28fd0e19ae995cfb52957403e38422e"
+
+[packs.icons."library"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/books.svg"
+size = 676
+sha256 = "38560cd9dec996bc3f79c10675ced1d2b3bd2e5ef497f3966733e5d787af5e11"
+
+[packs.icons."list"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/list.svg"
+size = 253
+sha256 = "fb1851842c74b40a3f42ce3d6ae0e67ede556b624218e79c0f4ead7d9ceec51f"
+
+[packs.icons."list-checks"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/list-checks.svg"
+size = 567
+sha256 = "b2d11fc95de627d6abe9feeced5f7e0cdce3ccdf8d9f9d2334d596b8b5cc5cc4"
+
+[packs.icons."lock"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/lock.svg"
+size = 321
+sha256 = "7f9e0acc09a417a48328cd5b74e95de98989c5af1710ca5da705179da75c72d9"
+
+[packs.icons."lock-open"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/lock-open.svg"
+size = 389
+sha256 = "8b9f2b734cf20b70327b569ae4e254d5899771b6ea886bb6e9a2facde5582c04"
+
+[packs.icons."maximize"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/arrows-out.svg"
+size = 570
+sha256 = "f6cc35278b35b8bf1ab115ad65ad9925b75fc014eb47e81169a04cd24c6417fd"
+
+[packs.icons."minimize"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/arrows-in.svg"
+size = 568
+sha256 = "4640e9c3f92fff4612ed6094c8ebca027da14ab9f2978292707e349dd4346940"
+
+[packs.icons."minus"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/minus.svg"
+size = 163
+sha256 = "5a068d1cfd707fde5ddb0ce0623958123b6a5afba98401318983aeb0fdad6382"
+
+[packs.icons."monitor"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/monitor.svg"
+size = 329
+sha256 = "ac9005f7dd981b06b7c029b3625bf908ded63e0dc52e781ad550ae2ef621f86a"
+
+[packs.icons."music-2"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/music-notes.svg"
+size = 370
+sha256 = "b991d76e24e781b864f9ad8b7aa14e516d4fd851871a979928917e20d492eca0"
+
+[packs.icons."network"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/network.svg"
+size = 492
+sha256 = "9f632e1b092871168c497d948fea25ea6814d52eda3106ad1a5b232c8d2d63ea"
+
+[packs.icons."package-open"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/box-arrow-up.svg"
+size = 449
+sha256 = "5b91128e08918a9fd48e71a5532ac10b3004dfe13db9949da57a817aa4af6822"
+
+[packs.icons."package-plus"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/box-arrow-down.svg"
+size = 475
+sha256 = "30c42ecc515249a377ce255479635aa3bff37449ad70460adbec204fdf6264c6"
+
+[packs.icons."palette"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/palette.svg"
+size = 702
+sha256 = "f16925171ff434d8e8768da0d06867d77cd50d9e78932ab12af65bccac7a1375"
+
+[packs.icons."pause"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/pause.svg"
+size = 320
+sha256 = "7a9a8fe311234262b85c6e332f77db4ba9a59b6ca4292c41d327977cf61a2fc9"
+
+[packs.icons."pencil"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/pencil.svg"
+size = 412
+sha256 = "59c456fd1164519962c4828df6bc803e9659800c1ca478bac2ad477b220a79ec"
+
+[packs.icons."pin"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/push-pin.svg"
+size = 608
+sha256 = "64c2dc8e17ac0dc1107990c1843654804f7960c35c49acdb5df5c45286910de1"
+
+[packs.icons."play"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/play.svg"
+size = 293
+sha256 = "885b3ed2095889c4ff063dac35dc424cb9f6c00273ab44e2f90dc9dadbee661a"
+
+[packs.icons."plus"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/plus.svg"
+size = 212
+sha256 = "d688feb9dd2e41c1721d6906a05a2a42e18cd774762fe706d72b2bdfd91cddc4"
+
+[packs.icons."presentation"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/presentation.svg"
+size = 327
+sha256 = "d8e2d45be2a13b2beb23d034db61413e3458c2552d96c826b2d2db1f3e287fd2"
+
+[packs.icons."printer"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/printer.svg"
+size = 481
+sha256 = "398705192743d7ced5da5ca18f2b9e69759284276596f3dd3787720093d3f57e"
+
+[packs.icons."refresh"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/arrow-clockwise.svg"
+size = 296
+sha256 = "4a78a777b692cb74826e3071ae7049cc0d3927e68a7b8272e7251b1760cd771f"
+
+[packs.icons."route"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/path.svg"
+size = 296
+sha256 = "76f5e16efb2333fb42f40d5685c2d3b0bb037597fa8253ee1974dfece3514f44"
+
+[packs.icons."scale"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/scales.svg"
+size = 661
+sha256 = "0352fc7a9115929af431f42b12ffb3fbc5e23420a712bf4ec922ec1f591f870f"
+
+[packs.icons."scissors"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/scissors.svg"
+size = 506
+sha256 = "54180ec6ac157bafe78c40b16a0a03b588886e1e86497241c97ba9f4aacdeab8"
+
+[packs.icons."search"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/magnifying-glass.svg"
+size = 243
+sha256 = "f9fa2561978a9a3291e8ae0ebfcb651104f5069fade8f84871627bca68889cde"
+
+[packs.icons."send-horizontal"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/paper-plane-right.svg"
+size = 354
+sha256 = "60c83f74dd5e1e2860dd2bb780afa6bec9f8b7d523a87c3e996c34b2d4c12d4c"
+
+[packs.icons."settings"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/gear-six.svg"
+size = 1462
+sha256 = "2bb05ec80cc37505a3f21c74989dbb297ab8442a668f5ffbd6a8f7c1d5794c7b"
+
+[packs.icons."settings-2"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/sliders.svg"
+size = 522
+sha256 = "b8a605cf4794c23b8345e082a48abc0394a056a94b29a8dda9951973a9bfa461"
+
+[packs.icons."skip-back"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/skip-back.svg"
+size = 291
+sha256 = "20f318558e166d5dea09fb854a1bbc199e9891b17febed640e912a6ee4712d37"
+
+[packs.icons."skip-forward"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/skip-forward.svg"
+size = 275
+sha256 = "52f1ed5a89f1a38bf8537b38bd2da0501e396fc4cb03a2cdde38d248ceb03fbe"
+
+[packs.icons."sliders-horizontal"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/sliders-horizontal.svg"
+size = 360
+sha256 = "1d937baa3bc51ec4052364edf30cf8991d550920534f5d413eb9f60535cc1916"
+
+[packs.icons."smartphone"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/device-mobile.svg"
+size = 311
+sha256 = "db1f74b205590c98d61f61dff7b1f702eddd5a9e15eec7d9681798054ccb757a"
+
+[packs.icons."stethoscope"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/stethoscope.svg"
+size = 529
+sha256 = "93d2d423bba239d0927dd810f34d42508480d2d41bca7949d12a060b9216f8c1"
+
+[packs.icons."terminal"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/terminal.svg"
+size = 241
+sha256 = "41a1f59cc15a3f2603c7493a82adb040fce1fa61f4aa439be0d6d875af466769"
+
+[packs.icons."trash"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/trash.svg"
+size = 391
+sha256 = "e6a830c0409f9e101e3695c981eef98427d39fd01f502b9cbd6900930b01f19c"
+
+[packs.icons."triangle-alert"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/warning.svg"
+size = 543
+sha256 = "047c8edbdfddb9f1692bbf56acc85b7e4649b567c60eb39470e98e4f9ddc6a2e"
+
+[packs.icons."undo-2"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/arrow-u-up-left.svg"
+size = 303
+sha256 = "37975867f2e89f745250d3601a5674ca37883a8d79f52abcb082beba4df28df7"
+
+[packs.icons."unplug"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/plugs.svg"
+size = 870
+sha256 = "b4da637b48602eab7553fa8eed41b3dc2aaa0461064cf6a1261cb1c44a900146"
+
+[packs.icons."video"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/video.svg"
+size = 388
+sha256 = "bb6cb6175bdd5fe022fbf73946763ac59780457ff8e64af01da4fdf478f00af5"
+
+[packs.icons."volume-2"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/speaker-high.svg"
+size = 514
+sha256 = "caca5fc1ee8489ac19232301d2c96f6d4048802491d75d761bbb89d5c98e459d"
+
+[packs.icons."volume-x"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/speaker-x.svg"
+size = 481
+sha256 = "8a9b6f327fe0a72448e183e23c1712c7a9aa384050475004543d318e690c498f"
+
+[packs.icons."x"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/x.svg"
+size = 284
+sha256 = "7397b15e1fa66eaf6ff9b59fe91d483cb5c3bcf75b2fe052097ab6f0593b513a"
+
+[[packs]]
+id = "iconoir"
+name = "Iconoir"
+license = "MIT"
+source = "https://github.com/iconoir-icons/iconoir"
+revision = "39834e3f193bc0cca2c36bebb6a650471977433d"
+
+[packs.icons."app-window"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/app-window.svg"
+size = 676
+sha256 = "ebf9048be2ca94644b0b84a54d7d04be9cb4094e5ebee53e2facebeaac847487"
+
+[packs.icons."arrow-down"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/arrow-down.svg"
+size = 246
+sha256 = "8ffb012f10a6dcf95af431d59ca32e46a3bc861a171456a8cb058bda1f22eaaf"
+
+[packs.icons."arrow-down-wide-narrow"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/sort-down.svg"
+size = 600
+sha256 = "9146a24638f92464ce8b891b6d63cd29c69cd0befab2ceac461f350c59a1bcaf"
+
+[packs.icons."arrow-left"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/arrow-left.svg"
+size = 244
+sha256 = "28262da7fc0844b07b88154766936b19de19c7fc44804602b41eddc2509ad1bd"
+
+[packs.icons."arrow-right"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/arrow-right.svg"
+size = 246
+sha256 = "cf13159505df944c66c9d36838508dcd58106fe0d776702aeaf08dd91553eb3f"
+
+[packs.icons."arrow-up"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/arrow-up.svg"
+size = 244
+sha256 = "d1cf10b2dcbcb032898ef87f1198b1d3d26a4c0a558ba3c08bff97be6e5117f7"
+
+[packs.icons."arrow-up-narrow-wide"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/sort-up.svg"
+size = 593
+sha256 = "463bc46cb69e0e27b014c4f0b2c1a9190c248ec8c0a784ea7acca279475e2e49"
+
+[packs.icons."blocks"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/puzzle.svg"
+size = 1216
+sha256 = "e6850dd5b9ec7872e6d5c31ad5c25787b87d23ade5f3079b35b1a64ea37c4686"
+
+[packs.icons."box"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/box.svg"
+size = 463
+sha256 = "aa0d7d37e61310ea84289eb624142bf7e1e656c37ee6a1ee4af6222ea167d15c"
+
+[packs.icons."bug"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/bug.svg"
+size = 1006
+sha256 = "3f628f2eec3300cefc69269c0ca9cf5a738cb052be67d6e1c35703880e194d7a"
+
+[packs.icons."check"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/check.svg"
+size = 219
+sha256 = "54e0d558f52ec6b7c2d3874431495eeee442e5906889e997639f59f61941b215"
+
+[packs.icons."chevron-down"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/nav-arrow-down.svg"
+size = 219
+sha256 = "ff19307d50e9f8dff6e219fef05c6628772bdaad2fe0c9e1b5cd2f2a1e0c11d3"
+
+[packs.icons."chevron-right"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/nav-arrow-right.svg"
+size = 219
+sha256 = "3f382c1de764702e5bc36dfd06c2ef5954c505788b02417dbb9dd501b0a84fe4"
+
+[packs.icons."circle-check"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/check-circle.svg"
+size = 421
+sha256 = "a169d45f4b95d6b2b7842a17abf88744869a4bf720568572580ef8f87e9860ab"
+
+[packs.icons."circle-x"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/xmark-circle.svg"
+size = 505
+sha256 = "2e6166076f1bc86e5af918cbb336fcadf2b16433b98f44d9bafd293e505e7b1f"
+
+[packs.icons."clipboard-paste"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/paste-clipboard.svg"
+size = 639
+sha256 = "78037524b434591f82d51e04cb811f97a7985cc2e6696eaec1da0b9e71a602f0"
+
+[packs.icons."clock"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/clock.svg"
+size = 416
+sha256 = "4ded22c3d1eda6eb07bb6820bf6f23fbd217a4d44dbf680a1ab587d92d9427dd"
+
+[packs.icons."cloud"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/cloud.svg"
+size = 306
+sha256 = "e2e460ef476d3a97f657ddc3e138b68389bef360692d3c86db8180a6399f2ba4"
+
+[packs.icons."code-xml"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/code-brackets.svg"
+size = 707
+sha256 = "8885bba2e2c636f17dc9483e6c6e00edd8f1fa8c688abfd31e6cb876a8dcc212"
+
+[packs.icons."cog"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/settings.svg"
+size = 786
+sha256 = "437c253a1c11ff214c490c766f2a3cdcf8547399fd0be48a7d222bf0703aefb5"
+
+[packs.icons."columns"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/view-columns-3.svg"
+size = 351
+sha256 = "539283b1a0e38496bedb622f2712bde11cb762dca766681e0f28b25716cf3aa5"
+
+[packs.icons."columns-2"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/view-columns-2.svg"
+size = 331
+sha256 = "c5e5ba9e8e23370cf7b75409284daa4f8f787c63bad87decd7aeda558415a6ec"
+
+[packs.icons."copy"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/copy.svg"
+size = 527
+sha256 = "af9f73f27deaa0f41e1f4a3064b3f72c455b341608096534212a62f93f04c88f"
+
+[packs.icons."disc"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/compact-disc.svg"
+size = 512
+sha256 = "6df0f090b6a01a5b3506a3e4ca5b7034f1088efa9130808336fe998c07fb17ca"
+
+[packs.icons."download"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/download.svg"
+size = 336
+sha256 = "f189b865ef0fff2926d268f0d812a2d6635e26b5fbd1ce789859947340eb9db2"
+
+[packs.icons."eject"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/eject.svg"
+size = 942
+sha256 = "9ae18bcc22f31a966c61ff53a58e9e539fb36b30578e9477db847b31473225d2"
+
+[packs.icons."external-link"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/open-new-window.svg"
+size = 386
+sha256 = "b62b0525a296998a33d126ab3ebb9be12e6b8062af549a113b43d6e62e5fa069"
+
+[packs.icons."eye"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/eye.svg"
+size = 426
+sha256 = "7afa1efa3b4c294a2dd10fc4f8979ed2b40d61b40719e73db50456ad55111e53"
+
+[packs.icons."eye-off"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/eye-closed.svg"
+size = 532
+sha256 = "7f70ab3a80698c4fe24c2217e35e6527c6d652e5a121f56c833cf8a5a304a166"
+
+[packs.icons."file-archive"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/archive.svg"
+size = 670
+sha256 = "0952264c4179c765b76f0b902f1bbff4ff7d9a0134ee015b25de28fd1b22e3c5"
+
+[packs.icons."file-plus"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/page-plus.svg"
+size = 650
+sha256 = "9ac7c2b1c7e5864c845622cf036d13ee90e3bd6d12d52e6c11065900fd29c652"
+
+[packs.icons."file-spreadsheet"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/table.svg"
+size = 766
+sha256 = "860f4208f8d9e0bb68d20eb1cff84abdf3cc171df8b38d2be1e61447785afb41"
+
+[packs.icons."file-terminal"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/terminal.svg"
+size = 310
+sha256 = "efee5b7ed3b895fb6ce4494718e5890222be095b02ffe5bd817cfac9deaba006"
+
+[packs.icons."file-text"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/page.svg"
+size = 813
+sha256 = "70a4dcf741f579eb51be9c5c66c54066039e1a8fe7e19894a92eeb2c6e6b6f13"
+
+[packs.icons."file-type"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/text.svg"
+size = 328
+sha256 = "e334a56aefdd7379a6f4ea07e9e48f2efdbd69e57bcc4cd19211b8e585b4c0d3"
+
+[packs.icons."folder"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/folder.svg"
+size = 460
+sha256 = "90f754bcf21d501aaa381bc8050fe977c684bf505c65069fdb44965a4439dca9"
+
+[packs.icons."folder-plus"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/folder-plus.svg"
+size = 651
+sha256 = "468a7e49eeae41b32b9ffe784f77f4b893711e0c35694e45bbf8611563ac84d6"
+
+[packs.icons."funnel"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/filter.svg"
+size = 674
+sha256 = "2b4f9798a141b20203f4735d382148344222b6f8618c37fffe24cbd1659ca7fe"
+
+[packs.icons."git-branch"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/git-branch.svg"
+size = 709
+sha256 = "75c67ac6427c633daae8fec14191e60c91fd1ad7364dfe90412e1998c4fcb889"
+
+[packs.icons."globe"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/globe.svg"
+size = 807
+sha256 = "ae15a3ab31a534fbf290e9f46bec2936d2c5fcb2bc5ace34fc9a9589537324d4"
+
+[packs.icons."hard-drive"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/hard-drive.svg"
+size = 579
+sha256 = "8f36d3c06fb199bf62a898f040225005077cbe1ffa88da7f919ad75d4c1cac83"
+
+[packs.icons."house"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/home.svg"
+size = 426
+sha256 = "360a96ce45f0405be951a4655a55df1576fa2aa4b040d64d17180cb6648b4b11"
+
+[packs.icons."icons"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/view-grid.svg"
+size = 902
+sha256 = "bf364d462e388de5e077cd31107f33f7f52070a96e846a98779252fd79e6b5cd"
+
+[packs.icons."image"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/media-image.svg"
+size = 640
+sha256 = "fb5bcb3ee3d7a004fa71916723faede7fab004e05d67db6795a161b2a8ece599"
+
+[packs.icons."info"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/info-circle.svg"
+size = 516
+sha256 = "cfd5cde5c9ae8c9fa662463d98ae623571591a529f97ea23a346ed6fca179950"
+
+[packs.icons."key"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/key.svg"
+size = 418
+sha256 = "54efe17feba7bcdf9f2f6384909bc3662560f994e3142032d4133d861bab4437"
+
+[packs.icons."key-round"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/key.svg"
+size = 418
+sha256 = "54efe17feba7bcdf9f2f6384909bc3662560f994e3142032d4133d861bab4437"
+
+[packs.icons."library"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/book-stack.svg"
+size = 810
+sha256 = "28be934727133bed4c7e634edbe7de774a712c4462993d6e2ad15c7a63bb3c35"
+
+[packs.icons."list"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/list.svg"
+size = 707
+sha256 = "503708f73587ae9feba442c9f041f2b76698be15dcd5a70dce3c92ab46740a8a"
+
+[packs.icons."list-checks"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/task-list.svg"
+size = 777
+sha256 = "5700f48d763355bf15c7258e05a0daaa9de4308505fb2f967811288ac8234cc6"
+
+[packs.icons."lock"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/lock.svg"
+size = 409
+sha256 = "e5cb326521f8f4964b27b5ef119f44b7497b20c423dc4647d1cf62177d0679a5"
+
+[packs.icons."maximize"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/maximize.svg"
+size = 490
+sha256 = "3a3048cdc0e8e4aef5d68353b5434f0c0e074dc672b6c0abf25a5a64bc5cc8f4"
+
+[packs.icons."minimize"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/collapse.svg"
+size = 550
+sha256 = "750107f450834d90a0f41e01d7c220d3c96f066af5c87d631006d1f1e19cc5fe"
+
+[packs.icons."minus"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/minus.svg"
+size = 212
+sha256 = "babb05bca016bffdd38cbd1dcaeef6ccdf42fc8654124dee169a412eeed6d425"
+
+[packs.icons."monitor"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/computer.svg"
+size = 501
+sha256 = "f6e8345b720d99dbdd418f402f50b078e195fce7568f1c670c72086b5755278a"
+
+[packs.icons."music-2"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/music-double-note.svg"
+size = 580
+sha256 = "e99d825bdbee86248ef9cca9baa6118e6eb51cdcd607c3802431062fff7c4778"
+
+[packs.icons."network"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/network.svg"
+size = 606
+sha256 = "fd2d0d2f903f2dc686a787156a4b730dc8b2e2f8bd269f6326db9798185152c7"
+
+[packs.icons."palette"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/palette.svg"
+size = 1589
+sha256 = "d93332735082ad610b7c2714e704ac0d7c9b25eec1aaff5c70961adfebe8de9e"
+
+[packs.icons."panel-right-close"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/sidebar-collapse.svg"
+size = 534
+sha256 = "128ea21bbd8a226fd8aced59d75e849445e4cfe8731b3c7d180a606e8d294ee2"
+
+[packs.icons."pause"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/pause.svg"
+size = 510
+sha256 = "5070289c69caf1bbe2e5755150caec6d773fe12fc2d29c6a197e60472e0103ab"
+
+[packs.icons."pencil"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/edit-pencil.svg"
+size = 614
+sha256 = "a01d659d78db9428e76f71abe111bb2d4b9fa5981149e8ea99efbc4d7ee3ba37"
+
+[packs.icons."pin"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/pin.svg"
+size = 444
+sha256 = "65d6f2ed7a24453da448f8d53a1c2727a829412881bf69e6ae874644abc1fb20"
+
+[packs.icons."play"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/play.svg"
+size = 383
+sha256 = "96f8a58bf714e83a554a478fdc43ee2e21950aef9f0e2fb32e27f922362f6adf"
+
+[packs.icons."plus"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/plus.svg"
+size = 238
+sha256 = "dbd0c9ec345745994d219d9bf30252abe534304e8f006316e14c32c8dbf3fb79"
+
+[packs.icons."presentation"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/presentation.svg"
+size = 809
+sha256 = "0186166666a796dd09b998a50ccd31e08a33c5ac4f871cb9bd6789d40ce483fa"
+
+[packs.icons."printer"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/printer.svg"
+size = 524
+sha256 = "b19cbe99eb08a6ae512f4740736819c8a30ac55c1206647a58f9848e77bf08a3"
+
+[packs.icons."refresh"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/refresh.svg"
+size = 458
+sha256 = "d7d5ded772fa339b0185d97958606f2214c2f3893f6232402a28633aed8ed282"
+
+[packs.icons."scissors"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/scissor.svg"
+size = 624
+sha256 = "68c286d46cdc8dd69861265401450e97d965ca0645cd097f7195ce72b2d00cfe"
+
+[packs.icons."search"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/search.svg"
+size = 457
+sha256 = "86e877c0a40c0e4a0055c580bd7aef2424a269658b669af159fb8d340afae7f2"
+
+[packs.icons."send-horizontal"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/send.svg"
+size = 331
+sha256 = "3603c97533cb3b00632ac5c4cb18351c16d925c70c5a1389ad83653893c135b7"
+
+[packs.icons."settings"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/settings.svg"
+size = 786
+sha256 = "437c253a1c11ff214c490c766f2a3cdcf8547399fd0be48a7d222bf0703aefb5"
+
+[packs.icons."skip-back"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/skip-prev.svg"
+size = 477
+sha256 = "05194120edafb46bf1127bf4989552b4df77dad65d52df6d92cbaf53f157aef6"
+
+[packs.icons."skip-forward"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/skip-next.svg"
+size = 475
+sha256 = "35920b134337400f12d4c73ab724cde00a54b293c930ee83ddbb8e381af86dc9"
+
+[packs.icons."smartphone"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/smartphone-device.svg"
+size = 419
+sha256 = "12ea7a50dcc55c0724b12766a6945a3d46dc3c5893ad8d295d865c1175a57694"
+
+[packs.icons."terminal"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/terminal.svg"
+size = 310
+sha256 = "efee5b7ed3b895fb6ce4494718e5890222be095b02ffe5bd817cfac9deaba006"
+
+[packs.icons."trash"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/trash.svg"
+size = 527
+sha256 = "bfb9b7ecd43a9668c15f0e7547cbdcb76644ce8e29e27eeb65469a45ad7759f3"
+
+[packs.icons."triangle-alert"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/warning-triangle.svg"
+size = 531
+sha256 = "0bb7e2da61b34d2c36ede5048624fca23a58f5316e0cda70312f6dd8f5030676"
+
+[packs.icons."undo-2"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/undo.svg"
+size = 480
+sha256 = "b460b2f7faea4185b1e3f7497d5d71b992e276655a4a2076302c107067674f02"
+
+[packs.icons."video"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/media-video.svg"
+size = 608
+sha256 = "b15904fb3085b16c4e69d48b7b87e6f73426eb13987cb4d682877dea0337407f"
+
+[packs.icons."volume-2"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/sound-high.svg"
+size = 744
+sha256 = "12b7fcad0e7a4649c5891fc14cb41e430f22277c99ef3f74e74162c2357c8ce7"
+
+[packs.icons."volume-x"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/sound-off.svg"
+size = 616
+sha256 = "b861bb4c7eb77585b62912b2568afc87563c55433ae0dfc30727701ac7c5ef1e"
+
+[packs.icons."wrap-text"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/wrap-text.svg"
+size = 574
+sha256 = "83d8db288d02cb8321a5777bef7858170fefdc9b4308ca519534fb15ad906983"
+
+[packs.icons."x"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/x.svg"
+size = 467
+sha256 = "6d5d0df0d3effb04932e425566f220320d432472119fc3227ecb238df00a5faf"
