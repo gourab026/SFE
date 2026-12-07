@@ -117,3 +117,26 @@ pub(crate) fn press_on_widget(widget: &gtk::Widget, key: Key, modifiers: Modifie
 fn children(widget: &gtk::Widget) -> impl Iterator<Item = gtk::Widget> {
     std::iter::successors(widget.first_child(), gtk::Widget::next_sibling)
 }
+
+/// Runs the default main context until `done` holds, for at most ten seconds.
+pub(crate) fn settle_until(done: impl Fn() -> bool) {
+    let context = glib::MainContext::default();
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while !done() && Instant::now() < deadline {
+        context.iteration(false);
+    }
+}
+
+/// Every widget of type `T` below `root`, depth first in child order.
+pub(crate) fn descendants_of<T: IsA<gtk::Widget>>(root: &gtk::Widget) -> Vec<T> {
+    let mut found = Vec::new();
+    let mut child = root.first_child();
+    while let Some(widget) = child {
+        if let Ok(typed) = widget.clone().downcast::<T>() {
+            found.push(typed);
+        }
+        found.extend(descendants_of::<T>(&widget));
+        child = widget.next_sibling();
+    }
+    found
+}

@@ -4371,13 +4371,36 @@ dropdown.form-control popover row:selected check {
   min-height: 12px;
 }
 
+.duplicates-dialog {
+  min-width: 560px;
+}
+
+.duplicates-body {
+  padding: 8px 20px 12px;
+}
+
+.duplicates-status {
+  color: @strata_text;
+}
+
+.duplicates-note {
+  color: @strata_dim_text;
+  font-size: 0.9em;
+}
+
+.duplicates-group {
+  border-top: 1px solid alpha(@strata_border, 0.18);
+  padding-top: 8px;
+}
+
+.duplicates-reason,
+.properties-tags-message {
+  color: @strata_danger;
+}
+
 .properties-tags {
   border-top: 1px solid alpha(@strata_border, 0.18);
   padding: 12px 20px 14px;
-}
-
-.properties-tags-message {
-  color: @strata_danger;
 }
 
 .properties-permissions {

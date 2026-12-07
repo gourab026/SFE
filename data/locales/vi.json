@@ -1643,5 +1643,14 @@
   "This drive can't store tags.": "Ổ đĩa này không lưu được thẻ.",
   "You can't change this item's tags.": "Bạn không thể thay đổi thẻ của mục này.",
   "Only files and folders can have tags.": "Chỉ tệp và thư mục mới có thể gắn thẻ.",
-  "An item can have at most 32 tags.": "Mỗi mục có tối đa 32 thẻ."
+  "An item can have at most 32 tags.": "Mỗi mục có tối đa 32 thẻ.",
+  "Find Duplicates…": "Tìm tệp trùng lặp…",
+  "Find Duplicates": "Tìm tệp trùng lặp",
+  "Duplicates can only be found on this computer's drives.": "Chỉ có thể tìm tệp trùng lặp trên các ổ đĩa của máy tính này.",
+  "Hidden files and folders, links and empty files are skipped, and drives mounted inside this folder are not searched.": "Bỏ qua tệp và thư mục ẩn, liên kết và tệp rỗng; không tìm trong các ổ đĩa được gắn bên trong thư mục này.",
+  "Looking for files…": "Đang tìm tệp…",
+  "Keep at least one copy of every file.": "Hãy giữ lại ít nhất một bản của mỗi tệp.",
+  "Some files changed since the search and were left alone.": "Một số tệp đã thay đổi kể từ lúc tìm và được giữ nguyên.",
+  "No duplicate files found.": "Không tìm thấy tệp trùng lặp.",
+  "Only the 500 sets that free the most space are shown.": "Chỉ hiển thị 500 nhóm giải phóng nhiều dung lượng nhất."
 }

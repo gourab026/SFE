@@ -1643,5 +1643,14 @@
   "This drive can't store tags.": "Esta unidad no puede guardar etiquetas.",
   "You can't change this item's tags.": "No puedes cambiar las etiquetas de este elemento.",
   "Only files and folders can have tags.": "Solo los archivos y las carpetas pueden tener etiquetas.",
-  "An item can have at most 32 tags.": "Un elemento puede tener como máximo 32 etiquetas."
+  "An item can have at most 32 tags.": "Un elemento puede tener como máximo 32 etiquetas.",
+  "Find Duplicates…": "Buscar duplicados…",
+  "Find Duplicates": "Buscar duplicados",
+  "Duplicates can only be found on this computer's drives.": "Los duplicados solo se pueden buscar en las unidades de este equipo.",
+  "Hidden files and folders, links and empty files are skipped, and drives mounted inside this folder are not searched.": "Se omiten los archivos y carpetas ocultos, los enlaces y los archivos vacíos, y no se buscan las unidades montadas dentro de esta carpeta.",
+  "Looking for files…": "Buscando archivos…",
+  "Keep at least one copy of every file.": "Conserva al menos una copia de cada archivo.",
+  "Some files changed since the search and were left alone.": "Algunos archivos cambiaron desde la búsqueda y no se tocaron.",
+  "No duplicate files found.": "No se encontraron archivos duplicados.",
+  "Only the 500 sets that free the most space are shown.": "Solo se muestran los 500 grupos que liberan más espacio."
 }

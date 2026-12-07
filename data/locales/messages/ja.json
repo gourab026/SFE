@@ -1176,5 +1176,8 @@
   "Could not download the icon pack: %{error}": "アイコンパックをダウンロードできませんでした: %{error}",
   "Could not remove the icon pack: %{error}": "アイコンパックを削除できませんでした: %{error}",
   "Remove the tag %{tag}": "タグ %{tag} を削除",
-  "Could not read or save the tags: %{error}": "タグを読み込めないか保存できませんでした: %{error}"
+  "Could not read or save the tags: %{error}": "タグを読み込めないか保存できませんでした: %{error}",
+  "%{copies} · %{size} each": "%{copies} · 各 %{size}",
+  "Comparing files… %{done} of %{total}": "ファイルを比較しています… %{done}/%{total}",
+  "%{sets}; %{size} can be freed.": "%{sets}。%{size} を空けられます。"
 }

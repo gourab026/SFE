@@ -1643,5 +1643,14 @@
   "This drive can't store tags.": "此磁碟無法儲存標籤。",
   "You can't change this item's tags.": "你無法變更此項目的標籤。",
   "Only files and folders can have tags.": "只有檔案和資料夾可以加上標籤。",
-  "An item can have at most 32 tags.": "每個項目最多 32 個標籤。"
+  "An item can have at most 32 tags.": "每個項目最多 32 個標籤。",
+  "Find Duplicates…": "尋找重複檔案…",
+  "Find Duplicates": "尋找重複檔案",
+  "Duplicates can only be found on this computer's drives.": "只能在這台電腦的磁碟上尋找重複檔案。",
+  "Hidden files and folders, links and empty files are skipped, and drives mounted inside this folder are not searched.": "略過隱藏的檔案和資料夾、連結與空檔案，也不搜尋掛載在此資料夾內的磁碟。",
+  "Looking for files…": "正在尋找檔案…",
+  "Keep at least one copy of every file.": "每個檔案至少保留一份。",
+  "Some files changed since the search and were left alone.": "部分檔案在搜尋後有變動，已保持原樣。",
+  "No duplicate files found.": "找不到重複檔案。",
+  "Only the 500 sets that free the most space are shown.": "僅顯示可釋出空間最多的 500 組。"
 }

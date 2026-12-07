@@ -1,17 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-use std::{cell::Cell, time::Duration};
+use std::cell::Cell;
 
 use super::*;
-use crate::test_support::gtk_test;
-
-fn settle_until(done: impl Fn() -> bool) {
-    let context = glib::MainContext::default();
-    let deadline = std::time::Instant::now() + Duration::from_secs(10);
-    while !done() && std::time::Instant::now() < deadline {
-        context.iteration(false);
-    }
-}
+use crate::test_support::{gtk_test, widgets::settle_until};
 
 fn listed(history: &NavigationHistory, path: &str) -> bool {
     history

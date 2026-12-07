@@ -1643,5 +1643,14 @@
   "This drive can't store tags.": "이 드라이브에는 태그를 저장할 수 없습니다.",
   "You can't change this item's tags.": "이 항목의 태그를 변경할 수 없습니다.",
   "Only files and folders can have tags.": "파일과 폴더에만 태그를 붙일 수 있습니다.",
-  "An item can have at most 32 tags.": "한 항목에는 태그를 최대 32개까지 붙일 수 있습니다."
+  "An item can have at most 32 tags.": "한 항목에는 태그를 최대 32개까지 붙일 수 있습니다.",
+  "Find Duplicates…": "중복 찾기…",
+  "Find Duplicates": "중복 찾기",
+  "Duplicates can only be found on this computer's drives.": "중복은 이 컴퓨터의 드라이브에서만 찾을 수 있습니다.",
+  "Hidden files and folders, links and empty files are skipped, and drives mounted inside this folder are not searched.": "숨긴 파일과 폴더, 링크, 빈 파일은 건너뛰며 이 폴더 안에 마운트된 드라이브는 검색하지 않습니다.",
+  "Looking for files…": "파일을 찾는 중…",
+  "Keep at least one copy of every file.": "각 파일의 사본을 하나 이상 남겨 두세요.",
+  "Some files changed since the search and were left alone.": "검색 후 변경된 파일이 있어 그대로 두었습니다.",
+  "No duplicate files found.": "중복된 파일이 없습니다.",
+  "Only the 500 sets that free the most space are shown.": "공간을 가장 많이 확보하는 500개 묶음만 표시합니다."
 }

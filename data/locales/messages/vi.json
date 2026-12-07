@@ -1176,5 +1176,8 @@
   "Could not download the icon pack: %{error}": "Không thể tải gói biểu tượng: %{error}",
   "Could not remove the icon pack: %{error}": "Không thể gỡ gói biểu tượng: %{error}",
   "Remove the tag %{tag}": "Gỡ thẻ %{tag}",
-  "Could not read or save the tags: %{error}": "Không thể đọc hoặc lưu thẻ: %{error}"
+  "Could not read or save the tags: %{error}": "Không thể đọc hoặc lưu thẻ: %{error}",
+  "%{copies} · %{size} each": "%{copies} · mỗi bản %{size}",
+  "Comparing files… %{done} of %{total}": "Đang so sánh tệp… %{done}/%{total}",
+  "%{sets}; %{size} can be freed.": "%{sets}; có thể giải phóng %{size}."
 }

@@ -1643,5 +1643,14 @@
   "This drive can't store tags.": "This drive can't store tags.",
   "You can't change this item's tags.": "You can't change this item's tags.",
   "Only files and folders can have tags.": "Only files and folders can have tags.",
-  "An item can have at most 32 tags.": "An item can have at most 32 tags."
+  "An item can have at most 32 tags.": "An item can have at most 32 tags.",
+  "Find Duplicates…": "Find Duplicates…",
+  "Find Duplicates": "Find Duplicates",
+  "Duplicates can only be found on this computer's drives.": "Duplicates can only be found on this computer's drives.",
+  "Hidden files and folders, links and empty files are skipped, and drives mounted inside this folder are not searched.": "Hidden files and folders, links and empty files are skipped, and drives mounted inside this folder are not searched.",
+  "Looking for files…": "Looking for files…",
+  "Keep at least one copy of every file.": "Keep at least one copy of every file.",
+  "Some files changed since the search and were left alone.": "Some files changed since the search and were left alone.",
+  "No duplicate files found.": "No duplicate files found.",
+  "Only the 500 sets that free the most space are shown.": "Only the 500 sets that free the most space are shown."
 }

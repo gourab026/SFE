@@ -49,6 +49,7 @@ pub(super) use customization::show_customize_modal;
 mod desktop;
 mod destination;
 mod dissolve_delete;
+mod duplicates;
 mod entry;
 mod entry_animation;
 mod events;

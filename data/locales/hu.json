@@ -1643,5 +1643,14 @@
   "This drive can't store tags.": "Ez a meghajtó nem tud címkéket tárolni.",
   "You can't change this item's tags.": "Ennek az elemnek a címkéit nem módosíthatja.",
   "Only files and folders can have tags.": "Csak fájloknak és mappáknak lehetnek címkéi.",
-  "An item can have at most 32 tags.": "Egy elemnek legfeljebb 32 címkéje lehet."
+  "An item can have at most 32 tags.": "Egy elemnek legfeljebb 32 címkéje lehet.",
+  "Find Duplicates…": "Ismétlődések keresése…",
+  "Find Duplicates": "Ismétlődések keresése",
+  "Duplicates can only be found on this computer's drives.": "Ismétlődések csak a számítógép saját meghajtóin kereshetők.",
+  "Hidden files and folders, links and empty files are skipped, and drives mounted inside this folder are not searched.": "A rejtett fájlok és mappák, a hivatkozások és az üres fájlok kimaradnak, a mappán belül csatolt meghajtókban pedig nem keres.",
+  "Looking for files…": "Fájlok keresése…",
+  "Keep at least one copy of every file.": "Minden fájlból tartson meg legalább egy példányt.",
+  "Some files changed since the search and were left alone.": "Néhány fájl megváltozott a keresés óta, ezeket nem érintette.",
+  "No duplicate files found.": "Nincsenek ismétlődő fájlok.",
+  "Only the 500 sets that free the most space are shown.": "Csak az az 500 csoport látható, amely a legtöbb helyet szabadítja fel."
 }

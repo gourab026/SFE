@@ -1643,5 +1643,14 @@
   "This drive can't store tags.": "このドライブにはタグを保存できません。",
   "You can't change this item's tags.": "この項目のタグは変更できません。",
   "Only files and folders can have tags.": "タグを付けられるのはファイルとフォルダーだけです。",
-  "An item can have at most 32 tags.": "1 つの項目に付けられるタグは 32 個までです。"
+  "An item can have at most 32 tags.": "1 つの項目に付けられるタグは 32 個までです。",
+  "Find Duplicates…": "重複を検索…",
+  "Find Duplicates": "重複を検索",
+  "Duplicates can only be found on this computer's drives.": "重複はこのコンピューターのドライブでのみ検索できます。",
+  "Hidden files and folders, links and empty files are skipped, and drives mounted inside this folder are not searched.": "隠しファイルと隠しフォルダー、リンク、空のファイルは対象外で、このフォルダー内にマウントされたドライブも検索しません。",
+  "Looking for files…": "ファイルを探しています…",
+  "Keep at least one copy of every file.": "各ファイルのコピーを少なくとも 1 つ残してください。",
+  "Some files changed since the search and were left alone.": "検索後に変更されたファイルがあり、それらはそのままにしました。",
+  "No duplicate files found.": "重複したファイルは見つかりませんでした。",
+  "Only the 500 sets that free the most space are shown.": "空き容量が最も増える 500 組だけを表示しています。"
 }

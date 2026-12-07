@@ -1,30 +1,10 @@
 // SPDX-License-Identifier: MIT
 
-use std::time::{Duration, Instant};
-
 use super::*;
-use crate::test_support::gtk_test;
-
-fn settle_until(done: impl Fn() -> bool) {
-    let context = glib::MainContext::default();
-    let deadline = Instant::now() + Duration::from_secs(10);
-    while !done() && Instant::now() < deadline {
-        context.iteration(false);
-    }
-}
-
-fn descendants<T: IsA<gtk::Widget>>(root: &gtk::Widget) -> Vec<T> {
-    let mut found = Vec::new();
-    let mut child = root.first_child();
-    while let Some(widget) = child {
-        found.extend(descendants::<T>(&widget));
-        if let Ok(widget) = widget.clone().downcast::<T>() {
-            found.push(widget);
-        }
-        child = widget.next_sibling();
-    }
-    found
-}
+use crate::test_support::{
+    gtk_test,
+    widgets::{descendants_of as descendants, settle_until},
+};
 
 fn entry(widget: &gtk::Box) -> gtk::Entry {
     descendants::<gtk::Entry>(widget.upcast_ref())

@@ -1176,5 +1176,8 @@
   "Could not download the icon pack: %{error}": "Nem sikerült letölteni az ikoncsomagot: %{error}",
   "Could not remove the icon pack: %{error}": "Nem sikerült eltávolítani az ikoncsomagot: %{error}",
   "Remove the tag %{tag}": "A(z) %{tag} címke eltávolítása",
-  "Could not read or save the tags: %{error}": "A címkéket nem sikerült beolvasni vagy menteni: %{error}"
+  "Could not read or save the tags: %{error}": "A címkéket nem sikerült beolvasni vagy menteni: %{error}",
+  "%{copies} · %{size} each": "%{copies} · egyenként %{size}",
+  "Comparing files… %{done} of %{total}": "Fájlok összehasonlítása… %{done}/%{total}",
+  "%{sets}; %{size} can be freed.": "%{sets}; %{size} szabadítható fel."
 }

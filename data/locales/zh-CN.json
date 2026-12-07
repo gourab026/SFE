@@ -1643,5 +1643,14 @@
   "This drive can't store tags.": "此驱动器无法存储标签。",
   "You can't change this item's tags.": "你无法更改此项目的标签。",
   "Only files and folders can have tags.": "只有文件和文件夹可以添加标签。",
-  "An item can have at most 32 tags.": "每个项目最多 32 个标签。"
+  "An item can have at most 32 tags.": "每个项目最多 32 个标签。",
+  "Find Duplicates…": "查找重复文件…",
+  "Find Duplicates": "查找重复文件",
+  "Duplicates can only be found on this computer's drives.": "只能在这台电脑的驱动器上查找重复文件。",
+  "Hidden files and folders, links and empty files are skipped, and drives mounted inside this folder are not searched.": "跳过隐藏的文件和文件夹、链接和空文件，也不搜索挂载在此文件夹内的驱动器。",
+  "Looking for files…": "正在查找文件…",
+  "Keep at least one copy of every file.": "每个文件至少保留一份。",
+  "Some files changed since the search and were left alone.": "部分文件在搜索后有改动，已保持原样。",
+  "No duplicate files found.": "未找到重复文件。",
+  "Only the 500 sets that free the most space are shown.": "仅显示可释放空间最多的 500 组。"
 }

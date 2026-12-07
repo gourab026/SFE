@@ -34,6 +34,7 @@ struct FolderMenuOptions {
     new_file: gtk::Button,
     open_with: gtk::Button,
     open_terminal: gtk::Button,
+    find_duplicates: gtk::Button,
     paste: gtk::Button,
     select_all: gtk::Button,
     refresh: gtk::Button,
@@ -70,6 +71,11 @@ impl FolderMenuOptions {
                 "Open in Terminal",
                 ContextHint::Terminal,
             ),
+            find_duplicates: context_menu_option(
+                icons::COPY,
+                "Find Duplicates…",
+                ContextHint::None,
+            ),
             paste: context_menu_option(icons::CLIPBOARD_PASTE, "Paste", ContextHint::Paste),
             select_all: context_menu_option(
                 icons::LIST_CHECKS,
@@ -98,6 +104,8 @@ impl FolderMenuOptions {
         self.open_with
             .set_visible(directory_actions && !location.is_administrator());
         self.open_terminal.set_visible(directory_actions);
+        self.find_duplicates
+            .set_visible(directory_actions && location.native_path().is_some());
         self.paste.set_visible(directory_actions);
         self.properties.set_visible(!location.is_recent_location());
     }
@@ -110,6 +118,7 @@ impl FolderMenuOptions {
             .append(&gtk::Separator::new(gtk::Orientation::Horizontal));
         self.content.append(&self.open_with);
         self.content.append(&self.open_terminal);
+        self.content.append(&self.find_duplicates);
         self.content.set_visible(self.directory_actions);
         self.remaining.append(&self.select_all);
         self.remaining.append(&self.refresh);
@@ -202,6 +211,11 @@ impl FolderMenu {
         });
         self.on_click(&options.open_terminal, |state, menu| {
             launch_terminal(&menu.location, &state.overlay);
+        });
+        self.on_click(&options.find_duplicates, |state, menu| {
+            if let Some(path) = menu.location.native_path() {
+                state.show_duplicates(path.to_path_buf());
+            }
         });
     }
 }

@@ -1176,5 +1176,8 @@
   "Could not download the icon pack: %{error}": "Das Symbolpaket konnte nicht heruntergeladen werden: %{error}",
   "Could not remove the icon pack: %{error}": "Das Symbolpaket konnte nicht entfernt werden: %{error}",
   "Remove the tag %{tag}": "Schlagwort %{tag} entfernen",
-  "Could not read or save the tags: %{error}": "Die Schlagwörter konnten nicht gelesen oder gespeichert werden: %{error}"
+  "Could not read or save the tags: %{error}": "Die Schlagwörter konnten nicht gelesen oder gespeichert werden: %{error}",
+  "%{copies} · %{size} each": "%{copies} · je %{size}",
+  "Comparing files… %{done} of %{total}": "Dateien werden verglichen… %{done} von %{total}",
+  "%{sets}; %{size} can be freed.": "%{sets}; %{size} können freigegeben werden."
 }

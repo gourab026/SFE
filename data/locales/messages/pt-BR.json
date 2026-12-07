@@ -1176,5 +1176,8 @@
   "Could not download the icon pack: %{error}": "Não foi possível baixar o pacote de ícones: %{error}",
   "Could not remove the icon pack: %{error}": "Não foi possível remover o pacote de ícones: %{error}",
   "Remove the tag %{tag}": "Remover a etiqueta %{tag}",
-  "Could not read or save the tags: %{error}": "Não foi possível ler ou salvar as etiquetas: %{error}"
+  "Could not read or save the tags: %{error}": "Não foi possível ler ou salvar as etiquetas: %{error}",
+  "%{copies} · %{size} each": "%{copies} · %{size} cada",
+  "Comparing files… %{done} of %{total}": "Comparando arquivos… %{done} de %{total}",
+  "%{sets}; %{size} can be freed.": "%{sets}; %{size} podem ser liberados."
 }

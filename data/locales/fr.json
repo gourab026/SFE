@@ -1643,5 +1643,14 @@
   "This drive can't store tags.": "Ce lecteur ne peut pas enregistrer d'étiquettes.",
   "You can't change this item's tags.": "Vous ne pouvez pas modifier les étiquettes de cet élément.",
   "Only files and folders can have tags.": "Seuls les fichiers et les dossiers peuvent avoir des étiquettes.",
-  "An item can have at most 32 tags.": "Un élément peut avoir 32 étiquettes au maximum."
+  "An item can have at most 32 tags.": "Un élément peut avoir 32 étiquettes au maximum.",
+  "Find Duplicates…": "Rechercher les doublons…",
+  "Find Duplicates": "Rechercher les doublons",
+  "Duplicates can only be found on this computer's drives.": "Les doublons ne peuvent être recherchés que sur les lecteurs de cet ordinateur.",
+  "Hidden files and folders, links and empty files are skipped, and drives mounted inside this folder are not searched.": "Les fichiers et dossiers cachés, les liens et les fichiers vides sont ignorés, et les lecteurs montés dans ce dossier ne sont pas parcourus.",
+  "Looking for files…": "Recherche des fichiers…",
+  "Keep at least one copy of every file.": "Gardez au moins une copie de chaque fichier.",
+  "Some files changed since the search and were left alone.": "Certains fichiers ont changé depuis la recherche et ont été laissés en place.",
+  "No duplicate files found.": "Aucun fichier en double trouvé.",
+  "Only the 500 sets that free the most space are shown.": "Seuls les 500 groupes qui libèrent le plus d'espace sont affichés."
 }

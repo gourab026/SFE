@@ -1176,5 +1176,8 @@
   "Could not download the icon pack: %{error}": "Не удалось скачать набор значков: %{error}",
   "Could not remove the icon pack: %{error}": "Не удалось удалить набор значков: %{error}",
   "Remove the tag %{tag}": "Удалить метку %{tag}",
-  "Could not read or save the tags: %{error}": "Не удалось прочитать или сохранить метки: %{error}"
+  "Could not read or save the tags: %{error}": "Не удалось прочитать или сохранить метки: %{error}",
+  "%{copies} · %{size} each": "%{copies} · по %{size}",
+  "Comparing files… %{done} of %{total}": "Сравнение файлов… %{done} из %{total}",
+  "%{sets}; %{size} can be freed.": "%{sets}; можно освободить %{size}."
 }

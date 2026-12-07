@@ -1643,5 +1643,14 @@
   "This drive can't store tags.": "Dieses Laufwerk kann keine Schlagwörter speichern.",
   "You can't change this item's tags.": "Sie können die Schlagwörter dieses Elements nicht ändern.",
   "Only files and folders can have tags.": "Nur Dateien und Ordner können Schlagwörter haben.",
-  "An item can have at most 32 tags.": "Ein Element kann höchstens 32 Schlagwörter haben."
+  "An item can have at most 32 tags.": "Ein Element kann höchstens 32 Schlagwörter haben.",
+  "Find Duplicates…": "Duplikate suchen…",
+  "Find Duplicates": "Duplikate suchen",
+  "Duplicates can only be found on this computer's drives.": "Duplikate können nur auf den Laufwerken dieses Computers gesucht werden.",
+  "Hidden files and folders, links and empty files are skipped, and drives mounted inside this folder are not searched.": "Versteckte Dateien und Ordner, Verknüpfungen und leere Dateien werden übersprungen, und in diesem Ordner eingehängte Laufwerke werden nicht durchsucht.",
+  "Looking for files…": "Dateien werden gesucht…",
+  "Keep at least one copy of every file.": "Behalten Sie mindestens eine Kopie jeder Datei.",
+  "Some files changed since the search and were left alone.": "Einige Dateien haben sich seit der Suche geändert und wurden nicht angetastet.",
+  "No duplicate files found.": "Keine doppelten Dateien gefunden.",
+  "Only the 500 sets that free the most space are shown.": "Nur die 500 Gruppen, die am meisten Platz freigeben, werden angezeigt."
 }

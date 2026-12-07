@@ -1176,5 +1176,8 @@
   "Could not download the icon pack: %{error}": "아이콘 팩을 다운로드할 수 없습니다: %{error}",
   "Could not remove the icon pack: %{error}": "아이콘 팩을 제거할 수 없습니다: %{error}",
   "Remove the tag %{tag}": "%{tag} 태그 제거",
-  "Could not read or save the tags: %{error}": "태그를 읽거나 저장하지 못했습니다: %{error}"
+  "Could not read or save the tags: %{error}": "태그를 읽거나 저장하지 못했습니다: %{error}",
+  "%{copies} · %{size} each": "%{copies} · 각 %{size}",
+  "Comparing files… %{done} of %{total}": "파일 비교 중… %{done}/%{total}",
+  "%{sets}; %{size} can be freed.": "%{sets}, %{size}를 확보할 수 있습니다."
 }

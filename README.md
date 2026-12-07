@@ -41,6 +41,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **Open With from the preview.** Lists the installed apps for the file; video continues from the same second in mpv, VLC, Celluloid or MPlayer.
 - **Jump to folder knows zoxide.** Ctrl+Shift+K also lists the folders you visit in the terminal with zoxide, and forgives a typo or two.
 - **File tags** in Properties (Alt+Enter), stored where Dolphin keeps them so both see the same tags; see [`docs/file-tags.md`](docs/file-tags.md).
+- **Find duplicates** from a folder's menu: identical files grouped by content, the biggest wins first, and you choose which copies go to the Trash; see [`docs/duplicates.md`](docs/duplicates.md).
 - **Verify copies** (Settings → General → File transfers): each copy is read back and compared with the original before it is kept.
 - **Thumbnails on network drives** is a setting, off by default, so remote folders stay fast.
 - **A new look:** SFE Tide by default, JetBrains Mono, theme-colored file icons, a folder-and-prompt logo, and a drag card that names what you drag and where it will land.

@@ -2,6 +2,7 @@
 
 pub(crate) mod actions;
 mod dropped_content;
+pub mod duplicates;
 #[cfg(test)]
 mod file_activity_tests;
 pub mod file_providers;

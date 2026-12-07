@@ -1643,5 +1643,14 @@
   "This drive can't store tags.": "Этот диск не может хранить метки.",
   "You can't change this item's tags.": "Вы не можете изменить метки этого объекта.",
   "Only files and folders can have tags.": "Метки могут быть только у файлов и папок.",
-  "An item can have at most 32 tags.": "У объекта может быть не более 32 меток."
+  "An item can have at most 32 tags.": "У объекта может быть не более 32 меток.",
+  "Find Duplicates…": "Найти дубликаты…",
+  "Find Duplicates": "Найти дубликаты",
+  "Duplicates can only be found on this computer's drives.": "Дубликаты можно искать только на дисках этого компьютера.",
+  "Hidden files and folders, links and empty files are skipped, and drives mounted inside this folder are not searched.": "Скрытые файлы и папки, ссылки и пустые файлы пропускаются, а диски, подключённые внутри этой папки, не просматриваются.",
+  "Looking for files…": "Поиск файлов…",
+  "Keep at least one copy of every file.": "Оставьте хотя бы одну копию каждого файла.",
+  "Some files changed since the search and were left alone.": "Некоторые файлы изменились после поиска и не были тронуты.",
+  "No duplicate files found.": "Дубликаты не найдены.",
+  "Only the 500 sets that free the most space are shown.": "Показаны только 500 групп, освобождающих больше всего места."
 }

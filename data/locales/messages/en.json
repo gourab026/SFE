@@ -1176,5 +1176,8 @@
   "Could not download the icon pack: %{error}": "Could not download the icon pack: %{error}",
   "Could not remove the icon pack: %{error}": "Could not remove the icon pack: %{error}",
   "Remove the tag %{tag}": "Remove the tag %{tag}",
-  "Could not read or save the tags: %{error}": "Could not read or save the tags: %{error}"
+  "Could not read or save the tags: %{error}": "Could not read or save the tags: %{error}",
+  "%{copies} · %{size} each": "%{copies} · %{size} each",
+  "Comparing files… %{done} of %{total}": "Comparing files… %{done} of %{total}",
+  "%{sets}; %{size} can be freed.": "%{sets}; %{size} can be freed."
 }
