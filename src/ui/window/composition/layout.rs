@@ -128,7 +128,7 @@ impl Header {
             preferences
                 .bind_preference(button, read, |widget, visible| widget.set_visible(visible));
         }
-        let actions = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        let actions = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         actions.add_css_class("header-actions");
         let new_tab = header_action(icons::PLUS, "");
         crate::ui::shortcut_reference::follow_tooltip(
@@ -142,9 +142,12 @@ impl Header {
         actions.append(&search);
         actions.append(&appearance);
         actions.append(&settings);
-        actions.append(&minimize);
-        actions.append(&maximize);
-        actions.append(&close);
+        let window_controls = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+        window_controls.add_css_class("window-controls");
+        window_controls.append(&minimize);
+        window_controls.append(&maximize);
+        window_controls.append(&close);
+        actions.append(&window_controls);
         let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         content.set_hexpand(true);
         content.set_valign(gtk::Align::Center);

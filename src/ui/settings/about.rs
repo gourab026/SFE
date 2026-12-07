@@ -10,7 +10,7 @@ pub(super) fn about_page() -> gtk::Widget {
     let identity = gtk::Box::new(gtk::Orientation::Horizontal, 20);
     identity.add_css_class("about-identity");
     super::search::tag(&identity, "Version information");
-    let icon = crate::assets::text_icon(icons::STRATA_LOGO, 36);
+    let icon = crate::assets::primary_icon(icons::STRATA_LOGO, 40);
     let logo = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     logo.add_css_class("about-logo");
     icon.set_halign(gtk::Align::Center);

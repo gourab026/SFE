@@ -143,7 +143,7 @@ impl TabStrip {
         accessibility::set_label(&row, &crate::i18n::tr("Tabs"));
         let actions = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         actions.set_valign(gtk::Align::Center);
-        let end = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        let end = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         end.add_css_class("header-actions");
         end.set_valign(gtk::Align::Center);
         let flow = gtk::Box::new(gtk::Orientation::Horizontal, 0);
