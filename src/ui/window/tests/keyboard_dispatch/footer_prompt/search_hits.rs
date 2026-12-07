@@ -32,8 +32,9 @@ impl Hits<'_> {
         assert!(self.fixture.press(key, ModifierType::empty()));
     }
 
-    fn wait_visual(&self, text: Option<&str>) {
-        wait_until(|| self.fixture.shortcuts.visual_text().as_deref() == text);
+    fn wait_visual(&self, key: Option<&str>) {
+        let text = key.map(crate::i18n::tr);
+        wait_until(|| self.fixture.shortcuts.visual_text() == text);
     }
 }
 
@@ -44,7 +45,8 @@ fn search_from_a_range(fixture: &KeyboardFixture, mode: BrowserMode) -> (Hits<'_
     let hidden = hidden_selection(fixture);
     assert_eq!(hidden, ["beta.txt"], "{mode:?}");
     assert!(fixture.press(Key::v, ModifierType::empty()));
-    wait_until(|| fixture.shortcuts.visual_text().as_deref() == Some("VISUAL"));
+    let visual = crate::i18n::tr("VISUAL");
+    wait_until(|| fixture.shortcuts.visual_text().as_deref() == Some(visual.as_str()));
     commit_search(fixture, "report");
     wait_results(fixture, &ALL_REPORTS);
     wait_until(|| fixture.shortcuts.filter_mark().as_deref() == Some("search: report"));

@@ -243,6 +243,10 @@ impl VisualWalk<'_> {
         self.fixture.shortcuts.visual_text()
     }
 
+    fn visual(key: &str) -> Option<String> {
+        Some(crate::i18n::tr(key))
+    }
+
     fn assert_fill(&self, fill: &[&str], context: &str) {
         assert_eq!(fill_names(&self.browser), fill, "{:?}{context}", self.mode);
     }
@@ -277,7 +281,7 @@ impl VisualWalk<'_> {
     fn v_walks_a_range_and_space_toggles(&self) {
         assert!(self.fixture.press(Key::v, NONE));
         self.assert_fill(&["a.txt", "e.txt"], "");
-        assert_eq!(self.visual_text().as_deref(), Some("VISUAL"));
+        assert_eq!(self.visual_text(), Self::visual("VISUAL"));
         self.press(self.previous);
         self.press(self.previous);
         self.assert_cursor_fill(
@@ -304,7 +308,7 @@ impl VisualWalk<'_> {
 
     fn shift_v_subtracts_the_walked_span(&self) {
         assert!(self.fixture.press(Key::V, SHIFT));
-        assert_eq!(self.visual_text().as_deref(), Some("UNSET"));
+        assert_eq!(self.visual_text(), Self::visual("UNSET"));
         self.press(self.next);
         self.press(self.next);
         self.assert_cursor_fill("d.txt", &["a.txt", "e.txt"], " V subtracts the walked span");
@@ -355,8 +359,8 @@ impl VisualWalk<'_> {
         self.wait_icon_shows("b.txt");
         assert!(self.fixture.press(Key::Down, SHIFT));
         assert_eq!(
-            self.visual_text().as_deref(),
-            Some("VISUAL"),
+            self.visual_text(),
+            Self::visual("VISUAL"),
             "{:?}",
             self.mode
         );
