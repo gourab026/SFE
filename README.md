@@ -2,7 +2,9 @@
 
 Smart File Explorer: a keyboard-first file manager for Linux, written in Rust with GTK 4.
 
-SFE is early. It runs well enough for daily use on the author's machine, but there are no packaged releases yet. Build it from source.
+SFE is built on [Strata](https://github.com/lgse/strata), the GTK 4 file manager by LGSE Ltd.: it started as a fork, keeps Strata's engine and adds the features listed under [How SFE differs from Strata](#how-sfe-differs-from-strata).
+
+SFE is early. It runs well enough for daily use on the author's machine. A Debian package is on the [Releases](https://github.com/gourab026/SFE/releases) page; anything else is built from source.
 
 ![SFE in columns view, previewing a Markdown file beside the folder it sits in](docs/assets/sfe-columns.png)
 
@@ -15,13 +17,50 @@ SFE is early. It runs well enough for daily use on the author's machine, but the
 - **Rename many files at once.** Select several items and press F2: find and replace, add numbers, and check every new name in a live preview before anything changes. Names that would clash are refused.
 - **Tabs**, global search, custom actions, network shares and phones through GVfs.
 - **Every command has a key.** F1 lists them all, and Settings → Keyboard rebinds them.
-- **97 themes.** The default is SFE Tide: deep navy, a teal accent, amber folders and a monospace face; SFE Graphite (black and copper) is one pick away.
+- **109 themes, and a Theme page to make your own.** The default is SFE Tide: deep navy, a teal accent, amber folders and a monospace face. Edit any theme's colors part by part, try another theme's accent in one click, import and export theme files, or add your own CSS.
+- **Fonts and icons on request.** Add font files for SFE alone, or download free fonts (interface, monospace, pixel and Noto). Swap the interface icons for Tabler, Phosphor or Iconoir. Nothing is fetched until you choose it, and every file is checked against a pinned fingerprint.
 
 ![Split view with two folders side by side, each previewing its own file](docs/assets/sfe-split-view.png)
 
 ![Renaming six files at once, with the new names previewed under the old ones](docs/assets/sfe-bulk-rename.png)
 
+![SFE in the Nightfox theme with the Tabler icon pack, previewing a Python script with highlighted code](docs/assets/sfe-nightfox-tabler.png)
+
+![Settings → Appearance: the current theme above a searchable library of light and dark themes](docs/assets/sfe-theme-page.png)
+
+![Choosing an interface icon pack: Lucide is built in, Tabler is in use, Phosphor and Iconoir can be downloaded](docs/assets/sfe-icon-packs.png)
+
 SFE keeps its settings in `~/.config/sfe`, so it runs alongside Strata without touching Strata's settings.
+
+## How SFE differs from Strata
+
+SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash, its GTK 4 interface (through [gtk-rs](https://gtk-rs.org/)), and its previews built on GStreamer, GtkSourceView and Poppler. On top of that:
+
+- **Split view.** F3 opens a second folder beside the first (Shift+F3 stacks them); Shift+F5 and Shift+F6 copy or move to the other half; split tabs come back after a restart.
+- **Bulk rename** with find and replace, numbering, a live preview and clash checks; one Ctrl+Z undoes the whole batch.
+- **Open With from the preview.** Lists the installed apps for the file; video continues from the same second in mpv, VLC, Celluloid or MPlayer.
+- **Jump to folder knows zoxide.** Ctrl+Shift+K also lists the folders you visit in the terminal with zoxide, and forgives a typo or two.
+- **Verify copies** (Settings → General → File transfers): each copy is read back and compared with the original before it is kept.
+- **Thumbnails on network drives** is a setting, off by default, so remote folders stay fast.
+- **A new look:** SFE Tide by default, JetBrains Mono, theme-colored file icons, a folder-and-prompt logo, and a drag card that names what you drag and where it will land.
+- **12 more palettes:** Kanagawa Lotus, Kanso (Zen, Ink, Mist, Pearl), Nightfox, Dayfox, Terafox, Mellow, Mellow Light and Zenbones (dark and light).
+- **A Theme page:** edit a theme's colors part by part with a readability warning, try another theme's accent, import and export theme files, and edit your own CSS.
+- **Fonts and icon packs:** font files for SFE alone, free font downloads, and the Tabler, Phosphor and Iconoir icon packs, each file pinned and checked.
+- **Its own identity:** the `sfe` command and `~/.config/sfe`, so it runs beside Strata; the updater and Strata's system integrations are off unless you turn them on.
+- **Fixes**, among them a crash when closing a window after using Open With, split view losing keyboard commands, and Markdown previews breaking paragraphs at line ends.
+- **A Debian package** built by `scripts/package-deb.sh`.
+
+Strata's own README is kept in [`docs/upstream-strata-readme.md`](docs/upstream-strata-readme.md).
+
+## Install the Debian package
+
+Download `sfe_<version>_amd64.deb` from the [Releases](https://github.com/gourab026/SFE/releases) page, then:
+
+```bash
+sudo apt install ./sfe_*_amd64.deb
+```
+
+The package is built on Kali rolling and needs glibc 2.43 or newer (current Kali, Debian testing and similarly recent distributions). On older releases, build from source. `/usr/share/doc/sfe/README.Debian` explains how to make SFE the default file manager and file chooser.
 
 ## Build from source
 
@@ -52,7 +91,7 @@ cargo build --release
 ./target/release/sfe
 ```
 
-To install it as a Debian or Ubuntu package with a menu entry instead, run `./scripts/package-deb.sh` and `sudo apt install ./target/package/sfe_*.deb`; `/usr/share/doc/sfe/README.Debian` explains how to make it the default file manager and file chooser.
+To build your own Debian or Ubuntu package with a menu entry instead, run `./scripts/package-deb.sh` and `sudo apt install ./target/package/sfe_*.deb`. A package built this way runs on that release and newer ones.
 
 Use the release build for everyday use: debug builds (`target/debug`) play video and scroll noticeably slower. If previews, thumbnails or drives misbehave, open **Settings → Diagnostics** and press **Run**; it names any missing package.
 
@@ -67,7 +106,7 @@ Design notes live in [`docs/superpowers/`](docs/superpowers/) and [`docs/sfe-vis
 
 ## Credits
 
-SFE is a fork of [Strata](https://github.com/lgse/strata) by LGSE Ltd., released under the MIT licence; Strata's original README is kept in [`docs/upstream-strata-readme.md`](docs/upstream-strata-readme.md). Interface text uses Red Hat Text and Red Hat Display (SIL Open Font License). Icons come from Lucide and Catppuccin. Full notices are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+SFE is a fork of [Strata](https://github.com/lgse/strata) by LGSE Ltd., released under the MIT licence; Strata's original README is kept in [`docs/upstream-strata-readme.md`](docs/upstream-strata-readme.md). Interface text uses JetBrains Mono, Red Hat Text and Red Hat Display (SIL Open Font License). Icons come from Lucide and Catppuccin; the optional icon packs come from Tabler, Phosphor and Iconoir, and the optional palettes from their own projects. Full notices are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
 
 ## Licence
 
