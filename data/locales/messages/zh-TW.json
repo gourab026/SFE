@@ -1165,5 +1165,6 @@
   "Could not import the theme: %{error}": "無法匯入主題：%{error}",
   "Could not export the theme: %{error}": "無法匯出主題：%{error}",
   "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "要用「%{name}」取代自訂 CSS 嗎？目前的檔案會保存為 style.css.bak。",
-  "Could not change the custom CSS: %{error}": "無法變更自訂 CSS：%{error}"
+  "Could not change the custom CSS: %{error}": "無法變更自訂 CSS：%{error}",
+  "Use the %{theme} accent": "使用 %{theme} 的強調色"
 }

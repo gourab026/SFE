@@ -352,3 +352,11 @@ fn interface_font_choices_follow_the_preference_across_windows() {
         },
     );
 }
+
+#[test]
+fn every_accent_swatch_comes_from_a_bundled_theme() {
+    let bundled = crate::ui::theme::bundled_theme_ids();
+    for id in ACCENT_SOURCES {
+        assert!(bundled.iter().any(|known| known == id), "{id} is not bundled");
+    }
+}

@@ -1601,5 +1601,6 @@
   "Custom CSS removed. A copy is kept as style.css.bak.": "CSS personalizzato rimosso. Una copia resta come style.css.bak.",
   "This file is not a text file.": "Questo file non è un file di testo.",
   "The CSS file is too large.": "Il file CSS è troppo grande.",
-  "settings_keywords.custom-css": "aspetto foglio di stile stile css regole sostituire avanzato importa"
+  "settings_keywords.custom-css": "aspetto foglio di stile stile css regole sostituire avanzato importa",
+  "Try an accent": "Prova un colore d’accento"
 }

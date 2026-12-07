@@ -66,7 +66,8 @@ pub(super) fn theme_page(
         catalog.clear,
         catalog.appearance_buttons,
     );
-    let (editor_fields, dismiss) = append_custom_theme_editor(&catalog.container, &custom, &themes);
+    let (editor_fields, part_fields, dismiss) =
+        append_custom_theme_editor(&catalog.container, &custom, &themes);
     themes.bind_theme_preference(
         &library,
         ThemeManager::follows_omarchy,
@@ -150,7 +151,12 @@ pub(super) fn theme_page(
     bind_theme_source_switches(&themes, &follow_system, &follow_omarchy);
     ThemePage {
         widget: scroller,
-        flows: vec![(catalog.packaged, 1), (custom, 1), (editor_fields, 4)],
+        flows: vec![
+            (catalog.packaged, 1),
+            (custom, 1),
+            (editor_fields, 4),
+            (part_fields, 3),
+        ],
         dismiss,
     }
 }
@@ -312,7 +318,7 @@ fn append_custom_theme_editor(
     content: &gtk::Box,
     custom: &gtk::FlowBox,
     themes: &Rc<ThemeManager>,
-) -> (gtk::FlowBox, Rc<dyn Fn()>) {
+) -> (gtk::FlowBox, gtk::FlowBox, Rc<dyn Fn()>) {
     let add = add_theme_card_button();
     let footer = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     footer.add_css_class("theme-library-footer");
@@ -332,10 +338,11 @@ fn append_custom_theme_editor(
     bind_new_custom_themes(custom, themes);
     let editor = theme_editor(themes.clone());
     editor.revealer.set_reveal_child(false);
+    content.append(&accent_swatches(themes, &editor.set_accent));
     content.append(&editor.revealer);
     let reveal = editor.reveal;
     add.connect_clicked(move |_| reveal());
-    (editor.fields, editor.dismiss)
+    (editor.fields, editor.part_fields, editor.dismiss)
 }
 
 fn append_follow_omarchy_option(content: &gtk::Box, themes: &Rc<ThemeManager>) -> gtk::Switch {
@@ -859,13 +866,79 @@ fn bind_catalog_filter(
     }
 }
 
+/// Bundled themes whose accents make up the quick accent choices.
+const ACCENT_SOURCES: [&str; 8] = [
+    "sfe-tide",
+    "tokyo-night",
+    "catppuccin-mocha",
+    "dracula",
+    "rose-pine",
+    "gruvbox-dark-hard",
+    "everforest",
+    "solarized-dark",
+];
+
+/// One swatch per distinct accent among `ACCENT_SOURCES`, each opening the editor on the
+/// current theme with that accent.
+fn accent_swatches(themes: &Rc<ThemeManager>, set_accent: &Rc<dyn Fn(&str)>) -> gtk::Box {
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    row.add_css_class("theme-accent-swatches");
+    let title = gtk::Label::new(Some(&crate::i18n::tr("Try an accent")));
+    title.set_xalign(0.0);
+    title.set_hexpand(true);
+    row.append(&title);
+    let mut seen = Vec::new();
+    let library = themes.themes();
+    for id in ACCENT_SOURCES {
+        let Some(theme) = library.iter().find(|theme| theme.id == id) else {
+            continue;
+        };
+        let accent = theme.tokens.accent.clone();
+        if seen.contains(&accent) {
+            continue;
+        }
+        seen.push(accent.clone());
+        let swatch = gtk::Button::new();
+        swatch.add_css_class("theme-accent-swatch");
+        swatch.set_has_frame(false);
+        let paint = gtk::DrawingArea::new();
+        paint.set_content_width(18);
+        paint.set_content_height(18);
+        let color = gdk::RGBA::parse(&accent).ok();
+        paint.set_draw_func(move |_, cr, width, height| {
+            if let Some(color) = color {
+                let radius = f64::from(width.min(height)) / 2.0;
+                cr.arc(radius, radius, radius, 0.0, std::f64::consts::TAU);
+                cr.set_source_rgba(
+                    color.red().into(),
+                    color.green().into(),
+                    color.blue().into(),
+                    1.0,
+                );
+                let _ = cr.fill();
+            }
+        });
+        swatch.set_child(Some(&paint));
+        let name = rust_i18n::t!("Use the %{theme} accent", theme = theme.tokens.name);
+        swatch.set_tooltip_text(Some(&name));
+        crate::ui::accessibility::set_label(&swatch, &name);
+        let set_accent = set_accent.clone();
+        swatch.connect_clicked(move |_| set_accent(&accent));
+        row.append(&swatch);
+    }
+    row
+}
+
 fn add_theme_card_button() -> gtk::Button {
-    library_button(icons::PLUS, "Add theme")
+    let add = library_button(icons::PLUS, "Add theme");
+    add.remove_css_class("theme-library-action");
+    add.add_css_class("add-theme-card");
+    add
 }
 
 fn library_button(icon: &str, label: &str) -> gtk::Button {
     let button = gtk::Button::new();
-    button.add_css_class("add-theme-card");
+    button.add_css_class("theme-library-action");
     button.set_has_frame(false);
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 7);
     content.set_halign(gtk::Align::Center);

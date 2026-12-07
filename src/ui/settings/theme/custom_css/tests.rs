@@ -39,7 +39,7 @@ fn imported_css_is_written_only_after_apply() {
             row.ask("mine.css", css.clone());
             assert!(row.confirm.reveals_child());
             assert!(row.question.text().contains("mine.css"));
-            assert_eq!(row.preview.text().lines().count(), PREVIEW_LINES + 1);
+            assert_eq!(row.preview.text(), css, "the whole file is shown before Apply");
             row.close_confirm();
             crate::storage::writer::settle();
             assert_eq!(stylesheet(), None, "cancel writes nothing");

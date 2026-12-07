@@ -1165,5 +1165,6 @@
   "Could not import the theme: %{error}": "Impossibile importare il tema: %{error}",
   "Could not export the theme: %{error}": "Impossibile esportare il tema: %{error}",
   "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "Sostituire il CSS personalizzato con “%{name}”? Il file attuale resta come style.css.bak.",
-  "Could not change the custom CSS: %{error}": "Impossibile modificare il CSS personalizzato: %{error}"
+  "Could not change the custom CSS: %{error}": "Impossibile modificare il CSS personalizzato: %{error}",
+  "Use the %{theme} accent": "Usa l’accento di %{theme}"
 }

@@ -19,6 +19,9 @@ use crate::ui::{
 pub(super) struct ThemeEditor {
     pub(super) revealer: gtk::Revealer,
     pub(super) fields: gtk::FlowBox,
+    pub(super) part_fields: gtk::FlowBox,
+    /// Opens the editor with only the accent changed.
+    pub(super) set_accent: Rc<dyn Fn(&str)>,
     /// Opens the editor on the selected theme's colors.
     pub(super) reveal: Rc<dyn Fn()>,
     /// Discards the draft and its live preview, and collapses the editor.
@@ -50,6 +53,7 @@ pub(super) fn theme_editor(manager: Rc<ThemeManager>) -> ThemeEditor {
         parts: parts.clone(),
     };
     let (fields, pickers) = theme_color_fields(&draft);
+    let part_grid = parts.grid.clone();
     panel.append(&fields);
     panel.append(&part_section);
     panel.append(&warnings);
@@ -65,6 +69,11 @@ pub(super) fn theme_editor(manager: Rc<ThemeManager>) -> ThemeEditor {
         .child(&panel)
         .build();
 
+    let accent_picker = pickers
+        .iter()
+        .find(|(field, _)| matches!(field, ColorField::Accent))
+        .map(|(_, picker)| picker.clone())
+        .expect("accent field");
     let reset: Rc<dyn Fn()> = {
         let manager = manager.clone();
         let values = values.clone();
@@ -124,9 +133,20 @@ pub(super) fn theme_editor(manager: Rc<ThemeManager>) -> ThemeEditor {
             preview,
         },
     ));
+    let set_accent: Rc<dyn Fn(&str)> = {
+        let reveal = reveal.clone();
+        Rc::new(move |color| {
+            reveal();
+            if let Ok(color) = gdk::RGBA::parse(color) {
+                accent_picker.set_rgba(&color);
+            }
+        })
+    };
     ThemeEditor {
         revealer,
         fields,
+        part_fields: part_grid,
+        set_accent,
         reveal,
         dismiss,
     }

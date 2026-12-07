@@ -1601,5 +1601,6 @@
   "Custom CSS removed. A copy is kept as style.css.bak.": "已移除自定义 CSS。副本保存在 style.css.bak。",
   "This file is not a text file.": "此文件不是文本文件。",
   "The CSS file is too large.": "CSS 文件过大。",
-  "settings_keywords.custom-css": "外观 样式表 样式 css 规则 覆盖 高级 导入"
+  "settings_keywords.custom-css": "外观 样式表 样式 css 规则 覆盖 高级 导入",
+  "Try an accent": "试试强调色"
 }

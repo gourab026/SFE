@@ -369,3 +369,28 @@ fn readability_warning_follows_the_draft() {
         },
     );
 }
+
+#[test]
+fn accent_quick_tweak_opens_the_editor_with_only_the_accent_changed() {
+    gtk_test(
+        "ui::settings::theme::editor::tests::accent_quick_tweak_opens_the_editor_with_only_the_accent_changed",
+        || {
+            let manager = ThemeManager::shared();
+            manager.set_follow_omarchy(false);
+            manager.select_theme("azure-glow");
+            let mut expected = starter_tokens(&manager);
+            let ThemeEditor {
+                revealer,
+                set_accent,
+                ..
+            } = theme_editor(manager.clone());
+            set_accent("#dc8a78");
+            assert!(revealer.reveals_child());
+            assert!(manager.is_previewing());
+            let saved = save_draft(&revealer.child().expect("editor panel"), "Accent fixture");
+            expected.name = "Accent fixture".to_owned();
+            expected.accent = "#dc8a78".to_owned();
+            assert_eq!(saved, expected);
+        },
+    );
+}

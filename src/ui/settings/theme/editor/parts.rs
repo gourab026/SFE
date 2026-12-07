@@ -77,6 +77,7 @@ pub(super) type DraftChanged = Rc<dyn Fn(&ThemeTokens)>;
 /// The part rows; `sync` shows the draft's values after any change to it.
 #[derive(Clone)]
 pub(super) struct PartPickers {
+    pub(super) grid: gtk::FlowBox,
     rows: Rc<Vec<PartRow>>,
     preview: PreviewState,
     changed: DraftChanged,
@@ -133,6 +134,7 @@ pub(super) fn part_fields(
         .collect();
     section.append(&grid);
     let pickers = PartPickers {
+        grid,
         rows: Rc::new(rows),
         preview: preview.clone(),
         changed,

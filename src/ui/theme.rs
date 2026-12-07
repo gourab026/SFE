@@ -807,4 +807,9 @@ impl ThemeTokens {
 }
 
 #[cfg(test)]
+pub(crate) fn bundled_theme_ids() -> Vec<String> {
+    builtins().into_iter().map(|theme| theme.id).collect()
+}
+
+#[cfg(test)]
 mod tests;

@@ -8,8 +8,6 @@ use gtk::{gio, prelude::*};
 
 use crate::ui::theme::ThemeManager;
 
-const PREVIEW_LINES: usize = 12;
-
 #[derive(Clone)]
 struct CssRow {
     themes: Rc<ThemeManager>,
@@ -80,10 +78,19 @@ fn confirm_panel(row: &CssRow) -> gtk::Revealer {
     row.question.set_xalign(0.0);
     row.question.set_wrap(true);
     row.preview.set_xalign(0.0);
+    row.preview.set_yalign(0.0);
+    row.preview.set_selectable(true);
     row.preview.add_css_class("custom-css-preview");
-    row.preview.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    let scroll = gtk::ScrolledWindow::builder()
+        .child(&row.preview)
+        .hscrollbar_policy(gtk::PolicyType::Automatic)
+        .vscrollbar_policy(gtk::PolicyType::Automatic)
+        .min_content_height(80)
+        .max_content_height(220)
+        .propagate_natural_height(true)
+        .build();
     panel.append(&row.question);
-    panel.append(&row.preview);
+    panel.append(&scroll);
     let actions = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     actions.set_halign(gtk::Align::End);
     let cancel = gtk::Button::with_label(&crate::i18n::tr("Cancel"));
@@ -163,7 +170,7 @@ impl CssRow {
                 name = name
             ),
         );
-        self.preview.set_text(&css_preview(&css));
+        self.preview.set_text(&css);
         self.pending.replace(Some(css));
         self.status.set_visible(false);
         self.confirm.set_reveal_child(true);
@@ -203,15 +210,6 @@ impl CssRow {
             .unwrap_or_else(|| crate::services::io_error_detail(error));
         show_error(&self.status, &text);
     }
-}
-
-pub(super) fn css_preview(css: &str) -> String {
-    let mut lines: Vec<&str> = css.lines().take(PREVIEW_LINES + 1).collect();
-    if lines.len() > PREVIEW_LINES {
-        lines.truncate(PREVIEW_LINES);
-        lines.push("…");
-    }
-    lines.join("\n")
 }
 
 fn show_done(status: &gtk::Label, text: &str) {
