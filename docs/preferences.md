@@ -3,7 +3,7 @@
 Application-wide preferences live in `ui::preferences::Preferences`. The
 `ui::preferences::PreferenceManager` loads them once per application process and
 persists changes atomically to
-`$XDG_CONFIG_HOME/strata/settings.toml` (normally `~/.config/strata/settings.toml`).
+`$XDG_CONFIG_HOME/sfe/settings.toml` (normally `~/.config/sfe/settings.toml`).
 The file may be a symlink, for example into a dotfiles repository: SFE follows
 up to eight links owned by the current user to a regular file the user owns,
 replaces that target atomically in its own directory, keeps its permission bits
@@ -136,7 +136,7 @@ control that might be midway through synchronization.
 | Restore open tabs | Plain launches reopen the previous tabs in strip order with the previously active tab selected, when the Startup toggle is on (the default). Explicit folder arguments, reveal requests, and unlock flows bypass restore. Toggle it under General → Startup; the toggle binds live across Settings windows. |
 | Window buttons (minimize, maximize, close) | Every window header binds at construction and updates live. When no choice is saved, all three buttons are hidden on recognized tiling sessions (Hyprland, Sway, i3 and niri) and shown on other desktops, including KDE, GNOME and unknown sessions. Detection matches complete, case-insensitive names in the colon-separated `XDG_CURRENT_DESKTOP`; any recognized tiler takes precedence in a mixed list. Missing or unrecognized desktop names keep the controls visible, regardless of GTK's decoration layout. Each explicitly saved choice, whether visible or hidden, is unchanged. The maximize button also restores a maximized window. |
 
-Tab locations persist in a separate session store (`$XDG_CONFIG_HOME/strata/tabs.toml`),
+Tab locations persist in a separate session store (`$XDG_CONFIG_HOME/sfe/tabs.toml`),
 saved whenever tabs change and validated on load.
 
 Reading the files that build the first window happens on the interface thread
@@ -251,8 +251,8 @@ yet keep their values. Changes made by other applications leave entries that the
 least-recently-used limit of 5,000 folders eventually evicts; opening a folder
 counts as using it, while re-sorting open columns does not.
 
-Values live in `$XDG_STATE_HOME/strata/folder-views.toml` (normally
-`~/.local/state/strata/folder-views.toml`), never in `settings.toml` or in the
+Values live in `$XDG_STATE_HOME/sfe/folder-views.toml` (normally
+`~/.local/state/sfe/folder-views.toml`), never in `settings.toml` or in the
 folders themselves. Writes are batched, so a burst of changes such as a slider drag
 is one write, and run on the settings writer, never on the click that made them;
 pending changes are written when SFE or the portal chooser quits. Saves from another SFE process, such as

@@ -13,8 +13,8 @@ The browser does not need to know about cloud accounts, pins or service sockets.
 
 ## Registration and artwork
 
-Install one directory per provider under `$XDG_CONFIG_HOME/strata/providers/`
-(default `~/.config/strata/providers/`), then select **Refresh** in
+Install one directory per provider under `$XDG_CONFIG_HOME/sfe/providers/`
+(default `~/.config/sfe/providers/`), then select **Refresh** in
 **Settings → Integrations** or restart SFE. For example:
 
 ```json
@@ -22,7 +22,7 @@ Install one directory per provider under `$XDG_CONFIG_HOME/strata/providers/`
   "version": 1,
   "id": "example",
   "name": "Example Cloud",
-  "command": ["/usr/bin/python3", "/home/alice/.config/strata/providers/example/provider.py"],
+  "command": ["/usr/bin/python3", "/home/alice/.config/sfe/providers/example/provider.py"],
   "icon": "logo",
   "icons": {"logo": "logo.png", "available": "available.png", "working": "working.png"}
 }

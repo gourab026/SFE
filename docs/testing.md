@@ -634,7 +634,7 @@ short `docker exec` (or `podman exec`) that returns at once:
 ./scripts/qa-drive.sh send '{"select":{"entry":"notes"}}' '{"query":"state"}'
 ./scripts/qa-drive.sh screenshot menu.png      # target/qa-drive/menu.png
 ./scripts/qa-drive.sh restart --pref text_size=large
-./scripts/qa-drive.sh exec 'ls -A; cat "$XDG_CONFIG_HOME/strata/settings.toml"'
+./scripts/qa-drive.sh exec 'ls -A; cat "$XDG_CONFIG_HOME/sfe/settings.toml"'
 ./scripts/qa-drive.sh log
 ./scripts/qa-drive.sh stop                      # removes the container
 ```

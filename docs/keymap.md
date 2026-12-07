@@ -154,8 +154,8 @@ The full list of findings is in
 ## settings.toml
 
 Only changed entries are saved, under `[keymap.default]` and `[keymap.tenxer]`
-in `$XDG_CONFIG_HOME/strata/settings.toml` (usually
-`~/.config/strata/settings.toml`):
+in `$XDG_CONFIG_HOME/sfe/settings.toml` (usually
+`~/.config/sfe/settings.toml`):
 
 ```toml
 [keymap.default]

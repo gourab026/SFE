@@ -86,7 +86,7 @@ launches.
 | `$root` | The fixture directory's name, which is also its pane's name. |
 | `$fixture` | The fixture directory's absolute path. |
 | `$fixture_quoted` | That path percent-escaped as a `file://` URI path (without the scheme), for a `.trashinfo` `Path=` or a typed URI. |
-| `$home`, `$data`, `$config`, `$cache` | The run's HOME and XDG data, config, and cache directories. The app's settings are `$config/strata/settings.toml`; its trash is `$data/Trash`. |
+| `$home`, `$data`, `$config`, `$cache` | The run's HOME and XDG data, config, and cache directories. The app's settings are `$config/sfe/settings.toml`; its trash is `$data/Trash`. |
 | `$environment` | The directory holding HOME and the XDG directories. |
 | `$python` | `python3`, the pinned image's system interpreter. |
 | `$view` | `Columns`, `Icons`, or `List`, as `view_mode` names the run's view. |

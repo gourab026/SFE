@@ -266,7 +266,7 @@ are what `src/ui/accessibility.rs` sets, as a screen reader would hear them.
 - Change one and relaunch: `restart --pref text_size=large`. The app quits
   first, so the new value is not overwritten by its own save.
 - Read what the app saved: `{"query":"prefs"}`, or
-  `exec 'cat "$XDG_CONFIG_HOME/strata/settings.toml"'`.
+  `exec 'cat "$XDG_CONFIG_HOME/sfe/settings.toml"'`.
 - Verify a live change through the UI the user would use, then wait on both
   the effect and the saved value:
 

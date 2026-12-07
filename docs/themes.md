@@ -52,7 +52,7 @@ redefinitions in a user stylesheet.
 To restyle SFE itself, create an optional stylesheet at:
 
 ```text
-~/.config/strata/style.css
+~/.config/sfe/style.css
 ```
 
 It is loaded above every stylesheet SFE ships, including the active theme,
@@ -86,7 +86,7 @@ interface and may change between releases.
 Custom themes are TOML files in:
 
 ```text
-~/.config/strata/themes/<theme-id>.toml
+~/.config/sfe/themes/<theme-id>.toml
 ```
 
 The settings configurator writes the same format, so generated themes can be edited or shared:
@@ -112,9 +112,9 @@ Theme files may be symlinks into a dotfiles repository. The configurator never r
 
 ## Live updates
 
-SFE watches `~/.config/strata/themes/` while it runs, along with the directory of each file a `.toml` symlink there points to, so a theme kept in a dotfiles repository also updates live when its target is rewritten. When a theme file changes, the custom themes are read again; if the theme currently selected resolves to different colors, it is re-applied to every open window, including icon colors and code-preview syntax colors. No restart is needed.
+SFE watches `~/.config/sfe/themes/` while it runs, along with the directory of each file a `.toml` symlink there points to, so a theme kept in a dotfiles repository also updates live when its target is rewritten. When a theme file changes, the custom themes are read again; if the theme currently selected resolves to different colors, it is re-applied to every open window, including icon colors and code-preview syntax colors. No restart is needed.
 
-This makes dynamic themes work: a generator can rewrite a theme file in place, for example the [matugen template](#matugen-template) below, which follows the wallpaper and writes `~/.config/strata/themes/matugen.toml` on every change. Select that theme once (Settings → Appearance, or `theme = "matugen"` in `settings.toml`) and open windows follow the file.
+This makes dynamic themes work: a generator can rewrite a theme file in place, for example the [matugen template](#matugen-template) below, which follows the wallpaper and writes `~/.config/sfe/themes/matugen.toml` on every change. Select that theme once (Settings → Appearance, or `theme = "matugen"` in `settings.toml`) and open windows follow the file.
 
 Writes are debounced, so a generator touching several files in a row triggers one re-read. If a file is caught mid-write, invalid, or removed, the current appearance stays in place; the next read that produces valid colors applies them.
 
@@ -147,7 +147,7 @@ Writes are debounced, so a generator touching several files in a row triggers on
    ```toml
    [templates.strata]
    input_path = '~/.config/matugen/templates/strata-theme.toml'
-   output_path = '~/.config/strata/themes/matugen.toml'
+   output_path = '~/.config/sfe/themes/matugen.toml'
    ```
 
 3. Run matugen once, for example `matugen image ~/Pictures/wallpaper.png`, then select **Matugen** in **Settings → Appearance**.

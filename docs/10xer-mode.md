@@ -514,8 +514,8 @@ the same letter, to return there. For example, **m p** saves a directory and
 Saving another directory under the same letter replaces that bookmark.
 
 Letter bookmarks are separate from sidebar pins, shared by all windows, and
-persist across restarts in `$XDG_DATA_HOME/strata/letter-bookmarks.json`
-(default `~/.local/share/strata/letter-bookmarks.json`). Only local directories
+persist across restarts in `$XDG_DATA_HOME/sfe/letter-bookmarks.json`
+(default `~/.local/share/sfe/letter-bookmarks.json`). Only local directories
 are supported; remote locations and virtual places cannot be saved. A missing
 bookmark or unavailable directory reports an error without navigating.
 

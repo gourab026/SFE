@@ -32,7 +32,7 @@ pub const MANIFEST_HEADER: &str = "\
 #[serde(deny_unknown_fields)]
 pub struct ActionDefinition {
     pub schema_version: u32,
-    /// Directory name under `$XDG_CONFIG_HOME/strata/actions` and stable identity.
+    /// Directory name under `$XDG_CONFIG_HOME/sfe/actions` and stable identity.
     pub id: String,
     pub name: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]

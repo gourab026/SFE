@@ -16,7 +16,7 @@ results; it does not restrict what a script may do.
 ## Where actions live
 
 ```text
-$XDG_CONFIG_HOME/strata/actions/
+$XDG_CONFIG_HOME/sfe/actions/
   checksums/
     action.toml
     run.sh
