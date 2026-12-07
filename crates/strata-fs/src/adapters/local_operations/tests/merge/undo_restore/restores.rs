@@ -147,6 +147,7 @@ fn undoing_a_merge_with_numbered_aliases_removes_only_its_items() -> Result<(), 
             target_name: None,
         }],
         move_sources: false,
+        verify: false,
     });
 
     assert_eq!(

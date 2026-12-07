@@ -146,6 +146,7 @@ fn an_operation_releases_a_preview_of_a_file_in_the_folder_it_changes() -> Resul
                     target_name: None,
                 }],
                 move_sources: true,
+                verify: false,
             }),
         };
 
@@ -311,6 +312,7 @@ fn a_merge_fences_an_original_only_when_it_is_set_aside() -> Result<(), Box<dyn 
                 target_name: None,
             }],
             move_sources: false,
+            verify: false,
         });
 
         assert_eq!(
@@ -468,6 +470,7 @@ fn every_operation_releases_a_preview_of_what_it_changes_before_changing_it()
                         target_name: None,
                     }],
                     move_sources: false,
+                    verify: false,
                 },
                 emit,
             ),

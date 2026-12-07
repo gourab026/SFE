@@ -34,6 +34,7 @@ fn duplicate(
             target_name: None,
         }],
         move_sources: false,
+        verify: false,
     });
     Ok(Duplicated {
         _serial,

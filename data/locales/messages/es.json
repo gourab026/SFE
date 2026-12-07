@@ -75,6 +75,7 @@
   "%{minutes}m %{seconds}s": "%{minutes} min %{seconds} s",
   "%{mode} (experimental feature, under active development)": "%{mode} (función experimental, en desarrollo activo)",
   "%{name} changed while it was being copied": "%{name} cambió mientras se copiaba",
+  "The copy of %{name} did not match the original": "La copia de %{name} no coincidía con el original",
   "%{name} changed while it was being copied: %{error}": "%{name} cambió mientras se copiaba: %{error}",
   "%{name} changed while it was being deleted": "%{name} cambió mientras se eliminaba",
   "%{name} changed while it was being deleted: %{error}": "%{name} cambió mientras se eliminaba: %{error}",

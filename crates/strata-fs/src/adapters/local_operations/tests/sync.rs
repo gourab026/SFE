@@ -260,6 +260,7 @@ fn request(id: u64, destination: &Path, items: Vec<PasteItem>, move_sources: boo
         destination: Location::local(destination),
         items,
         move_sources,
+        verify: false,
     }
 }
 

@@ -283,6 +283,7 @@ fn a_paste_gives_an_item_the_name_its_prompt_showed() -> Result<(), Box<dyn Erro
                 }),
             }],
             move_sources: case.moving,
+            verify: false,
         });
 
         assert_eq!(
@@ -328,6 +329,7 @@ fn a_paste_fails_an_item_whose_shown_name_is_not_one_plain_name() -> Result<(), 
                     }),
                 }],
                 move_sources: false,
+                verify: false,
             },
             ended,
         );

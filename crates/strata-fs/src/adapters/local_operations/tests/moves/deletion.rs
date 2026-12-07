@@ -141,6 +141,7 @@ fn moving_from_a_share_to_a_remote_target_right_after_a_paste_there_deletes_its_
             target_name: None,
         }],
         move_sources: false,
+        verify: false,
     });
     land_deferred_closes(&share)?;
     let folder = share.join("folder");

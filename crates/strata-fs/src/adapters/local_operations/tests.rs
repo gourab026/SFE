@@ -58,6 +58,7 @@ mod restore_safety;
 mod sync;
 mod trash_capabilities;
 mod undo;
+mod verify;
 
 /// File copies running at once, and the most seen, across copy workers.
 static COPY_ACTIVITY: std::sync::Mutex<(usize, usize)> = std::sync::Mutex::new((0, 0));
@@ -98,9 +99,12 @@ fn copy_recursively_fixing(
     Box::pin(async move {
         let names = fixing();
         if merge {
-            return super::merge_copy(None, names)(source, target, Default::default(), cancellable)
-                .await
-                .map(drop);
+            return super::merge_copy(super::Copying {
+                names,
+                ..Default::default()
+            })(source, target, Default::default(), cancellable)
+            .await
+            .map(drop);
         }
         copy_new_recursively_on_filesystem(
             source,
@@ -849,6 +853,13 @@ fn run_paste_collecting_created(
 }
 
 fn run_paste(request: PasteRequest) -> Vec<OperationEvent> {
+    let events = paste_events(request);
+    assert!(matches!(events.last(), Some(OperationEvent::Pasted { .. })));
+    events
+}
+
+/// The paste's events up to its end, whether it succeeded or failed.
+fn paste_events(request: PasteRequest) -> Vec<OperationEvent> {
     let events = Rc::new(RefCell::new(Vec::new()));
     let emitted = events.clone();
     let _operation = LocalOperationProvider.paste(
@@ -862,11 +873,6 @@ fn run_paste(request: PasteRequest) -> Vec<OperationEvent> {
             OperationEvent::Pasted { .. } | OperationEvent::TransferFailed { .. }
         )
     });
-
-    assert!(matches!(
-        events.borrow().last(),
-        Some(OperationEvent::Pasted { .. })
-    ));
     events.take()
 }
 

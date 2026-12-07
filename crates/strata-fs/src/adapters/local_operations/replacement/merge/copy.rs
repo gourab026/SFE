@@ -2,22 +2,16 @@
 
 use super::*;
 
-pub(in crate::adapters::local_operations) fn merge_copy(
-    progress: Option<Rc<TransferProgressTracker>>,
-    names: NamePolicy,
-) -> CopyStep {
+pub(in crate::adapters::local_operations) fn merge_copy(copying: Copying) -> CopyStep {
     Rc::new(move |source, target, copy, cancellable| {
-        let (progress, names) = (progress.clone(), names.clone());
         Box::pin(merge_copy_into(
             (source, target),
             copy,
             cancellable,
-            (progress, names),
+            copying.clone(),
         ))
     })
 }
-
-type Copier = (Option<Rc<TransferProgressTracker>>, NamePolicy);
 
 async fn merge_copy_into(
     (source, target): (gio::File, gio::File),
@@ -27,7 +21,12 @@ async fn merge_copy_into(
         placing,
     }: MergeCopy,
     cancellable: gio::Cancellable,
-    (progress, names): Copier,
+    Copying {
+        progress,
+        names,
+        verify,
+        ..
+    }: Copying,
 ) -> Result<MergeCopied, glib::Error> {
     match (native_path(&source), native_path(&target)) {
         (Some(source_path), Some(target_path)) => {
@@ -35,6 +34,7 @@ async fn merge_copy_into(
                 names,
                 manifest: moving,
                 durable,
+                verify,
                 ..copy_engine::Options::default()
             };
             let copied = copy_engine::copy_local(

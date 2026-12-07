@@ -212,6 +212,7 @@ fn paste_items(
             })
             .collect(),
         move_sources,
+        verify: false,
     }
 }
 

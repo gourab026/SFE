@@ -29,6 +29,16 @@ impl Browser {
         self.undo_batch.set(None);
     }
 
+    /// Whether the copies and moves this browser starts check every copied file.
+    pub fn set_verify_copies(&self, verify: bool) {
+        self.verify_copies.set(verify);
+    }
+
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn verify_copies(&self) -> bool {
+        self.verify_copies.get()
+    }
+
     pub fn rename(
         self: &Rc<Self>,
         entry: FileEntry,
@@ -382,6 +392,7 @@ impl Browser {
                 destination,
                 items,
                 move_sources,
+                verify: self.verify_copies.get(),
             },
             self.operation_callback(request_id, false, refresh_locations),
         );

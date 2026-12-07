@@ -73,17 +73,16 @@ pub(in crate::adapters::local_operations) async fn can_trash(path: PathBuf) -> b
 }
 
 pub(in crate::adapters::local_operations) fn progress_merge_hooks(
-    progress: Option<Rc<TransferProgressTracker>>,
-    names: NamePolicy,
+    copying: Copying,
     operation: Option<Rc<ActiveOperation>>,
     on_merged: &dyn Fn(MergePlan),
 ) -> MergeHooks<'_> {
     MergeHooks {
-        names: names.clone(),
-        copy_into_target: merge_copy(progress.clone(), names),
+        names: copying.names.clone(),
+        progress: copying.progress.clone(),
+        copy_into_target: merge_copy(copying),
         stage_overwrite: releasing_stage_overwrite(operation),
         on_merged,
-        progress,
     }
 }
 
@@ -186,7 +185,7 @@ pub(in crate::adapters::local_operations) async fn merge_local(
         move_source,
         cancellable,
         None,
-        progress_merge_hooks(None, NamePolicy::default(), None, on_merged),
+        progress_merge_hooks(Copying::default(), None, on_merged),
     )
     .await
 }

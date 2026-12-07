@@ -324,6 +324,7 @@ fn check_selected_links(row: &SelectedLinks) -> Result<(), Box<dyn Error>> {
             item(&file, TransferConflict::FailIfExists),
         ],
         move_sources: row.moving,
+        verify: false,
     });
 
     assert_eq!(symlinks_asked(&scope), row.asked, "{label}");
@@ -454,6 +455,7 @@ fn check_malformed_targets(
             item(&selected, conflict_for(replacing)),
         ],
         move_sources: moving,
+        verify: false,
     });
 
     assert_eq!(
@@ -545,6 +547,7 @@ fn a_selected_link_whose_name_sshfs_answers_as_not_permitted_is_numbered_not_lef
             target_name: None,
         }],
         move_sources: false,
+        verify: false,
     });
 
     assert_eq!(fs::read(disk.join("link (1)"))?, b"earlier");
@@ -580,6 +583,7 @@ fn a_paste_through_a_symbolic_link_takes_the_rules_of_the_mount_behind_it()
             })
             .collect(),
         move_sources: false,
+        verify: false,
     };
 
     run_paste(paste(&["a:b", "photos?"]));

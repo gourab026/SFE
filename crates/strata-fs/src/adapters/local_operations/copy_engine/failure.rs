@@ -9,6 +9,8 @@ pub(super) enum Failure {
     LinkRefused(Errno),
     Place(PlaceError),
     Changed,
+    /// Reading the copy back found bytes its source does not hold.
+    Mismatch,
     NotCopyable,
     Error(glib::Error),
 }
@@ -85,6 +87,10 @@ impl Failure {
             ),
             Self::Changed => io_error(rust_i18n::t!(
                 "%{name} changed while it was being copied",
+                name = name
+            )),
+            Self::Mismatch => io_error(rust_i18n::t!(
+                "The copy of %{name} did not match the original",
                 name = name
             )),
             Self::NotCopyable => io_error(rust_i18n::t!(

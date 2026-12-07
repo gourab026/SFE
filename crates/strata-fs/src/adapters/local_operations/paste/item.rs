@@ -158,8 +158,7 @@ impl<'a> Sequential<'a> {
             affected_locations: Some(&mut self.state.affected_locations),
             placed_entries: &plan.copying.placed_entries,
             hooks: progress_merge_hooks(
-                Some(plan.progress.clone()),
-                plan.names.clone(),
+                plan.copying.clone(),
                 Some(plan.operation.clone()),
                 &on_merged,
             ),
@@ -420,6 +419,7 @@ impl Plan {
                 progress: Some(self.progress.clone()),
                 names: self.names.clone(),
                 left: None,
+                verify: self.copying.verify,
             },
         )
         .await

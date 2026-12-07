@@ -17,7 +17,7 @@ mod undo_cleanup;
 mod undo_restore;
 
 fn real_copy() -> CopyStep {
-    super::super::merge_copy(None, NamePolicy::default())
+    super::super::merge_copy(super::super::Copying::default())
 }
 
 /// Substitutes Trash staging with a rename into `staging`, recording the

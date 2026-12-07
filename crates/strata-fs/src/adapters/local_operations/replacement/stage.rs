@@ -10,6 +10,8 @@ pub(in crate::adapters::local_operations) struct Copying {
     pub(in crate::adapters::local_operations) progress: Option<Rc<TransferProgressTracker>>,
     pub(in crate::adapters::local_operations) names: NamePolicy,
     pub(in crate::adapters::local_operations) placed_entries: Arc<AtomicUsize>,
+    /// Compare each local copy with its source before keeping it.
+    pub(in crate::adapters::local_operations) verify: bool,
 }
 
 impl Default for Copying {
@@ -18,6 +20,7 @@ impl Default for Copying {
             progress: None,
             names: NamePolicy::default(),
             placed_entries: copy_engine::placed_budget(),
+            verify: false,
         }
     }
 }
@@ -115,6 +118,7 @@ pub(in crate::adapters::local_operations) async fn replace_through_stage(
         names: copying.names,
         manifest: moving,
         durable: durability.durable,
+        verify: copying.verify,
         ..copy_engine::Options::default()
     };
     let (staged, mut sources, report) = copy_engine::copy_to_stage(

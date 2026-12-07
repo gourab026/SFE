@@ -299,6 +299,7 @@ async fn transfer_planned(
     }
     let options = copy_engine::Options {
         names: copying.names.clone(),
+        verify: copying.verify,
         ..copy_engine::Options::default()
     };
     let copied = copy_engine::copy_local(

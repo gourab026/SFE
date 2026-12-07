@@ -40,6 +40,7 @@ fn names_moved_within_one_gvfs_bridge_backend_are_kept_and_fixed_between_two()
             target_name: None,
         }],
         move_sources: true,
+        verify: false,
     });
 
     assert_eq!(names(&phone)?, ["Music", "Ringtones", "c_d", "dir"]);

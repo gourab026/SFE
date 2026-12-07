@@ -175,6 +175,40 @@ fn watching_network_folders_applies_before_settings_and_follows_changes_across_w
 }
 
 #[test]
+fn verifying_copies_applies_before_settings_and_follows_changes_across_windows() {
+    gtk_test(
+        "ui::window::tests::preferences::browsing_prefs::verifying_copies_applies_before_settings_and_follows_changes_across_windows",
+        || {
+            write_settings("verify_copies = true\n");
+            let manager = PreferenceManager::shared();
+            let first = OpenWindow::open();
+            let second = OpenWindow::open();
+            let verifying =
+                || [&first, &second].map(|open| open.content.browser.browser().verify_copies());
+            let saved = verifying();
+            let closed_at_startup = settings_closed(&first) && settings_closed(&second);
+            first.content.settings_button().emit_clicked();
+            settle();
+            let page = class_in_shown_pane(first.content.overlay().upcast_ref(), "settings-dialog")
+                .into_iter()
+                .next()
+                .expect("Settings page");
+            let switch = switch_named(&page, "Verify copies");
+            let shown_on = switch.is_active();
+            switch.set_active(false);
+            let switched_off = (manager.verify_copies(), verifying());
+            close_settings(&first);
+            manager.set_verify_copies(true);
+
+            assert_eq!(saved, [true, true]);
+            assert!(closed_at_startup && shown_on);
+            assert_eq!(switched_off, (false, [false, false]));
+            assert_eq!(verifying(), [true, true]);
+        },
+    );
+}
+
+#[test]
 fn show_thumbnails_saved_and_live_preferences_apply_across_windows_and_views() {
     thumbnail_preferences_across_windows("photo.png", false);
 }

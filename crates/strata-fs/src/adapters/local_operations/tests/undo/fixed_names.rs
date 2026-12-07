@@ -154,6 +154,7 @@ fn rules_a_mount_learned_fix_names_a_redo_brings_but_not_those_an_undo_gives_bac
                 target_name: None,
             }],
             move_sources: false,
+            verify: false,
         });
         assert_eq!(names(&disk)?, ["a_b"], "{mode:?}");
 
@@ -180,6 +181,7 @@ fn move_onto_usb(id: u64, project: &Path, usb: &Path) -> Vec<OperationEvent> {
             target_name: None,
         }],
         move_sources: true,
+        verify: false,
     })
 }
 

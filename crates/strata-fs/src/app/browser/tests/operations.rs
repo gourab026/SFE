@@ -1106,3 +1106,34 @@ fn completed_deletions_remove_entries_without_reloading_the_column() {
             .any(|event| matches!(event, BrowserEvent::ColumnReloaded { .. }))
     );
 }
+
+#[test]
+fn transfers_check_their_copies_only_while_verification_is_on() {
+    let _serial = crate::test_support::ASYNC_MAIN_CONTEXT_DEFAULT
+        .lock()
+        .expect("the async test lock should not be poisoned");
+    let browser = Browser::new(Rc::new(FakeFileSource));
+    browser.set_operation_provider(Rc::new(ImmediateOperationProvider));
+    let transfer = || {
+        browser.transfer(
+            Location::local("/fixture/destination"),
+            vec![PasteItem {
+                source: Location::local("/fixture/source.txt"),
+                conflict: TransferConflict::FailIfExists,
+                target_name: None,
+            }],
+            false,
+            false,
+        );
+        drain_main_context();
+    };
+    transfer();
+    browser.set_verify_copies(true);
+    transfer();
+    browser.set_verify_copies(false);
+    transfer();
+    assert_eq!(
+        PASTE_VERIFICATIONS.with(RefCell::take),
+        [false, true, false]
+    );
+}

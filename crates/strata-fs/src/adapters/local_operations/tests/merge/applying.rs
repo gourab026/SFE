@@ -11,7 +11,10 @@ mod rejected;
 type MakeCopy = fn() -> CopyStep;
 
 fn engine_copy(names: NamePolicy) -> CopyStep {
-    super::super::super::merge_copy(None, names)
+    super::super::super::merge_copy(super::super::super::Copying {
+        names,
+        ..Default::default()
+    })
 }
 
 fn gio_merge_copy(names: NamePolicy) -> CopyStep {

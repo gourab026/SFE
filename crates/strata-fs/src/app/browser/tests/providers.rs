@@ -17,6 +17,7 @@ thread_local! {
     pub(super) static UNDO_MERGE_REQUESTS: RefCell<Vec<UndoMergeRecord>> =
         const { RefCell::new(Vec::new()) };
     pub(super) static UNDO_RENAME_REQUESTS: RefCell<Vec<(Location, Location)>> = const { RefCell::new(Vec::new()) };
+    pub(super) static PASTE_VERIFICATIONS: RefCell<Vec<bool>> = const { RefCell::new(Vec::new()) };
     pub(super) static TRASHED_IDENTITIES: RefCell<HashMap<Location, ItemIdentity>> = RefCell::default();
     pub(super) static FORWARD_RENAME_OUTCOME: Cell<Option<ForwardRenameOutcome>> = const { Cell::new(None) };
     pub(super) static SWEPT_PROBES: RefCell<Vec<(Location, Vec<OsString>)>> = const { RefCell::new(Vec::new()) };
@@ -144,6 +145,7 @@ impl OperationProvider for ImmediateOperationProvider {
     }
 
     fn paste(&self, request: PasteRequest, emit: Rc<dyn Fn(OperationEvent)>) -> LoadHandle {
+        PASTE_VERIFICATIONS.with(|verifications| verifications.borrow_mut().push(request.verify));
         for (index, item) in request.items.iter().enumerate() {
             emit(OperationEvent::TransferProgress {
                 request_id: request.id,

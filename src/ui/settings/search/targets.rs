@@ -195,6 +195,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "file transfers drag drop destination navigate reveal copy move",
     },
     Target {
+        id: "verify-copies",
+        page: "general",
+        title: "Verify copies",
+        aliases: "file transfers check compare integrity corruption checksum copy move paste",
+    },
+    Target {
         id: "watch-network-folders",
         page: "general",
         title: "Watch network folders",

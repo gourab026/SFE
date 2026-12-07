@@ -106,6 +106,7 @@ fn paste_targets(
             })
             .collect(),
         move_sources: moving,
+        verify: false,
     })
 }
 
@@ -317,6 +318,7 @@ fn check_three_folders(row: &ThreeFolders) -> Result<(), Box<dyn Error>> {
         destination: Location::local(&one),
         items,
         move_sources: false,
+        verify: false,
     });
 
     assert_eq!(held_contents(&one)?, owned_pairs(row.listed), "{context}");

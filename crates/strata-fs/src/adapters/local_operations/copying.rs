@@ -188,7 +188,7 @@ pub(super) fn copy_recursively(
 ) -> Pin<Box<dyn Future<Output = Result<(), glib::Error>>>> {
     Box::pin(async move {
         if merge {
-            return merge_copy(None, NamePolicy::default())(
+            return merge_copy(Copying::default())(
                 source,
                 target,
                 MergeCopy::default(),
@@ -226,6 +226,7 @@ pub(super) async fn copy_new_recursively_on_filesystem(
         progress,
         names,
         left,
+        verify: false,
     };
     copy_new_with_ownership(source, target, copy)
         .await
@@ -239,6 +240,7 @@ pub(super) struct NewCopy {
     pub(super) progress: Option<Rc<TransferProgressTracker>>,
     pub(super) names: NamePolicy,
     pub(super) left: Option<LeftOut>,
+    pub(super) verify: bool,
 }
 
 pub(super) async fn copy_new_with_ownership(
@@ -280,6 +282,7 @@ async fn copy_native(
 ) -> Result<(gio::File, Option<copy_engine::Ownership>), glib::Error> {
     let options = copy_engine::Options {
         names: copy.names,
+        verify: copy.verify,
         ..copy_engine::Options::default()
     };
     let copied = copy_engine::copy_local(

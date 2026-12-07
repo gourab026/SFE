@@ -420,6 +420,7 @@ fn a_kept_copy_the_mount_refused_is_reported_with_the_name_it_took() -> Result<(
             target_name: None,
         }],
         move_sources: false,
+        verify: false,
     });
 
     assert_eq!(fs::read(disk.join("a_b (1)"))?, b"incoming");
@@ -464,6 +465,7 @@ fn a_bulk_copy_records_for_undo_where_a_refused_name_was_saved() -> Result<(), B
             })
             .collect(),
         move_sources: false,
+        verify: false,
     })?;
 
     let mut created = created

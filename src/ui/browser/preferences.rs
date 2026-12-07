@@ -75,6 +75,9 @@ impl BrowserView {
             PreferenceManager::watch_network_folders,
             Self::set_watch_network_folders,
         );
+        self.bind_view_preference(manager, PreferenceManager::verify_copies, |view, verify| {
+            view.browser().set_verify_copies(verify);
+        });
         self.bind_view_preference(
             manager,
             PreferenceManager::single_click_previews,

@@ -98,6 +98,15 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn verify_copies(&self) -> bool {
+        self.preferences.borrow().verify_copies
+    }
+
+    pub fn set_verify_copies(&self, enabled: bool) {
+        self.preferences.borrow_mut().verify_copies = enabled;
+        self.save_preferences();
+    }
+
     pub fn default_directory(&self) -> Option<PathBuf> {
         self.preferences.borrow().default_directory.clone()
     }

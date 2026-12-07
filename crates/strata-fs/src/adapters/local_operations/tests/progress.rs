@@ -188,6 +188,7 @@ fn copying_a_file_emits_bytes_before_item_completion() -> Result<(), Box<dyn Err
                 target_name: None,
             }],
             move_sources: false,
+            verify: false,
         },
         Rc::new(move |event| emitted.borrow_mut().push(event)),
     );
@@ -248,6 +249,7 @@ fn nested_copy_reports_files_before_the_selected_folder_finishes() -> Result<(),
                 target_name: None,
             }],
             move_sources: false,
+            verify: false,
         },
         Rc::new(move |event| emitted.borrow_mut().push(event)),
     );
@@ -310,6 +312,7 @@ fn copying_many_selected_files_completes_the_bounded_bulk_path() -> Result<(), B
             destination: Location::local(&destination),
             items,
             move_sources: false,
+            verify: false,
         },
         Rc::new(move |event| emitted.borrow_mut().push(event)),
     );
@@ -398,6 +401,7 @@ fn bulk_copy_reports_bytes_before_each_file_completes() -> Result<(), Box<dyn Er
             destination: Location::local(&destination),
             items,
             move_sources: false,
+            verify: false,
         },
         Rc::new(move |event| {
             if matches!(
@@ -505,6 +509,7 @@ fn linked_names_count_as_copied_before_their_folder_is_published() -> Result<(),
                 target_name: None,
             }],
             move_sources: false,
+            verify: false,
         },
         Rc::new(move |event| {
             if let OperationEvent::TransferProgress {
@@ -591,6 +596,7 @@ fn copied_links_count_their_bytes_as_they_are_made() -> Result<(), Box<dyn Error
                 target_name: None,
             }],
             move_sources: false,
+            verify: false,
         },
         Rc::new(move |event| {
             if let OperationEvent::TransferProgress {
@@ -647,6 +653,7 @@ fn a_folder_copied_out_of_its_stage_counts_each_file_once() -> Result<(), Box<dy
                 target_name: None,
             }],
             move_sources: false,
+            verify: false,
         },
         Rc::new(move |event| emitted.borrow_mut().push(event)),
     );
@@ -725,6 +732,7 @@ fn bulk_copy_preserves_symlinks_and_one_file_directories() -> Result<(), Box<dyn
             destination: Location::local(&destination),
             items,
             move_sources: false,
+            verify: false,
         },
         Rc::new(move |event| emitted.borrow_mut().push(event)),
     );
@@ -787,6 +795,7 @@ fn cancelling_between_moves_reports_completed_and_unattempted_sources() -> Resul
                 },
             ],
             move_sources: true,
+            verify: false,
         },
         Rc::new(move |event| {
             let cancel = matches!(

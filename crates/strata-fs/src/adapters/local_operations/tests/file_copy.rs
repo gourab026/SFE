@@ -780,6 +780,7 @@ fn sparse_files_keep_their_holes_where_both_ends_can() -> Result<(), Box<dyn Err
                 target_name: None,
             }],
             move_sources: false,
+            verify: false,
         });
 
         let copy = destination.join("source.img");
@@ -869,6 +870,7 @@ fn a_sparse_source_that_grows_is_counted_once() -> Result<(), Box<dyn Error>> {
                 target_name: None,
             }],
             move_sources: false,
+            verify: false,
         });
 
         assert!(
@@ -1172,6 +1174,7 @@ fn selected_names_of_a_linked_file_on_an_smb_share_are_opened_one_at_a_time()
                 })
                 .collect(),
             move_sources: false,
+            verify: false,
         });
 
         assert!(
@@ -1301,6 +1304,7 @@ fn another_name_of_a_file_just_written_on_smb_is_copied_once_the_client_closes_i
                     })
                     .collect(),
                 move_sources: false,
+                verify: false,
             });
             Ok(mounts.destination.join("b"))
         }),

@@ -74,6 +74,7 @@
   "%{minutes}m %{seconds}s": "%{minutes}分%{seconds}秒",
   "%{mode} (experimental feature, under active development)": "%{mode}（實驗功能，開發中）",
   "%{name} changed while it was being copied": "%{name} 在複製時已變更",
+  "The copy of %{name} did not match the original": "%{name} 的副本與原始檔案不一致",
   "%{name} changed while it was being copied: %{error}": "%{name} 在複製時已變更：%{error}",
   "%{name} changed while it was being deleted": "%{name} 在刪除時已變更",
   "%{name} changed while it was being deleted: %{error}": "%{name} 在刪除時已變更：%{error}",

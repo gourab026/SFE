@@ -45,6 +45,7 @@ fn paste_request(
         destination: Location::local(destination),
         items,
         move_sources,
+        verify: false,
     }
 }
 

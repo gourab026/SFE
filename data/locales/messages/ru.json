@@ -75,6 +75,7 @@
   "%{minutes}m %{seconds}s": "%{minutes} мин %{seconds} с",
   "%{mode} (experimental feature, under active development)": "%{mode} (экспериментальная функция в активной разработке)",
   "%{name} changed while it was being copied": "Элемент «%{name}» изменился во время копирования",
+  "The copy of %{name} did not match the original": "Копия %{name} не совпала с оригиналом",
   "%{name} changed while it was being copied: %{error}": "Элемент «%{name}» изменился во время копирования: %{error}",
   "%{name} changed while it was being deleted": "Элемент «%{name}» изменился во время удаления",
   "%{name} changed while it was being deleted: %{error}": "Элемент «%{name}» изменился во время удаления: %{error}",

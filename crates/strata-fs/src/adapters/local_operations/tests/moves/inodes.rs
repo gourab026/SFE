@@ -28,6 +28,7 @@ fn a_move_across_volumes_reads_the_source_mount_once() -> Result<(), Box<dyn Err
             })
             .collect(),
         move_sources: true,
+        verify: false,
     });
 
     assert_eq!(super::super::names(&destination)?, names);

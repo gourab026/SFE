@@ -75,6 +75,7 @@
   "%{minutes}m %{seconds}s": "%{minutes} phút %{seconds} giây",
   "%{mode} (experimental feature, under active development)": "%{mode} (tính năng thử nghiệm, đang được tích cực phát triển)",
   "%{name} changed while it was being copied": "%{name} đã thay đổi trong khi đang sao chép",
+  "The copy of %{name} did not match the original": "Bản sao của %{name} không khớp với bản gốc",
   "%{name} changed while it was being copied: %{error}": "%{name} đã thay đổi trong khi đang sao chép: %{error}",
   "%{name} changed while it was being deleted": "%{name} đã thay đổi trong khi đang xóa",
   "%{name} changed while it was being deleted: %{error}": "%{name} đã thay đổi trong khi đang xóa: %{error}",

@@ -16,6 +16,7 @@ pub(super) struct Copy {
     pub(super) nodes_refused: AtomicBool,
     pub(super) recording: bool,
     pub(super) durable: bool,
+    pub(super) verify: bool,
     pub(super) left: Mutex<Left>,
     pub(super) copies: Mutex<Vec<Published>>,
     pub(super) written: Mutex<HashMap<(u64, u64), (LocalFileIdentity, manifest::State)>>,
@@ -94,6 +95,7 @@ impl Copy {
             nodes_refused: AtomicBool::new(false),
             recording: options.manifest,
             durable: options.durable,
+            verify: options.verify,
             left: Mutex::default(),
             copies: Mutex::default(),
             written: Mutex::default(),
@@ -126,6 +128,7 @@ impl Copy {
         let options = Options {
             names: self.names.clone(),
             durable: self.durable,
+            verify: self.verify,
             ..Options::default()
         };
         Self::new(
@@ -218,6 +221,7 @@ impl Copy {
             workers: None,
             manifest: self.recording,
             durable: self.durable,
+            verify: self.verify,
         };
         Self::new(
             self.fs,
@@ -383,6 +387,7 @@ impl Copy {
             let pass = self.copy_once(data, from, (target, attempt == 0))?;
             let snapshot = Snapshot::read(self.fs, source_fd, &stat)?;
             if !self.recording {
+                self.verify_copy(source_fd, Some(&stat), target.fd)?;
                 let read = manifest::Read {
                     stat,
                     contents: None,
@@ -392,6 +397,7 @@ impl Copy {
             }
             let read = self.fs.stat_fd(source_fd)?;
             if let Some(read) = settled_read(&stat, read, pass) {
+                self.verify_copy(source_fd, Some(&stat), target.fd)?;
                 return Ok(Some((snapshot, read)));
             }
             stat = read;

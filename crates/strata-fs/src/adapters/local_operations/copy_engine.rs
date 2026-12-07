@@ -22,6 +22,7 @@ mod placing;
 mod restrictive;
 pub(super) mod stage;
 mod tree;
+mod verify;
 
 use std::{
     borrow::Borrow,

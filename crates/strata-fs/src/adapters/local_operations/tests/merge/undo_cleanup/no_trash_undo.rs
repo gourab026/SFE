@@ -319,6 +319,7 @@ fn check_pasted_copies_undo(
             paste_item(&sources, "plain", TransferConflict::FailIfExists),
         ],
         move_sources: false,
+        verify: false,
     });
     let parts = paste_undo_parts(events);
     let [notes, plain] = ["notes.txt", "plain"].map(|name| destination.join(name));

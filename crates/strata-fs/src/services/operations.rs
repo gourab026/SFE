@@ -294,6 +294,8 @@ pub struct PasteRequest {
     pub destination: Location,
     pub items: Vec<PasteItem>,
     pub move_sources: bool,
+    /// Read each locally copied file back and compare it with its source before keeping it.
+    pub verify: bool,
 }
 
 #[derive(Clone, Debug)]

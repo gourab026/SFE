@@ -32,6 +32,7 @@ impl ReplacingMove {
                 target_name: None,
             }],
             move_sources: true,
+            verify: false,
         });
         assert_pasted(&events, "replacing move");
         let mut record = record(&source, &target);

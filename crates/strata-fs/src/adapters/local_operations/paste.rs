@@ -140,6 +140,7 @@ async fn prepare(
     let copying = Copying {
         progress: Some(progress.clone()),
         names: names.clone(),
+        verify: request.verify,
         ..Copying::default()
     };
     let state = State {

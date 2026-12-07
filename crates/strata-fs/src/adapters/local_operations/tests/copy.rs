@@ -44,6 +44,7 @@ fn paste_into(destination: &Path, items: &[PathBuf]) -> Vec<OperationEvent> {
             })
             .collect(),
         move_sources: false,
+        verify: false,
     })
 }
 

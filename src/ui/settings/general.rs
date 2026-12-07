@@ -52,6 +52,16 @@ pub(super) fn general_page(
             write: PreferenceManager::set_open_folder_after_drop,
         },
     );
+    append_preference_switch(
+        &transfers,
+        &manager,
+        PreferenceSwitch {
+            title: "Verify copies",
+            description: "Read each copied file back and compare it with the original before keeping it. Copying and moving take longer. Transfers through network addresses such as sftp:// are not checked.",
+            read: PreferenceManager::verify_copies,
+            write: PreferenceManager::set_verify_copies,
+        },
+    );
 
     let date_time = super::settings_group(&preferences, "DATE & TIME");
     append_date_format_option(&date_time, &manager);

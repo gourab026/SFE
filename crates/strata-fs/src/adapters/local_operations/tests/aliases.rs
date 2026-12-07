@@ -134,6 +134,7 @@ fn paste_of(source: &Path, destination: &Path, items: &[&str], moving: bool) -> 
             .map(|item| fail_if_exists(Location::local(source.join(item))))
             .collect(),
         move_sources: moving,
+        verify: false,
     }
 }
 

@@ -57,6 +57,7 @@ fn paste_moves(
                 })
                 .collect(),
             move_sources: true,
+            verify: false,
         },
         Rc::new(move |event| emitted.borrow_mut().push(event)),
     );

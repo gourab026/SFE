@@ -408,6 +408,7 @@ fn a_merged_paste_reports_no_created_location() -> Result<(), Box<dyn Error>> {
             target_name: None,
         }],
         move_sources: false,
+        verify: false,
     })?;
 
     assert!(created.into_iter().flatten().next().is_none());

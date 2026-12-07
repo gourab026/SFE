@@ -22,6 +22,7 @@ fn a_copy_reports_the_destination_it_created_and_no_moved_item() -> Result<(), B
             target_name: None,
         }],
         move_sources: false,
+        verify: false,
     });
 
     let created = events
@@ -59,6 +60,7 @@ fn duplicating_a_file_preserves_contents_and_reports_the_generated_name()
             target_name: None,
         }],
         move_sources: false,
+        verify: false,
     })?;
 
     assert_eq!(
@@ -92,6 +94,7 @@ fn a_copy_that_replaces_an_existing_item_reports_its_destination() -> Result<(),
             target_name: None,
         }],
         move_sources: false,
+        verify: false,
     })?;
 
     assert_eq!(
@@ -124,6 +127,7 @@ fn a_move_reports_where_each_item_landed_instead_of_a_created_destination()
             })
             .into(),
         move_sources: true,
+        verify: false,
     });
 
     assert!(!events.iter().any(|event| matches!(
@@ -186,6 +190,7 @@ fn an_item_replaced_without_trash_is_left_out_of_the_paste_undo() -> Result<(), 
                 },
             ],
             move_sources,
+            verify: false,
         });
 
         let created = events
@@ -331,6 +336,7 @@ fn a_move_that_cannot_remove_the_original_it_replaced_keeps_it_and_its_undo()
                 target_name: None,
             }],
             move_sources: transfer != Transfer::Copy,
+            verify: false,
         });
 
         let left = names(&destination)?;

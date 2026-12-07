@@ -75,6 +75,7 @@
   "%{minutes}m %{seconds}s": "%{minutes}分%{seconds}秒",
   "%{mode} (experimental feature, under active development)": "%{mode}（開発中の実験的機能）",
   "%{name} changed while it was being copied": "%{name}はコピー中に変更されました",
+  "The copy of %{name} did not match the original": "%{name} のコピーが元のファイルと一致しませんでした",
   "%{name} changed while it was being copied: %{error}": "%{name}はコピー中に変更されました: %{error}",
   "%{name} changed while it was being deleted": "%{name}は削除中に変更されました",
   "%{name} changed while it was being deleted: %{error}": "%{name}は削除中に変更されました: %{error}",

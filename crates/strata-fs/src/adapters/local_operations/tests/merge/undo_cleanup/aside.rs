@@ -24,6 +24,7 @@ fn merge_request(id: u64, destination: &Path, source: &Path, move_sources: bool)
             target_name: None,
         }],
         move_sources,
+        verify: false,
     }
 }
 

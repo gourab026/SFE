@@ -75,6 +75,7 @@
   "%{minutes}m %{seconds}s": "%{minutes}분 %{seconds}초",
   "%{mode} (experimental feature, under active development)": "%{mode} (개발 중인 실험적 기능)",
   "%{name} changed while it was being copied": "%{name}이(가) 복사 중에 변경되었습니다",
+  "The copy of %{name} did not match the original": "%{name}의 복사본이 원본과 일치하지 않았습니다",
   "%{name} changed while it was being copied: %{error}": "%{name}이(가) 복사 중에 변경되었습니다: %{error}",
   "%{name} changed while it was being deleted": "%{name}이(가) 삭제 중에 변경되었습니다",
   "%{name} changed while it was being deleted: %{error}": "%{name}이(가) 삭제 중에 변경되었습니다: %{error}",

@@ -220,6 +220,7 @@ fn paste_shown(
             })
             .collect(),
         move_sources: moving,
+        verify: false,
     })
 }
 

@@ -237,6 +237,7 @@ fn keep_both_move_renumbers_when_its_name_is_taken_meanwhile() -> Result<(), Box
                 target_name: None,
             }],
             move_sources: true,
+            verify: false,
         });
 
         let moved = destination.join("report (2).txt");

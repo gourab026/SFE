@@ -255,7 +255,8 @@ impl<'a> FileCopy<'a> {
                     false,
                 ),
             )
-            .and_then(|_| {
+            .and_then(|_| self.copy.verify_copy(tmpfile.as_fd(), None, fd.as_fd()))
+            .and_then(|()| {
                 self.copy.apply_metadata(
                     (fd.as_fd(), &stage.created),
                     snapshot,
@@ -409,6 +410,8 @@ impl<'a> FileCopy<'a> {
                     false,
                 ),
             )?;
+            file.copy
+                .verify_copy(source.fd.as_fd(), Some(&source.stat), fd)?;
             Ok(snapshot)
         })
     }

@@ -244,12 +244,13 @@ fn assert_saved_previews(manager: &PreferenceManager) {
     assert_eq!(
         (
             manager.watch_network_folders(),
+            manager.verify_copies(),
             manager.thumbnail_workers(),
             manager.show_thumbnails(),
             manager.stl_thumbnails(),
             manager.network_thumbnails(),
         ),
-        (false, 6, false, true, true),
+        (false, true, 6, false, true, true),
         "(watch network folders, thumbnail workers, thumbnails, STL thumbnails, network thumbnails)"
     );
 }

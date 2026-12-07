@@ -19,6 +19,8 @@ pub(in crate::adapters::local_operations) struct Options {
     /// What only the copy will hold is deleted once its [`Barrier`] is reached,
     /// so files that barrier cannot reach are synced as written.
     pub durable: bool,
+    /// Compare each copied file with its source before keeping it.
+    pub verify: bool,
 }
 
 pub(in crate::adapters::local_operations) async fn copy_local(

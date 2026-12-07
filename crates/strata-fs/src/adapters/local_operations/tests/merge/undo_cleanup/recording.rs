@@ -248,6 +248,7 @@ fn a_paste_records_no_more_than_its_limit_across_its_merges() -> Result<(), Box<
             })
             .into(),
         move_sources: false,
+        verify: false,
     });
 
     let placed = events

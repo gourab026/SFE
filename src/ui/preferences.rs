@@ -269,6 +269,8 @@ pub(in crate::ui) struct Preferences {
     preview_video_start: u32,
     #[serde(default = "default_enabled")]
     watch_network_folders: bool,
+    #[serde(default)]
+    verify_copies: bool,
     #[serde(default = "crate::sandbox::browser::default_worker_limit")]
     thumbnail_workers: usize,
     #[serde(default = "default_enabled")]

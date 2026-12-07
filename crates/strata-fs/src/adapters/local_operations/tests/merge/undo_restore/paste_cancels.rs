@@ -12,6 +12,7 @@ fn merging(id: u64, destination: &Path, source: PathBuf, move_sources: bool) -> 
             target_name: None,
         }],
         move_sources,
+        verify: false,
     }
 }
 

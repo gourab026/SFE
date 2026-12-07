@@ -75,6 +75,7 @@
   "%{minutes}m %{seconds}s": "%{minutes} p %{seconds} mp",
   "%{mode} (experimental feature, under active development)": "%{mode} (kísérleti funkció, aktív fejlesztés alatt)",
   "%{name} changed while it was being copied": "A(z) %{name} megváltozott másolás közben",
+  "The copy of %{name} did not match the original": "%{name} másolata nem egyezett az eredetivel",
   "%{name} changed while it was being copied: %{error}": "A(z) %{name} megváltozott másolás közben: %{error}",
   "%{name} changed while it was being deleted": "A(z) %{name} megváltozott törlés közben",
   "%{name} changed while it was being deleted: %{error}": "A(z) %{name} megváltozott törlés közben: %{error}",
