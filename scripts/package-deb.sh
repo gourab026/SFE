@@ -52,6 +52,9 @@ install -Dm644 data/io.github.lgse.Strata.FileManager1.service \
 install -Dm644 data/portal/portals.conf "$templates/portals.conf"
 install -Dm644 packaging/deb/README.Debian "$stage/usr/share/doc/sfe/README.Debian"
 cat LICENSE THIRD_PARTY_LICENSES.md | install -Dm644 /dev/stdin "$stage/usr/share/doc/sfe/copyright"
+for license in data/licenses/*.txt; do
+    install -Dm644 "$license" "$stage/usr/share/doc/sfe/licenses/${license##*/}"
+done
 
 if command -v desktop-file-validate >/dev/null; then
     desktop-file-validate "$stage/usr/share/applications/app.sfe.Sfe.desktop"
