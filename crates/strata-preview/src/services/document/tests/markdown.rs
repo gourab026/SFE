@@ -192,3 +192,18 @@ fn markdown_raw_html_is_inert_and_warned() {
         assert_eq!(parsed.warnings.len(), 1, "{source:?}");
     }
 }
+
+#[test]
+fn previews_join_paragraph_lines_but_release_notes_keep_them() {
+    let source = "one\ntwo  \nthree\\\nfour";
+    let parsed = parse(DocumentKind::Markdown, source, "a paragraph should render");
+    assert_eq!(
+        parsed.document.blocks,
+        vec![paragraph("one two\nthree\nfour")],
+        "only hard breaks end a previewed line"
+    );
+    assert_eq!(
+        parse_markdown(source).blocks,
+        vec![paragraph("one\ntwo\nthree\nfour")]
+    );
+}

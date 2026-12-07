@@ -121,7 +121,8 @@ fn assert_long_lines_are_bounded(cancellation: &Cancellation) {
     assert!(units_fit_the_line_target(&layout.units));
     assert!(layout.units.iter().all(|unit| !unit.wrap));
 
-    let one_mib_long_lines = format!("{}\n", "x".repeat(64 * 1024 - 1)).repeat(16);
+    let long_line = "x".repeat(64 * 1024 - 2);
+    let one_mib_long_lines = format!("{long_line}\\\n").repeat(16);
     assert_eq!(one_mib_long_lines.len(), 1024 * 1024);
     let layout = laid_out(
         &one_mib_long_lines,
@@ -130,7 +131,11 @@ fn assert_long_lines_are_bounded(cancellation: &Cancellation) {
         "bounded layout",
     );
     assert!(units_fit_the_line_target(&layout.units));
-    assert_eq!(copied_text(&layout), one_mib_long_lines);
+    // A backslash ending the paragraph is text, not a break.
+    assert_eq!(
+        copied_text(&layout),
+        one_mib_long_lines.replacen("\\\n", "\n", 15)
+    );
 }
 
 fn assert_markup_and_large_blocks_are_bounded(cancellation: &Cancellation) {

@@ -18,16 +18,21 @@ pub(super) struct MarkdownProfile {
     /// Drop HTML comments instead of showing them as inert text. GitHub's
     /// generated release notes start with one; previews keep them visible.
     hide_html_comments: bool,
+    /// Join a paragraph's lines with spaces, as CommonMark does. GitHub shows each
+    /// newline of release notes as a line break, so they keep them.
+    soft_breaks_as_spaces: bool,
 }
 
 impl MarkdownProfile {
     pub(super) const DOCUMENT_PREVIEW: Self = Self {
         document_features: true,
         hide_html_comments: false,
+        soft_breaks_as_spaces: true,
     };
     pub(super) const RELEASE_NOTES: Self = Self {
         document_features: false,
         hide_html_comments: true,
+        soft_breaks_as_spaces: false,
     };
 }
 
@@ -300,6 +305,7 @@ impl<'a> MarkdownState<'a> {
             }
             Event::Code(text) => self.wrapped("<tt>", text, "</tt>"),
             Event::Text(text) => self.escaped(text),
+            Event::SoftBreak if self.profile.soft_breaks_as_spaces => self.markup(" "),
             Event::SoftBreak | Event::HardBreak => self.markup("\n"),
             Event::Rule => self.rule(),
             Event::Html(text) | Event::InlineHtml(text) => {
