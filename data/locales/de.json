@@ -1634,5 +1634,14 @@
   "settings_keywords.icon-packs": "darstellung oberfläche symbole paket herunterladen tabler lucide",
   "Include zoxide's folders": "Ordner aus zoxide einbeziehen",
   "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "Zu einem Ordner springen zeigt auch die Ordner, die Sie im Terminal mit zoxide besuchen, sofern zoxide installiert ist.",
-  "settings_keywords.zoxide-folders": "zoxide springen ordner verlauf terminal häufigkeit"
+  "settings_keywords.zoxide-folders": "zoxide springen ordner verlauf terminal häufigkeit",
+  "TAGS": "Schlagwörter",
+  "Add a tag": "Schlagwort hinzufügen",
+  "Add a tag and press Enter": "Schlagwort eingeben und Eingabetaste drücken",
+  "A tag can't contain a comma or a line break.": "Ein Schlagwort darf kein Komma und keinen Zeilenumbruch enthalten.",
+  "A tag can have at most 64 characters.": "Ein Schlagwort darf höchstens 64 Zeichen lang sein.",
+  "This drive can't store tags.": "Dieses Laufwerk kann keine Schlagwörter speichern.",
+  "You can't change this item's tags.": "Sie können die Schlagwörter dieses Elements nicht ändern.",
+  "Only files and folders can have tags.": "Nur Dateien und Ordner können Schlagwörter haben.",
+  "An item can have at most 32 tags.": "Ein Element kann höchstens 32 Schlagwörter haben."
 }

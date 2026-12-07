@@ -1634,5 +1634,14 @@
   "settings_keywords.icon-packs": "外觀 介面 圖示 圖示包 下載 tabler lucide",
   "Include zoxide's folders": "包含 zoxide 的資料夾",
   "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "安裝了 zoxide 時，跳至資料夾也會列出你在終端機中用 zoxide 造訪過的資料夾。",
-  "settings_keywords.zoxide-folders": "zoxide 跳至 資料夾 歷史 終端機 頻率"
+  "settings_keywords.zoxide-folders": "zoxide 跳至 資料夾 歷史 終端機 頻率",
+  "TAGS": "標籤",
+  "Add a tag": "新增標籤",
+  "Add a tag and press Enter": "輸入標籤後按 Enter 鍵",
+  "A tag can't contain a comma or a line break.": "標籤不能包含逗號或換行。",
+  "A tag can have at most 64 characters.": "標籤最多 64 個字元。",
+  "This drive can't store tags.": "此磁碟無法儲存標籤。",
+  "You can't change this item's tags.": "你無法變更此項目的標籤。",
+  "Only files and folders can have tags.": "只有檔案和資料夾可以加上標籤。",
+  "An item can have at most 32 tags.": "每個項目最多 32 個標籤。"
 }

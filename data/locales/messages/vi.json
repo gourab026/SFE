@@ -1174,5 +1174,7 @@
   "Downloading… %{percent}%": "Đang tải… %{percent}%",
   "Could not download the font: %{error}": "Không thể tải phông chữ: %{error}",
   "Could not download the icon pack: %{error}": "Không thể tải gói biểu tượng: %{error}",
-  "Could not remove the icon pack: %{error}": "Không thể gỡ gói biểu tượng: %{error}"
+  "Could not remove the icon pack: %{error}": "Không thể gỡ gói biểu tượng: %{error}",
+  "Remove the tag %{tag}": "Gỡ thẻ %{tag}",
+  "Could not read or save the tags: %{error}": "Không thể đọc hoặc lưu thẻ: %{error}"
 }

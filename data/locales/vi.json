@@ -1634,5 +1634,14 @@
   "settings_keywords.icon-packs": "giao diện biểu tượng gói tải về tabler lucide",
   "Include zoxide's folders": "Bao gồm thư mục của zoxide",
   "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "Chuyển đến thư mục cũng liệt kê các thư mục bạn mở trong terminal bằng zoxide, khi zoxide đã được cài đặt.",
-  "settings_keywords.zoxide-folders": "zoxide chuyển thư mục lịch sử terminal tần suất"
+  "settings_keywords.zoxide-folders": "zoxide chuyển thư mục lịch sử terminal tần suất",
+  "TAGS": "Thẻ",
+  "Add a tag": "Thêm thẻ",
+  "Add a tag and press Enter": "Nhập thẻ rồi nhấn Enter",
+  "A tag can't contain a comma or a line break.": "Thẻ không được chứa dấu phẩy hoặc dấu xuống dòng.",
+  "A tag can have at most 64 characters.": "Thẻ có tối đa 64 ký tự.",
+  "This drive can't store tags.": "Ổ đĩa này không lưu được thẻ.",
+  "You can't change this item's tags.": "Bạn không thể thay đổi thẻ của mục này.",
+  "Only files and folders can have tags.": "Chỉ tệp và thư mục mới có thể gắn thẻ.",
+  "An item can have at most 32 tags.": "Mỗi mục có tối đa 32 thẻ."
 }

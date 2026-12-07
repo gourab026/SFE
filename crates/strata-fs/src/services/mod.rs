@@ -6,6 +6,7 @@ mod dropped_content;
 mod file_activity_tests;
 pub mod file_providers;
 mod file_source;
+pub mod file_tags;
 mod item_identity;
 pub(crate) mod jobs;
 pub mod letter_bookmarks;

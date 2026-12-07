@@ -1634,5 +1634,14 @@
   "settings_keywords.icon-packs": "外观 界面 图标 图标包 下载 tabler lucide",
   "Include zoxide's folders": "包含 zoxide 的文件夹",
   "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "安装了 zoxide 时，跳转到文件夹也会列出你在终端中用 zoxide 访问过的文件夹。",
-  "settings_keywords.zoxide-folders": "zoxide 跳转 文件夹 历史 终端 频率"
+  "settings_keywords.zoxide-folders": "zoxide 跳转 文件夹 历史 终端 频率",
+  "TAGS": "标签",
+  "Add a tag": "添加标签",
+  "Add a tag and press Enter": "输入标签后按回车键",
+  "A tag can't contain a comma or a line break.": "标签不能包含逗号或换行。",
+  "A tag can have at most 64 characters.": "标签最多 64 个字符。",
+  "This drive can't store tags.": "此驱动器无法存储标签。",
+  "You can't change this item's tags.": "你无法更改此项目的标签。",
+  "Only files and folders can have tags.": "只有文件和文件夹可以添加标签。",
+  "An item can have at most 32 tags.": "每个项目最多 32 个标签。"
 }

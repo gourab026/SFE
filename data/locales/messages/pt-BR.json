@@ -1174,5 +1174,7 @@
   "Downloading… %{percent}%": "Baixando… %{percent}%",
   "Could not download the font: %{error}": "Não foi possível baixar a fonte: %{error}",
   "Could not download the icon pack: %{error}": "Não foi possível baixar o pacote de ícones: %{error}",
-  "Could not remove the icon pack: %{error}": "Não foi possível remover o pacote de ícones: %{error}"
+  "Could not remove the icon pack: %{error}": "Não foi possível remover o pacote de ícones: %{error}",
+  "Remove the tag %{tag}": "Remover a etiqueta %{tag}",
+  "Could not read or save the tags: %{error}": "Não foi possível ler ou salvar as etiquetas: %{error}"
 }

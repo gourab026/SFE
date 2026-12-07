@@ -4371,6 +4371,15 @@ dropdown.form-control popover row:selected check {
   min-height: 12px;
 }
 
+.properties-tags {
+  border-top: 1px solid alpha(@strata_border, 0.18);
+  padding: 12px 20px 14px;
+}
+
+.properties-tags-message {
+  color: @strata_danger;
+}
+
 .properties-permissions {
   border-top: 1px solid alpha(@strata_border, 0.18);
   padding: 12px 20px 14px;
@@ -6912,7 +6921,8 @@ two-column presentation. */
   margin-top: 0;
 }
 
-.keymap-chip {
+.keymap-chip,
+.properties-tag {
   background: @strata_muted;
   border: 1px solid alpha(@strata_border, 0.8);
   border-radius: 5px;
@@ -6940,7 +6950,8 @@ two-column presentation. */
   text-decoration-line: line-through;
 }
 
-.settings-dialog button.keymap-chip-remove {
+.settings-dialog button.keymap-chip-remove,
+.properties-content button.keymap-chip-remove {
   background: transparent;
   border: none;
   border-radius: 4px;
@@ -6951,17 +6962,20 @@ two-column presentation. */
   padding: 0;
 }
 
-.settings-dialog button.keymap-chip-remove:hover {
+.settings-dialog button.keymap-chip-remove:hover,
+.properties-content button.keymap-chip-remove:hover {
   background: alpha(@strata_accent, 0.15);
   color: @strata_text;
 }
 
-.settings-dialog button.keymap-chip-remove:active {
+.settings-dialog button.keymap-chip-remove:active,
+.properties-content button.keymap-chip-remove:active {
   background: alpha(@strata_accent, 0.22);
   color: @strata_accent;
 }
 
-.settings-dialog button.keymap-chip-remove:focus-visible {
+.settings-dialog button.keymap-chip-remove:focus-visible,
+.properties-content button.keymap-chip-remove:focus-visible {
   outline: 2px solid alpha(@strata_accent, 0.5);
   outline-offset: 0;
 }

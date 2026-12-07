@@ -1174,5 +1174,7 @@
   "Downloading… %{percent}%": "Скачивание… %{percent}%",
   "Could not download the font: %{error}": "Не удалось скачать шрифт: %{error}",
   "Could not download the icon pack: %{error}": "Не удалось скачать набор значков: %{error}",
-  "Could not remove the icon pack: %{error}": "Не удалось удалить набор значков: %{error}"
+  "Could not remove the icon pack: %{error}": "Не удалось удалить набор значков: %{error}",
+  "Remove the tag %{tag}": "Удалить метку %{tag}",
+  "Could not read or save the tags: %{error}": "Не удалось прочитать или сохранить метки: %{error}"
 }

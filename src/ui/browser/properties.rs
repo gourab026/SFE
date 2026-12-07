@@ -21,6 +21,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 mod media;
+mod tags;
 
 const SIZE_PROGRESS_INTERVAL: Duration = Duration::from_millis(150);
 
@@ -605,6 +606,12 @@ impl ViewState {
         executable.set_visible(!is_directory);
         permissions.append(&executable);
         layout.body.append(&permissions);
+        if let Some(path) = location
+            .native_path()
+            .filter(|_| !trash_root && !super::paths::is_trash_location(&location))
+        {
+            layout.body.append(&tags::section(path.to_path_buf()));
+        }
 
         layout.actions.add_css_class("properties-actions");
         let open = properties_action(

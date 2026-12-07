@@ -1174,5 +1174,7 @@
   "Downloading… %{percent}%": "ダウンロード中… %{percent}%",
   "Could not download the font: %{error}": "フォントをダウンロードできませんでした: %{error}",
   "Could not download the icon pack: %{error}": "アイコンパックをダウンロードできませんでした: %{error}",
-  "Could not remove the icon pack: %{error}": "アイコンパックを削除できませんでした: %{error}"
+  "Could not remove the icon pack: %{error}": "アイコンパックを削除できませんでした: %{error}",
+  "Remove the tag %{tag}": "タグ %{tag} を削除",
+  "Could not read or save the tags: %{error}": "タグを読み込めないか保存できませんでした: %{error}"
 }

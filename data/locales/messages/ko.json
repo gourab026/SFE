@@ -1174,5 +1174,7 @@
   "Downloading… %{percent}%": "다운로드 중… %{percent}%",
   "Could not download the font: %{error}": "글꼴을 다운로드할 수 없습니다: %{error}",
   "Could not download the icon pack: %{error}": "아이콘 팩을 다운로드할 수 없습니다: %{error}",
-  "Could not remove the icon pack: %{error}": "아이콘 팩을 제거할 수 없습니다: %{error}"
+  "Could not remove the icon pack: %{error}": "아이콘 팩을 제거할 수 없습니다: %{error}",
+  "Remove the tag %{tag}": "%{tag} 태그 제거",
+  "Could not read or save the tags: %{error}": "태그를 읽거나 저장하지 못했습니다: %{error}"
 }

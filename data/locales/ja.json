@@ -1634,5 +1634,14 @@
   "settings_keywords.icon-packs": "外観 インターフェイス アイコン パック ダウンロード tabler lucide",
   "Include zoxide's folders": "zoxide のフォルダーを含める",
   "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "zoxide がインストールされている場合、フォルダーへ移動にターミナルで zoxide を使って訪れたフォルダーも表示します。",
-  "settings_keywords.zoxide-folders": "zoxide 移動 フォルダー 履歴 ターミナル 頻度"
+  "settings_keywords.zoxide-folders": "zoxide 移動 フォルダー 履歴 ターミナル 頻度",
+  "TAGS": "タグ",
+  "Add a tag": "タグを追加",
+  "Add a tag and press Enter": "タグを入力して Enter を押します",
+  "A tag can't contain a comma or a line break.": "タグにはカンマや改行を含められません。",
+  "A tag can have at most 64 characters.": "タグは 64 文字までです。",
+  "This drive can't store tags.": "このドライブにはタグを保存できません。",
+  "You can't change this item's tags.": "この項目のタグは変更できません。",
+  "Only files and folders can have tags.": "タグを付けられるのはファイルとフォルダーだけです。",
+  "An item can have at most 32 tags.": "1 つの項目に付けられるタグは 32 個までです。"
 }

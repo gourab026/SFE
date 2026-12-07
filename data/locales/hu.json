@@ -1634,5 +1634,14 @@
   "settings_keywords.icon-packs": "megjelenés kezelőfelület ikonok csomag letöltés tabler lucide",
   "Include zoxide's folders": "A zoxide mappáinak felvétele",
   "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "A mappára ugrás azokat a mappákat is felsorolja, amelyeket a terminálban a zoxide segítségével nyit meg, ha a zoxide telepítve van.",
-  "settings_keywords.zoxide-folders": "zoxide ugrás mappa előzmények terminál gyakoriság"
+  "settings_keywords.zoxide-folders": "zoxide ugrás mappa előzmények terminál gyakoriság",
+  "TAGS": "Címkék",
+  "Add a tag": "Címke hozzáadása",
+  "Add a tag and press Enter": "Írjon be egy címkét, majd nyomja meg az Entert",
+  "A tag can't contain a comma or a line break.": "A címke nem tartalmazhat vesszőt vagy sortörést.",
+  "A tag can have at most 64 characters.": "Egy címke legfeljebb 64 karakter lehet.",
+  "This drive can't store tags.": "Ez a meghajtó nem tud címkéket tárolni.",
+  "You can't change this item's tags.": "Ennek az elemnek a címkéit nem módosíthatja.",
+  "Only files and folders can have tags.": "Csak fájloknak és mappáknak lehetnek címkéi.",
+  "An item can have at most 32 tags.": "Egy elemnek legfeljebb 32 címkéje lehet."
 }

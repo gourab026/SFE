@@ -1634,5 +1634,14 @@
   "settings_keywords.icon-packs": "aspetto interfaccia icone pacchetto scaricare tabler lucide",
   "Include zoxide's folders": "Includi le cartelle di zoxide",
   "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "Vai a una cartella elenca anche le cartelle che visiti nel terminale con zoxide, se zoxide è installato.",
-  "settings_keywords.zoxide-folders": "zoxide vai cartella cronologia terminale frequenza"
+  "settings_keywords.zoxide-folders": "zoxide vai cartella cronologia terminale frequenza",
+  "TAGS": "Etichette",
+  "Add a tag": "Aggiungi un'etichetta",
+  "Add a tag and press Enter": "Scrivi un'etichetta e premi Invio",
+  "A tag can't contain a comma or a line break.": "Un'etichetta non può contenere virgole o a capo.",
+  "A tag can have at most 64 characters.": "Un'etichetta può avere al massimo 64 caratteri.",
+  "This drive can't store tags.": "Questa unità non può memorizzare etichette.",
+  "You can't change this item's tags.": "Non puoi modificare le etichette di questo elemento.",
+  "Only files and folders can have tags.": "Solo file e cartelle possono avere etichette.",
+  "An item can have at most 32 tags.": "Un elemento può avere al massimo 32 etichette."
 }

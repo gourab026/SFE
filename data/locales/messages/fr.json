@@ -1174,5 +1174,7 @@
   "Downloading… %{percent}%": "Téléchargement… %{percent} %",
   "Could not download the font: %{error}": "Impossible de télécharger la police : %{error}",
   "Could not download the icon pack: %{error}": "Impossible de télécharger le pack d’icônes : %{error}",
-  "Could not remove the icon pack: %{error}": "Impossible de supprimer le pack d’icônes : %{error}"
+  "Could not remove the icon pack: %{error}": "Impossible de supprimer le pack d’icônes : %{error}",
+  "Remove the tag %{tag}": "Retirer l'étiquette %{tag}",
+  "Could not read or save the tags: %{error}": "Impossible de lire ou d'enregistrer les étiquettes : %{error}"
 }

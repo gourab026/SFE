@@ -1174,5 +1174,7 @@
   "Downloading… %{percent}%": "正在下載… %{percent}%",
   "Could not download the font: %{error}": "無法下載字型：%{error}",
   "Could not download the icon pack: %{error}": "無法下載圖示包：%{error}",
-  "Could not remove the icon pack: %{error}": "無法移除圖示包：%{error}"
+  "Could not remove the icon pack: %{error}": "無法移除圖示包：%{error}",
+  "Remove the tag %{tag}": "移除標籤 %{tag}",
+  "Could not read or save the tags: %{error}": "無法讀取或儲存標籤：%{error}"
 }

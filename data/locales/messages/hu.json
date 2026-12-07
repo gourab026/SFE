@@ -1174,5 +1174,7 @@
   "Downloading… %{percent}%": "Letöltés… %{percent}%",
   "Could not download the font: %{error}": "Nem sikerült letölteni a betűkészletet: %{error}",
   "Could not download the icon pack: %{error}": "Nem sikerült letölteni az ikoncsomagot: %{error}",
-  "Could not remove the icon pack: %{error}": "Nem sikerült eltávolítani az ikoncsomagot: %{error}"
+  "Could not remove the icon pack: %{error}": "Nem sikerült eltávolítani az ikoncsomagot: %{error}",
+  "Remove the tag %{tag}": "A(z) %{tag} címke eltávolítása",
+  "Could not read or save the tags: %{error}": "A címkéket nem sikerült beolvasni vagy menteni: %{error}"
 }

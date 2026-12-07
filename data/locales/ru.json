@@ -1634,5 +1634,14 @@
   "settings_keywords.icon-packs": "внешний вид интерфейс значки набор скачать tabler lucide",
   "Include zoxide's folders": "Включать папки zoxide",
   "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "«Перейти к папке» также показывает папки, которые вы открываете в терминале через zoxide, если zoxide установлен.",
-  "settings_keywords.zoxide-folders": "zoxide переход папка история терминал частота"
+  "settings_keywords.zoxide-folders": "zoxide переход папка история терминал частота",
+  "TAGS": "Метки",
+  "Add a tag": "Добавить метку",
+  "Add a tag and press Enter": "Введите метку и нажмите Enter",
+  "A tag can't contain a comma or a line break.": "Метка не может содержать запятую или перенос строки.",
+  "A tag can have at most 64 characters.": "Метка может содержать не более 64 символов.",
+  "This drive can't store tags.": "Этот диск не может хранить метки.",
+  "You can't change this item's tags.": "Вы не можете изменить метки этого объекта.",
+  "Only files and folders can have tags.": "Метки могут быть только у файлов и папок.",
+  "An item can have at most 32 tags.": "У объекта может быть не более 32 меток."
 }

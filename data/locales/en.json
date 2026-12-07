@@ -1634,5 +1634,14 @@
   "settings_keywords.icon-packs": "appearance interface icons pack download tabler lucide",
   "Include zoxide's folders": "Include zoxide's folders",
   "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.",
-  "settings_keywords.zoxide-folders": "zoxide jump folder history terminal frecency"
+  "settings_keywords.zoxide-folders": "zoxide jump folder history terminal frecency",
+  "TAGS": "Tags",
+  "Add a tag": "Add a tag",
+  "Add a tag and press Enter": "Add a tag and press Enter",
+  "A tag can't contain a comma or a line break.": "A tag can't contain a comma or a line break.",
+  "A tag can have at most 64 characters.": "A tag can have at most 64 characters.",
+  "This drive can't store tags.": "This drive can't store tags.",
+  "You can't change this item's tags.": "You can't change this item's tags.",
+  "Only files and folders can have tags.": "Only files and folders can have tags.",
+  "An item can have at most 32 tags.": "An item can have at most 32 tags."
 }
