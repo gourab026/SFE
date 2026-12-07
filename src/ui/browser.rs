@@ -41,6 +41,7 @@ pub(super) mod camera_scroll;
 mod clipboard;
 mod collection;
 mod columns;
+mod compare;
 mod content_drop;
 pub(super) mod context_menu;
 mod customization;

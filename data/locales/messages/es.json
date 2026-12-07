@@ -1179,5 +1179,8 @@
   "Could not read or save the tags: %{error}": "No se pudieron leer ni guardar las etiquetas: %{error}",
   "%{copies} · %{size} each": "%{copies} · %{size} cada una",
   "Comparing files… %{done} of %{total}": "Comparando archivos… %{done} de %{total}",
-  "%{sets}; %{size} can be freed.": "%{sets}; se pueden liberar %{size}."
+  "%{sets}; %{size} can be freed.": "%{sets}; se pueden liberar %{size}.",
+  "%{left} and %{right}": "%{left} y %{right}",
+  "%{added}, %{removed}.": "%{added}, %{removed}.",
+  "Could not compare the files: %{error}": "No se pudieron comparar los archivos: %{error}"
 }

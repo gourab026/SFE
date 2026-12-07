@@ -265,6 +265,9 @@ impl ItemMenu {
         self.on_selection(&options.multiple.copy_names, |_, entries| {
             copy_names(&entries)
         });
+        self.on_selection(&options.multiple.compare, |state, entries| {
+            state.show_comparison(&entries);
+        });
         self.on_entry(&single.customize, |state, _, entry| {
             let Some(path) = entry.location.native_path() else {
                 return;
@@ -592,6 +595,9 @@ impl ItemMenuOptions {
             .all(|entry| entry.location.native_path().is_some());
         self.single.compress.set_visible(can_compress);
         self.multiple.compress.set_visible(can_compress);
+        self.multiple
+            .compare
+            .set_visible(compares_two_files(target.entries));
     }
 
     fn refresh_delete_rows(&self, target: &MenuTarget, removable: bool) {
@@ -806,4 +812,12 @@ pub(in crate::ui) fn install_resolved_item_context_menu(
     });
     install_item_menu_click(widget, open_at_resolved);
     open_at
+}
+
+/// Compare Files takes exactly two local files.
+fn compares_two_files(entries: &[FileEntry]) -> bool {
+    entries.len() == 2
+        && entries
+            .iter()
+            .all(|entry| !entry.is_directory() && entry.location.native_path().is_some())
 }

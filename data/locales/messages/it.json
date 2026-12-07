@@ -1179,5 +1179,8 @@
   "Could not read or save the tags: %{error}": "Impossibile leggere o salvare le etichette: %{error}",
   "%{copies} · %{size} each": "%{copies} · %{size} ciascuna",
   "Comparing files… %{done} of %{total}": "Confronto dei file… %{done} di %{total}",
-  "%{sets}; %{size} can be freed.": "%{sets}; si possono liberare %{size}."
+  "%{sets}; %{size} can be freed.": "%{sets}; si possono liberare %{size}.",
+  "%{left} and %{right}": "%{left} e %{right}",
+  "%{added}, %{removed}.": "%{added}, %{removed}.",
+  "Could not compare the files: %{error}": "Impossibile confrontare i file: %{error}"
 }

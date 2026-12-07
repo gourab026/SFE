@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 pub(crate) mod actions;
+pub mod compare;
 mod dropped_content;
 pub mod duplicates;
 #[cfg(test)]

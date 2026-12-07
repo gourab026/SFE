@@ -442,7 +442,7 @@
   "Folder settings can't be saved": "无法保存文件夹设置",
   "Folder settings file can't be read": "无法读取文件夹设置文件",
   "Folders first": "文件夹优先",
-  "Folders previously visited in Strata": "在 SFE 中访问过的文件夹",
+  "Folders previously visited in Strata": "在 SFE 中访问过的文件夹，以及开启时通过 zoxide 访问的文件夹",
   "Folders without their own sort use this order.": "未单独设置排序的文件夹将使用此顺序。",
   "Follow Omarchy": "跟随 Omarchy",
   "Follow system light/dark mode": "跟随系统浅色/深色模式",
@@ -1652,5 +1652,12 @@
   "Keep at least one copy of every file.": "每个文件至少保留一份。",
   "Some files changed since the search and were left alone.": "部分文件在搜索后有改动，已保持原样。",
   "No duplicate files found.": "未找到重复文件。",
-  "Only the 500 sets that free the most space are shown.": "仅显示可释放空间最多的 500 组。"
+  "Only the 500 sets that free the most space are shown.": "仅显示可释放空间最多的 500 组。",
+  "Compare Files": "比较文件",
+  "Comparing…": "正在比较…",
+  "Differences": "差异",
+  "The files are identical.": "两个文件完全相同。",
+  "The files differ. One of them is not text, so there are no lines to compare.": "两个文件不同。其中一个不是文本，无法逐行比较。",
+  "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "两个文件不同。其中一个大于 2 MB，因此不逐行比较。",
+  "Only the first 20,000 lines of the comparison are shown.": "仅显示比较结果的前 20,000 行。"
 }

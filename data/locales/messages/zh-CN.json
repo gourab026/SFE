@@ -1179,5 +1179,8 @@
   "Could not read or save the tags: %{error}": "无法读取或保存标签：%{error}",
   "%{copies} · %{size} each": "%{copies} · 每份 %{size}",
   "Comparing files… %{done} of %{total}": "正在比较文件… %{done}/%{total}",
-  "%{sets}; %{size} can be freed.": "%{sets}；可释放 %{size}。"
+  "%{sets}; %{size} can be freed.": "%{sets}；可释放 %{size}。",
+  "%{left} and %{right}": "%{left} 和 %{right}",
+  "%{added}, %{removed}.": "%{added}，%{removed}。",
+  "Could not compare the files: %{error}": "无法比较文件：%{error}"
 }

@@ -1179,5 +1179,8 @@
   "Could not read or save the tags: %{error}": "Could not read or save the tags: %{error}",
   "%{copies} · %{size} each": "%{copies} · %{size} each",
   "Comparing files… %{done} of %{total}": "Comparing files… %{done} of %{total}",
-  "%{sets}; %{size} can be freed.": "%{sets}; %{size} can be freed."
+  "%{sets}; %{size} can be freed.": "%{sets}; %{size} can be freed.",
+  "%{left} and %{right}": "%{left} and %{right}",
+  "%{added}, %{removed}.": "%{added}, %{removed}.",
+  "Could not compare the files: %{error}": "Could not compare the files: %{error}"
 }

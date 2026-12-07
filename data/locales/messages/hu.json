@@ -1179,5 +1179,8 @@
   "Could not read or save the tags: %{error}": "A címkéket nem sikerült beolvasni vagy menteni: %{error}",
   "%{copies} · %{size} each": "%{copies} · egyenként %{size}",
   "Comparing files… %{done} of %{total}": "Fájlok összehasonlítása… %{done}/%{total}",
-  "%{sets}; %{size} can be freed.": "%{sets}; %{size} szabadítható fel."
+  "%{sets}; %{size} can be freed.": "%{sets}; %{size} szabadítható fel.",
+  "%{left} and %{right}": "%{left} és %{right}",
+  "%{added}, %{removed}.": "%{added}, %{removed}.",
+  "Could not compare the files: %{error}": "A fájlokat nem sikerült összehasonlítani: %{error}"
 }

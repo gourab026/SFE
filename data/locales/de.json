@@ -442,7 +442,7 @@
   "Folder settings can't be saved": "Ordnereinstellungen können nicht gespeichert werden",
   "Folder settings file can't be read": "Datei mit Ordnereinstellungen kann nicht gelesen werden",
   "Folders first": "Ordner zuerst",
-  "Folders previously visited in Strata": "Zuvor in SFE besuchte Ordner",
+  "Folders previously visited in Strata": "In SFE besuchte Ordner, und mit zoxide, wenn aktiviert",
   "Folders without their own sort use this order.": "Ordner ohne eigene Sortierung verwenden diese Reihenfolge.",
   "Follow Omarchy": "Omarchy folgen",
   "Follow system light/dark mode": "Hellen/dunklen Systemmodus folgen",
@@ -1652,5 +1652,12 @@
   "Keep at least one copy of every file.": "Behalten Sie mindestens eine Kopie jeder Datei.",
   "Some files changed since the search and were left alone.": "Einige Dateien haben sich seit der Suche geändert und wurden nicht angetastet.",
   "No duplicate files found.": "Keine doppelten Dateien gefunden.",
-  "Only the 500 sets that free the most space are shown.": "Nur die 500 Gruppen, die am meisten Platz freigeben, werden angezeigt."
+  "Only the 500 sets that free the most space are shown.": "Nur die 500 Gruppen, die am meisten Platz freigeben, werden angezeigt.",
+  "Compare Files": "Dateien vergleichen",
+  "Comparing…": "Wird verglichen…",
+  "Differences": "Unterschiede",
+  "The files are identical.": "Die Dateien sind identisch.",
+  "The files differ. One of them is not text, so there are no lines to compare.": "Die Dateien unterscheiden sich. Eine davon ist kein Text, daher gibt es keine Zeilen zum Vergleichen.",
+  "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "Die Dateien unterscheiden sich. Eine davon ist größer als 2 MB, daher werden die Zeilen nicht verglichen.",
+  "Only the first 20,000 lines of the comparison are shown.": "Nur die ersten 20.000 Zeilen des Vergleichs werden angezeigt."
 }

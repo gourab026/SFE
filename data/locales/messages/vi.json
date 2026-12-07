@@ -1179,5 +1179,8 @@
   "Could not read or save the tags: %{error}": "Không thể đọc hoặc lưu thẻ: %{error}",
   "%{copies} · %{size} each": "%{copies} · mỗi bản %{size}",
   "Comparing files… %{done} of %{total}": "Đang so sánh tệp… %{done}/%{total}",
-  "%{sets}; %{size} can be freed.": "%{sets}; có thể giải phóng %{size}."
+  "%{sets}; %{size} can be freed.": "%{sets}; có thể giải phóng %{size}.",
+  "%{left} and %{right}": "%{left} và %{right}",
+  "%{added}, %{removed}.": "%{added}, %{removed}.",
+  "Could not compare the files: %{error}": "Không thể so sánh tệp: %{error}"
 }

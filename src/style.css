@@ -4371,6 +4371,23 @@ dropdown.form-control popover row:selected check {
   min-height: 12px;
 }
 
+.compare-dialog {
+  min-width: 820px;
+}
+
+.compare-body {
+  padding: 8px 20px 12px;
+}
+
+.compare-summary {
+  color: @strata_text;
+}
+
+.compare-diff {
+  border: 1px solid alpha(@strata_border, 0.6);
+  border-radius: 6px;
+}
+
 .duplicates-dialog {
   min-width: 560px;
 }

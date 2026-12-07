@@ -442,7 +442,7 @@
   "Folder settings can't be saved": "Không thể lưu cài đặt thư mục",
   "Folder settings file can't be read": "Không thể đọc tệp cài đặt thư mục",
   "Folders first": "Thư mục trước",
-  "Folders previously visited in Strata": "Các thư mục từng truy cập trong SFE",
+  "Folders previously visited in Strata": "Thư mục đã mở trong SFE, và bằng zoxide khi được bật",
   "Folders without their own sort use this order.": "Các thư mục không có cách sắp xếp riêng dùng thứ tự này.",
   "Follow Omarchy": "Theo Omarchy",
   "Follow system light/dark mode": "Theo chế độ sáng/tối của hệ thống",
@@ -1652,5 +1652,12 @@
   "Keep at least one copy of every file.": "Hãy giữ lại ít nhất một bản của mỗi tệp.",
   "Some files changed since the search and were left alone.": "Một số tệp đã thay đổi kể từ lúc tìm và được giữ nguyên.",
   "No duplicate files found.": "Không tìm thấy tệp trùng lặp.",
-  "Only the 500 sets that free the most space are shown.": "Chỉ hiển thị 500 nhóm giải phóng nhiều dung lượng nhất."
+  "Only the 500 sets that free the most space are shown.": "Chỉ hiển thị 500 nhóm giải phóng nhiều dung lượng nhất.",
+  "Compare Files": "So sánh tệp",
+  "Comparing…": "Đang so sánh…",
+  "Differences": "Khác biệt",
+  "The files are identical.": "Hai tệp giống hệt nhau.",
+  "The files differ. One of them is not text, so there are no lines to compare.": "Hai tệp khác nhau. Một tệp không phải văn bản nên không có dòng nào để so sánh.",
+  "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "Hai tệp khác nhau. Một tệp lớn hơn 2 MB nên không so sánh từng dòng.",
+  "Only the first 20,000 lines of the comparison are shown.": "Chỉ hiển thị 20.000 dòng đầu của kết quả so sánh."
 }

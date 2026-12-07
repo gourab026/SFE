@@ -442,7 +442,7 @@
   "Folder settings can't be saved": "フォルダー設定を保存できません",
   "Folder settings file can't be read": "フォルダー設定ファイルを読み込めません",
   "Folders first": "フォルダーを先に表示",
-  "Folders previously visited in Strata": "SFE で以前訪れたフォルダー",
+  "Folders previously visited in Strata": "SFE で訪れたフォルダーと、有効な場合は zoxide で訪れたフォルダー",
   "Folders without their own sort use this order.": "独自の並べ替えがないフォルダーはこの順序を使います。",
   "Follow Omarchy": "Omarchy に従う",
   "Follow system light/dark mode": "システムのライト/ダークモードに従う",
@@ -1652,5 +1652,12 @@
   "Keep at least one copy of every file.": "各ファイルのコピーを少なくとも 1 つ残してください。",
   "Some files changed since the search and were left alone.": "検索後に変更されたファイルがあり、それらはそのままにしました。",
   "No duplicate files found.": "重複したファイルは見つかりませんでした。",
-  "Only the 500 sets that free the most space are shown.": "空き容量が最も増える 500 組だけを表示しています。"
+  "Only the 500 sets that free the most space are shown.": "空き容量が最も増える 500 組だけを表示しています。",
+  "Compare Files": "ファイルを比較",
+  "Comparing…": "比較しています…",
+  "Differences": "相違点",
+  "The files are identical.": "ファイルは同一です。",
+  "The files differ. One of them is not text, so there are no lines to compare.": "ファイルは異なります。一方がテキストではないため、行単位では比較できません。",
+  "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "ファイルは異なります。一方が 2 MB を超えるため、行単位では比較しません。",
+  "Only the first 20,000 lines of the comparison are shown.": "比較結果の最初の 20,000 行だけを表示しています。"
 }

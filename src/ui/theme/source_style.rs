@@ -183,6 +183,12 @@ pub(super) fn source_style_scheme_xml(
   <style name="def:heading" foreground="accent" bold="true"/>
   <style name="def:link-destination" foreground="string" underline="single"/>
   <style name="def:error" foreground="background" background="danger" bold="true"/>
+  <style name="diff:added-line" foreground="string"/>
+  <style name="diff:removed-line" foreground="danger"/>
+  <style name="diff:changed-line" foreground="constant"/>
+  <style name="diff:location" foreground="accent" bold="true"/>
+  <style name="diff:diff-file" foreground="dim" bold="true"/>
+  <style name="diff:special-case" foreground="dim"/>
 </style-scheme>
 "#,
         color_to_hex(&tokens.background),
