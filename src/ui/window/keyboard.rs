@@ -115,7 +115,7 @@ pub(super) const SPLIT_INACTIVE: &str = "split-inactive";
 /// tab without closing it, so teardown that runs on unrealize must leave it alone.
 pub(super) const TAB_MOVING: &str = "tab-moving";
 
-pub(super) fn tab_is_moving(widget: &gtk::Widget) -> bool {
+pub(in crate::ui) fn tab_is_moving(widget: &gtk::Widget) -> bool {
     std::iter::successors(Some(widget.clone()), gtk::Widget::parent)
         .any(|widget| widget.has_css_class(TAB_MOVING))
 }

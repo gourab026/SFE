@@ -84,3 +84,39 @@ fn split_halves_keep_their_keyboard_commands() {
         },
     );
 }
+
+#[test]
+fn moving_tabs_in_and_out_of_split_keeps_their_previews() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::moving_tabs_in_and_out_of_split_keeps_their_previews",
+        || {
+            let folder = tempfile::tempdir().expect("split folder");
+            std::fs::write(folder.path().join("a.txt"), b"split").expect("split file");
+            let (window, tabs) = open();
+            let browser = tabs.active_browser();
+            load(&browser, Location::local(folder.path()));
+            browser.browser().select(0, 0);
+            let entry = browser
+                .browser()
+                .deletion_entries()
+                .pop()
+                .expect("selected file");
+            let first = tabs.active.get();
+            let preview = tabs
+                .tabs
+                .borrow()
+                .iter()
+                .find(|tab| tab.id == first)
+                .map(|tab| tab.content.preview.clone())
+                .expect("first tab's preview");
+            preview.show(entry, Some(0));
+            wait_until(|| preview.is_enabled());
+            tabs.toggle_split();
+            wait_until(|| tabs.active.get() != first);
+            assert!(preview.is_enabled(), "entering split");
+            tabs.leave_split();
+            assert!(preview.is_enabled(), "leaving split");
+            window.destroy();
+        },
+    );
+}

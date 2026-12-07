@@ -161,8 +161,10 @@ fn track_split(split: &gtk::Paned, state: &Rc<PreviewState>) {
         }
     });
     let weak = Rc::downgrade(state);
-    split.connect_unrealize(move |_| {
-        if let Some(state) = weak.upgrade() {
+    split.connect_unrealize(move |split| {
+        if let Some(state) = weak.upgrade()
+            && !crate::ui::window::tab_is_moving(split.upcast_ref())
+        {
             state.stop();
         }
     });

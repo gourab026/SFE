@@ -71,7 +71,7 @@ pub(super) use key_routing::{
     TypeToSearchQuery, apply_browser_mode, browser_mode_for_digit, chooser_keys,
     is_browser_navigation_key, type_to_search_query,
 };
-pub(in crate::ui) use keyboard::{ChooserKeys, ChooserPolicy, edit_focused_text};
+pub(in crate::ui) use keyboard::{ChooserKeys, ChooserPolicy, edit_focused_text, tab_is_moving};
 pub(super) use launch::present_target;
 use launch::{
     bind_update_notice_preferences, browser_for_window, open_checked, open_default_folder,

@@ -54,8 +54,11 @@ impl PreviewDrawer {
             }
         });
         let weak = Rc::downgrade(&state);
-        state.pane.connect_unrealize(move |_| {
-            if let Some(state) = weak.upgrade() {
+        state.pane.connect_unrealize(move |pane| {
+            // Split view moves the tab; the unmap already paused it to resume once shown.
+            if let Some(state) = weak.upgrade()
+                && !crate::ui::window::tab_is_moving(pane.upcast_ref())
+            {
                 state.stop();
             }
         });
