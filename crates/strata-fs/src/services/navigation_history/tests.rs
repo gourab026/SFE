@@ -205,3 +205,65 @@ fn jump_queries_take_fzf_terms_across_the_whole_path() {
         .collect::<Vec<_>>();
     assert_eq!(recent, [notes]);
 }
+
+#[test]
+fn external_folders_join_the_jump_list_and_add_to_known_ones() {
+    let directory = tempfile::tempdir().expect("history directory");
+    let history = NavigationHistory::open(directory.path().join("history.json"));
+    let now = 10 * WEEK_SECONDS;
+    let visited = PathBuf::from("/work/visited");
+    let terminal = PathBuf::from("/work/terminal-only");
+    let both = PathBuf::from("/work/both");
+    history.record_at(&visited, now);
+    history.record_at(&both, now);
+
+    history.set_external_folders(vec![(terminal.clone(), 2_000.0), (both.clone(), 100.0)]);
+    let listed: Vec<PathBuf> = history
+        .search_at("", now)
+        .into_iter()
+        .map(|item| item.path)
+        .collect();
+    assert_eq!(listed, vec![terminal.clone(), both, visited]);
+    assert!(
+        history
+            .recent_excluding("", None)
+            .iter()
+            .all(|item| item.path != terminal),
+        "only folders SFE visited have a visit time"
+    );
+
+    history.set_external_folders(Vec::new());
+    assert!(
+        history
+            .search_at("", now)
+            .iter()
+            .all(|item| item.path != terminal)
+    );
+}
+
+#[test]
+fn a_typo_still_finds_a_folder_but_after_exact_matches() {
+    let directory = tempfile::tempdir().expect("history directory");
+    let history = NavigationHistory::open(directory.path().join("history.json"));
+    let now = 10 * WEEK_SECONDS;
+    let documents = PathBuf::from("/home/user/documents");
+    let downloads = PathBuf::from("/home/user/downloads");
+    for _ in 0..50 {
+        history.record_at(&documents, now);
+    }
+    history.record_at(&downloads, now);
+
+    let typed = history.search_at("docuemnts", now);
+    assert_eq!(typed.first().map(|item| &item.path), Some(&documents));
+
+    let exact = history.search_at("downloads", now);
+    assert_eq!(exact.first().map(|item| &item.path), Some(&downloads));
+
+    assert!(
+        history
+            .search_at("doc", now)
+            .iter()
+            .all(|item| item.path != downloads),
+        "terms under four characters forgive nothing"
+    );
+}

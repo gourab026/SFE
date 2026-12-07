@@ -1631,5 +1631,8 @@
   "In use": "In use",
   "Downloaded and in use.": "Downloaded and in use.",
   "Removed. The interface icons are back to Lucide.": "Removed. The interface icons are back to Lucide.",
-  "settings_keywords.icon-packs": "appearance interface icons pack download tabler lucide"
+  "settings_keywords.icon-packs": "appearance interface icons pack download tabler lucide",
+  "Include zoxide's folders": "Include zoxide's folders",
+  "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.",
+  "settings_keywords.zoxide-folders": "zoxide jump folder history terminal frecency"
 }

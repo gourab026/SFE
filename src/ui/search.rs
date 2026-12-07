@@ -157,6 +157,13 @@ impl SearchDialog {
         begin_query(&self.state, "");
     }
 
+    /// Lists the jump results again, such as after more folders arrived.
+    pub(crate) fn refresh_history(&self) {
+        if self.is_visible() && self.state.history.borrow().is_some() {
+            begin_query(&self.state, &self.state.field.text());
+        }
+    }
+
     pub fn hide(&self) {
         hide(&self.state);
     }

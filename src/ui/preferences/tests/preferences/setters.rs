@@ -90,6 +90,7 @@ fn all_preference_setters_publish_and_persist_without_duplicate_notifications() 
                 |m| m.set_corner_roundness(CornerRoundness::new(150)),
                 |m| m.set_interface_font(None),
                 |m| m.set_interface_icon_pack(None),
+                |m| m.set_zoxide_folders(true),
                 |m| m.set_interface_renderer(InterfaceRenderer::System),
                 |m| m.set_language(crate::i18n::Language::Auto),
                 |m| m.set_checks_for_updates(true),

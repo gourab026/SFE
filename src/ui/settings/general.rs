@@ -386,6 +386,12 @@ fn append_browsing_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) 
             read: PreferenceManager::search_open_files_directly,
             write: PreferenceManager::set_search_open_files_directly,
         },
+        PreferenceSwitch {
+            title: "Include zoxide's folders",
+            description: "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.",
+            read: PreferenceManager::zoxide_folders,
+            write: PreferenceManager::set_zoxide_folders,
+        },
     ] {
         append_preference_switch(&search, manager, switch);
     }

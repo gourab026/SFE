@@ -19,6 +19,7 @@ mod path_match;
 mod remote_download;
 mod search;
 mod transfer_action;
+pub mod zoxide;
 
 pub use strata_core::file_activity;
 pub use strata_preview::services::*;

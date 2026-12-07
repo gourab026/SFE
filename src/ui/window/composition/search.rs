@@ -16,6 +16,8 @@ use crate::{
 
 use super::WindowContent;
 
+mod zoxide;
+
 pub(super) fn install(
     window: &gtk::ApplicationWindow,
     content: &WindowContent,
@@ -70,7 +72,7 @@ pub(super) fn install(
         move || toggle(),
     );
 
-    let jump = folder_jump_handler(dialog, content, history);
+    let jump = folder_jump_handler(dialog, content, history, preferences.clone());
     super::add_guarded_window_action(
         window,
         &content.actions,
@@ -142,6 +144,7 @@ fn folder_jump_handler(
     dialog: SearchDialog,
     content: &WindowContent,
     history: Rc<NavigationHistory>,
+    preferences: Rc<PreferenceManager>,
 ) -> Rc<dyn Fn()> {
     let button = content.header.search.downgrade();
     let root = content.blurred_root.downgrade();
@@ -156,6 +159,13 @@ fn folder_jump_handler(
         button.remove_css_class("active");
         root.set_blurred(true);
         dialog.show_history(history.clone());
+        let shown = dialog.clone();
+        zoxide::refresh(
+            &history,
+            preferences.zoxide_folders(),
+            crate::services::zoxide::folders,
+            move || shown.refresh_history(),
+        );
     })
 }
 

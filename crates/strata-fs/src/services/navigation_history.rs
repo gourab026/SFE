@@ -52,6 +52,8 @@ struct StoredEntry {
 pub struct NavigationHistory {
     path: PathBuf,
     entries: RefCell<Vec<HistoryEntry>>,
+    /// Folders another program ranks, such as zoxide, with its own frecency scores.
+    external: RefCell<Vec<(PathBuf, f64)>>,
 }
 
 impl NavigationHistory {
@@ -78,7 +80,43 @@ impl NavigationHistory {
         Self {
             path,
             entries: RefCell::new(entries),
+            external: RefCell::default(),
         }
+    }
+
+    /// Replaces the folders another program ranks; jump to folder lists them with SFE's
+    /// own, adding the two scores for a folder both know.
+    pub fn set_external_folders(&self, folders: Vec<(PathBuf, f64)>) {
+        self.external.replace(folders);
+    }
+
+    /// Every folder jump to folder can list: path, frecency and SFE's last visit.
+    fn candidates(&self, now: u64, excluded: Option<&Path>) -> Vec<(PathBuf, f64, u64)> {
+        let mut candidates: Vec<(PathBuf, f64, u64)> = self
+            .entries
+            .borrow()
+            .iter()
+            .map(|entry| {
+                (
+                    entry.path.clone(),
+                    frecency_score(entry, now),
+                    entry.last_accessed,
+                )
+            })
+            .collect();
+        let known: std::collections::HashMap<PathBuf, usize> = candidates
+            .iter()
+            .enumerate()
+            .map(|(index, (path, _, _))| (path.clone(), index))
+            .collect();
+        for (path, score) in self.external.borrow().iter() {
+            match known.get(path) {
+                Some(&index) => candidates[index].1 += score,
+                None => candidates.push((path.clone(), *score, 0)),
+            }
+        }
+        candidates.retain(|(path, _, _)| Some(path.as_path()) != excluded);
+        candidates
     }
 
     pub fn record(&self, path: &Path) {
@@ -147,14 +185,12 @@ impl NavigationHistory {
         let exact_name = fold_for_search(query);
         let mut matcher = HistoryMatcher::new(query);
         let mut matches = self
-            .entries
-            .borrow()
-            .iter()
-            .filter(|entry| Some(entry.path.as_path()) != excluded)
-            .filter_map(|entry| {
-                let item = SearchItem::for_history(entry.path.clone());
-                let frecency = frecency_score(entry, now);
-                let score = match matcher.score(&item)? {
+            .candidates(now, excluded)
+            .into_iter()
+            .filter_map(|(path, frecency, last_accessed)| {
+                let item = SearchItem::for_history(path);
+                let (tier, text) = matcher.score(&item)?;
+                let score = match text {
                     None => (frecency * 1_000.0) as i64,
                     Some(text) => {
                         let frecency_bonus =
@@ -167,7 +203,7 @@ impl NavigationHistory {
                         path_match::rank(text, frecency_bonus + exact)
                     }
                 };
-                Some((score, entry.last_accessed, item))
+                Some(((tier, score), last_accessed, item))
             })
             .collect::<Vec<_>>();
         matches.sort_unstable_by(|left, right| {
@@ -211,19 +247,41 @@ impl NavigationHistory {
     }
 }
 
-struct HistoryMatcher(Option<PathMatcher>);
+/// Which kind of match a folder made; exact matches always list before forgiven ones.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum MatchTier {
+    Forgiven,
+    Exact,
+}
+
+#[derive(Default)]
+struct HistoryMatcher {
+    exact: Option<PathMatcher>,
+    forgiving: Option<PathMatcher>,
+}
 
 impl HistoryMatcher {
     fn new(query: &str) -> Self {
         let query = query.trim();
-        Self((!query.is_empty()).then(|| PathMatcher::new(&PathQuery::parse(query))))
+        if query.is_empty() {
+            return Self::default();
+        }
+        let parsed = PathQuery::parse(query);
+        Self {
+            exact: Some(PathMatcher::new(&parsed)),
+            forgiving: parsed.forgiving().map(|query| PathMatcher::new(&query)),
+        }
     }
 
-    fn score(&mut self, item: &SearchItem) -> Option<Option<path_match::TextScore>> {
-        match &mut self.0 {
-            None => Some(None),
-            Some(matcher) => item.path_score(matcher).map(Some),
+    fn score(&mut self, item: &SearchItem) -> Option<(MatchTier, Option<path_match::TextScore>)> {
+        let Some(exact) = &mut self.exact else {
+            return Some((MatchTier::Exact, None));
+        };
+        if let Some(score) = item.path_score(exact) {
+            return Some((MatchTier::Exact, Some(score)));
         }
+        let score = item.path_score(self.forgiving.as_mut()?)?;
+        Some((MatchTier::Forgiven, Some(score)))
     }
 }
 

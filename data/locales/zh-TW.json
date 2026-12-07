@@ -1631,5 +1631,8 @@
   "In use": "使用中",
   "Downloaded and in use.": "已下載並使用。",
   "Removed. The interface icons are back to Lucide.": "已移除。介面圖示已恢復為 Lucide。",
-  "settings_keywords.icon-packs": "外觀 介面 圖示 圖示包 下載 tabler lucide"
+  "settings_keywords.icon-packs": "外觀 介面 圖示 圖示包 下載 tabler lucide",
+  "Include zoxide's folders": "包含 zoxide 的資料夾",
+  "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "安裝了 zoxide 時，跳至資料夾也會列出你在終端機中用 zoxide 造訪過的資料夾。",
+  "settings_keywords.zoxide-folders": "zoxide 跳至 資料夾 歷史 終端機 頻率"
 }

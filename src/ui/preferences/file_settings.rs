@@ -107,6 +107,16 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    /// Whether jump to folder also lists the folders zoxide ranks.
+    pub fn zoxide_folders(&self) -> bool {
+        self.preferences.borrow().zoxide_folders
+    }
+
+    pub fn set_zoxide_folders(&self, enabled: bool) {
+        self.preferences.borrow_mut().zoxide_folders = enabled;
+        self.save_preferences();
+    }
+
     pub fn default_directory(&self) -> Option<PathBuf> {
         self.preferences.borrow().default_directory.clone()
     }

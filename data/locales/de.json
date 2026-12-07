@@ -1631,5 +1631,8 @@
   "In use": "In Verwendung",
   "Downloaded and in use.": "Heruntergeladen und in Verwendung.",
   "Removed. The interface icons are back to Lucide.": "Entfernt. Die Oberflächensymbole sind wieder Lucide.",
-  "settings_keywords.icon-packs": "darstellung oberfläche symbole paket herunterladen tabler lucide"
+  "settings_keywords.icon-packs": "darstellung oberfläche symbole paket herunterladen tabler lucide",
+  "Include zoxide's folders": "Ordner aus zoxide einbeziehen",
+  "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "Zu einem Ordner springen zeigt auch die Ordner, die Sie im Terminal mit zoxide besuchen, sofern zoxide installiert ist.",
+  "settings_keywords.zoxide-folders": "zoxide springen ordner verlauf terminal häufigkeit"
 }

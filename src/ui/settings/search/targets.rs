@@ -153,6 +153,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "launch files quick preview",
     },
     Target {
+        id: "zoxide-folders",
+        page: "general",
+        title: "Include zoxide's folders",
+        aliases: "zoxide jump folder history terminal frecency",
+    },
+    Target {
         id: "search-time-limit",
         page: "general",
         title: "Search time limit",

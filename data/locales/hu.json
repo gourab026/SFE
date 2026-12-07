@@ -1631,5 +1631,8 @@
   "In use": "Használatban",
   "Downloaded and in use.": "Letöltve és használatban.",
   "Removed. The interface icons are back to Lucide.": "Eltávolítva. A kezelőfelület ikonjai ismét Lucide ikonok.",
-  "settings_keywords.icon-packs": "megjelenés kezelőfelület ikonok csomag letöltés tabler lucide"
+  "settings_keywords.icon-packs": "megjelenés kezelőfelület ikonok csomag letöltés tabler lucide",
+  "Include zoxide's folders": "A zoxide mappáinak felvétele",
+  "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "A mappára ugrás azokat a mappákat is felsorolja, amelyeket a terminálban a zoxide segítségével nyit meg, ha a zoxide telepítve van.",
+  "settings_keywords.zoxide-folders": "zoxide ugrás mappa előzmények terminál gyakoriság"
 }

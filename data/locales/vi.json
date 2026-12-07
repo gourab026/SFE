@@ -1631,5 +1631,8 @@
   "In use": "Đang dùng",
   "Downloaded and in use.": "Đã tải về và đang dùng.",
   "Removed. The interface icons are back to Lucide.": "Đã gỡ. Biểu tượng giao diện đã trở về Lucide.",
-  "settings_keywords.icon-packs": "giao diện biểu tượng gói tải về tabler lucide"
+  "settings_keywords.icon-packs": "giao diện biểu tượng gói tải về tabler lucide",
+  "Include zoxide's folders": "Bao gồm thư mục của zoxide",
+  "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "Chuyển đến thư mục cũng liệt kê các thư mục bạn mở trong terminal bằng zoxide, khi zoxide đã được cài đặt.",
+  "settings_keywords.zoxide-folders": "zoxide chuyển thư mục lịch sử terminal tần suất"
 }

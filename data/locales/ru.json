@@ -1631,5 +1631,8 @@
   "In use": "Используется",
   "Downloaded and in use.": "Скачано и используется.",
   "Removed. The interface icons are back to Lucide.": "Удалено. Значки интерфейса снова из Lucide.",
-  "settings_keywords.icon-packs": "внешний вид интерфейс значки набор скачать tabler lucide"
+  "settings_keywords.icon-packs": "внешний вид интерфейс значки набор скачать tabler lucide",
+  "Include zoxide's folders": "Включать папки zoxide",
+  "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "«Перейти к папке» также показывает папки, которые вы открываете в терминале через zoxide, если zoxide установлен.",
+  "settings_keywords.zoxide-folders": "zoxide переход папка история терминал частота"
 }

@@ -38,6 +38,23 @@ impl PathQuery {
                 .collect(),
         }
     }
+
+    /// The same query allowing about one typo per four characters of each term, or
+    /// `None` when every term is too short to forgive one.
+    pub fn forgiving(&self) -> Option<Self> {
+        let typos = |pattern: &Pattern| (pattern.needle.chars().count() / 4) as u16;
+        if self.terms.iter().all(|pattern| typos(pattern) == 0) {
+            return None;
+        }
+        Some(Self {
+            terms: self
+                .terms
+                .iter()
+                .map(|pattern| pattern.clone().max_typos(Some(typos(pattern))))
+                .collect(),
+            exclusions: self.exclusions.clone(),
+        })
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, Ord, PartialEq, PartialOrd)]

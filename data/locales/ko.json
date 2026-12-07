@@ -1631,5 +1631,8 @@
   "In use": "사용 중",
   "Downloaded and in use.": "다운로드했으며 사용 중입니다.",
   "Removed. The interface icons are back to Lucide.": "제거했습니다. 인터페이스 아이콘이 Lucide로 돌아갔습니다.",
-  "settings_keywords.icon-packs": "모양 인터페이스 아이콘 팩 다운로드 tabler lucide"
+  "settings_keywords.icon-packs": "모양 인터페이스 아이콘 팩 다운로드 tabler lucide",
+  "Include zoxide's folders": "zoxide 폴더 포함",
+  "Jump to folder also lists the folders you visit in the terminal with zoxide, when zoxide is installed.": "zoxide가 설치되어 있으면 폴더로 이동에 터미널에서 zoxide로 방문한 폴더도 표시합니다.",
+  "settings_keywords.zoxide-folders": "zoxide 이동 폴더 기록 터미널 빈도"
 }
