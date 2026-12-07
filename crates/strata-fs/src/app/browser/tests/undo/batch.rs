@@ -36,6 +36,9 @@ fn batched_entries() -> usize {
 
 #[test]
 fn one_undo_reverts_a_rename_batch_and_one_redo_repeats_it() {
+    let _serial = crate::test_support::ASYNC_MAIN_CONTEXT_DEFAULT
+        .lock()
+        .expect("the async test lock should not be poisoned");
     let browser = operating_browser();
     rename_to(&browser, "solo.txt", "solo-new.txt");
     browser.begin_undo_batch();
