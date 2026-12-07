@@ -2,7 +2,9 @@
 
 use std::collections::HashSet;
 
-use super::{MAX_PER_TYPE, State, load_from, prune_unknown, record_in, save_to, select_recent};
+use super::{
+    MAX_PER_TYPE, State, history_path, load_from, prune_unknown, record_in, save_to, select_recent,
+};
 
 fn types(values: &[&str]) -> Vec<String> {
     values.iter().map(|value| value.to_string()).collect()
@@ -190,5 +192,15 @@ fn exhausted_persisted_sequences_preserve_order_and_allow_launches() {
             "gamma.desktop",
             "alpha.desktop"
         ]
+    );
+}
+
+#[test]
+fn history_lives_in_sfe_data_directory_not_stratas() {
+    assert_eq!(
+        history_path(),
+        gtk::glib::user_data_dir()
+            .join(strata_core::product::DIR_NAME)
+            .join("recent-apps.toml")
     );
 }
