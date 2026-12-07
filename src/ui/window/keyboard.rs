@@ -111,6 +111,15 @@ pub(super) fn accepts_input(root: &glib::WeakRef<gtk::Widget>) -> bool {
 
 pub(super) const SPLIT_INACTIVE: &str = "split-inactive";
 
+/// Marks a tab that split view is moving to another container. Moving unrealizes the
+/// tab without closing it, so teardown that runs on unrealize must leave it alone.
+pub(super) const TAB_MOVING: &str = "tab-moving";
+
+pub(super) fn tab_is_moving(widget: &gtk::Widget) -> bool {
+    std::iter::successors(Some(widget.clone()), gtk::Widget::parent)
+        .any(|widget| widget.has_css_class(TAB_MOVING))
+}
+
 /// The sidebar or file drag that Escape cancels at window level.
 pub(super) fn active_item_drag() -> Option<gtk::gdk::Drag> {
     super::pinned_drop::active_drag_source()
@@ -178,7 +187,10 @@ pub(super) fn release_controllers_on_close(
 ) {
     let controllers: Vec<_> = controllers.iter().map(ObjectExt::downgrade).collect();
     let window = window.downgrade();
-    root.connect_unrealize(move |_| {
+    root.connect_unrealize(move |root| {
+        if tab_is_moving(root.upcast_ref()) {
+            return;
+        }
         if let Some(window) = window.upgrade() {
             for controller in controllers.iter().filter_map(glib::WeakRef::upgrade) {
                 if controller.widget().is_some() {

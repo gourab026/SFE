@@ -8,7 +8,7 @@ use std::rc::Rc;
 use gtk::{glib, prelude::*};
 
 use super::{Tab, TabWindow};
-use crate::ui::window::keyboard::SPLIT_INACTIVE;
+use crate::ui::window::keyboard::{SPLIT_INACTIVE, TAB_MOVING};
 
 const SPLIT_PAGE: &str = "split";
 
@@ -43,6 +43,30 @@ impl HiddenSidebar {
         if let Some(pane) = self.pane.upgrade() {
             pane.set_start_child(Some(&self.sidebar));
             pane.set_position(self.position);
+        }
+    }
+}
+
+/// Keeps the moving mark on tabs while split view re-parents them.
+struct Moving(Vec<gtk::Widget>);
+
+impl Moving {
+    fn mark<'a>(tabs: impl IntoIterator<Item = &'a Rc<Tab>>) -> Self {
+        let widgets: Vec<gtk::Widget> = tabs
+            .into_iter()
+            .map(|tab| tab.content.overlay.clone().upcast())
+            .collect();
+        for widget in &widgets {
+            widget.add_css_class(TAB_MOVING);
+        }
+        Self(widgets)
+    }
+}
+
+impl Drop for Moving {
+    fn drop(&mut self) {
+        for widget in &self.0 {
+            widget.remove_css_class(TAB_MOVING);
         }
     }
 }
@@ -85,6 +109,7 @@ impl TabWindow {
         if second.id == first.id {
             return;
         }
+        let _moving = Moving::mark([&first, &second]);
         self.stack.remove(&first.content.overlay);
         self.stack.remove(&second.content.overlay);
         let paned = gtk::Paned::new(gtk::Orientation::Horizontal);
@@ -127,13 +152,14 @@ impl TabWindow {
                 widget.remove_controller(click);
             }
         }
+        let tabs = self.tabs.borrow().clone();
+        let _moving = Moving::mark(tabs.iter().filter(|tab| split.contains(tab.id)));
         if let Some(hidden) = split.hidden_sidebar.take() {
             hidden.restore();
         }
         split.paned.set_start_child(None::<&gtk::Widget>);
         split.paned.set_end_child(None::<&gtk::Widget>);
         self.stack.remove(&split.paned);
-        let tabs = self.tabs.borrow().clone();
         for tab in tabs.iter().filter(|tab| split.contains(tab.id)) {
             tab.content.overlay.remove_css_class(SPLIT_INACTIVE);
             self.show_window_buttons(tab, true);

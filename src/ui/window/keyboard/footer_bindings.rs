@@ -107,7 +107,10 @@ pub(super) fn bind_footer_filter(dispatcher: &Dispatcher) {
     // A closed tab's view unrealizes while its window lives on.
     let window = dispatcher.window.downgrade();
     let handler = Cell::new(Some(handler));
-    dispatcher.view.widget().connect_unrealize(move |_| {
+    dispatcher.view.widget().connect_unrealize(move |view| {
+        if super::tab_is_moving(view) {
+            return;
+        }
         if let (Some(window), Some(handler)) = (window.upgrade(), handler.take()) {
             window.disconnect(handler);
         }

@@ -6,6 +6,7 @@ use super::*;
 use crate::test_support::gtk_test;
 
 mod reopen;
+mod split;
 
 fn press(key: gdk::Key, modifiers: gdk::ModifierType) -> KeyPress {
     KeyPress::from_signal(key, 0, modifiers)

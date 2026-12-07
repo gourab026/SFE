@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: MIT
+
+use std::path::Path;
+
+use super::*;
+
+/// Hands Escape to the window's key controllers, as GTK does, until one claims it.
+fn press_escape(window: &gtk::ApplicationWindow) -> bool {
+    let controllers = window.observe_controllers();
+    (0..controllers.n_items())
+        .filter_map(|index| {
+            controllers
+                .item(index)
+                .and_downcast::<gtk::EventControllerKey>()
+        })
+        .any(|keys| {
+            keys.emit_by_name::<bool>(
+                "key-pressed",
+                &[&gdk::Key::Escape, &0u32, &gdk::ModifierType::empty()],
+            )
+        })
+}
+
+fn escape_abandons_a_rename(
+    window: &gtk::ApplicationWindow,
+    tabs: &TabWindow,
+    folder: &Path,
+    case: &str,
+) {
+    let browser = tabs.active_browser();
+    wait_until(|| {
+        browser
+            .browser()
+            .column_snapshot(0)
+            .is_some_and(|column| !column.loading)
+    });
+    browser.browser().select(0, 0);
+    browser.browser().focus_active();
+    wait_until(|| {
+        browser.item_view_has_focus()
+            && find_widget(&browser.widget(), &|widget| {
+                widget.is_mapped()
+                    && widget
+                        .downcast_ref::<gtk::Label>()
+                        .is_some_and(|label| label.text() == "a.txt")
+            })
+            .is_some()
+    });
+    // Splitting lays both halves out again; the editor waits for an allocated row.
+    wait_until_or(
+        || browser.begin_rename(),
+        || format!("{case}: the rename editor opens"),
+    );
+    let field = browser.active_rename_field().expect("rename field");
+    field.set_text("renamed.txt");
+    assert!(press_escape(window), "{case}: a dispatcher claims Escape");
+    assert!(
+        browser.active_rename_field().is_none(),
+        "{case}: Escape closes the editor"
+    );
+    assert!(folder.join("a.txt").is_file(), "{case}");
+    assert!(!folder.join("renamed.txt").exists(), "{case}");
+}
+
+#[test]
+fn split_halves_keep_their_keyboard_commands() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::split_halves_keep_their_keyboard_commands",
+        || {
+            let folder = tempfile::tempdir().expect("split folder");
+            std::fs::write(folder.path().join("a.txt"), b"split").expect("split file");
+            let (window, tabs) = open();
+            load(&tabs.active_browser(), Location::local(folder.path()));
+            let first = tabs.active.get();
+            escape_abandons_a_rename(&window, &tabs, folder.path(), "before the split");
+            tabs.toggle_split();
+            assert_ne!(tabs.active.get(), first, "the new half is active");
+            escape_abandons_a_rename(&window, &tabs, folder.path(), "new half");
+            tabs.select_pane(first);
+            escape_abandons_a_rename(&window, &tabs, folder.path(), "clicked half");
+            tabs.leave_split();
+            escape_abandons_a_rename(&window, &tabs, folder.path(), "after the split");
+            window.destroy();
+        },
+    );
+}
