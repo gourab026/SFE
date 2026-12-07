@@ -6,7 +6,7 @@ use super::*;
 use crate::model::Location;
 
 fn save_to(path: &Path, tabs: &[Location], active: usize) -> io::Result<()> {
-    fs::write(path, session_contents(tabs, active)?)
+    fs::write(path, session_contents(tabs, active, None)?)
 }
 
 fn session_file() -> (tempfile::TempDir, PathBuf) {
@@ -80,6 +80,7 @@ fn relative_directories_are_dropped_and_missing_ones_are_left_to_the_window() {
 fn uri_entries_keep_roots_and_reject_secrets_and_transients() {
     let (_directory, path) = session_file();
     let stored = StoredSession {
+        split: None,
         version: SESSION_VERSION,
         active: 3,
         tabs: vec![
@@ -144,6 +145,7 @@ fn corrupt_missing_and_versioned_out_sessions_restore_nothing() {
     assert!(load_from(&path).is_none());
 
     let stored = StoredSession {
+        split: None,
         version: SESSION_VERSION + 1,
         active: 0,
         tabs: vec![StoredTab::from(KIND_URI, "trash:///")],
@@ -157,6 +159,7 @@ fn corrupt_missing_and_versioned_out_sessions_restore_nothing() {
 fn empty_and_fully_invalid_sessions_restore_nothing() {
     let (_directory, path) = session_file();
     let stored = StoredSession {
+        split: None,
         version: SESSION_VERSION,
         active: 0,
         tabs: vec![StoredTab::from(KIND_PATH, "definitely/not/here")],
@@ -166,6 +169,7 @@ fn empty_and_fully_invalid_sessions_restore_nothing() {
     assert!(load_from(&path).is_none());
 
     let stored = StoredSession {
+        split: None,
         version: SESSION_VERSION,
         active: 0,
         tabs: Vec::new(),
@@ -189,4 +193,61 @@ fn active_tab_clamps_to_the_last_restorable_tab() {
 
     let restored = load_from(&path).expect("restored session");
     assert_eq!(restored.active, 1);
+}
+
+#[test]
+fn split_halves_follow_their_tabs_and_end_with_a_dropped_half() {
+    let (directory, path) = session_file();
+    let first = Location::local(existing_dir(directory.path(), "first"));
+    let second = Location::local(existing_dir(directory.path(), "second"));
+    let unsaved = Location::uri("https://example.test/");
+    let split = |start, end| {
+        Some(SessionSplit {
+            start,
+            end,
+            stacked: true,
+        })
+    };
+    for (tabs, saved, restored) in [
+        (
+            vec![first.clone(), second.clone()],
+            split(0, 1),
+            split(0, 1),
+        ),
+        (
+            vec![first.clone(), second.clone()],
+            split(1, 0),
+            split(1, 0),
+        ),
+        (
+            vec![unsaved.clone(), first.clone(), second.clone()],
+            split(1, 2),
+            split(0, 1),
+        ),
+        (vec![first.clone(), unsaved.clone()], split(0, 1), None),
+        (vec![first.clone(), second.clone()], split(0, 0), None),
+        (vec![first.clone(), second.clone()], split(0, 5), None),
+        (vec![first.clone(), second.clone()], None, None),
+    ] {
+        fs::write(&path, session_contents(&tabs, 0, saved).expect("session")).expect("save");
+        let session = load_from(&path).expect("restored session");
+        assert_eq!(session.split, restored, "{tabs:?} split as {saved:?}");
+    }
+}
+
+#[test]
+fn sessions_saved_before_split_view_restore_without_one() {
+    let (directory, path) = session_file();
+    let folder = existing_dir(directory.path(), "folder");
+    fs::write(
+        &path,
+        format!(
+            "version = 1\nactive = 0\n\n[[tabs]]\nkind = \"path\"\nvalue = {:?}\n",
+            folder.to_str().expect("utf-8 fixture path")
+        ),
+    )
+    .expect("old session");
+    let session = load_from(&path).expect("restored session");
+    assert_eq!(session.tabs, vec![Location::local(&folder)]);
+    assert_eq!(session.split, None);
 }

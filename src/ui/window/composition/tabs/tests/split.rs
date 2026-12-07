@@ -120,3 +120,42 @@ fn moving_tabs_in_and_out_of_split_keeps_their_previews() {
         },
     );
 }
+
+#[test]
+fn split_view_and_its_direction_return_with_the_saved_tabs() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::split_view_and_its_direction_return_with_the_saved_tabs",
+        || {
+            let root = tempfile::tempdir().expect("split session folder");
+            let expected = Some(crate::ui::tabs_session::SessionSplit {
+                start: 0,
+                end: 1,
+                stacked: true,
+            });
+            let saved_split = || {
+                crate::storage::writer::settle();
+                saved_session().and_then(|session| session.split)
+            };
+            let application = application();
+            let (window, tabs) = open_in(&application);
+            load(&tabs.active_browser(), Location::local(root.path()));
+            tabs.toggle_split();
+            tabs.flip_split();
+            wait_until(|| saved_split() == expected);
+            window.destroy();
+            assert_eq!(
+                saved_split(),
+                expected,
+                "closing the window keeps the split"
+            );
+
+            let (window, tabs) = open_in(&application);
+            assert!(tabs.try_restore());
+            let ids: Vec<u64> = tabs.tabs.borrow().iter().map(|tab| tab.id).collect();
+            assert_eq!(tabs.session_split(&ids), expected);
+            tabs.toggle_split();
+            wait_until(|| saved_split().is_none());
+            window.destroy();
+        },
+    );
+}

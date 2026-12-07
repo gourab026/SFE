@@ -962,6 +962,7 @@ fn saved_session_restores_tabs_in_order_with_active_tab() {
                     Location::local(&third),
                 ],
                 3,
+                None,
             );
             crate::storage::writer::settle();
             let (window, tabs) = open();
@@ -990,7 +991,11 @@ fn restore_three_tabs(root: &std::path::Path) -> (gtk::ApplicationWindow, Rc<Tab
         std::fs::create_dir_all(folder.join("sub")).expect("session directory");
         std::fs::write(folder.join("file.txt"), "file").expect("session file");
     }
-    crate::ui::tabs_session::save(&folders.iter().map(Location::local).collect::<Vec<_>>(), 2);
+    crate::ui::tabs_session::save(
+        &folders.iter().map(Location::local).collect::<Vec<_>>(),
+        2,
+        None,
+    );
     crate::storage::writer::settle();
     let (window, tabs) = open();
     assert!(tabs.try_restore());
@@ -1083,6 +1088,7 @@ fn restored_tabs_open_once_a_worker_checks_their_folders() {
                     Location::local(&offline),
                 ],
                 2,
+                None,
             );
             crate::storage::writer::settle();
             let (window, tabs) = open();
@@ -1272,7 +1278,7 @@ fn disabled_restore_ignores_the_saved_session() {
             std::fs::create_dir_all(root.path().join("kept")).expect("session directory");
             let (window, tabs) = open();
             tabs.preferences.set_restore_tabs(false);
-            crate::ui::tabs_session::save(&[Location::local(root.path().join("kept"))], 0);
+            crate::ui::tabs_session::save(&[Location::local(root.path().join("kept"))], 0, None);
             crate::storage::writer::settle();
             assert!(!tabs.try_restore());
             assert_eq!(tabs.tabs.borrow().len(), 1);
@@ -1293,7 +1299,7 @@ fn explicit_target_windows_do_not_clobber_the_saved_session() {
             for directory in [&kept, &other] {
                 std::fs::create_dir_all(directory).expect("session directory");
             }
-            crate::ui::tabs_session::save(&[Location::local(&kept)], 0);
+            crate::ui::tabs_session::save(&[Location::local(&kept)], 0, None);
             crate::storage::writer::settle();
             let (window, tabs) = open_persisting(&application(), false);
             load(&tabs.active_browser(), Location::local(&other));

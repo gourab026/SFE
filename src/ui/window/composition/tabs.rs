@@ -331,8 +331,9 @@ impl TabWindow {
         if self.active.get() == id || self.blocked() {
             return;
         }
-        if !self.split_contains(id) {
+        if !self.split_contains(id) && self.split.borrow().is_some() {
             self.leave_split();
+            self.persist_session();
         }
         self.select_pane(id);
     }
@@ -707,6 +708,7 @@ impl TabWindow {
         }
         let tabs = self.tabs.borrow();
         let mut locations = Vec::with_capacity(tabs.len());
+        let mut ids = Vec::with_capacity(tabs.len());
         let mut active = 0;
         for tab in tabs.iter() {
             let Some(location) = tab.location() else {
@@ -716,12 +718,13 @@ impl TabWindow {
                 active = locations.len();
             }
             locations.push(location);
+            ids.push(tab.id);
         }
         drop(tabs);
         if locations.is_empty() {
             return;
         }
-        tabs_session::save(&locations, active);
+        tabs_session::save(&locations, active, self.session_split(&ids));
     }
 
     pub(in crate::ui::window) fn try_restore(self: &Rc<Self>) -> bool {
@@ -751,6 +754,9 @@ impl TabWindow {
             self.reopen(&self.active_tab(), location);
         }
         self.select_index(active);
+        if let Some(split) = session.split {
+            self.restore_split(split);
+        }
         self.restoring.set(false);
     }
 

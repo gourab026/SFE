@@ -40,8 +40,9 @@ The regular-mode terminal shortcut is **Ctrl+Alt+T**; 10xer keeps **;**, then **
 Each tab retains its location, selection, navigation history, preview and search
 state. Tab locations persist across restarts: a plain launch (no folder
 argument, reveal request, or unlock target) reopens the previous tabs in order
-with the previously active tab selected, when **Settings → General → Startup →
-Restore open tabs** is on (the default). Credential-bearing URIs and transient
+with the previously active tab selected, and split view with its direction when
+both halves are restored, when **Settings → General → Startup → Restore open
+tabs** is on (the default). Credential-bearing URIs and transient
 locations such as trashed-item children, non-root Recent entries, and camera
 roots are skipped; with nothing restorable the window opens at the default
 directory as before. Every saved folder gets its tab at once and is checked off

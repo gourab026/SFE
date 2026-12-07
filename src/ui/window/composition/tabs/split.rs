@@ -8,6 +8,7 @@ use std::rc::Rc;
 use gtk::{glib, prelude::*};
 
 use super::{Tab, TabWindow};
+use crate::ui::tabs_session::SessionSplit;
 use crate::ui::window::keyboard::{SPLIT_INACTIVE, TAB_MOVING};
 
 const SPLIT_PAGE: &str = "split";
@@ -99,6 +100,7 @@ impl TabWindow {
         } else {
             self.enter_split();
         }
+        self.persist_session();
     }
 
     /// Opens the current folder in a new tab beside the active one.
@@ -106,13 +108,54 @@ impl TabWindow {
         let first = self.active_tab();
         self.add(first.location());
         let second = self.active_tab();
-        if second.id == first.id {
+        if second.id != first.id {
+            self.join_split(&first, &second, gtk::Orientation::Horizontal);
+        }
+    }
+
+    /// Shows the session's split again, keeping the active tab focused when it is a half.
+    pub(super) fn restore_split(self: &Rc<Self>, saved: SessionSplit) {
+        let tabs = self.tabs.borrow().clone();
+        let (Some(first), Some(second)) = (tabs.get(saved.start), tabs.get(saved.end)) else {
+            return;
+        };
+        if first.id == second.id || self.split.borrow().is_some() {
             return;
         }
-        let _moving = Moving::mark([&first, &second]);
+        let active = self.active.get();
+        if active != first.id && active != second.id {
+            self.select_pane(second.id);
+        }
+        let orientation = if saved.stacked {
+            gtk::Orientation::Vertical
+        } else {
+            gtk::Orientation::Horizontal
+        };
+        self.join_split(first, second, orientation);
+    }
+
+    /// The split halves by their position among the saved tabs `ids`.
+    pub(super) fn session_split(&self, ids: &[u64]) -> Option<SessionSplit> {
+        let split = self.split.borrow();
+        let split = split.as_ref()?;
+        let position = |id| ids.iter().position(|saved| *saved == id);
+        Some(SessionSplit {
+            start: position(split.start)?,
+            end: position(split.end)?,
+            stacked: split.paned.orientation() == gtk::Orientation::Vertical,
+        })
+    }
+
+    fn join_split(
+        self: &Rc<Self>,
+        first: &Rc<Tab>,
+        second: &Rc<Tab>,
+        orientation: gtk::Orientation,
+    ) {
+        let _moving = Moving::mark([first, second]);
         self.stack.remove(&first.content.overlay);
         self.stack.remove(&second.content.overlay);
-        let paned = gtk::Paned::new(gtk::Orientation::Horizontal);
+        let paned = gtk::Paned::new(orientation);
         paned.add_css_class("split-view");
         paned.set_wide_handle(false);
         paned.set_resize_start_child(true);
@@ -123,7 +166,7 @@ impl TabWindow {
         paned.set_end_child(Some(&second.content.overlay));
         self.stack.add_named(&paned, Some(SPLIT_PAGE));
         self.stack.set_visible_child(&paned);
-        let clicks = [&first, &second]
+        let clicks = [first, second]
             .into_iter()
             .map(|tab| self.activate_on_click(tab))
             .collect();
@@ -139,7 +182,7 @@ impl TabWindow {
         self.place_window_buttons();
         self.mark_split_panes();
         self.share_presence();
-        second.content.browser.browser().focus_active();
+        self.active_tab().content.browser.browser().focus_active();
     }
 
     /// Returns both halves to ordinary tabs, keeping the active one in view.
@@ -183,6 +226,7 @@ impl TabWindow {
             split.paned.set_orientation(next);
         }
         self.place_window_buttons();
+        self.persist_session();
     }
 
     /// Keeps one set of window buttons, top right, and one F1 hint, bottom left.

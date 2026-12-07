@@ -36,21 +36,42 @@ struct StoredSession {
     version: u32,
     #[serde(default)]
     active: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    split: Option<SessionSplit>,
     #[serde(default)]
     tabs: Vec<StoredTab>,
+}
+
+/// The two tabs split view shows, by their position in the session.
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+pub(crate) struct SessionSplit {
+    pub start: usize,
+    pub end: usize,
+    #[serde(default)]
+    pub stacked: bool,
+}
+
+impl SessionSplit {
+    /// Follows both halves to their new positions; a half that was left out ends the split.
+    fn remap(self, positions: &[Option<usize>]) -> Option<Self> {
+        let start = (*positions.get(self.start)?)?;
+        let end = (*positions.get(self.end)?)?;
+        (start != end).then_some(Self { start, end, ..self })
+    }
 }
 
 pub(crate) struct RestoredSession {
     pub tabs: Vec<Location>,
     pub active: usize,
+    pub split: Option<SessionSplit>,
 }
 
 pub(crate) fn session_path() -> PathBuf {
     crate::storage::config_directory().join(SESSION_FILE_NAME)
 }
 
-pub(crate) fn save(tabs: &[Location], active: usize) {
-    match session_contents(tabs, active) {
+pub(crate) fn save(tabs: &[Location], active: usize, split: Option<SessionSplit>) {
+    match session_contents(tabs, active, split) {
         Ok(contents) => drop(writer::save(
             session_path(),
             Some(contents.into_bytes()),
@@ -74,8 +95,13 @@ pub(crate) fn load_restorable() -> Option<RestoredSession> {
     load_from(&session_path())
 }
 
-fn session_contents(tabs: &[Location], active: usize) -> io::Result<String> {
+fn session_contents(
+    tabs: &[Location],
+    active: usize,
+    split: Option<SessionSplit>,
+) -> io::Result<String> {
     let mut stored = Vec::new();
+    let mut positions = Vec::with_capacity(tabs.len());
     let mut stored_active = 0;
     for (index, location) in tabs.iter().enumerate() {
         let entry = if let Some(path) = location.native_path() {
@@ -87,6 +113,7 @@ fn session_contents(tabs: &[Location], active: usize) -> io::Result<String> {
                 .uri_value()
                 .and_then(|value| restorable_uri(value).map(|_| StoredTab::from(KIND_URI, value)))
         };
+        positions.push(entry.is_some().then_some(stored.len()));
         if let Some(entry) = entry {
             if index <= active {
                 stored_active = stored.len();
@@ -97,6 +124,7 @@ fn session_contents(tabs: &[Location], active: usize) -> io::Result<String> {
     let session = StoredSession {
         version: SESSION_VERSION,
         active: stored_active,
+        split: split.and_then(|split| split.remap(&positions)),
         tabs: stored,
     };
     toml::to_string(&session).map_err(io::Error::other)
@@ -109,22 +137,29 @@ pub(crate) fn load_from(path: &Path) -> Option<RestoredSession> {
         return None;
     }
     let mut tabs = Vec::new();
+    let mut positions = Vec::with_capacity(stored.tabs.len());
     let mut active = 0;
     for (index, tab) in stored.tabs.iter().enumerate() {
-        if let Some(location) = restorable_location(&tab.kind, &tab.value) {
+        let location = (tabs.len() < MAX_RESTORED_TABS)
+            .then(|| restorable_location(&tab.kind, &tab.value))
+            .flatten();
+        positions.push(location.is_some().then_some(tabs.len()));
+        if let Some(location) = location {
             if index <= stored.active {
                 active = tabs.len();
             }
             tabs.push(location);
-            if tabs.len() == MAX_RESTORED_TABS {
-                break;
-            }
         }
     }
     if tabs.is_empty() {
         return None;
     }
-    Some(RestoredSession { active, tabs })
+    let split = stored.split.and_then(|split| split.remap(&positions));
+    Some(RestoredSession {
+        active,
+        tabs,
+        split,
+    })
 }
 
 impl StoredTab {
