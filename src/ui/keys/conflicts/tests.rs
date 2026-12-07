@@ -15,9 +15,10 @@ use super::{
             MEDIA_VOLUME_STEP_DOWN, MEDIA_VOLUME_STEP_UP, MOVE_TO_TRASH, NEW_FOLDER,
             OPEN_CONTAINING_FOLDER, OPEN_IN_NEW_WINDOW, OPEN_WITH, PAGE_DOWN, PAGE_UP,
             PDF_ZOOM_RESET, PIN, PIN_NUMBERS, PREVIEW, PREVIOUS_MATCH, REFERENCE, REFERENCE_SEARCH,
-            REFRESH, RENAME, RIGHT, SORT_BY_NAME, TAB_NEW, TAB_NEXT, TAB_NUMBERS, TAB_PREVIOUS,
-            TENXER_DELETE_CONFIRM, TENXER_MEDIA_MUTE, TENXER_MEDIA_PREVIOUS, TENXER_MODE, TERMINAL,
-            TEXT_LARGER, TEXT_RESET, THUMBNAILS_LARGER, THUMBNAILS_SMALLER, UP, YANK,
+            REFRESH, RENAME, RIGHT, SORT_BY_NAME, SPLIT_COPY, TAB_NEW, TAB_NEXT, TAB_NUMBERS,
+            TAB_PREVIOUS, TENXER_DELETE_CONFIRM, TENXER_MEDIA_MUTE, TENXER_MEDIA_PREVIOUS,
+            TENXER_MODE, TERMINAL, TEXT_LARGER, TEXT_RESET, THUMBNAILS_LARGER, THUMBNAILS_SMALLER,
+            UP, YANK,
         },
         command::Group,
     },
@@ -1167,7 +1168,20 @@ fn audit_of_default_tables_is_clean() {
         .into_iter()
         .map(|(command, key)| warning(command, Kind::TypeToSearchShadowed, Binding::plain(key)))
         .chain(letter_notes(Kind::TypeToSearchShadowed));
-    let notes = || letter_notes(typing).chain(zoom_notes);
+    // The tab strip reads Shift+F5 for split copy first; refresh takes it outside split.
+    let split_notes = [
+        warning(
+            SPLIT_COPY,
+            Kind::ContextOverlap(REFRESH),
+            Binding::shift(Key::F5),
+        ),
+        warning(
+            REFRESH,
+            Kind::ContextOverlap(SPLIT_COPY),
+            Binding::plain(Key::F5),
+        ),
+    ];
+    let notes = || letter_notes(typing).chain(zoom_notes).chain(split_notes);
     // A focused preview reads its own keys before the window's.
     let default_preview_notes = || {
         overlap(FILTER, FIND_IN_PREVIEW, Binding::ctrl(Key::f)).chain(overlap(

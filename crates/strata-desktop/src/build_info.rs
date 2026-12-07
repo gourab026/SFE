@@ -42,24 +42,36 @@ pub fn build_kind() -> BuildKind {
     }
 }
 
-/// Whether this build includes the in-app updater. Distribution packages turn it
-/// off with `STRATA_UPDATER=disabled`; their package manager delivers updates.
+/// Whether this build includes the in-app updater: only builds made with
+/// `STRATA_UPDATER=enabled`, which SFE never ships.
 pub fn updater_enabled() -> bool {
     #[cfg(any(test, feature = "test-support"))]
-    if UPDATER_DISABLED_FOR_TEST.load(std::sync::atomic::Ordering::Relaxed) {
-        return false;
+    match UPDATER_FOR_TEST.load(std::sync::atomic::Ordering::Relaxed) {
+        UPDATER_ON_FOR_TEST => return true,
+        UPDATER_OFF_FOR_TEST => return false,
+        _ => {}
     }
     !cfg!(strata_updater_disabled)
 }
 
 #[cfg(any(test, feature = "test-support"))]
-static UPDATER_DISABLED_FOR_TEST: std::sync::atomic::AtomicBool =
-    std::sync::atomic::AtomicBool::new(false);
+const UPDATER_ON_FOR_TEST: u8 = 1;
+#[cfg(any(test, feature = "test-support"))]
+const UPDATER_OFF_FOR_TEST: u8 = 2;
+#[cfg(any(test, feature = "test-support"))]
+static UPDATER_FOR_TEST: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
 /// Process-wide, so only for isolated GTK test processes.
 #[cfg(any(test, feature = "test-support"))]
 pub fn disable_updater_for_test() {
-    UPDATER_DISABLED_FOR_TEST.store(true, std::sync::atomic::Ordering::Relaxed);
+    UPDATER_FOR_TEST.store(UPDATER_OFF_FOR_TEST, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Shows the updater's pages even in a build without it. Process-wide, so only for
+/// isolated GTK test processes.
+#[cfg(any(test, feature = "test-support"))]
+pub fn enable_updater_for_test() {
+    UPDATER_FOR_TEST.store(UPDATER_ON_FOR_TEST, std::sync::atomic::Ordering::Relaxed);
 }
 
 /// Whether this build installs its own desktop integrations (file chooser portal,

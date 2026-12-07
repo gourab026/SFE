@@ -83,6 +83,7 @@ fn shortcut_rows_never_take_a_query_from_a_setting() {
     crate::test_support::gtk_test(
         "ui::settings::search::tests::shortcut_rows_never_take_a_query_from_a_setting",
         || {
+            crate::build_info::enable_updater_for_test();
             let mut words: Vec<&str> = TARGETS
                 .iter()
                 .flat_map(|target| {
@@ -149,7 +150,10 @@ fn ranks_exact_labels_aliases_and_small_typing_errors() {
         ("plugins", "integrations", "integrations"),
         ("troubleshoot", "diagnostics", "diagnostics"),
         ("ffmpeg", "diagnostics", "diagnostics"),
-    ] {
+    ]
+    .into_iter()
+    .filter(|(_, page, _)| *page != "updates" || crate::build_info::updater_enabled())
+    {
         let matches = find_matches(&normalized(query));
         assert_eq!(matches.best_page, Some(page), "{query}");
         assert!(matches.ids.contains(id), "{query}");
@@ -285,7 +289,9 @@ fn builds_without_the_updater_leave_updates_out_of_navigation_and_search() {
         || {
             crate::ui::prepare_portal_ui();
             for updater in [true, false] {
-                if !updater {
+                if updater {
+                    crate::build_info::enable_updater_for_test();
+                } else {
                     crate::build_info::disable_updater_for_test();
                 }
                 let (layer, entry, stack) = settings_layer(&PreferenceManager::shared());
@@ -346,6 +352,7 @@ fn late_page_filter_uses_the_current_query_and_recovers_its_sections() {
         "ui::settings::search::tests::late_page_filter_uses_the_current_query_and_recovers_its_sections",
         || {
             crate::ui::prepare_portal_ui();
+            crate::build_info::enable_updater_for_test();
             for (method, channel_available) in [
                 (crate::services::UpdateMethod::InPlace, true),
                 (crate::services::UpdateMethod::Pacman, false),
@@ -462,6 +469,7 @@ fn global_search_routes_every_target_to_its_page() {
         "ui::settings::search::tests::global_search_routes_every_target_to_its_page",
         || {
             crate::ui::prepare_portal_ui();
+            crate::build_info::enable_updater_for_test();
             let (layer, entry, stack) = settings_layer(&PreferenceManager::shared());
             let title = descendants(&layer)
                 .into_iter()
@@ -596,8 +604,8 @@ fn every_page_heading_is_in_every_catalog() {
             use rust_i18n::Backend;
             crate::ui::prepare_portal_ui();
             let _ = PreferenceManager::shared();
-            // Under English a heading with no catalog entry shows its source text
-            // unchanged, so each heading's text is the key every language must translate.
+            // Under English a heading shows its English text, or its key unchanged when
+            // it has no entry; every language must translate that key.
             rust_i18n::set_locale("en");
             let catalogs = crate::i18n::Catalogs::compiled();
             let headings: Vec<(&str, String)> = navigation_pages()
@@ -612,15 +620,24 @@ fn every_page_heading_is_in_every_catalog() {
                 .collect();
             assert!(!headings.is_empty(), "no Settings headings found");
             let locales = catalogs.available_locales();
-            let missing: Vec<String> = headings
-                .iter()
-                .flat_map(|(page, text)| {
-                    locales
+            let english = catalogs.messages_for_locale("en").unwrap_or_default();
+            let mut missing = Vec::new();
+            for (page, text) in &headings {
+                let keys: Vec<&str> = english
+                    .iter()
+                    .filter(|(_, shown)| shown.as_ref() == text.as_str())
+                    .map(|(key, _)| key.as_ref())
+                    .chain(std::iter::once(text.as_str()))
+                    .collect();
+                for locale in &locales {
+                    if keys
                         .iter()
-                        .filter(|locale| catalogs.translate(locale, text).is_none())
-                        .map(move |locale| format!("{page}: {text:?} is missing from {locale}"))
-                })
-                .collect();
+                        .all(|key| catalogs.translate(locale, key).is_none())
+                    {
+                        missing.push(format!("{page}: {text:?} is missing from {locale}"));
+                    }
+                }
+            }
             assert!(missing.is_empty(), "{}", missing.join("\n"));
         },
     );

@@ -234,7 +234,7 @@ fn choosing_an_older_release_confirms_it_then_installs_exactly_that_release() {
             });
             let text = page_text(window.upcast_ref());
             for expected in [
-                "Install Strata v0.4.0".to_owned(),
+                format!("Install {} v0.4.0", strata_core::product::DISPLAY_NAME),
                 format!("Installed v{installed}  →  Selected v0.4.0"),
                 "0123abcd".to_owned(),
                 "Review the release notes before installing this release.".to_owned(),

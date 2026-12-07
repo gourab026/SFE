@@ -484,7 +484,10 @@ fn aur_helpers_are_found_off_the_ui_thread_and_the_update_actions_use_that_answe
             assert_eq!(aur_update_action_label(), "Open AUR Update");
             let summary = managed_install_summary(managed);
             assert!(
-                summary.contains("Update Strata with: paru -Syu strata-bin"),
+                summary.contains(&format!(
+                    "Update {} with: paru -Syu strata-bin",
+                    strata_core::product::DISPLAY_NAME
+                )),
                 "{summary}"
             );
 
