@@ -1157,5 +1157,9 @@
   "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "%{total}개 중 %{done}개의 이름을 바꿨습니다. “%{name}”의 이름은 바꾸지 못했습니다: %{reason}",
   "Copy to %{name}": "%{name}(으)로 복사",
   "Move to %{name}": "%{name}(으)로 이동",
-  "Copy or move to %{name}": "%{name}(으)로 복사 또는 이동"
+  "Copy or move to %{name}": "%{name}(으)로 복사 또는 이동",
+  "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "배경 위의 텍스트를 읽기 어렵습니다(%{ratio}:1, 필요: %{floor}:1).",
+  "Text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "패널 위의 텍스트를 읽기 어렵습니다(%{ratio}:1, 필요: %{floor}:1).",
+  "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "배경 위의 흐린 텍스트를 읽기 어렵습니다(%{ratio}:1, 필요: %{floor}:1).",
+  "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "패널 위의 흐린 텍스트를 읽기 어렵습니다(%{ratio}:1, 필요: %{floor}:1)."
 }

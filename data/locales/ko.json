@@ -1575,5 +1575,13 @@
   "Thumbnails on network drives": "네트워크 드라이브 미리보기 이미지",
   "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "네트워크 위치의 사진과 동영상을 내려받아 미리보기 이미지를 그립니다. 끄면 원격 폴더가 빨라지고 데이터를 아낍니다.",
   "settings_keywords.network-thumbnails": "모양 네트워크 원격 smb sftp nas 미리보기 사진 데이터",
-  "Copy or move here": "여기로 복사 또는 이동"
+  "Copy or move here": "여기로 복사 또는 이동",
+  "Folder icons": "폴더 아이콘",
+  "File icons": "파일 아이콘",
+  "Selection highlight": "선택 강조",
+  "Drop target": "놓을 대상",
+  "Button frames": "버튼 테두리",
+  "Interface parts": "인터페이스 요소",
+  "Theme default": "테마 기본값",
+  "Use theme default": "테마 기본값 사용"
 }

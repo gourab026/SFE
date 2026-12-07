@@ -240,3 +240,132 @@ fn dismissing_an_editor_keeps_another_editors_preview() {
         },
     );
 }
+
+struct PartCell {
+    picker: gtk::ColorDialogButton,
+    reset: gtk::Button,
+}
+
+fn part_cells(panel: &gtk::Widget) -> Vec<PartCell> {
+    let section = std::iter::successors(panel.first_child(), gtk::Widget::next_sibling)
+        .find(|child| child.has_css_class("theme-part-fields"))
+        .expect("part section");
+    let grid = section.last_child().expect("part grid");
+    std::iter::successors(grid.first_child(), gtk::Widget::next_sibling)
+        .map(|cell| {
+            let row = cell.first_child().expect("part row");
+            PartCell {
+                picker: row.first_child().and_downcast().expect("part picker"),
+                reset: row.last_child().and_downcast().expect("reset button"),
+            }
+        })
+        .collect()
+}
+
+fn save_draft(panel: &gtk::Widget, name: &str) -> ThemeTokens {
+    panel
+        .first_child()
+        .and_then(|header| header.next_sibling())
+        .and_downcast::<gtk::Entry>()
+        .expect("name entry")
+        .set_text(name);
+    panel
+        .last_child()
+        .and_then(|actions| actions.last_child())
+        .and_downcast::<gtk::Button>()
+        .expect("save button")
+        .emit_clicked();
+    crate::storage::writer::settle();
+    let id = name.to_lowercase().replace(' ', "-");
+    let source = std::fs::read_to_string(
+        glib::user_config_dir()
+            .join(strata_core::product::DIR_NAME)
+            .join(format!("themes/{id}.toml")),
+    )
+    .expect("saved custom theme");
+    assert!(
+        !["folder_icon", "selection", "drop_target", "control_border"]
+            .iter()
+            .any(|key| source.contains(key)),
+        "untouched parts are not written: {source}"
+    );
+    toml::from_str(&source).expect("valid custom theme")
+}
+
+#[test]
+fn part_colors_stay_unset_until_chosen_and_reset_to_the_theme() {
+    gtk_test(
+        "ui::settings::theme::editor::tests::part_colors_stay_unset_until_chosen_and_reset_to_the_theme",
+        || {
+            let manager = ThemeManager::shared();
+            manager.set_follow_omarchy(false);
+            manager.select_theme("azure-glow");
+            let ThemeEditor {
+                revealer, fields, ..
+            } = theme_editor(manager.clone());
+            let panel = revealer.child().expect("editor panel");
+            let parts = part_cells(&panel);
+            assert_eq!(parts.len(), parts::PartField::ALL.len());
+            assert!(parts.iter().all(|part| !part.reset.is_visible()));
+
+            accent_picker(&fields).set_rgba(&gdk::RGBA::parse("#40a0f0").expect("fixture color"));
+            assert_eq!(
+                color_to_hex(&parts[0].picker.rgba().to_string()),
+                "#40a0f0",
+                "an unset folder color shows the accent it follows"
+            );
+
+            parts[0]
+                .picker
+                .set_rgba(&gdk::RGBA::parse("#123abc").expect("fixture color"));
+            assert!(parts[0].reset.is_visible());
+            assert_eq!(crate::assets::entry_icon_color("strata-folder"), "#123abc");
+            parts[0].reset.emit_clicked();
+            assert!(!parts[0].reset.is_visible());
+            assert_eq!(crate::assets::entry_icon_color("strata-folder"), "#40a0f0");
+
+            parts[1]
+                .picker
+                .set_rgba(&gdk::RGBA::parse("#abcdef").expect("fixture color"));
+            let saved = save_draft(&panel, "Parts fixture");
+            assert_eq!(saved.file_icon.as_deref(), Some("#abcdef"));
+            assert_eq!(saved.folder_icon, None);
+        },
+    );
+}
+
+#[test]
+fn readability_warning_follows_the_draft() {
+    gtk_test(
+        "ui::settings::theme::editor::tests::readability_warning_follows_the_draft",
+        || {
+            let manager = ThemeManager::shared();
+            manager.set_follow_omarchy(false);
+            manager.select_theme("azure-glow");
+            let ThemeEditor {
+                revealer, fields, ..
+            } = theme_editor(manager.clone());
+            let panel = revealer.child().expect("editor panel");
+            let warning = std::iter::successors(panel.first_child(), gtk::Widget::next_sibling)
+                .find(|child| child.has_css_class("theme-editor-warning"))
+                .and_downcast::<gtk::Label>()
+                .expect("readability warning");
+            assert!(!warning.is_visible());
+            let text = field_cells(&fields)
+                .into_iter()
+                .find_map(|(_, picker, label)| (label.text() == "Text").then_some(picker))
+                .expect("text field");
+            let background = manager.starter_tokens().background;
+            text.set_rgba(&gdk::RGBA::parse(&background).expect("theme color"));
+            assert!(warning.is_visible());
+            assert!(warning.text().contains("Text is hard to read on the background"));
+            let readable = if super::super::theme_background_is_light(&background) {
+                "#000000"
+            } else {
+                "#ffffff"
+            };
+            text.set_rgba(&gdk::RGBA::parse(readable).expect("fixture color"));
+            assert!(!warning.is_visible(), "{}", warning.text());
+        },
+    );
+}

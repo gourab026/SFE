@@ -5823,6 +5823,14 @@ entry.theme-search {
   color: @strata_accent;
 }
 
+.theme-editor-warning {
+  color: @strata_danger;
+}
+
+.theme-part-fields {
+  margin-top: 6px;
+}
+
 .settings-content-scroll,
 .settings-content-scroll viewport {
   background: transparent;

@@ -1575,5 +1575,13 @@
   "Thumbnails on network drives": "Miniature sulle unità di rete",
   "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "Scarica immagini e video dalle posizioni di rete per disegnarne le miniature. Disattivato, le cartelle remote restano veloci e si risparmiano dati.",
   "settings_keywords.network-thumbnails": "aspetto rete remoto smb sftp nas miniature immagini dati",
-  "Copy or move here": "Copia o sposta qui"
+  "Copy or move here": "Copia o sposta qui",
+  "Folder icons": "Icone delle cartelle",
+  "File icons": "Icone dei file",
+  "Selection highlight": "Evidenziazione della selezione",
+  "Drop target": "Destinazione del rilascio",
+  "Button frames": "Cornici dei pulsanti",
+  "Interface parts": "Parti dell’interfaccia",
+  "Theme default": "Predefinito del tema",
+  "Use theme default": "Usa il predefinito del tema"
 }

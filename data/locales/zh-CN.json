@@ -1575,5 +1575,13 @@
   "Thumbnails on network drives": "网络驱动器上的缩略图",
   "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "从网络位置下载图片和视频以绘制缩略图。关闭后远程文件夹更快，也更省流量。",
   "settings_keywords.network-thumbnails": "外观 网络 远程 smb sftp nas 缩略图 图片 流量",
-  "Copy or move here": "复制或移动到此处"
+  "Copy or move here": "复制或移动到此处",
+  "Folder icons": "文件夹图标",
+  "File icons": "文件图标",
+  "Selection highlight": "选中高亮",
+  "Drop target": "放置目标",
+  "Button frames": "按钮边框",
+  "Interface parts": "界面部件",
+  "Theme default": "主题默认",
+  "Use theme default": "使用主题默认"
 }

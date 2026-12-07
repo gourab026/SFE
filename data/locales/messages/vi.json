@@ -1157,5 +1157,9 @@
   "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "Đã đổi tên %{done}/%{total}. Không đổi tên được “%{name}”: %{reason}",
   "Copy to %{name}": "Sao chép vào %{name}",
   "Move to %{name}": "Di chuyển vào %{name}",
-  "Copy or move to %{name}": "Sao chép hoặc di chuyển vào %{name}"
+  "Copy or move to %{name}": "Sao chép hoặc di chuyển vào %{name}",
+  "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "Văn bản khó đọc trên nền (%{ratio}:1; cần %{floor}:1).",
+  "Text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "Văn bản khó đọc trên các bảng (%{ratio}:1; cần %{floor}:1).",
+  "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "Văn bản mờ khó đọc trên nền (%{ratio}:1; cần %{floor}:1).",
+  "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "Văn bản mờ khó đọc trên các bảng (%{ratio}:1; cần %{floor}:1)."
 }

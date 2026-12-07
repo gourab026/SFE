@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+mod parts;
 #[cfg(test)]
 mod tests;
 
@@ -37,8 +38,21 @@ pub(super) fn theme_editor(manager: Rc<ThemeManager>) -> ThemeEditor {
 
     let values = Rc::new(RefCell::new(starter_tokens(&manager)));
     let preview = PreviewState::default();
-    let (fields, pickers) = theme_color_fields(&manager, &values, &preview);
+    let warnings = readability_label();
+    let (part_section, parts) = parts::part_fields(&manager, &values, &preview, {
+        let warnings = warnings.clone();
+        Rc::new(move |tokens| show_readability(&warnings, tokens))
+    });
+    let draft = EditorDraft {
+        manager: manager.clone(),
+        values: values.clone(),
+        preview: preview.clone(),
+        parts: parts.clone(),
+    };
+    let (fields, pickers) = theme_color_fields(&draft);
     panel.append(&fields);
+    panel.append(&part_section);
+    panel.append(&warnings);
 
     let error = gtk::Label::new(None);
     error.add_css_class("theme-editor-error");
@@ -68,6 +82,7 @@ pub(super) fn theme_editor(manager: Rc<ThemeManager>) -> ThemeEditor {
             preview.syncing.set(false);
             preview.applied.set(None);
             values.replace(tokens);
+            parts.sync(&mut values.borrow_mut());
             name.set_text("");
             error.set_visible(false);
         })
@@ -131,6 +146,25 @@ fn starter_tokens(manager: &ThemeManager) -> ThemeTokens {
     tokens
 }
 
+fn readability_label() -> gtk::Label {
+    let label = gtk::Label::new(None);
+    label.add_css_class("theme-editor-warning");
+    label.set_xalign(0.0);
+    label.set_wrap(true);
+    label.set_visible(false);
+    label
+}
+
+/// Warns, without blocking the save, while a text color is hard to read.
+fn show_readability(label: &gtk::Label, tokens: &ThemeTokens) {
+    let messages: Vec<String> = crate::ui::theme::readability::readability_issues(tokens)
+        .into_iter()
+        .map(|(check, ratio)| check.message(ratio))
+        .collect();
+    label.set_text(&messages.join("\n"));
+    label.set_visible(!messages.is_empty());
+}
+
 fn editor_header() -> gtk::Box {
     let header = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     let title = gtk::Label::new(Some(&crate::i18n::tr("Add a theme")));
@@ -141,11 +175,15 @@ fn editor_header() -> gtk::Box {
     header
 }
 
-fn theme_color_fields(
-    manager: &Rc<ThemeManager>,
-    values: &Rc<RefCell<ThemeTokens>>,
-    preview: &PreviewState,
-) -> (gtk::FlowBox, ColorPickers) {
+/// The draft theme and what reacts to changes in it.
+struct EditorDraft {
+    manager: Rc<ThemeManager>,
+    values: Rc<RefCell<ThemeTokens>>,
+    preview: PreviewState,
+    parts: parts::PartPickers,
+}
+
+fn theme_color_fields(draft: &EditorDraft) -> (gtk::FlowBox, ColorPickers) {
     let fields = gtk::FlowBox::builder()
         .column_spacing(18)
         .row_spacing(10)
@@ -157,7 +195,7 @@ fn theme_color_fields(
     fields.add_css_class("theme-color-fields");
     let mut pickers = Vec::new();
     for (label_text, field) in ColorField::ALL {
-        let (row, picker) = color_field_row(label_text, field, manager, values, preview);
+        let (row, picker) = color_field_row(label_text, field, draft);
         // A grid cell is named from its content, which repeats the field's name
         // once for the swatch and once for its label.
         let cell = gtk::FlowBoxChild::builder().child(&row).build();
@@ -171,9 +209,7 @@ fn theme_color_fields(
 fn color_field_row(
     label_text: &str,
     field: ColorField,
-    manager: &Rc<ThemeManager>,
-    values: &Rc<RefCell<ThemeTokens>>,
-    preview: &PreviewState,
+    draft: &EditorDraft,
 ) -> (gtk::Box, gtk::ColorDialogButton) {
     let field_row = gtk::Box::new(gtk::Orientation::Horizontal, 7);
     let label_text = crate::i18n::tr(label_text);
@@ -190,17 +226,19 @@ fn color_field_row(
         .build();
     let picker = gtk::ColorDialogButton::new(Some(dialog));
     picker.add_css_class("theme-color-picker");
-    if let Ok(color) = gdk::RGBA::parse(field.slot(&mut values.borrow_mut()).as_str()) {
+    if let Ok(color) = gdk::RGBA::parse(field.slot(&mut draft.values.borrow_mut()).as_str()) {
         picker.set_rgba(&color);
     }
-    let values_for_color = values.clone();
-    let manager_for_color = manager.clone();
-    let preview = preview.clone();
+    let values_for_color = draft.values.clone();
+    let manager_for_color = draft.manager.clone();
+    let preview = draft.preview.clone();
+    let parts = draft.parts.clone();
     picker.connect_rgba_notify(move |picker| {
         if preview.syncing.get() {
             return;
         }
         *field.slot(&mut values_for_color.borrow_mut()) = color_to_hex(&picker.rgba().to_string());
+        parts.sync(&mut values_for_color.borrow_mut());
         if let Some(generation) = manager_for_color.preview(&values_for_color.borrow()) {
             preview.applied.set(Some(generation));
         }

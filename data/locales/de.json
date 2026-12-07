@@ -1575,5 +1575,13 @@
   "Thumbnails on network drives": "Vorschaubilder auf Netzlaufwerken",
   "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "Lädt Bilder und Videos von Netzwerkorten, um Vorschaubilder zu zeichnen. Aus hält entfernte Ordner schnell und spart Daten.",
   "settings_keywords.network-thumbnails": "darstellung netzwerk entfernt smb sftp nas vorschaubilder bilder daten",
-  "Copy or move here": "Hierher kopieren oder verschieben"
+  "Copy or move here": "Hierher kopieren oder verschieben",
+  "Folder icons": "Ordnersymbole",
+  "File icons": "Dateisymbole",
+  "Selection highlight": "Auswahlhervorhebung",
+  "Drop target": "Ablageziel",
+  "Button frames": "Schaltflächenrahmen",
+  "Interface parts": "Oberflächenelemente",
+  "Theme default": "Themenstandard",
+  "Use theme default": "Themenstandard verwenden"
 }

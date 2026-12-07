@@ -1157,5 +1157,9 @@
   "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "Renomeados: %{done} de %{total}. “%{name}” não foi renomeado: %{reason}",
   "Copy to %{name}": "Copiar para %{name}",
   "Move to %{name}": "Mover para %{name}",
-  "Copy or move to %{name}": "Copiar ou mover para %{name}"
+  "Copy or move to %{name}": "Copiar ou mover para %{name}",
+  "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "O texto está difícil de ler sobre o fundo (%{ratio}:1; precisa de %{floor}:1).",
+  "Text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "O texto está difícil de ler nos painéis (%{ratio}:1; precisa de %{floor}:1).",
+  "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "O texto esmaecido está difícil de ler sobre o fundo (%{ratio}:1; precisa de %{floor}:1).",
+  "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "O texto esmaecido está difícil de ler nos painéis (%{ratio}:1; precisa de %{floor}:1)."
 }

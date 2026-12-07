@@ -1157,5 +1157,9 @@
   "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "Átnevezve: %{done} / %{total}. „%{name}” átnevezése nem sikerült: %{reason}",
   "Copy to %{name}": "Másolás ide: %{name}",
   "Move to %{name}": "Áthelyezés ide: %{name}",
-  "Copy or move to %{name}": "Másolás vagy áthelyezés ide: %{name}"
+  "Copy or move to %{name}": "Másolás vagy áthelyezés ide: %{name}",
+  "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "A szöveg nehezen olvasható a háttéren (%{ratio}:1; legalább %{floor}:1 kell).",
+  "Text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "A szöveg nehezen olvasható a paneleken (%{ratio}:1; legalább %{floor}:1 kell).",
+  "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "A halvány szöveg nehezen olvasható a háttéren (%{ratio}:1; legalább %{floor}:1 kell).",
+  "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "A halvány szöveg nehezen olvasható a paneleken (%{ratio}:1; legalább %{floor}:1 kell)."
 }

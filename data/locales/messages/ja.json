@@ -1157,5 +1157,9 @@
   "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "%{total} 件中 %{done} 件の名前を変更しました。「%{name}」は変更できませんでした: %{reason}",
   "Copy to %{name}": "%{name} にコピー",
   "Move to %{name}": "%{name} に移動",
-  "Copy or move to %{name}": "%{name} にコピーまたは移動"
+  "Copy or move to %{name}": "%{name} にコピーまたは移動",
+  "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "背景上の文字が読みにくくなっています（%{ratio}:1、必要値 %{floor}:1）。",
+  "Text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "パネル上の文字が読みにくくなっています（%{ratio}:1、必要値 %{floor}:1）。",
+  "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "背景上の淡い文字が読みにくくなっています（%{ratio}:1、必要値 %{floor}:1）。",
+  "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "パネル上の淡い文字が読みにくくなっています（%{ratio}:1、必要値 %{floor}:1）。"
 }

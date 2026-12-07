@@ -1157,5 +1157,9 @@
   "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "已重新命名 %{done}/%{total} 項。「%{name}」無法重新命名：%{reason}",
   "Copy to %{name}": "複製到 %{name}",
   "Move to %{name}": "移動到 %{name}",
-  "Copy or move to %{name}": "複製或移動到 %{name}"
+  "Copy or move to %{name}": "複製或移動到 %{name}",
+  "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "背景上的文字難以閱讀（%{ratio}:1；需要 %{floor}:1）。",
+  "Text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "面板上的文字難以閱讀（%{ratio}:1；需要 %{floor}:1）。",
+  "Dim text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "背景上的暗淡文字難以閱讀（%{ratio}:1；需要 %{floor}:1）。",
+  "Dim text is hard to read on panels (%{ratio}:1; needs %{floor}:1).": "面板上的暗淡文字難以閱讀（%{ratio}:1；需要 %{floor}:1）。"
 }

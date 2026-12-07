@@ -1575,5 +1575,13 @@
   "Thumbnails on network drives": "Hình thu nhỏ trên ổ mạng",
   "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "Tải ảnh và video từ vị trí mạng để vẽ hình thu nhỏ. Tắt giúp thư mục từ xa nhanh hơn và tiết kiệm dữ liệu.",
   "settings_keywords.network-thumbnails": "giao diện mạng từ xa smb sftp nas hình thu nhỏ ảnh dữ liệu",
-  "Copy or move here": "Sao chép hoặc di chuyển vào đây"
+  "Copy or move here": "Sao chép hoặc di chuyển vào đây",
+  "Folder icons": "Biểu tượng thư mục",
+  "File icons": "Biểu tượng tệp",
+  "Selection highlight": "Tô sáng vùng chọn",
+  "Drop target": "Đích thả",
+  "Button frames": "Khung nút",
+  "Interface parts": "Thành phần giao diện",
+  "Theme default": "Mặc định của chủ đề",
+  "Use theme default": "Dùng mặc định của chủ đề"
 }

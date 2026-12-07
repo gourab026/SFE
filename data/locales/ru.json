@@ -1575,5 +1575,13 @@
   "Thumbnails on network drives": "Миниатюры на сетевых дисках",
   "Download pictures and videos from network locations to draw their thumbnails. Off keeps remote folders fast and saves data.": "Загружает изображения и видео из сетевых расположений, чтобы показать миниатюры. Если выключено, удалённые папки открываются быстрее и расходуется меньше трафика.",
   "settings_keywords.network-thumbnails": "оформление сеть удалённый smb sftp nas миниатюры изображения трафик",
-  "Copy or move here": "Копировать или переместить сюда"
+  "Copy or move here": "Копировать или переместить сюда",
+  "Folder icons": "Значки папок",
+  "File icons": "Значки файлов",
+  "Selection highlight": "Подсветка выделения",
+  "Drop target": "Цель перетаскивания",
+  "Button frames": "Рамки кнопок",
+  "Interface parts": "Элементы интерфейса",
+  "Theme default": "По умолчанию в теме",
+  "Use theme default": "Как в теме"
 }

@@ -4,8 +4,8 @@ use std::collections::HashSet;
 
 use crate::ui::theme::{
     Theme, ThemeTokens, azure_tokens, blend, builtins, canonical_color, color_to_hex,
-    custom_theme_id, merge_builtin_and_custom_themes, omarchy::contrast, slugify, title_case_slug,
-    validate_tokens,
+    custom_theme_id, merge_builtin_and_custom_themes, readability::readability_issues, slugify,
+    title_case_slug, validate_tokens,
 };
 
 #[test]
@@ -47,40 +47,6 @@ fn bundled_catalog_is_valid_unique_and_alphabetical() {
     }
 }
 
-type Color = fn(&ThemeTokens) -> &str;
-
-/// Text roles, the backgrounds they sit on, and the contrast floor each pair must clear.
-const READABILITY_CHECKS: [(&str, Color, &str, Color, f64); 4] = [
-    (
-        "text",
-        |tokens| &tokens.text,
-        "background",
-        |tokens| &tokens.background,
-        4.5,
-    ),
-    (
-        "text",
-        |tokens| &tokens.text,
-        "surface",
-        |tokens| &tokens.surface,
-        3.0,
-    ),
-    (
-        "dim text",
-        |tokens| &tokens.dim_text,
-        "background",
-        |tokens| &tokens.background,
-        4.5,
-    ),
-    (
-        "dim text",
-        |tokens| &tokens.dim_text,
-        "surface",
-        |tokens| &tokens.surface,
-        3.0,
-    ),
-];
-
 #[test]
 fn bundled_themes_keep_text_readable() {
     let themes = builtins();
@@ -93,16 +59,14 @@ fn bundled_themes_keep_text_readable() {
 }
 
 fn readability_failures(theme: &Theme) -> Vec<String> {
-    READABILITY_CHECKS
-        .iter()
-        .filter_map(|(name, color, role, background, floor)| {
-            let ratio = contrast(color(&theme.tokens), background(&theme.tokens));
-            (ratio < *floor).then(|| {
-                format!(
-                    "{} {name} on {role} is {ratio:.2}:1, below the {floor}:1 floor",
-                    theme.id
-                )
-            })
+    readability_issues(&theme.tokens)
+        .into_iter()
+        .map(|(check, ratio)| {
+            format!(
+                "{} {check:?} is {ratio:.2}:1, below the {}:1 floor",
+                theme.id,
+                check.floor()
+            )
         })
         .collect()
 }
