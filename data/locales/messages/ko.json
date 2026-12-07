@@ -1170,5 +1170,9 @@
   "Added %{family}. Restart SFE to use it.": "%{family}을(를) 추가했습니다. 사용하려면 SFE를 다시 시작하세요.",
   "Removed %{family}.": "%{family}을(를) 제거했습니다.",
   "Removed %{family}. The interface font is back to the default.": "%{family}을(를) 제거했습니다. 인터페이스 글꼴이 기본값으로 돌아갔습니다.",
-  "Could not change the font files: %{error}": "글꼴 파일을 변경할 수 없습니다: %{error}"
+  "Could not change the font files: %{error}": "글꼴 파일을 변경할 수 없습니다: %{error}",
+  "Downloading… %{percent}%": "다운로드 중… %{percent}%",
+  "Could not download the font: %{error}": "글꼴을 다운로드할 수 없습니다: %{error}",
+  "Could not download the icon pack: %{error}": "아이콘 팩을 다운로드할 수 없습니다: %{error}",
+  "Could not remove the icon pack: %{error}": "아이콘 팩을 제거할 수 없습니다: %{error}"
 }

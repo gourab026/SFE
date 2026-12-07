@@ -15,8 +15,11 @@ fn settle_until(done: impl Fn() -> bool) {
 }
 
 fn sample_font() -> Vec<u8> {
-    std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/data/fonts/RedHatText[wght].ttf"))
-        .expect("bundled sample font")
+    std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/data/fonts/RedHatText[wght].ttf"
+    ))
+    .expect("bundled sample font")
 }
 
 fn remove_first(row: &FontFiles, expected_status: &str) {

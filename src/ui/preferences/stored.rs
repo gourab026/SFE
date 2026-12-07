@@ -67,6 +67,14 @@ pub(in crate::ui) const SEARCH_ENTRY_LIMIT_CHOICES: [(&str, u32); 5] = [
 ];
 
 /// A blank family keeps the bundled default rather than naming no font.
+/// An icon pack ID is a catalog slug; anything else is dropped so the bundled icons stay.
+pub(super) fn is_icon_pack_id(id: &str) -> bool {
+    !id.is_empty()
+        && id.chars().all(|character| {
+            character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-'
+        })
+}
+
 pub(super) fn normalized_font_family(family: Option<String>) -> Option<String> {
     family
         .map(|family| family.trim().to_owned())
@@ -168,5 +176,9 @@ impl Preferences {
         self.list_column_order = sanitize_list_column_order(&self.list_column_order);
         self.list_hidden_columns = sanitize_list_hidden_columns(&self.list_hidden_columns);
         self.interface_font = normalized_font_family(self.interface_font.take());
+        self.interface_icon_pack = self
+            .interface_icon_pack
+            .take()
+            .filter(|id| is_icon_pack_id(id));
     }
 }

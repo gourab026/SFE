@@ -7,6 +7,7 @@ use std::{
     fs, io,
     os::unix::ffi::OsStrExt,
     path::{Path, PathBuf},
+    rc::Rc,
 };
 
 use gtk::{gdk, gio, glib, prelude::*};
@@ -260,6 +261,35 @@ thread_local! {
     static ICON_TEXTURES: RefCell<IconTextureCache> = RefCell::new(IconTextureCache::default());
     static CATPPUCCIN_FLAVOR: Cell<CatppuccinFlavor> = const { Cell::new(CatppuccinFlavor::Mocha) };
     static CATPPUCCIN_THEME_COLORS: Cell<bool> = const { Cell::new(false) };
+    static INTERFACE_ICON_PACK: RefCell<Option<Rc<InterfaceIconPack>>> = const { RefCell::new(None) };
+}
+
+/// A downloaded icon pack's SVGs by Strata icon name, without the `strata-` prefix.
+pub struct InterfaceIconPack {
+    pub id: String,
+    pub icons: HashMap<String, String>,
+}
+
+/// Draws interface icons from `pack` where it has them; `None` restores Lucide. Call before
+/// the icon colors so the accent refresh re-renders the icons already on screen.
+pub fn set_interface_icon_pack(pack: Option<InterfaceIconPack>) {
+    INTERFACE_ICON_PACK.with(|current| current.replace(pack.map(Rc::new)));
+}
+
+#[cfg(test)]
+pub fn interface_icon_pack_id() -> Option<String> {
+    INTERFACE_ICON_PACK.with(|current| current.borrow().as_ref().map(|pack| pack.id.clone()))
+}
+
+/// The pack's version of `name` with its `currentColor` drawn in `color`, if it has one.
+fn pack_icon_source(name: &str, color: &str) -> Option<(String, String)> {
+    let short = name.strip_prefix("strata-")?;
+    INTERFACE_ICON_PACK.with(|current| {
+        let current = current.borrow();
+        let pack = current.as_ref()?;
+        let source = pack.icons.get(short)?;
+        Some((pack.id.clone(), source.replace("currentColor", color)))
+    })
 }
 
 /// Call before the icon colors so the accent refresh re-renders file icons in the new flavor.
@@ -292,7 +322,11 @@ pub fn prepare() -> Result<(), Box<dyn std::error::Error>> {
         write_if_changed(&path, bytes)?;
         fonts.push(path);
     }
-    let user_fonts = crate::services::user_fonts::installed(&crate::services::user_fonts::directory());
+    let font_root = crate::services::user_fonts::directory();
+    let mut user_fonts = crate::services::user_fonts::installed(&font_root);
+    user_fonts.extend(crate::services::user_fonts::installed(
+        &crate::services::font_catalog::directory(&font_root),
+    ));
     register_application_fonts(fonts, user_fonts)?;
 
     Ok(())
@@ -550,13 +584,7 @@ fn apply_primary_icon(image: &gtk::Image, name: &str, color: &str) {
             .max(image.pixel_size().saturating_mul(image.scale_factor()))
             .clamp(24, 768)
     };
-    if let Some(texture) = primary_icon_texture_at(
-        name,
-        color,
-        texture_px,
-        image.pixel_size(),
-        IconContext::Interface,
-    ) {
+    if let Some(texture) = interface_icon_texture_at(name, color, texture_px, image.pixel_size()) {
         image.set_paintable(Some(&texture));
     } else {
         image.set_icon_name(Some(name));
@@ -609,6 +637,13 @@ fn primary_icon_texture_at(
             )
         });
     }
+    let icon = SizedIcon {
+        name,
+        color,
+        texture_px,
+        logical_px,
+        context,
+    };
     texture_from_svg(
         &stroke_cache_name(name, logical_px, context),
         color,
@@ -616,19 +651,55 @@ fn primary_icon_texture_at(
         || {
             let path = format!("/io/github/lgse/Strata/icons/scalable/actions/{name}.svg");
             let data = gio::resources_lookup_data(&path, gio::ResourceLookupFlags::NONE).ok()?;
-            let source = std::str::from_utf8(data.as_ref()).ok()?;
-            let mut source = recolor_icon_source(source, color);
-            if name == icons::FOLDER {
-                source = source.replacen(
-                    "fill=\"none\"",
-                    &format!("fill=\"{color}\" fill-opacity=\"0.15\""),
-                    1,
-                );
-            }
-            let source = compensate_icon_strokes(source, logical_px, context);
-            Some(svg_at_texture_size(source, texture_px))
+            let source = recolor_icon_source(std::str::from_utf8(data.as_ref()).ok()?, color);
+            Some(icon.finish(source))
         },
     )
+}
+
+/// An interface widget's icon: the chosen pack's version where it has one. File listings
+/// and folder decorations keep the bundled icons so one listing never mixes two sets.
+fn interface_icon_texture_at(
+    name: &str,
+    color: &str,
+    texture_px: i32,
+    logical_px: i32,
+) -> Option<gdk::Texture> {
+    let context = IconContext::Interface;
+    let Some((pack, source)) = pack_icon_source(name, color) else {
+        return primary_icon_texture_at(name, color, texture_px, logical_px, context);
+    };
+    let icon = SizedIcon {
+        name,
+        color,
+        texture_px,
+        logical_px,
+        context,
+    };
+    let cache_name = format!("{pack}:{}", stroke_cache_name(name, logical_px, context));
+    texture_from_svg(&cache_name, color, texture_px, || Some(icon.finish(source)))
+}
+
+struct SizedIcon<'a> {
+    name: &'a str,
+    color: &'a str,
+    texture_px: i32,
+    logical_px: i32,
+    context: IconContext,
+}
+
+impl SizedIcon<'_> {
+    fn finish(&self, mut source: String) -> String {
+        if self.name == icons::FOLDER {
+            source = source.replacen(
+                "fill=\"none\"",
+                &format!("fill=\"{}\" fill-opacity=\"0.15\"", self.color),
+                1,
+            );
+        }
+        let source = compensate_icon_strokes(source, self.logical_px, self.context);
+        svg_at_texture_size(source, self.texture_px)
+    }
 }
 
 fn catppuccin_icon_texture_at(

@@ -1,0 +1,333 @@
+# Fonts SFE downloads only when the user asks. Each file is pinned by a URL at a commit
+# or release tag, its exact size and its SHA-256, and must contain `family`.
+# google/fonts at 4662aa00aa3cbe69de11428b65ead922c2ab9683; others at the commit or tag in the URL.
+
+[[fonts]]
+id = "inter"
+family = "Inter"
+group = "interface"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "inter.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf"
+size = 876576
+sha256 = "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+
+[[fonts]]
+id = "ibm-plex-sans"
+family = "IBM Plex Sans"
+group = "interface"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "ibm-plex-sans.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/ibmplexsans/IBMPlexSans%5Bwdth%2Cwght%5D.ttf"
+size = 537244
+sha256 = "3b031aa4216174205bd8471f88a49b91f093169e9e87bd5262242bc5967fe2e3"
+
+[[fonts]]
+id = "geist"
+family = "Geist"
+group = "interface"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "geist.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/geist/Geist%5Bwght%5D.ttf"
+size = 169056
+sha256 = "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659"
+
+[[fonts]]
+id = "lexend"
+family = "Lexend"
+group = "interface"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "lexend.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/lexend/Lexend%5Bwght%5D.ttf"
+size = 175756
+sha256 = "3add53e641fbc81da64da4bb254285e2831b52b029527bc0714e2b9610832ee6"
+
+[[fonts]]
+id = "atkinson-hyperlegible-next"
+family = "Atkinson Hyperlegible Next"
+group = "interface"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "atkinson-hyperlegible-next.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/atkinsonhyperlegiblenext/AtkinsonHyperlegibleNext%5Bwght%5D.ttf"
+size = 114552
+sha256 = "5a455d1cfa099b601ab70751bb9673e8fe1854dc4500c80e1a220d0d75e31745"
+
+[[fonts]]
+id = "geist-mono"
+family = "Geist Mono"
+group = "monospace"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "geist-mono.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/geistmono/GeistMono%5Bwght%5D.ttf"
+size = 171948
+sha256 = "d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196"
+
+[[fonts]]
+id = "recursive"
+family = "Recursive"
+group = "monospace"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "recursive.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/recursive/Recursive%5BCASL%2CCRSV%2CMONO%2Cslnt%2Cwght%5D.ttf"
+size = 2379132
+sha256 = "653221ca467f4732fe6856ac493f6c409e9f56a7674abe36b2364acc89796f7c"
+
+[[fonts]]
+id = "ibm-plex-mono"
+family = "IBM Plex Mono"
+group = "monospace"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "ibm-plex-mono-regular.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/ibmplexmono/IBMPlexMono-Regular.ttf"
+size = 135580
+sha256 = "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+
+[[fonts.files]]
+file = "ibm-plex-mono-bold.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/ibmplexmono/IBMPlexMono-Bold.ttf"
+size = 137784
+sha256 = "ac27abd6450a64dd94467580a02fe6235156d5b92f2926ebbc8e7489df64e0be"
+
+[[fonts.files]]
+file = "ibm-plex-mono-italic.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/ibmplexmono/IBMPlexMono-Italic.ttf"
+size = 143920
+sha256 = "3362fc791b0652193328b862c1c5f23a789bc7288b1617fa63302f88689a2a34"
+
+[[fonts]]
+id = "monaspace-neon"
+family = "Monaspace Neon Var"
+group = "monospace"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "monaspace-neon.ttf"
+url = "https://raw.githubusercontent.com/githubnext/monaspace/f31794b6e9e65698a062262e2f826f679dcb7070/fonts/Variable%20Fonts/Monaspace%20Neon/Monaspace%20Neon%20Var.ttf"
+size = 1646548
+sha256 = "e3cc8bf1c4a0384309d584c0dce9291166535066c538e60e2d5ac444b76fec4c"
+
+[[fonts]]
+id = "monaspace-argon"
+family = "Monaspace Argon Var"
+group = "monospace"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "monaspace-argon.ttf"
+url = "https://raw.githubusercontent.com/githubnext/monaspace/f31794b6e9e65698a062262e2f826f679dcb7070/fonts/Variable%20Fonts/Monaspace%20Argon/Monaspace%20Argon%20Var.ttf"
+size = 1699140
+sha256 = "52240be874e817eb14ad653234a229801d22f2a4520dbe28d19732c7a3c3407e"
+
+[[fonts]]
+id = "monaspace-xenon"
+family = "Monaspace Xenon Var"
+group = "monospace"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "monaspace-xenon.ttf"
+url = "https://raw.githubusercontent.com/githubnext/monaspace/f31794b6e9e65698a062262e2f826f679dcb7070/fonts/Variable%20Fonts/Monaspace%20Xenon/Monaspace%20Xenon%20Var.ttf"
+size = 1875888
+sha256 = "fad8a8dee5c3f2735baaa84e70a536a2a900fb73a41874ce22d73822910f6e24"
+
+[[fonts]]
+id = "monaspace-radon"
+family = "Monaspace Radon Var"
+group = "monospace"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "monaspace-radon.ttf"
+url = "https://raw.githubusercontent.com/githubnext/monaspace/f31794b6e9e65698a062262e2f826f679dcb7070/fonts/Variable%20Fonts/Monaspace%20Radon/Monaspace%20Radon%20Var.ttf"
+size = 2599812
+sha256 = "aea30a6d1e481045904674f8cc90e7f14b718510ef21288f1520a6170116e909"
+
+[[fonts]]
+id = "monaspace-krypton"
+family = "Monaspace Krypton Var"
+group = "monospace"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "monaspace-krypton.ttf"
+url = "https://raw.githubusercontent.com/githubnext/monaspace/f31794b6e9e65698a062262e2f826f679dcb7070/fonts/Variable%20Fonts/Monaspace%20Krypton/Monaspace%20Krypton%20Var.ttf"
+size = 1363340
+sha256 = "6462cae55b336ae6ffb7c8f1932177960510a4207e65803f527b276d42c8a240"
+
+[[fonts]]
+id = "departure-mono"
+family = "Departure Mono"
+group = "pixel"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "departure-mono.otf"
+url = "https://raw.githubusercontent.com/rektdeckard/departure-mono/75152a3f1e6dacdd248a6c397c97dbf27e33eea0/public/assets/DepartureMono-Regular.otf"
+size = 84480
+sha256 = "4d53f663155cf8bf7ffc8e688776e719625f7bbb80a8d90073438b249261a2e0"
+
+[[fonts]]
+id = "press-start-2p"
+family = "Press Start 2P"
+group = "pixel"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "press-start-2p.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/pressstart2p/PressStart2P-Regular.ttf"
+size = 118204
+sha256 = "034c77f1f05ec89421e4a63f0e3a4ca1ecf852cc6d2bf611f126f275728e017d"
+
+[[fonts]]
+id = "pixelify-sans"
+family = "Pixelify Sans"
+group = "pixel"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "pixelify-sans.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/pixelifysans/PixelifySans%5Bwght%5D.ttf"
+size = 79160
+sha256 = "9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5"
+
+[[fonts]]
+id = "silkscreen"
+family = "Silkscreen"
+group = "pixel"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "silkscreen-regular.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/silkscreen/Silkscreen-Regular.ttf"
+size = 32220
+sha256 = "c845473330b94c2079ce9af01c51ac8ba2d99c24f4d14c039843bbb8e642ebd8"
+
+[[fonts.files]]
+file = "silkscreen-bold.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/silkscreen/Silkscreen-Bold.ttf"
+size = 30632
+sha256 = "768476aa712d4f5c3e18d3bce80f980a8bd3f72b7094d22ec5e768df3acfed61"
+
+[[fonts]]
+id = "vt323"
+family = "VT323"
+group = "pixel"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "vt323.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/vt323/VT323-Regular.ttf"
+size = 153116
+sha256 = "cf4de751ada78ceac033dbe16a687742939995b77bc2a052ae17a4957958594d"
+
+[[fonts]]
+id = "monocraft"
+family = "Monocraft"
+group = "pixel"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "monocraft.otf"
+url = "https://raw.githubusercontent.com/IdreesInc/Monocraft/e498bf70aeb25b4bdcff1e44d878fb2cb4f7c2a9/dist/Monocraft-otf/Monocraft.otf"
+size = 251404
+sha256 = "578daa11ccf4d78910c556609ad25d2af1088c746683f611bf63bd328dcef382"
+
+[[fonts]]
+id = "cozette"
+family = "CozetteVector"
+group = "pixel"
+license = "MIT"
+
+[[fonts.files]]
+file = "cozette.ttf"
+url = "https://github.com/the-moonwitch/Cozette/releases/download/v.1.30.0/CozetteVector.ttf"
+size = 649328
+sha256 = "2d54a586f824f32d9d2dd01ec3b990c2a4d6445efa77e20177efe382ebe51627"
+
+[[fonts]]
+id = "noto-sans"
+family = "Noto Sans"
+group = "noto"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "noto-sans.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notosans/NotoSans%5Bwdth%2Cwght%5D.ttf"
+size = 2049096
+sha256 = "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d"
+
+[[fonts]]
+id = "noto-sans-mono"
+family = "Noto Sans Mono"
+group = "noto"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "noto-sans-mono.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notosansmono/NotoSansMono%5Bwdth%2Cwght%5D.ttf"
+size = 1708408
+sha256 = "2cb2adb378a8f574213e23df697050b83c54c27df465a2015552740b2769a081"
+
+[[fonts]]
+id = "noto-sans-jp"
+family = "Noto Sans JP"
+group = "noto"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "noto-sans-jp.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notosansjp/NotoSansJP%5Bwght%5D.ttf"
+size = 9589900
+sha256 = "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f"
+
+[[fonts]]
+id = "noto-sans-kr"
+family = "Noto Sans KR"
+group = "noto"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "noto-sans-kr.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notosanskr/NotoSansKR%5Bwght%5D.ttf"
+size = 10414588
+sha256 = "194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252"
+
+[[fonts]]
+id = "noto-sans-sc"
+family = "Noto Sans SC"
+group = "noto"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "noto-sans-sc.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf"
+size = 17772300
+sha256 = "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"
+
+[[fonts]]
+id = "noto-sans-tc"
+family = "Noto Sans TC"
+group = "noto"
+license = "OFL-1.1"
+
+[[fonts.files]]
+file = "noto-sans-tc.ttf"
+url = "https://raw.githubusercontent.com/google/fonts/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf"
+size = 11941968
+sha256 = "864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f"

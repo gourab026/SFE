@@ -1170,5 +1170,9 @@
   "Added %{family}. Restart SFE to use it.": "%{family} adicionada. Reinicie o SFE para usá-la.",
   "Removed %{family}.": "%{family} removida.",
   "Removed %{family}. The interface font is back to the default.": "%{family} removida. A fonte da interface voltou ao padrão.",
-  "Could not change the font files: %{error}": "Não foi possível alterar os arquivos de fonte: %{error}"
+  "Could not change the font files: %{error}": "Não foi possível alterar os arquivos de fonte: %{error}",
+  "Downloading… %{percent}%": "Baixando… %{percent}%",
+  "Could not download the font: %{error}": "Não foi possível baixar a fonte: %{error}",
+  "Could not download the icon pack: %{error}": "Não foi possível baixar o pacote de ícones: %{error}",
+  "Could not remove the icon pack: %{error}": "Não foi possível remover o pacote de ícones: %{error}"
 }

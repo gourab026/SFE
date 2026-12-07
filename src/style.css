@@ -5870,6 +5870,20 @@ button.theme-accent-swatch:focus-visible {
   padding: 0 18px 8px;
 }
 
+.font-download-list {
+  padding: 0 18px 10px;
+}
+
+.font-download-heading {
+  margin-top: 10px;
+  color: @strata_dim_text;
+  font-weight: 600;
+}
+
+.font-download-row {
+  padding: 4px 0;
+}
+
 .font-file-row {
   padding: 4px 0;
 }

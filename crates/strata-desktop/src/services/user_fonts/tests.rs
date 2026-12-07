@@ -5,7 +5,8 @@ use std::{fs, path::PathBuf};
 use super::*;
 
 fn sample_font() -> Vec<u8> {
-    let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/fonts/RedHatText[wght].ttf");
+    let path =
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../data/fonts/RedHatText[wght].ttf");
     fs::read(path).expect("bundled sample font")
 }
 
@@ -24,7 +25,10 @@ fn imported_fonts_are_named_by_family_and_never_replace_a_file() {
     assert_eq!(fs::read(&taken).expect("existing"), b"someone else's file");
 
     let again = import(root.path(), &chosen).expect("import again");
-    assert_eq!(again.path, font.path, "an identical font is not copied twice");
+    assert_eq!(
+        again.path, font.path,
+        "an identical font is not copied twice"
+    );
     assert_eq!(installed(root.path()), [font.path.clone(), taken]);
     assert_eq!(list(root.path()).len(), 1, "only real fonts are listed");
 }

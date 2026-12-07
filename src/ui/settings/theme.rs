@@ -26,8 +26,11 @@ use super::{
 };
 
 mod custom_css;
+mod downloads;
 mod editor;
+mod font_downloads;
 mod font_files;
+mod icon_packs;
 #[cfg(test)]
 mod tests;
 mod transfer;
@@ -119,6 +122,7 @@ pub(super) fn theme_page(
 
     append_text_size_option(&content, &preferences);
     append_corner_roundness_option(&content, &preferences);
+    icon_packs::append_icon_packs(&content, &preferences);
     append_file_icon_colors_option(&content, &preferences);
     let effects = super::settings_group(&content, "EFFECTS");
     let (row, toggle) = super::settings_option(
@@ -457,6 +461,7 @@ fn append_text_size_option(content: &gtk::Box, preferences: &Rc<PreferenceManage
         &interface_font_choice(preferences),
     ));
     font_files::append_font_files(&group, preferences);
+    font_downloads::append_font_downloads(&group, preferences);
     let text_size_control = number_stepper(TextSize::MIN, TextSize::MAX, 1);
     crate::ui::accessibility::set_label(
         &text_size_control,

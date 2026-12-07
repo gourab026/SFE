@@ -1170,5 +1170,9 @@
   "Added %{family}. Restart SFE to use it.": "%{family} hozzáadva. Indítsa újra az SFE-t a használatához.",
   "Removed %{family}.": "%{family} eltávolítva.",
   "Removed %{family}. The interface font is back to the default.": "%{family} eltávolítva. A felület betűkészlete visszaállt az alapértelmezettre.",
-  "Could not change the font files: %{error}": "Nem sikerült módosítani a betűtípusfájlokat: %{error}"
+  "Could not change the font files: %{error}": "Nem sikerült módosítani a betűtípusfájlokat: %{error}",
+  "Downloading… %{percent}%": "Letöltés… %{percent}%",
+  "Could not download the font: %{error}": "Nem sikerült letölteni a betűkészletet: %{error}",
+  "Could not download the icon pack: %{error}": "Nem sikerült letölteni az ikoncsomagot: %{error}",
+  "Could not remove the icon pack: %{error}": "Nem sikerült eltávolítani az ikoncsomagot: %{error}"
 }

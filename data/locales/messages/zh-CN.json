@@ -1170,5 +1170,9 @@
   "Added %{family}. Restart SFE to use it.": "已添加 %{family}。重启 SFE 后即可使用。",
   "Removed %{family}.": "已移除 %{family}。",
   "Removed %{family}. The interface font is back to the default.": "已移除 %{family}。界面字体已恢复为默认。",
-  "Could not change the font files: %{error}": "无法更改字体文件：%{error}"
+  "Could not change the font files: %{error}": "无法更改字体文件：%{error}",
+  "Downloading… %{percent}%": "正在下载… %{percent}%",
+  "Could not download the font: %{error}": "无法下载字体：%{error}",
+  "Could not download the icon pack: %{error}": "无法下载图标包：%{error}",
+  "Could not remove the icon pack: %{error}": "无法移除图标包：%{error}"
 }

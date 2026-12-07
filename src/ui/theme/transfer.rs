@@ -66,11 +66,12 @@ pub(super) fn read_untrusted_text(
     unreadable: &'static str,
     too_large: &'static str,
 ) -> io::Result<String> {
-    let bytes = crate::storage::read_untrusted(path, limit).map_err(|error| match error.kind() {
-        io::ErrorKind::FileTooLarge => invalid(too_large),
-        io::ErrorKind::NotFound | io::ErrorKind::PermissionDenied => error,
-        _ => invalid(unreadable),
-    })?;
+    let bytes =
+        crate::storage::read_untrusted(path, limit).map_err(|error| match error.kind() {
+            io::ErrorKind::FileTooLarge => invalid(too_large),
+            io::ErrorKind::NotFound | io::ErrorKind::PermissionDenied => error,
+            _ => invalid(unreadable),
+        })?;
     String::from_utf8(bytes).map_err(|_| invalid(unreadable))
 }
 

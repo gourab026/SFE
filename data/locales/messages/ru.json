@@ -1170,5 +1170,9 @@
   "Added %{family}. Restart SFE to use it.": "Добавлен шрифт %{family}. Перезапустите SFE, чтобы использовать его.",
   "Removed %{family}.": "Шрифт %{family} удалён.",
   "Removed %{family}. The interface font is back to the default.": "Шрифт %{family} удалён. Для интерфейса снова используется шрифт по умолчанию.",
-  "Could not change the font files: %{error}": "Не удалось изменить файлы шрифтов: %{error}"
+  "Could not change the font files: %{error}": "Не удалось изменить файлы шрифтов: %{error}",
+  "Downloading… %{percent}%": "Скачивание… %{percent}%",
+  "Could not download the font: %{error}": "Не удалось скачать шрифт: %{error}",
+  "Could not download the icon pack: %{error}": "Не удалось скачать набор значков: %{error}",
+  "Could not remove the icon pack: %{error}": "Не удалось удалить набор значков: %{error}"
 }

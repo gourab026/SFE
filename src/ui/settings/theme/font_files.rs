@@ -25,7 +25,11 @@ pub(super) fn append_font_files(group: &gtk::Box, preferences: &Rc<PreferenceMan
     font_files_row(group, preferences, user_fonts::directory());
 }
 
-fn font_files_row(group: &gtk::Box, preferences: &Rc<PreferenceManager>, root: PathBuf) -> FontFiles {
+fn font_files_row(
+    group: &gtk::Box,
+    preferences: &Rc<PreferenceManager>,
+    root: PathBuf,
+) -> FontFiles {
     let add = gtk::Button::with_label(&crate::i18n::tr("Add font file"));
     add.add_css_class("settings-action-button");
     add.set_valign(gtk::Align::Center);
@@ -163,9 +167,10 @@ impl FontFiles {
         let family = removed.families.join(", ");
         let chosen = self.preferences.interface_font();
         let still_provided = |family: &String| {
-            self.fonts.borrow().iter().any(|font| {
-                font.path != removed.path && font.families.contains(family)
-            })
+            self.fonts
+                .borrow()
+                .iter()
+                .any(|font| font.path != removed.path && font.families.contains(family))
         };
         let lost = chosen
             .as_ref()

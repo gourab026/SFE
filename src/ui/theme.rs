@@ -24,6 +24,7 @@ mod document_style;
 mod font;
 mod generated_css;
 mod gtk_settings;
+mod icon_pack;
 mod library;
 mod listeners;
 mod omarchy;
@@ -165,6 +166,7 @@ struct AppearancePreferences {
     interface_font: Option<String>,
     element_glow: bool,
     file_icon_colors: FileIconColors,
+    interface_icon_pack: Option<String>,
 }
 
 impl AppearancePreferences {
@@ -178,6 +180,7 @@ impl AppearancePreferences {
             interface_font: preferences.interface_font(),
             element_glow: preferences.element_glow(),
             file_icon_colors: preferences.file_icon_colors(),
+            interface_icon_pack: preferences.interface_icon_pack(),
         }
     }
 }
@@ -326,6 +329,7 @@ impl ThemeManager {
         pin_font_rendering();
         pin_base_theme();
         self.install_provider();
+        self.load_icon_pack_now();
         self.apply_base_stylesheet();
         self.apply_density();
         self.apply_selected();
@@ -720,10 +724,13 @@ impl ThemeManager {
         self.theme_listeners.notify(self);
     }
 
-    fn on_preferences_changed(&self) {
+    fn on_preferences_changed(self: &Rc<Self>) {
         let appearance = AppearancePreferences::read(&self.preferences);
         if *self.appearance.borrow() != appearance {
-            self.appearance.replace(appearance);
+            let previous = self.appearance.replace(appearance);
+            if previous.interface_icon_pack != self.appearance.borrow().interface_icon_pack {
+                self.reload_icon_pack();
+            }
             self.apply_base_stylesheet();
             self.apply_selected();
         }

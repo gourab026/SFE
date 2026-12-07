@@ -291,6 +291,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "appearance font typeface file add install ttf otf",
     },
     Target {
+        id: "font-downloads",
+        page: "theme",
+        title: "Download fonts",
+        aliases: "appearance font typeface download free pixel monospace noto",
+    },
+    Target {
         id: "text",
         page: "theme",
         title: "Text size",
@@ -325,6 +331,12 @@ pub(super) const TARGETS: &[Target] = &[
         page: "theme",
         title: "Thumbnails on network drives",
         aliases: "appearance network remote smb sftp nas thumbnails pictures data",
+    },
+    Target {
+        id: "icon-packs",
+        page: "theme",
+        title: "Icon pack",
+        aliases: "appearance interface icons pack download tabler lucide",
     },
     Target {
         id: "file-icon-colors",

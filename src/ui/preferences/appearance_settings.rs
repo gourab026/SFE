@@ -252,6 +252,20 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    /// The downloaded interface icon pack in use; `None` keeps the bundled Lucide icons.
+    pub fn interface_icon_pack(&self) -> Option<String> {
+        self.preferences.borrow().interface_icon_pack.clone()
+    }
+
+    pub fn set_interface_icon_pack(&self, pack: Option<String>) {
+        let pack = pack.filter(|id| super::stored::is_icon_pack_id(id));
+        if self.interface_icon_pack() == pack {
+            return;
+        }
+        self.preferences.borrow_mut().interface_icon_pack = pack;
+        self.save_preferences();
+    }
+
     pub fn interface_scale(&self) -> f64 {
         snapped_root_font_px(self.text_size().root_font_px(), desktop_text_scale_factor()) / 13.0
     }

@@ -19,13 +19,24 @@ use ureq::unversioned::{
 
 use super::InstallCancel;
 
+/// What the transport polls to stop a download early.
+pub(crate) trait CancelCheck: std::fmt::Debug + Clone + Send + Sync + 'static {
+    fn is_cancelled(&self) -> bool;
+}
+
+impl CancelCheck for InstallCancel {
+    fn is_cancelled(&self) -> bool {
+        InstallCancel::is_cancelled(self)
+    }
+}
+
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(30);
 const RESPONSE_TIMEOUT: Duration = Duration::from_secs(60);
 const IDLE_TIMEOUT: Duration = Duration::from_secs(30);
 const CANCEL_POLL: Duration = Duration::from_secs(1);
 
 #[derive(Clone, Copy, Debug)]
-pub(super) struct DownloadTimeouts {
+pub(crate) struct DownloadTimeouts {
     pub connect: Duration,
     pub response: Duration,
     pub idle: Duration,
@@ -41,20 +52,39 @@ impl Default for DownloadTimeouts {
     }
 }
 
-pub(super) fn download_agent(timeouts: DownloadTimeouts, cancel: &InstallCancel) -> ureq::Agent {
-    let config = ureq::Agent::config_builder()
+pub(crate) fn download_agent<C: CancelCheck>(
+    timeouts: DownloadTimeouts,
+    cancel: &C,
+) -> ureq::Agent {
+    agent_with_config(timed_config(timeouts).build(), timeouts.idle, cancel)
+}
+
+/// [`download_agent`] that refuses plain HTTP, redirects included.
+pub(crate) fn https_download_agent<C: CancelCheck>(
+    timeouts: DownloadTimeouts,
+    cancel: &C,
+) -> ureq::Agent {
+    agent_with_config(
+        timed_config(timeouts).https_only(true).build(),
+        timeouts.idle,
+        cancel,
+    )
+}
+
+fn timed_config(
+    timeouts: DownloadTimeouts,
+) -> ureq::config::ConfigBuilder<ureq::typestate::AgentScope> {
+    ureq::Agent::config_builder()
         .timeout_resolve(Some(timeouts.connect))
         .timeout_connect(Some(timeouts.connect))
         .timeout_send_request(Some(timeouts.response))
         .timeout_recv_response(Some(timeouts.response))
-        .build();
-    agent_with_config(config, timeouts.idle, cancel)
 }
 
-fn agent_with_config(
+fn agent_with_config<C: CancelCheck>(
     config: ureq::config::Config,
     idle: Duration,
-    cancel: &InstallCancel,
+    cancel: &C,
 ) -> ureq::Agent {
     let connector =
         ().chain(ConnectProxyConnector::default())
@@ -133,13 +163,13 @@ impl WaitBudget {
 }
 
 #[derive(Debug)]
-struct IdleLimiter {
+struct IdleLimiter<C> {
     idle: Duration,
-    cancel: InstallCancel,
+    cancel: C,
     tls: RustlsConnector,
 }
 
-impl<In: Transport> Connector<In> for IdleLimiter {
+impl<In: Transport, C: CancelCheck> Connector<In> for IdleLimiter<C> {
     type Out = Box<dyn Transport>;
 
     fn connect(
@@ -209,22 +239,22 @@ impl Transport for InputBudget {
 }
 
 #[derive(Debug)]
-struct IdleLimited {
+struct IdleLimited<C> {
     inner: Box<dyn Transport>,
-    cancel: InstallCancel,
+    cancel: C,
     budget: Arc<Mutex<WaitBudget>>,
 }
 
-impl IdleLimited {
+impl<C: CancelCheck> IdleLimited<C> {
     fn check_cancelled(&self) -> Result<(), ureq::Error> {
         if self.cancel.is_cancelled() {
-            return Err(io::Error::other("update download cancelled").into());
+            return Err(io::Error::other("download cancelled").into());
         }
         Ok(())
     }
 }
 
-impl Transport for IdleLimited {
+impl<C: CancelCheck> Transport for IdleLimited<C> {
     fn buffers(&mut self) -> &mut dyn Buffers {
         self.inner.buffers()
     }

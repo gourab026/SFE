@@ -1170,5 +1170,9 @@
   "Added %{family}. Restart SFE to use it.": "Đã thêm %{family}. Khởi động lại SFE để dùng.",
   "Removed %{family}.": "Đã xóa %{family}.",
   "Removed %{family}. The interface font is back to the default.": "Đã xóa %{family}. Phông chữ giao diện đã trở về mặc định.",
-  "Could not change the font files: %{error}": "Không thể thay đổi tệp phông chữ: %{error}"
+  "Could not change the font files: %{error}": "Không thể thay đổi tệp phông chữ: %{error}",
+  "Downloading… %{percent}%": "Đang tải… %{percent}%",
+  "Could not download the font: %{error}": "Không thể tải phông chữ: %{error}",
+  "Could not download the icon pack: %{error}": "Không thể tải gói biểu tượng: %{error}",
+  "Could not remove the icon pack: %{error}": "Không thể gỡ gói biểu tượng: %{error}"
 }

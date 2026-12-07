@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: MIT
 
+pub mod font_catalog;
+pub mod icon_packs;
 mod install_source;
 pub mod integration_catalog;
 pub mod package_manager;
+pub mod pinned_download;
 mod release_channel;
 pub mod update_check;
 mod update_install;

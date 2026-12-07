@@ -1170,5 +1170,9 @@
   "Added %{family}. Restart SFE to use it.": "%{family} hinzugefügt. Starten Sie SFE neu, um sie zu verwenden.",
   "Removed %{family}.": "%{family} entfernt.",
   "Removed %{family}. The interface font is back to the default.": "%{family} entfernt. Die Oberflächenschrift ist wieder die Standardschrift.",
-  "Could not change the font files: %{error}": "Die Schriftdateien konnten nicht geändert werden: %{error}"
+  "Could not change the font files: %{error}": "Die Schriftdateien konnten nicht geändert werden: %{error}",
+  "Downloading… %{percent}%": "Wird heruntergeladen … %{percent} %",
+  "Could not download the font: %{error}": "Die Schrift konnte nicht heruntergeladen werden: %{error}",
+  "Could not download the icon pack: %{error}": "Das Symbolpaket konnte nicht heruntergeladen werden: %{error}",
+  "Could not remove the icon pack: %{error}": "Das Symbolpaket konnte nicht entfernt werden: %{error}"
 }
