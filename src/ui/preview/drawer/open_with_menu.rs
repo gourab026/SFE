@@ -2,7 +2,10 @@
 //! The chevron beside the preview's open button: installed applications for
 //! the previewed file, so a video can move to another player at the same time.
 
-use std::rc::{Rc, Weak};
+use std::{
+    cell::Cell,
+    rc::{Rc, Weak},
+};
 
 use gtk::{gio, glib, prelude::*};
 
@@ -36,15 +39,26 @@ pub(super) fn button(open: &gtk::Button) -> gtk::MenuButton {
 }
 
 /// Lists the applications each time the menu opens, for the file shown then.
+// Not `set_create_popup_func`: GTK 4.24 frees that callback's data on every dispose
+// without clearing it, so a button disposed twice frees it twice.
 pub(super) fn wire(drawer: &PreviewDrawer, browser: &Rc<Browser>) {
+    let content = crate::ui::accessibility::menu_box();
+    content.add_css_class("folder-context-menu");
+    let (popover, _) = crate::ui::browser::context_menu::context_menu_popover(&content);
+    popover.add_css_class("folder-context-popover");
+    drawer.state.open_with.set_popover(Some(&popover));
     let state = Rc::downgrade(&drawer.state);
     let browser = Rc::downgrade(browser);
-    drawer.state.open_with.set_create_popup_func(move |menu| {
-        let content = crate::ui::accessibility::menu_box();
-        content.add_css_class("folder-context-menu");
-        let (popover, _) = crate::ui::browser::context_menu::context_menu_popover(&content);
-        popover.add_css_class("folder-context-popover");
-        menu.set_popover(Some(&popover));
+    let content = content.downgrade();
+    let opened = Rc::new(Cell::new(0_u64));
+    popover.connect_show(move |popover| {
+        let Some(content) = content.upgrade() else {
+            return;
+        };
+        while let Some(row) = content.first_child() {
+            content.remove(&row);
+        }
+        opened.set(opened.get().wrapping_add(1));
         let Some(location) = state.upgrade().and_then(|state| current_location(&state)) else {
             return;
         };
@@ -54,6 +68,8 @@ pub(super) fn wire(drawer: &PreviewDrawer, browser: &Rc<Browser>) {
             popover: popover.downgrade(),
             content: content.downgrade(),
             location,
+            opened: opened.clone(),
+            opening: opened.get(),
         };
         glib::MainContext::default().spawn_local(request.fill());
     });
@@ -73,6 +89,8 @@ struct Request {
     popover: glib::WeakRef<gtk::Popover>,
     content: glib::WeakRef<gtk::Box>,
     location: Location,
+    opened: Rc<Cell<u64>>,
+    opening: u64,
 }
 
 impl Request {
@@ -100,6 +118,9 @@ impl Request {
         let Some(content) = self.content.upgrade() else {
             return;
         };
+        if self.opened.get() != self.opening {
+            return;
+        }
         let this = Rc::new(Launch {
             request: self,
             file,

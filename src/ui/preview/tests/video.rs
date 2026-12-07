@@ -856,7 +856,7 @@ fn the_glow_stays_dark_without_the_preference_or_under_reduced_motion() {
     );
 }
 
-fn pump(duration: std::time::Duration) {
+pub(super) fn pump(duration: std::time::Duration) {
     let until = std::time::Instant::now() + duration;
     while std::time::Instant::now() < until {
         glib::MainContext::default().iteration(false);
@@ -873,7 +873,7 @@ pub(super) fn wait_for_sequence(state: &Rc<PreviewState>, family: MediaFamily, c
     });
 }
 
-fn wait_until(what: &str, condition: impl Fn() -> bool) {
+pub(super) fn wait_until(what: &str, condition: impl Fn() -> bool) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
     while !condition() {
         assert!(
