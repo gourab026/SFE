@@ -32,7 +32,7 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         window_show_maximize: true,
         reduce_motion: true,
         element_glow: false,
-        file_icon_colors: FileIconColors::Theme,
+        file_icon_colors: FileIconColors::Brand,
         browser_mode: "list".into(),
         browser_density: "airy".into(),
         browser_density_custom_px: 11,

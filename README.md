@@ -15,7 +15,7 @@ SFE is early. It runs well enough for daily use on the author's machine, but the
 - **Rename many files at once.** Select several items and press F2: find and replace, add numbers, and check every new name in a live preview before anything changes. Names that would clash are refused.
 - **Tabs**, global search, custom actions, network shares and phones through GVfs.
 - **Every command has a key.** F1 lists them all, and Settings → Keyboard rebinds them.
-- **96 themes.** The default is SFE Graphite: black, grey and one copper accent.
+- **97 themes.** The default is SFE Tide: deep navy, a teal accent, amber folders and a monospace face; SFE Graphite (black and copper) is one pick away.
 
 ![Split view with two folders side by side, each previewing its own file](docs/assets/sfe-split-view.png)
 

@@ -7686,3 +7686,13 @@ menubutton.preview-header-action {
 .bulk-rename-original {
   font-size: 0.9em;
 }
+
+/* Themes that set control_border frame their buttons; the focus ring replaces the frame. */
+headerbar .sidebar-toggle:not(:focus-visible),
+button.header-action:not(:focus-visible),
+headerbar menubutton.header-action > button:not(:focus-visible),
+button.column-header-action:not(:focus-visible),
+menubutton.column-header-action > button:not(:focus-visible),
+.preview-header-action:not(:focus-visible) {
+  box-shadow: inset 0 0 0 1px @strata_control_border;
+}

@@ -1,6 +1,6 @@
 # SFE visual identity: Graphite and Copper
 
-> **Status:** Proposed for review (2026-12-02)
+> **Status:** Superseded as the default look on 2026-12-07. The owner chose a terminal-style default instead: the bundled theme `sfe-tide` (navy `#101622`, teal accent `#83e6ce`, amber folder outlines, grey file outlines, framed header buttons), JetBrains Mono as the interface font, and theme-colored file icons. Graphite stays a bundled theme and everything below still describes it; the "never monospace" and "true black" rules no longer apply to the default.
 
 Architecture, phases and install plan live in `docs/superpowers/specs/2026-12-02-linux-explorer-design.md`. This document covers only how SFE looks, moves and reads.
 

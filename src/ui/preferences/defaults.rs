@@ -9,7 +9,7 @@ impl Default for Preferences {
     fn default() -> Self {
         Self {
             mode: "theme".to_owned(),
-            theme: "sfe-graphite".to_owned(),
+            theme: "sfe-tide".to_owned(),
             legacy_omarchy_variant: None,
             omarchy_variants: HashMap::new(),
             folder_peeking: false,

@@ -71,7 +71,7 @@ fn component_colors_css(tokens: &ThemeTokens) -> String {
         (
             "strata_control_border",
             &tokens.control_border,
-            "@strata_border",
+            "transparent",
         ),
     ]
     .into_iter()

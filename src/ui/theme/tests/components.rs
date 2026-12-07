@@ -97,9 +97,9 @@ fn component_colors_follow_the_theme_and_fall_back_to_the_previous_look() {
             );
             assert_color(
                 named_color(&label, "strata_control_border"),
-                "#445566",
-                1.0,
-                "border fallback",
+                "#000000",
+                0.0,
+                "no frame",
             );
             assert_eq!(assets::entry_icon_color(icons::FOLDER), "#336699");
             assert_eq!(assets::entry_icon_color(icons::FILE_CODE), "#336699");

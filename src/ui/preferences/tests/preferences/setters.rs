@@ -42,7 +42,7 @@ fn all_preference_setters_publish_and_persist_without_duplicate_notifications() 
                 |m| m.set_reduce_motion(false),
                 |m| m.set_element_glow(true),
                 |m| m.set_omarchy_variant(OmarchyVariant::Contrast),
-                |m| m.set_file_icon_colors(FileIconColors::Brand),
+                |m| m.set_file_icon_colors(FileIconColors::Theme),
                 |m| m.set_browser_mode(BrowserMode::Icons),
                 |m| m.set_browser_density(BrowserDensity::Custom(9)),
                 |m| m.set_browser_density(BrowserDensity::Compact),

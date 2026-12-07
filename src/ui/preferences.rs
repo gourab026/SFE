@@ -111,8 +111,8 @@ pub(crate) enum OmarchyVariant {
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum FileIconColors {
-    #[default]
     Brand,
+    #[default]
     Theme,
 }
 

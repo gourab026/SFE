@@ -1,6 +1,6 @@
 # Themes
 
-SFE styles the interface with nine semantic color tokens. Bundled themes are the fallback on any Linux desktop; SFE Graphite is the default, and Azure Glow is used when a saved theme ID is not recognized. Settings presents all 96 bundled themes in one searchable, light/dark-filterable scrolling catalog.
+SFE styles the interface with nine semantic color tokens and optional [component colors](#custom-theme-files). Bundled themes are the fallback on any Linux desktop; SFE Tide is the default, and Azure Glow is used when a saved theme ID is not recognized. Settings presents all 97 bundled themes in one searchable, light/dark-filterable scrolling catalog.
 
 ## System light/dark mode
 
@@ -113,7 +113,7 @@ color shown here when left out, so existing themes look as they did:
 | `file_icon` | File icons in file views, while **File icon colors** follows the theme | `accent` |
 | `selection` | Selected files in every view mode (a third as strong in an unfocused pane) | `accent` at 22% opacity |
 | `drop_target` | A file or folder that a drag would drop into | `highlight` at 72% opacity |
-| `control_border` | Borders of boxed controls | `border` |
+| `control_border` | A 1px frame around header and toolbar buttons | no frame |
 
 Interface icons always use `accent`; a color set for one folder in its context menu
 still wins over `folder_icon`. In `style.css` the same colors are `@strata_folder_icon`,

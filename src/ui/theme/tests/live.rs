@@ -342,22 +342,22 @@ fn interface_font_applies_before_settings_open_and_live_while_previews_stay_mono
                 assert!(matches, "{actual:?} should start with {expected:?}");
             };
             expect_fonts([
-                "Fixture Sans,Red Hat Text",
+                "Fixture Sans,JetBrains Mono",
                 "Fixture Sans",
-                "Fixture Sans,Red Hat Text",
+                "Fixture Sans,JetBrains Mono",
                 "JetBrains Mono",
             ]);
 
             preferences.set_interface_font(Some("Other \"Quoted\" Sans".into()));
             expect_fonts([
-                "Other \"Quoted\" Sans,Red Hat Text",
+                "Other \"Quoted\" Sans,JetBrains Mono",
                 "Other \"Quoted\" Sans",
                 "",
                 "",
             ]);
 
             preferences.set_interface_font(None);
-            expect_fonts(["Red Hat Text", "", "Red Hat Text", "JetBrains Mono"]);
+            expect_fonts(["JetBrains Mono", "", "JetBrains Mono", "JetBrains Mono"]);
             assert_eq!(parse_errors.get(), 0, "font stylesheet parses cleanly");
             popover.unparent();
             window.destroy();

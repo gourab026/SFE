@@ -94,7 +94,7 @@ fn older_preferences_keep_backward_compatible_behavior_defaults() {
             send_to_recent_destinations: HashMap::new(),
             tenxer_mode: false,
             omarchy_variants: HashMap::new(),
-            file_icon_colors: FileIconColors::Brand,
+            file_icon_colors: FileIconColors::Theme,
             folder_peeking: false,
             columns_show_sizes: true,
             preview_video_start: 0,
@@ -232,19 +232,19 @@ fn video_starts_past_the_maximum_clamp_on_load_and_set() {
 }
 
 #[test]
-fn fresh_preferences_select_sfe_graphite_before_settings_opens() {
+fn fresh_preferences_select_sfe_tide_before_settings_opens() {
     gtk_test(
-        "ui::preferences::tests::preferences::loading::fresh_preferences_select_sfe_graphite_before_settings_opens",
+        "ui::preferences::tests::preferences::loading::fresh_preferences_select_sfe_tide_before_settings_opens",
         || {
             assert!(!settings_path().exists());
             let themes = ThemeManager::shared();
             let manager = PreferenceManager::shared();
-            assert_eq!(themes.selected_id(), "sfe-graphite");
+            assert_eq!(themes.selected_id(), "sfe-tide");
             assert!(manager.filter_include_subfolders());
             assert!(!themes.follows_omarchy());
             assert_eq!(
                 themes.current_tokens().expect("selected theme").name,
-                "SFE Graphite"
+                "SFE Tide"
             );
             assert!(!settings_path().exists());
         },
@@ -259,11 +259,11 @@ fn fresh_preferences_still_follow_available_omarchy_theme() {
             seed_omarchy_for_test();
             let themes = ThemeManager::shared();
             assert!(themes.follows_omarchy());
-            assert_eq!(themes.selected_id(), "sfe-graphite");
+            assert_eq!(themes.selected_id(), "sfe-tide");
             themes.set_follow_omarchy(false);
             assert_eq!(
                 themes.current_tokens().expect("selected theme").name,
-                "SFE Graphite"
+                "SFE Tide"
             );
         },
     );

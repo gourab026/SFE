@@ -3,21 +3,20 @@
 use super::stylesheet;
 
 #[test]
-fn default_interface_stack_is_sans_with_red_hat_text_first() {
+fn default_interface_stack_is_the_bundled_monospace() {
     let css = stylesheet(None);
     assert!(
-        css.contains(r#"font-family: "Red Hat Text", "JetBrainsMono Nerd Font", sans-serif;"#),
+        css.contains(r#"font-family: "JetBrains Mono", "JetBrainsMono Nerd Font", monospace;"#),
         "{css}"
     );
-    assert!(!css.contains("monospace"), "{css}");
 }
 
 #[test]
-fn chosen_family_leads_and_bundled_sans_follows() {
+fn chosen_family_leads_and_the_bundled_font_follows() {
     let css = stylesheet(Some("Fixture Sans"));
     assert!(
         css.contains(
-            r#"font-family: "Fixture Sans", "Red Hat Text", "JetBrainsMono Nerd Font", sans-serif;"#
+            r#"font-family: "Fixture Sans", "JetBrains Mono", "JetBrainsMono Nerd Font", monospace;"#
         ),
         "{css}"
     );

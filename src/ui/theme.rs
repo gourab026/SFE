@@ -129,6 +129,7 @@ pub struct ThemeTokens {
     pub selection: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub drop_target: Option<String>,
+    /// A frame around header and toolbar buttons; none when unset.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub control_border: Option<String>,
 }
