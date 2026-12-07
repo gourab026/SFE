@@ -49,5 +49,37 @@ pub(super) fn tokens_css(tokens: &ThemeTokens, root_font_px: f64) -> String {
         tokens.border,
         tokens.dim_text,
     );
-    colors + &sizing
+    colors + &component_colors_css(tokens) + &sizing
+}
+
+/// Each component color falls back to the expression the stylesheet used before it
+/// existed, so themes that leave them unset look exactly as they did.
+fn component_colors_css(tokens: &ThemeTokens) -> String {
+    [
+        ("strata_folder_icon", &tokens.folder_icon, "@strata_accent"),
+        ("strata_file_icon", &tokens.file_icon, "@strata_accent"),
+        (
+            "strata_selection",
+            &tokens.selection,
+            "alpha(@strata_accent, 0.22)",
+        ),
+        (
+            "strata_drop_target",
+            &tokens.drop_target,
+            "alpha(@strata_highlight, 0.72)",
+        ),
+        (
+            "strata_control_border",
+            &tokens.control_border,
+            "@strata_border",
+        ),
+    ]
+    .into_iter()
+    .map(|(name, value, fallback)| {
+        format!(
+            "@define-color {name} {};\n",
+            value.as_deref().unwrap_or(fallback)
+        )
+    })
+    .collect()
 }

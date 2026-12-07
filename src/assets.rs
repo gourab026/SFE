@@ -250,6 +250,8 @@ thread_local! {
     static INTERFACE_ICON_SCALE: Cell<f64> = const { Cell::new(1.0) };
     static INTERFACE_ICONS: RefCell<Vec<(glib::WeakRef<gtk::Image>, i32)>> = const { RefCell::new(Vec::new()) };
     static PRIMARY_ICON_COLOR: RefCell<String> = RefCell::new("#8bc9eb".to_owned());
+    static ENTRY_ICON_COLORS: RefCell<(String, String)> =
+        RefCell::new(("#8bc9eb".to_owned(), "#8bc9eb".to_owned()));
     static PRIMARY_ICONS: RefCell<Vec<PrimaryIcon>> = const { RefCell::new(Vec::new()) };
     static TEXT_ICON_COLOR: RefCell<String> = RefCell::new("#e6edf3".to_owned());
     static TEXT_ICONS: RefCell<Vec<PrimaryIcon>> = const { RefCell::new(Vec::new()) };
@@ -472,6 +474,23 @@ pub fn set_emoji_icon(image: &gtk::Image, emoji: &str) {
 
 pub fn emoji_icon_paintable(emoji: &str) -> Option<gdk::Texture> {
     emoji_texture(emoji)
+}
+
+/// Colors for folder and file icons in file views; callers repaint those views after.
+pub fn set_entry_icon_colors(folder: &str, file: &str) {
+    ENTRY_ICON_COLORS.with(|colors| colors.replace((folder.to_owned(), file.to_owned())));
+}
+
+/// The color a file view draws `icon` in when the user has not colored it.
+pub fn entry_icon_color(icon: &str) -> String {
+    ENTRY_ICON_COLORS.with(|colors| {
+        let (folder, file) = &*colors.borrow();
+        if icon.starts_with(icons::FOLDER) {
+            folder.clone()
+        } else {
+            file.clone()
+        }
+    })
 }
 
 pub fn primary_icon_color() -> String {

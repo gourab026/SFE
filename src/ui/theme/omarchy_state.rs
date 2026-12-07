@@ -96,6 +96,11 @@ pub(super) fn tokens_from_quattro(
         syntax_constant: get("orange").or_else(|| get("color9")),
         syntax_type: get("cyan").or_else(|| get("color3")),
         syntax_preprocessor: get("yellow"),
+        folder_icon: None,
+        file_icon: None,
+        selection: None,
+        drop_target: None,
+        control_border: None,
     };
     let light = omarchy::is_light(
         &source_background,

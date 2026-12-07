@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 mod catalog;
+mod components;
 mod custom;
 mod density;
 mod live;

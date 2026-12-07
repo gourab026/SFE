@@ -89,10 +89,11 @@ impl Customization {
         self.icon.is_some() || self.color.is_some()
     }
 
-    fn color_or_primary(&self) -> String {
-        self.color
-            .as_ref()
-            .map_or_else(assets::primary_icon_color, |color| color.hex().to_owned())
+    fn color_or_folder(&self) -> String {
+        self.color.as_ref().map_or_else(
+            || assets::entry_icon_color(FOLDER),
+            |color| color.hex().to_owned(),
+        )
     }
 
     /// A custom icon that is an emoji rather than a named icon.
@@ -214,7 +215,7 @@ fn path_icon_texture(
 ) -> (Option<gdk::Texture>, bool) {
     let Some(path) = path else {
         return (
-            sizing.paint(fallback_icon, &assets::primary_icon_color()),
+            sizing.paint(fallback_icon, &assets::entry_icon_color(fallback_icon)),
             false,
         );
     };
@@ -233,7 +234,7 @@ fn customized_icon_texture(
     {
         return assets::sized_folder_decoration_paintable(
             decoration,
-            &customization.color_or_primary(),
+            &customization.color_or_folder(),
             sizing.size,
             sizing.scale_factor,
             sizing.context,
@@ -245,7 +246,7 @@ fn customized_icon_texture(
     let rendered_icon = customization.icon.as_deref().unwrap_or(fallback_icon);
     match &customization.color {
         Some(color) => sizing.paint(rendered_icon, color.hex()),
-        None => sizing.paint(rendered_icon, &assets::primary_icon_color()),
+        None => sizing.paint(rendered_icon, &assets::entry_icon_color(rendered_icon)),
     }
 }
 
@@ -274,7 +275,7 @@ fn set_customized_image_icon(
     folder: bool,
 ) {
     if folder && let Some(decoration) = customization.icon.as_deref() {
-        assets::set_folder_decoration_icon(image, decoration, &customization.color_or_primary());
+        assets::set_folder_decoration_icon(image, decoration, &customization.color_or_folder());
     } else if let Some(emoji) = customization.emoji() {
         assets::set_emoji_icon(image, emoji);
     } else {

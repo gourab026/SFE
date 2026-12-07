@@ -78,6 +78,11 @@ fn source_style_scheme_xml_canonicalizes_rgb_tokens_for_gtksourceview() {
                 syntax_constant: None,
                 syntax_type: None,
                 syntax_preprocessor: None,
+                folder_icon: None,
+                file_icon: None,
+                selection: None,
+                drop_target: None,
+                control_border: None,
             };
             let xml = source_style_scheme_xml(&tokens, None);
             let values = scheme_color_values(&xml);

@@ -5310,7 +5310,7 @@ textview > popover.menu button.model:focus-visible,
 
 .file-row:drop(active),
 .file-row.drop-destination {
-  background: alpha(@strata_highlight, 0.72);
+  background: @strata_drop_target;
   color: @strata_accent;
   outline-color: @strata_accent;
 }
@@ -5428,7 +5428,7 @@ textview > popover.menu button.model:focus-visible,
 .file-list row:selected,
 .file-list-mode row:selected,
 .preview-archive-list row:selected {
-  background: alpha(@strata_accent, 0.22);
+  background: @strata_selection;
   color: @strata_text;
   outline: none;
 }
@@ -5462,7 +5462,7 @@ textview > popover.menu button.model:focus-visible,
 
 .directory-column:not(:focus-within) .file-list:not(.context-selection) row:selected,
 .file-list-mode:not(:focus-within):not(.context-selection) row:selected {
-  background: alpha(@strata_accent, 0.08);
+  background: alpha(@strata_selection, 0.36);
   color: @strata_text;
 }
 
@@ -6002,7 +6002,7 @@ menubutton.icons-thumbnail-menu > button:focus-visible {
 }
 
 .file-icons > child:selected .icons-card-icon-frame {
-  background: alpha(@strata_accent, 0.22);
+  background: @strata_selection;
   outline: 1px solid alpha(@strata_accent, 0.6);
   outline-offset: -1px;
 }
@@ -6012,7 +6012,7 @@ menubutton.icons-thumbnail-menu > button:focus-visible {
 }
 
 .keyboard-navigation .file-icons > child:selected .icons-card.content-hover .icons-card-icon-frame {
-  background: alpha(@strata_accent, 0.22);
+  background: @strata_selection;
 }
 
 .file-icons > child:focus-visible .icons-card-icon-frame {

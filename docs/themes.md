@@ -104,6 +104,22 @@ border = "#315b75"
 dim_text = "#6f8da3"
 ```
 
+Optional component colors refine single parts of the interface. Each falls back to the
+color shown here when left out, so existing themes look as they did:
+
+| Key | Colors | When unset |
+| --- | --- | --- |
+| `folder_icon` | Folder icons in file views | `accent` |
+| `file_icon` | File icons in file views, while **File icon colors** follows the theme | `accent` |
+| `selection` | Selected files in every view mode (a third as strong in an unfocused pane) | `accent` at 22% opacity |
+| `drop_target` | A file or folder that a drag would drop into | `highlight` at 72% opacity |
+| `control_border` | Borders of boxed controls | `border` |
+
+Interface icons always use `accent`; a color set for one folder in its context menu
+still wins over `folder_icon`. In `style.css` the same colors are `@strata_folder_icon`,
+`@strata_file_icon`, `@strata_selection`, `@strata_drop_target` and
+`@strata_control_border`.
+
 SFE discovers valid `.toml` files in this directory on startup, re-reads them when they change (see [Live updates](#live-updates)), and displays them under **Your themes**. If a custom filename matches a bundled theme ID, the custom theme replaces that bundled entry so saved preferences and selection always use the user’s palette. Colors load as `#rrggbb`, or `#rrggbbaa` when translucent, so GTK-only forms such as 9-digit hex still apply; the file is not rewritten. Interface icons ignore the alpha.
 
 The configurator derives a new file's ID from the theme name, lowercased, keeping ASCII letters and digits and joining the rest with `-` (for example `Ocean Blue` becomes `ocean-blue.toml`). Names without ASCII letters or digits are saved as `custom-theme.toml`. The `name` field keeps the name exactly as typed, so names such as `日本語` are still shown as written.

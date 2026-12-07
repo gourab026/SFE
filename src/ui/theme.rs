@@ -119,6 +119,18 @@ pub struct ThemeTokens {
     pub syntax_type: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub syntax_preprocessor: Option<String>,
+    /// Folder icons in file views; the accent when unset.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub folder_icon: Option<String>,
+    /// File icons in file views while they follow the theme; the accent when unset.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file_icon: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub selection: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drop_target: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub control_border: Option<String>,
 }
 
 #[derive(Clone)]
@@ -688,6 +700,12 @@ impl ThemeManager {
         );
         // SVG strokes accept fewer color forms than GTK does.
         crate::assets::set_primary_icon_color(&color_to_hex(&tokens.accent));
+        let entry_icon =
+            |color: &Option<String>| color_to_hex(color.as_ref().unwrap_or(&tokens.accent));
+        crate::assets::set_entry_icon_colors(
+            &entry_icon(&tokens.folder_icon),
+            &entry_icon(&tokens.file_icon),
+        );
         crate::assets::set_text_icon_color(&color_to_hex(&tokens.text));
         crate::assets::set_danger_icon_color(&color_to_hex(&tokens.danger));
         super::thumbnail::refresh_all_customized_icons();
@@ -737,6 +755,11 @@ macro_rules! color_fields {
             syntax_constant,
             syntax_type,
             syntax_preprocessor,
+            folder_icon,
+            file_icon,
+            selection,
+            drop_target,
+            control_border,
         } = $tokens;
         [
             background, surface, text, accent, danger, muted, highlight, border, dim_text,
@@ -749,6 +772,11 @@ macro_rules! color_fields {
                 syntax_constant,
                 syntax_type,
                 syntax_preprocessor,
+                folder_icon,
+                file_icon,
+                selection,
+                drop_target,
+                control_border,
             ]
             .into_iter()
             .flatten(),

@@ -82,6 +82,11 @@ pub(super) fn azure_tokens() -> ThemeTokens {
             syntax_constant: None,
             syntax_type: None,
             syntax_preprocessor: None,
+            folder_icon: None,
+            file_icon: None,
+            selection: None,
+            drop_target: None,
+            control_border: None,
         })
 }
 
