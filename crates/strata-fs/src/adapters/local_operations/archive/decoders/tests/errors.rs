@@ -24,7 +24,7 @@ fn zip_errors_translate_to_unsupported_invalid_and_password_failures() {
         ),
         (ZipError::FileNotFound, INVALID_ARCHIVE),
     ] {
-        assert_eq!(zip_error(error).to_string(), expected);
+        assert_eq!(zip_error(error).to_string(), crate::i18n::tr(expected));
     }
     assert_eq!(
         zip_error(ZipError::InvalidPassword),
@@ -59,7 +59,10 @@ fn sevenz_errors_translate_to_password_unsupported_and_invalid_failures() {
         SevenZError::UnsupportedCompressionMethod("unknown".into()),
         SevenZError::Unsupported("unsupported encryption".into()),
     ] {
-        assert_eq!(sevenz_decode_error(error).to_string(), UNSUPPORTED_ARCHIVE);
+        assert_eq!(
+            sevenz_decode_error(error).to_string(),
+            crate::i18n::tr(UNSUPPORTED_ARCHIVE)
+        );
     }
     for error in [
         SevenZError::FileNotFound,
