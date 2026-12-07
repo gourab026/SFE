@@ -81,6 +81,17 @@ without a restart; deleting it restores the default appearance. Rules GTK
 cannot parse are skipped and logged as warnings. Class names are not a stable
 interface and may change between releases.
 
+**Settings → Appearance → Custom CSS** manages the same file:
+
+- **Edit CSS** opens it in the default text editor, creating an empty file
+  when there is none.
+- **Import CSS** reads a chosen `.css` file of at most 256 KiB and shows its
+  first lines. Nothing is written until **Apply**.
+- **Remove** moves the file aside, which restores the theme's own look at once.
+
+Import and Remove keep the previous stylesheet as `style.css.bak`, replacing
+any older backup.
+
 ## Custom theme files
 
 Custom themes are TOML files in:
@@ -115,6 +126,10 @@ color shown here when left out, so existing themes look as they did:
 | `drop_target` | A file or folder that a drag would drop into | `highlight` at 72% opacity |
 | `control_border` | A 1px frame around header and toolbar buttons | no frame |
 
+In **Add theme**, the **Interface parts** pickers show these colors. A part stays unset,
+and the picker shows the color it falls back to, until you pick one; **Use theme default**
+clears it again, so a saved theme only carries the parts you chose.
+
 Interface icons always use `accent`; a color set for one folder in its context menu
 still wins over `folder_icon`. In `style.css` the same colors are `@strata_folder_icon`,
 `@strata_file_icon`, `@strata_selection`, `@strata_drop_target` and
@@ -123,6 +138,15 @@ still wins over `folder_icon`. In `style.css` the same colors are `@strata_folde
 SFE discovers valid `.toml` files in this directory on startup, re-reads them when they change (see [Live updates](#live-updates)), and displays them under **Your themes**. If a custom filename matches a bundled theme ID, the custom theme replaces that bundled entry so saved preferences and selection always use the user’s palette. Colors load as `#rrggbb`, or `#rrggbbaa` when translucent, so GTK-only forms such as 9-digit hex still apply; the file is not rewritten. Interface icons ignore the alpha.
 
 The configurator derives a new file's ID from the theme name, lowercased, keeping ASCII letters and digits and joining the rest with `-` (for example `Ocean Blue` becomes `ocean-blue.toml`). Names without ASCII letters or digits are saved as `custom-theme.toml`. The `name` field keeps the name exactly as typed, so names such as `日本語` are still shown as written.
+
+**Export theme** writes the current theme to a `.toml` file named after it. **Import
+theme** adds a chosen file as a new custom theme and selects it. The file must be a
+regular TOML file of at most 64 KiB with valid colors, and an import never replaces an
+existing theme, following the same naming rule as the configurator.
+
+While you edit a theme, the editor warns when text or dim text falls below 4.5:1
+contrast on the background or 3:1 on panels. The warning does not block saving. Bundled
+themes are tested against the same floors.
 
 Theme files may be symlinks into a dotfiles repository. The configurator never replaces an existing theme: when the ID matches a bundled theme or a loaded custom theme, or `<theme-id>.toml` already exists, whether it loaded or not (for example an invalid file or a link to a missing or broken dotfile), the new theme is saved as the next free `<theme-id>-2.toml`, `<theme-id>-3.toml`, and so on. Saving a theme named `Dracula` therefore creates `dracula-2.toml` and leaves the bundled Dracula theme in place.
 
