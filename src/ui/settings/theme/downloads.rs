@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 
-//! Runs a pinned download on its own thread and reports back on the interface thread.
+//! Rows of things SFE downloads on request: the background download and the row's buttons.
 
 use std::{cell::RefCell, rc::Rc, sync::mpsc, time::Duration};
 
-use gtk::glib;
+use gtk::{glib, prelude::*};
+
+use crate::assets::icons;
 
 use crate::services::pinned_download::{DownloadCancel, DownloadError};
 
@@ -18,6 +20,10 @@ enum Message<P> {
 pub(super) struct Running(Rc<RefCell<Option<DownloadCancel>>>);
 
 impl Running {
+    pub(super) fn is_running(&self) -> bool {
+        self.0.borrow().is_some()
+    }
+
     pub(super) fn cancel(&self) {
         if let Some(cancel) = self.0.borrow().as_ref() {
             cancel.cancel();
@@ -87,4 +93,102 @@ pub(super) fn failure_text(error: DownloadError, failed: fn(&str) -> String) -> 
 pub(super) fn percent_text(done: u64, total: u64) -> String {
     let percent = done.saturating_mul(100) / total.max(1);
     rust_i18n::t!("Downloading… %{percent}%", percent = percent).into_owned()
+}
+
+/// An icon-only button that removes `name`.
+pub(super) fn remove_button(name: &str) -> gtk::Button {
+    let remove = gtk::Button::new();
+    for class in [
+        "settings-action-button",
+        "settings-action-icon-button",
+        "danger",
+    ] {
+        remove.add_css_class(class);
+    }
+    remove.set_valign(gtk::Align::Center);
+    remove.set_tooltip_text(Some(&crate::i18n::tr("Remove")));
+    remove.set_child(Some(&crate::assets::danger_icon(
+        icons::TRASH,
+        crate::assets::CHROME_ICON_PX,
+    )));
+    crate::ui::accessibility::set_label(&remove, &rust_i18n::t!("Remove %{name}", name = name));
+    remove
+}
+
+/// The end of a download row: a remove button in a slot that keeps its width when empty,
+/// then one main button or a status, as wide as every other row's.
+#[derive(Clone)]
+pub(super) struct RowActions {
+    pub(super) remove: gtk::Button,
+    pub(super) main: gtk::Button,
+    status: gtk::Label,
+    remove_slot: gtk::Stack,
+    main_slot: gtk::Stack,
+}
+
+impl RowActions {
+    pub(super) fn new(name: &str, widths: &gtk::SizeGroup) -> Self {
+        let remove = remove_button(name);
+        let remove_slot = gtk::Stack::new();
+        remove_slot.add_named(&remove, Some("remove"));
+        remove_slot.add_named(
+            &gtk::Box::new(gtk::Orientation::Horizontal, 0),
+            Some("empty"),
+        );
+
+        let main = gtk::Button::new();
+        main.add_css_class("settings-action-button");
+        main.add_css_class("download-row-main");
+        let status = gtk::Label::new(None);
+        let status_box = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        status_box.add_css_class("download-row-status");
+        status_box.set_halign(gtk::Align::Center);
+        status_box.append(&crate::assets::primary_icon(icons::CHECK, 14));
+        status_box.append(&status);
+        let main_slot = gtk::Stack::new();
+        main_slot.add_named(&main, Some("main"));
+        main_slot.add_named(&status_box, Some("status"));
+        widths.add_widget(&main_slot);
+        for slot in [&remove_slot, &main_slot] {
+            slot.set_valign(gtk::Align::Center);
+        }
+        Self {
+            remove,
+            main,
+            status,
+            remove_slot,
+            main_slot,
+        }
+    }
+
+    pub(super) fn widget(&self) -> gtk::Box {
+        let actions = gtk::Box::new(gtk::Orientation::Horizontal, 6);
+        actions.append(&self.remove_slot);
+        actions.append(&self.main_slot);
+        actions
+    }
+
+    pub(super) fn show_button(&self, label: &str) {
+        self.main.set_label(&crate::i18n::tr(label));
+        self.main_slot.set_visible_child_name("main");
+    }
+
+    pub(super) fn show_status(&self, label: &str) {
+        self.status.set_text(&crate::i18n::tr(label));
+        self.main_slot.set_visible_child_name("status");
+    }
+
+    pub(super) fn set_removable(&self, removable: bool) {
+        self.remove_slot
+            .set_visible_child_name(if removable { "remove" } else { "empty" });
+    }
+
+    #[cfg(test)]
+    pub(super) fn shown(&self) -> String {
+        if self.main_slot.visible_child_name().as_deref() == Some("status") {
+            self.status.text().to_string()
+        } else {
+            self.main.label().unwrap_or_default().to_string()
+        }
+    }
 }

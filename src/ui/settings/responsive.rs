@@ -433,8 +433,10 @@ fn reflow_labels(widget: &gtk::Widget, reflow: Reflow) {
     {
         label.set_wrap(reflow.compact && !label.has_css_class("settings-keycap"));
     }
+    // A download row's main button sits beside its text and keeps a one-line width.
     if let Some(button) = widget.downcast_ref::<gtk::Button>()
         && !widget.is::<gtk::ToggleButton>()
+        && !button.has_css_class("download-row-main")
         && let Some(label) = button.child().and_downcast::<gtk::Label>()
     {
         label.set_wrap(reflow.compact);

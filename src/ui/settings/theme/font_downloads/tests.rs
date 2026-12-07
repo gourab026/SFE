@@ -48,18 +48,18 @@ fn removing_the_chosen_downloaded_font_resets_the_interface_font() {
                     .clone()
             };
             let (chosen_row, other_row) = (row(chosen), row(other));
-            assert_eq!(chosen_row.action.label().as_deref(), Some("Remove"));
+            assert_eq!(chosen_row.actions.shown(), "Installed");
 
-            other_row.act();
-            settle_until(|| other_row.action.label().as_deref() == Some("Download"));
+            other_row.actions.remove.emit_clicked();
+            settle_until(|| other_row.actions.shown() == "Download");
             assert!(!font_catalog::is_installed(other, &directory));
             assert_eq!(
                 preferences.interface_font().as_deref(),
                 Some(chosen.family.as_str())
             );
 
-            chosen_row.act();
-            settle_until(|| chosen_row.action.label().as_deref() == Some("Download"));
+            chosen_row.actions.remove.emit_clicked();
+            settle_until(|| chosen_row.actions.shown() == "Download");
             assert!(!font_catalog::is_installed(chosen, &directory));
             assert_eq!(preferences.interface_font(), None);
             assert_eq!(

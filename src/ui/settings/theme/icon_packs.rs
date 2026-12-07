@@ -7,7 +7,7 @@ use std::{path::PathBuf, rc::Rc};
 
 use gtk::prelude::*;
 
-use super::downloads::{self, Running};
+use super::downloads::{self, RowActions, Running};
 use crate::{
     services::icon_packs::{self, IconPack},
     ui::preferences::PreferenceManager,
@@ -19,9 +19,7 @@ struct PackRow {
     directory: Rc<PathBuf>,
     preferences: Rc<PreferenceManager>,
     detail: gtk::Label,
-    choose: gtk::Button,
-    action: gtk::Button,
-    cancel: gtk::Button,
+    actions: RowActions,
     running: Running,
 }
 
@@ -53,9 +51,10 @@ fn icon_pack_rows(
     super::super::search::tag(&list, "Icon pack");
     group.append(&list);
     let directory = Rc::new(directory);
+    let widths = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
     let rows: Vec<PackRow> = std::iter::once(None)
         .chain(packs.iter().map(Some))
-        .map(|pack| PackRow::new(pack, &directory, preferences))
+        .map(|pack| PackRow::new(pack, &directory, preferences, &widths))
         .collect();
     for row in &rows {
         list.append(&row.widget());
@@ -68,34 +67,28 @@ impl PackRow {
         pack: Option<&'static IconPack>,
         directory: &Rc<PathBuf>,
         preferences: &Rc<PreferenceManager>,
+        widths: &gtk::SizeGroup,
     ) -> Self {
+        let name = pack.map_or("Lucide", |pack| pack.name.as_str());
         let row = Self {
             pack,
             directory: directory.clone(),
             preferences: preferences.clone(),
             detail: gtk::Label::new(None),
-            choose: gtk::Button::new(),
-            action: gtk::Button::new(),
-            cancel: gtk::Button::with_label(&crate::i18n::tr("Cancel")),
+            actions: RowActions::new(name, widths),
             running: Running::default(),
         };
         row.detail.add_css_class("settings-option-description");
         row.detail.set_xalign(0.0);
-        for button in [&row.choose, &row.action, &row.cancel] {
-            button.add_css_class("settings-action-button");
-            button.set_valign(gtk::Align::Center);
-        }
         let state = row.clone();
-        row.choose.connect_clicked(move |_| state.use_pack());
+        row.actions.main.connect_clicked(move |_| state.act());
         let state = row.clone();
-        row.action.connect_clicked(move |_| state.act());
-        let state = row.clone();
-        row.cancel.connect_clicked(move |_| state.running.cancel());
+        row.actions.remove.connect_clicked(move |_| state.remove());
         let state = row.clone();
         preferences.bind_preference(
-            &row.choose,
+            &row.actions.main,
             PreferenceManager::interface_icon_pack,
-            move |_, chosen| state.show_chosen(chosen.as_deref()),
+            move |_, _| state.show_actions(),
         );
         row.show_idle(None);
         row
@@ -111,9 +104,7 @@ impl PackRow {
         text.append(&name);
         text.append(&self.detail);
         row.append(&text);
-        row.append(&self.cancel);
-        row.append(&self.action);
-        row.append(&self.choose);
+        row.append(&self.actions.widget());
         row
     }
 
@@ -126,13 +117,19 @@ impl PackRow {
             .is_none_or(|pack| icon_packs::is_installed(pack, &self.directory))
     }
 
-    fn show_chosen(&self, chosen: Option<&str>) {
-        let in_use = chosen == self.id();
-        self.choose
-            .set_label(&crate::i18n::tr(if in_use { "In use" } else { "Use" }));
-        self.choose.set_sensitive(!in_use);
-        self.choose
-            .set_visible(self.installed() && !self.cancel.is_visible());
+    fn show_actions(&self) {
+        if self.running.is_running() {
+            return;
+        }
+        let installed = self.installed();
+        self.actions.set_removable(installed && self.pack.is_some());
+        if !installed {
+            self.actions.show_button("Download");
+        } else if self.preferences.interface_icon_pack().as_deref() == self.id() {
+            self.actions.show_status("In use");
+        } else {
+            self.actions.show_button("Use");
+        }
     }
 
     /// Shows the licence and size, or `note` in their place.
@@ -147,14 +144,7 @@ impl PackRow {
             ),
         };
         self.detail.set_text(&detail);
-        self.action.set_label(&crate::i18n::tr(if self.installed() {
-            "Remove"
-        } else {
-            "Download"
-        }));
-        self.action.set_visible(self.pack.is_some());
-        self.cancel.set_visible(false);
-        self.show_chosen(self.preferences.interface_icon_pack().as_deref());
+        self.show_actions();
     }
 
     fn use_pack(&self) {
@@ -163,8 +153,10 @@ impl PackRow {
     }
 
     fn act(&self) {
-        if self.installed() {
-            self.remove();
+        if self.running.is_running() {
+            self.running.cancel();
+        } else if self.installed() {
+            self.use_pack();
         } else {
             self.start();
         }
@@ -174,9 +166,8 @@ impl PackRow {
         let Some(pack) = self.pack else {
             return;
         };
-        self.action.set_visible(false);
-        self.choose.set_visible(false);
-        self.cancel.set_visible(true);
+        self.actions.set_removable(false);
+        self.actions.show_button("Cancel");
         self.detail.set_text(&crate::i18n::tr("Connecting…"));
         let directory = self.directory.as_ref().clone();
         let (progress, done) = (self.clone(), self.clone());

@@ -49,21 +49,19 @@ fn choosing_and_removing_a_pack_updates_the_saved_choice_and_every_row() {
                 .find(|row| row.id() == Some("tabler"))
                 .expect("Tabler row")
                 .clone();
-            assert!(!lucide.action.is_visible(), "Lucide cannot be removed");
-            assert_eq!(lucide.choose.label().as_deref(), Some("In use"));
-            assert_eq!(pack.action.label().as_deref(), Some("Remove"));
+            assert_eq!(lucide.actions.shown(), "In use");
+            assert_eq!(pack.actions.shown(), "Use");
 
-            pack.choose.emit_clicked();
+            pack.actions.main.emit_clicked();
             assert_eq!(preferences.interface_icon_pack().as_deref(), Some("tabler"));
-            assert_eq!(pack.choose.label().as_deref(), Some("In use"));
-            assert_eq!(lucide.choose.label().as_deref(), Some("Use"));
+            assert_eq!(pack.actions.shown(), "In use");
+            assert_eq!(lucide.actions.shown(), "Use");
 
-            pack.action.emit_clicked();
-            settle_until(|| pack.action.label().as_deref() == Some("Download"));
+            pack.actions.remove.emit_clicked();
+            settle_until(|| pack.actions.shown() == "Download");
             assert!(!icon_packs::is_installed(tabler, directory.path()));
             assert_eq!(preferences.interface_icon_pack(), None);
-            assert!(!pack.choose.is_visible(), "a missing pack cannot be chosen");
-            assert_eq!(lucide.choose.label().as_deref(), Some("In use"));
+            assert_eq!(lucide.actions.shown(), "In use");
             assert_eq!(
                 pack.detail.text(),
                 "Removed. The interface icons are back to Lucide."

@@ -7,7 +7,7 @@ use std::{path::PathBuf, rc::Rc};
 
 use gtk::prelude::*;
 
-use super::downloads::{self, Running};
+use super::downloads::{self, RowActions, Running};
 use crate::{
     services::font_catalog::{self, CatalogFont, DownloadError, FontGroup},
     ui::preferences::PreferenceManager,
@@ -26,8 +26,7 @@ struct FontRow {
     directory: Rc<PathBuf>,
     preferences: Rc<PreferenceManager>,
     detail: gtk::Label,
-    action: gtk::Button,
-    cancel: gtk::Button,
+    actions: RowActions,
     running: Running,
 }
 
@@ -67,6 +66,7 @@ fn font_downloads(
         }));
     });
     let directory = Rc::new(directory);
+    let widths = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);
     let mut rows = Vec::new();
     for (kind, heading) in GROUPS {
         let title = gtk::Label::new(Some(&crate::i18n::tr(heading)));
@@ -74,7 +74,7 @@ fn font_downloads(
         title.set_xalign(0.0);
         list.append(&title);
         for font in fonts.iter().filter(|font| font.group == kind) {
-            let row = FontRow::new(font, &directory, preferences);
+            let row = FontRow::new(font, &directory, preferences, &widths);
             list.append(&row.widget());
             rows.push(row);
         }
@@ -87,24 +87,22 @@ impl FontRow {
         font: &'static CatalogFont,
         directory: &Rc<PathBuf>,
         preferences: &Rc<PreferenceManager>,
+        widths: &gtk::SizeGroup,
     ) -> Self {
         let row = Self {
             font,
             directory: directory.clone(),
             preferences: preferences.clone(),
             detail: gtk::Label::new(None),
-            action: gtk::Button::new(),
-            cancel: gtk::Button::with_label(&crate::i18n::tr("Cancel")),
+            actions: RowActions::new(&font.family, widths),
             running: Running::default(),
         };
         row.detail.add_css_class("settings-option-description");
         row.detail.set_xalign(0.0);
-        row.action.add_css_class("settings-action-button");
-        row.cancel.add_css_class("settings-action-button");
         let state = row.clone();
-        row.action.connect_clicked(move |_| state.act());
+        row.actions.main.connect_clicked(move |_| state.act());
         let state = row.clone();
-        row.cancel.connect_clicked(move |_| state.stop());
+        row.actions.remove.connect_clicked(move |_| state.remove());
         row.show_idle(None);
         row
     }
@@ -119,8 +117,7 @@ impl FontRow {
         text.append(&name);
         text.append(&self.detail);
         row.append(&text);
-        row.append(&self.cancel);
-        row.append(&self.action);
+        row.append(&self.actions.widget());
         row
     }
 
@@ -130,7 +127,6 @@ impl FontRow {
 
     /// Shows the licence and size, or `note` in their place.
     fn show_idle(&self, note: Option<&str>) {
-        let installed = self.installed();
         let detail = match note {
             Some(note) => note.to_owned(),
             None => format!(
@@ -140,26 +136,26 @@ impl FontRow {
             ),
         };
         self.detail.set_text(&detail);
-        self.action.set_label(&crate::i18n::tr(if installed {
-            "Remove"
+        let installed = self.installed();
+        self.actions.set_removable(installed);
+        if installed {
+            self.actions.show_status("Installed");
         } else {
-            "Download"
-        }));
-        self.action.set_visible(true);
-        self.cancel.set_visible(false);
+            self.actions.show_button("Download");
+        }
     }
 
     fn act(&self) {
-        if self.installed() {
-            self.remove();
-        } else {
+        if self.running.is_running() {
+            self.running.cancel();
+        } else if !self.installed() {
             self.start();
         }
     }
 
     fn start(&self) {
-        self.action.set_visible(false);
-        self.cancel.set_visible(true);
+        self.actions.set_removable(false);
+        self.actions.show_button("Cancel");
         self.detail.set_text(&crate::i18n::tr("Connecting…"));
         let font = self.font;
         let directory = self.directory.as_ref().clone();
@@ -187,10 +183,6 @@ impl FontRow {
             }),
         };
         self.show_idle(Some(&note));
-    }
-
-    fn stop(&self) {
-        self.running.cancel();
     }
 
     fn remove(&self) {

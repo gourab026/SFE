@@ -5884,6 +5884,16 @@ button.theme-accent-swatch:focus-visible {
   padding: 4px 0;
 }
 
+.download-row-status {
+  padding: 0 10px;
+  min-height: 30px;
+}
+
+.download-row-status label {
+  color: @strata_accent;
+  font-weight: 600;
+}
+
 .font-file-row {
   padding: 4px 0;
 }

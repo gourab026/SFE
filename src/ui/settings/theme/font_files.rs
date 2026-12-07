@@ -93,8 +93,7 @@ impl FontFiles {
                 .as_deref(),
         );
         file.add_css_class("settings-option-description");
-        let remove = gtk::Button::with_label(&crate::i18n::tr("Remove"));
-        remove.add_css_class("settings-action-button");
+        let remove = super::downloads::remove_button(&font.families.join(", "));
         row.append(&name);
         row.append(&file);
         row.append(&remove);
