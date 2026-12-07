@@ -1,6 +1,6 @@
 # Themes
 
-SFE styles the interface with nine semantic color tokens and optional [component colors](#custom-theme-files). Bundled themes are the fallback on any Linux desktop; SFE Tide is the default, and Azure Glow is used when a saved theme ID is not recognized. Settings presents all 97 bundled themes in one searchable, light/dark-filterable scrolling catalog.
+SFE styles the interface with nine semantic color tokens and optional [component colors](#custom-theme-files). Bundled themes are the fallback on any Linux desktop; SFE Tide is the default, and Azure Glow is used when a saved theme ID is not recognized. Settings presents all 109 bundled themes in one searchable, light/dark-filterable scrolling catalog.
 
 ## System light/dark mode
 

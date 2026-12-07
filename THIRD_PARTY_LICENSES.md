@@ -69,6 +69,20 @@ The SVG geometry is unchanged. Each `var(--vscode-ctp-*)` color is resolved at r
 
 The bundled catalog contains curated Base16 palettes derived from this project, with a few foreground values adjusted for readability (noted in the catalog), alongside Strata's original themes. The Base16 mapping to Strata's semantic UI tokens is documented in the catalog.
 
+## Editor color schemes
+
+Seven bundled palettes in `data/themes/catalog.toml` take their hex values from
+these MIT-licensed Neovim color schemes. Where a comment color was too faint for
+interface text, it was moved toward the text color; each case is noted in the catalog.
+
+| Themes | Project | Revision | Copyright | License |
+| --- | --- | --- | --- | --- |
+| Zenbones Dark, Zenbones Light | <https://github.com/zenbones-theme/zenbones.nvim> | `8304d8df9b823ff11e103afa62f38c39f534abe6` | Michael Chris Lopez | [`Zenbones-MIT.txt`](data/licenses/Zenbones-MIT.txt) |
+| Kanso Zen, Ink, Mist, Pearl | <https://github.com/webhooked/kanso.nvim> | `1afbbb449aa0254823dbe1932e3cbb51886ff9fe` | Webhooked | [`Kanso-MIT.txt`](data/licenses/Kanso-MIT.txt) |
+| Nightfox, Dayfox, Terafox | <https://github.com/EdenEast/nightfox.nvim> | `4dacd3f0185a2227bdf3b6c0975a8f0bf87cac9a` | James Simpson | [`Nightfox-MIT.txt`](data/licenses/Nightfox-MIT.txt) |
+| Mellow, Mellow Light | <https://github.com/mellow-theme/mellow.nvim> | `6273b7f0ddf6ac2b75021b3bc0bd8b3305cfeef1` | Rohit K Viswanath | [`Mellow-MIT.txt`](data/licenses/Mellow-MIT.txt) |
+| Kanagawa Lotus | <https://github.com/rebelot/kanagawa.nvim> | `bb85e4bfc8d89b0e62c8fa53ccdd13d12e2f77b3` | Tommaso Laurenzi | [`Kanagawa-MIT.txt`](data/licenses/Kanagawa-MIT.txt) |
+
 ## GTK and GStreamer media-runtime patch kit
 
 - Projects: <https://gitlab.gnome.org/GNOME/gtk> and <https://gitlab.freedesktop.org/gstreamer/gstreamer>

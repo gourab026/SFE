@@ -98,6 +98,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/io.github.lgse.Strata
 %license data/licenses/Lucide-ISC.txt
 %license data/licenses/MathJax-Apache-2.0.txt
 %license data/licenses/Tinted-Theming-MIT.txt
+%license data/licenses/Kanagawa-MIT.txt
+%license data/licenses/Kanso-MIT.txt
+%license data/licenses/Mellow-MIT.txt
+%license data/licenses/Nightfox-MIT.txt
+%license data/licenses/Zenbones-MIT.txt
 %doc README.md docs/portal-file-chooser.md
 %{_bindir}/strata
 %{_datadir}/applications/io.github.lgse.Strata.desktop

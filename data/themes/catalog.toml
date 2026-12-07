@@ -8,6 +8,12 @@
 # Catppuccin uses catppuccin-mocha; Tokyo Night uses tokyo-night-dark.
 # Azure Glow and Omarchy Light use original curated syntax palettes.
 
+# Zenbones, Kanso, Nightfox, Dayfox, Terafox, Mellow and Kanagawa Lotus come from
+# their own projects (see THIRD_PARTY_LICENSES.md), using each theme's editor roles:
+# background and float/darker panel, foreground, function or directory accent,
+# error, folds, visual selection, separator, and comment as dim text. Nightfox
+# variants use base shades. A dim_text raised toward the text color is noted.
+
 [[themes]]
 id = "0x96f"
 name = "0x96f"
@@ -529,6 +535,24 @@ syntax_string = "#6a8759"
 syntax_constant = "#689757"
 syntax_type = "#bbb529"
 syntax_preprocessor = "#629755"
+
+[[themes]]
+id = "dayfox"
+name = "Dayfox"
+background = "#f6f2ee"
+surface = "#e4dcd4"
+text = "#3d2b5a"
+accent = "#2848a9"
+danger = "#a5222f"
+muted = "#dbd1dd"
+highlight = "#e7d2be"
+border = "#aab0ad"
+dim_text = "#766b6d"  # upstream comment #837a72, raised for readability
+syntax_keyword = "#6e33ce"
+syntax_string = "#396847"
+syntax_constant = "#955f61"
+syntax_type = "#ac5402"
+syntax_preprocessor = "#a440b5"
 
 [[themes]]
 id = "decaf"
@@ -1107,6 +1131,96 @@ syntax_type = "#c4b28a"
 syntax_preprocessor = "#8ea4a2"
 
 [[themes]]
+id = "kanagawa-lotus"
+name = "Kanagawa Lotus"
+background = "#f2ecbc"
+surface = "#e7dba0"
+text = "#545464"
+accent = "#4d699b"
+danger = "#e82424"
+muted = "#e4d794"
+highlight = "#c9cbd1"
+border = "#a09cac"
+dim_text = "#68686e"  # upstream comment #8a8980, raised for readability
+syntax_keyword = "#624c83"
+syntax_string = "#6f894e"
+syntax_constant = "#cc6d00"
+syntax_type = "#597b75"
+syntax_preprocessor = "#c84053"
+
+[[themes]]
+id = "kanso-ink"
+name = "Kanso Ink"
+background = "#14171d"
+surface = "#1f1f26"
+text = "#c5c9c7"
+accent = "#8ba4b0"
+danger = "#c34043"
+muted = "#22262d"
+highlight = "#393b44"
+border = "#5c6066"
+dim_text = "#7e8287"  # upstream comment #75797f, raised for readability
+syntax_keyword = "#8992a7"
+syntax_string = "#8a9a7b"
+syntax_constant = "#b6927b"
+syntax_type = "#8ea4a2"
+syntax_preprocessor = "#909398"
+
+[[themes]]
+id = "kanso-mist"
+name = "Kanso Mist"
+background = "#22262d"
+surface = "#393b44"
+text = "#c5c9c7"
+accent = "#8ba4b0"
+danger = "#c34043"
+muted = "#2a2c35"
+highlight = "#393b44"
+border = "#5c6066"
+dim_text = "#8a8e92"  # upstream comment #75797f, raised for readability
+syntax_keyword = "#8992a7"
+syntax_string = "#8a9a7b"
+syntax_constant = "#b6927b"
+syntax_type = "#8ea4a2"
+syntax_preprocessor = "#909398"
+
+[[themes]]
+id = "kanso-pearl"
+name = "Kanso Pearl"
+background = "#f2f1ef"
+surface = "#e2e1df"
+text = "#22262d"
+accent = "#4d699b"
+danger = "#e82424"
+muted = "#e2e1df"
+highlight = "#dddddb"
+border = "#cacac7"
+dim_text = "#6d6d69"
+syntax_keyword = "#624c83"
+syntax_string = "#6f894e"
+syntax_constant = "#cc6d00"
+syntax_type = "#597b75"
+syntax_preprocessor = "#5c6068"
+
+[[themes]]
+id = "kanso-zen"
+name = "Kanso Zen"
+background = "#090e13"
+surface = "#1c1e25"
+text = "#c5c9c7"
+accent = "#8ba4b0"
+danger = "#c34043"
+muted = "#22262d"
+highlight = "#393b44"
+border = "#5c6066"
+dim_text = "#787c82"  # upstream comment #75797f, raised for readability
+syntax_keyword = "#8992a7"
+syntax_string = "#8a9a7b"
+syntax_constant = "#b6927b"
+syntax_type = "#8ea4a2"
+syntax_preprocessor = "#909398"
+
+[[themes]]
 id = "material-darker"
 name = "Material Darker"
 background = "#212121"
@@ -1179,6 +1293,42 @@ syntax_type = "#ffeb3b"
 syntax_preprocessor = "#00bcd4"
 
 [[themes]]
+id = "mellow"
+name = "Mellow"
+background = "#161617"
+surface = "#131314"
+text = "#c9c7cd"
+accent = "#aca1cf"
+danger = "#f5a191"
+muted = "#1b1b1d"
+highlight = "#2a2a2d"
+border = "#3e3e43"
+dim_text = "#80808b"  # upstream comment #757581, raised for readability
+syntax_keyword = "#aca1cf"
+syntax_string = "#90b99f"
+syntax_constant = "#ea83a5"
+syntax_type = "#b9aeda"
+syntax_preprocessor = "#ea83a5"
+
+[[themes]]
+id = "mellow-light"
+name = "Mellow Light"
+background = "#f7f7f7"
+surface = "#f9f9f9"
+text = "#4d4b65"
+accent = "#174c97"
+danger = "#e05439"
+muted = "#e6e6e7"
+highlight = "#d3d3d4"
+border = "#d3d3d4"
+dim_text = "#6f6e7e"  # upstream comment #9d9da0, raised for readability
+syntax_keyword = "#174c97"
+syntax_string = "#598c15"
+syntax_constant = "#d82b65"
+syntax_type = "#215fac"
+syntax_preprocessor = "#d82b65"
+
+[[themes]]
 id = "monokai"
 name = "Monokai"
 background = "#272822"
@@ -1249,6 +1399,24 @@ syntax_string = "#005523"
 syntax_constant = "#8b4513"
 syntax_type = "#6b5300"
 syntax_preprocessor = "#007373"
+
+[[themes]]
+id = "nightfox"
+name = "Nightfox"
+background = "#192330"
+surface = "#131a24"
+text = "#cdcecf"
+accent = "#719cd6"
+danger = "#c94f6d"
+muted = "#212e3f"
+highlight = "#2b3b51"
+border = "#39506d"
+dim_text = "#808c9a"  # upstream comment #738091, raised for readability
+syntax_keyword = "#9d79d6"
+syntax_string = "#81b29a"
+syntax_constant = "#f4a261"
+syntax_type = "#dbc074"
+syntax_preprocessor = "#d67ad2"
 
 [[themes]]
 id = "nord"
@@ -1634,6 +1802,24 @@ syntax_type = "#b1951d"
 syntax_preprocessor = "#2d9574"
 
 [[themes]]
+id = "terafox"
+name = "Terafox"
+background = "#152528"
+surface = "#0f1c1e"
+text = "#e6eaea"
+accent = "#5a93aa"
+danger = "#e85c51"
+muted = "#1d3337"
+highlight = "#293e40"
+border = "#2d4f56"
+dim_text = "#7d8d97"  # upstream comment #6d7f8b, raised for readability
+syntax_keyword = "#ad5c7c"
+syntax_string = "#7aa4a1"
+syntax_constant = "#ff8349"
+syntax_type = "#fda47f"
+syntax_preprocessor = "#cb7985"
+
+[[themes]]
 id = "tokyo-night"
 name = "Tokyo Night"
 background = "#16161e"
@@ -1740,6 +1926,42 @@ syntax_string = "#8f9d6a"
 syntax_constant = "#cda869"
 syntax_type = "#f9ee98"
 syntax_preprocessor = "#afc4db"
+
+[[themes]]
+id = "zenbones-dark"
+name = "Zenbones Dark"
+background = "#1c1917"
+surface = "#352f2d"
+text = "#b4bdc3"
+accent = "#6099c0"
+danger = "#de6e7c"
+muted = "#352f2d"
+highlight = "#3d4042"
+border = "#403833"
+dim_text = "#888f94"
+syntax_keyword = "#b279a7"
+syntax_string = "#819b69"
+syntax_constant = "#b77e64"
+syntax_type = "#66a5ad"
+syntax_preprocessor = "#cf86c1"
+
+[[themes]]
+id = "zenbones-light"
+name = "Zenbones Light"
+background = "#f0edec"
+surface = "#d6cdc9"
+text = "#2c363c"
+accent = "#286486"
+danger = "#a8334c"
+muted = "#d6cdc9"
+highlight = "#cbd9e3"
+border = "#cfc1ba"
+dim_text = "#4f5e68"
+syntax_keyword = "#88507d"
+syntax_string = "#4f6c31"
+syntax_constant = "#944927"
+syntax_type = "#3b8992"
+syntax_preprocessor = "#7b3b70"
 
 [[themes]]
 id = "zenburn"
