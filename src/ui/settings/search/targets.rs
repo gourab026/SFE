@@ -9,6 +9,12 @@ pub(super) struct Target {
 
 pub(super) const TARGETS: &[Target] = &[
     Target {
+        id: "default-file-manager",
+        page: "general",
+        title: "Default file manager",
+        aliases: "default file manager explorer open folders system make sfe default xdg mime",
+    },
+    Target {
         id: "units",
         page: "general",
         title: "Units",
@@ -252,7 +258,7 @@ pub(super) const TARGETS: &[Target] = &[
         id: "desktop",
         page: "general",
         title: "Desktop integration",
-        aliases: "configure portal file chooser open save dialog default file manager encrypted udiskie",
+        aliases: "configure portal file chooser open save dialog reveal encrypted udiskie",
     },
     Target {
         id: "udiskie-unlock",

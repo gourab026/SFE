@@ -1725,5 +1725,11 @@
   "User name": "사용자 이름",
   "Opens %{address}": "%{address} 열기",
   "From your SSH settings:": "SSH 설정에서:",
-  "Open a shared folder or a remote computer": "공유 폴더나 원격 컴퓨터를 엽니다"
+  "Open a shared folder or a remote computer": "공유 폴더나 원격 컴퓨터를 엽니다",
+  "Default file manager": "기본 파일 관리자",
+  "SFE opens your folders.": "SFE가 폴더를 엽니다.",
+  "Folders open in %{app}.": "폴더가 %{app}에서 열립니다.",
+  "Folders open in another app.": "폴더가 다른 앱에서 열립니다.",
+  "Install the SFE package to make it your default.": "기본값으로 설정하려면 SFE 패키지를 설치하세요.",
+  "Make SFE the default": "SFE를 기본값으로 설정"
 }

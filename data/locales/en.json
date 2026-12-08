@@ -1725,5 +1725,11 @@
   "User name": "User name",
   "Opens %{address}": "Opens %{address}",
   "From your SSH settings:": "From your SSH settings:",
-  "Open a shared folder or a remote computer": "Open a shared folder or a remote computer"
+  "Open a shared folder or a remote computer": "Open a shared folder or a remote computer",
+  "Default file manager": "Default file manager",
+  "SFE opens your folders.": "SFE opens your folders.",
+  "Folders open in %{app}.": "Folders open in %{app}.",
+  "Folders open in another app.": "Folders open in another app.",
+  "Install the SFE package to make it your default.": "Install the SFE package to make it your default.",
+  "Make SFE the default": "Make SFE the default"
 }

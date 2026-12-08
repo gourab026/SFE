@@ -328,6 +328,9 @@ pub(in crate::ui) struct Preferences {
     release_channel: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     default_directory: Option<PathBuf>,
+    /// The app that opened folders before SFE was made the default, for Undo.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    previous_folder_app: Option<String>,
     #[serde(default = "default_enabled")]
     restore_tabs: bool,
     #[serde(default = "default_enabled")]

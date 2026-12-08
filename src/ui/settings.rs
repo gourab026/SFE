@@ -21,6 +21,7 @@ mod background_reader;
 mod bindings;
 mod channel;
 mod compact_bin;
+mod default_app;
 mod diagnostics;
 mod exclusions;
 mod general;

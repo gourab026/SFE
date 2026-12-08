@@ -1725,5 +1725,11 @@
   "User name": "Nombre de usuario",
   "Opens %{address}": "Abre %{address}",
   "From your SSH settings:": "De tu configuración SSH:",
-  "Open a shared folder or a remote computer": "Abre una carpeta compartida o un equipo remoto"
+  "Open a shared folder or a remote computer": "Abre una carpeta compartida o un equipo remoto",
+  "Default file manager": "Gestor de archivos predeterminado",
+  "SFE opens your folders.": "SFE abre tus carpetas.",
+  "Folders open in %{app}.": "Las carpetas se abren en %{app}.",
+  "Folders open in another app.": "Las carpetas se abren en otra aplicación.",
+  "Install the SFE package to make it your default.": "Instala el paquete de SFE para hacerlo predeterminado.",
+  "Make SFE the default": "Hacer de SFE el predeterminado"
 }

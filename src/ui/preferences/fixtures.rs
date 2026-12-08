@@ -112,6 +112,7 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         date_format: "iso".into(),
         release_channel: "nightly".into(),
         default_directory: Some("/fixture/default".into()),
+        previous_folder_app: None,
         restore_tabs: false,
         remember_folder_views: false,
         folder_colors: HashMap::from([("/fixture/folder".into(), "red".into())]),

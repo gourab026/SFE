@@ -1725,5 +1725,11 @@
   "User name": "ユーザー名",
   "Opens %{address}": "%{address} を開きます",
   "From your SSH settings:": "SSH 設定から:",
-  "Open a shared folder or a remote computer": "共有フォルダーやリモートのコンピューターを開きます"
+  "Open a shared folder or a remote computer": "共有フォルダーやリモートのコンピューターを開きます",
+  "Default file manager": "既定のファイルマネージャー",
+  "SFE opens your folders.": "フォルダーは SFE で開きます。",
+  "Folders open in %{app}.": "フォルダーは %{app} で開きます。",
+  "Folders open in another app.": "フォルダーは別のアプリで開きます。",
+  "Install the SFE package to make it your default.": "既定にするには SFE のパッケージをインストールしてください。",
+  "Make SFE the default": "SFE を既定にする"
 }

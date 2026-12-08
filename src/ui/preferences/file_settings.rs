@@ -126,6 +126,15 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn previous_folder_app(&self) -> Option<String> {
+        self.preferences.borrow().previous_folder_app.clone()
+    }
+
+    pub fn set_previous_folder_app(&self, app: Option<String>) {
+        self.preferences.borrow_mut().previous_folder_app = app;
+        self.save_preferences();
+    }
+
     pub fn restore_tabs(&self) -> bool {
         self.preferences.borrow().restore_tabs
     }

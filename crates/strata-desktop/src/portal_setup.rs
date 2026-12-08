@@ -32,7 +32,8 @@ const SERVICE_FILE: &str = "org.freedesktop.impl.portal.desktop.strata.service";
 const STATE_DIRECTORY: &str = "strata/portal-install";
 const STATE_FILE: &str = "state.toml";
 const PORTAL_BACKEND_UNIT: &str = "dbus-:*-org.freedesktop.impl.portal.desktop.strata@*.service";
-const DESKTOP_ID: &str = "io.github.lgse.Strata.desktop";
+/// SFE's launcher, as `data/app.sfe.Sfe.desktop` installs it.
+const DESKTOP_ID: &str = "app.sfe.Sfe.desktop";
 const FILE_MANAGER_SERVICE: &str = "io.github.lgse.Strata.FileManager1.service";
 const FILE_MANAGER_STATE_DIRECTORY: &str = "strata/file-manager-install";
 const FILE_MANAGER_STATE_FILE: &str = "state.toml";

@@ -1725,5 +1725,11 @@
   "User name": "Tên người dùng",
   "Opens %{address}": "Mở %{address}",
   "From your SSH settings:": "Từ cài đặt SSH của bạn:",
-  "Open a shared folder or a remote computer": "Mở một thư mục chia sẻ hoặc máy tính từ xa"
+  "Open a shared folder or a remote computer": "Mở một thư mục chia sẻ hoặc máy tính từ xa",
+  "Default file manager": "Trình quản lý tệp mặc định",
+  "SFE opens your folders.": "SFE mở các thư mục của bạn.",
+  "Folders open in %{app}.": "Thư mục mở bằng %{app}.",
+  "Folders open in another app.": "Thư mục mở bằng một ứng dụng khác.",
+  "Install the SFE package to make it your default.": "Cài gói SFE để đặt làm mặc định.",
+  "Make SFE the default": "Đặt SFE làm mặc định"
 }

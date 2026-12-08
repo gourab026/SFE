@@ -1725,5 +1725,11 @@
   "User name": "Имя пользователя",
   "Opens %{address}": "Откроется %{address}",
   "From your SSH settings:": "Из настроек SSH:",
-  "Open a shared folder or a remote computer": "Открыть общую папку или удалённый компьютер"
+  "Open a shared folder or a remote computer": "Открыть общую папку или удалённый компьютер",
+  "Default file manager": "Файловый менеджер по умолчанию",
+  "SFE opens your folders.": "Папки открываются в SFE.",
+  "Folders open in %{app}.": "Папки открываются в %{app}.",
+  "Folders open in another app.": "Папки открываются в другом приложении.",
+  "Install the SFE package to make it your default.": "Установите пакет SFE, чтобы сделать его приложением по умолчанию.",
+  "Make SFE the default": "Сделать SFE приложением по умолчанию"
 }

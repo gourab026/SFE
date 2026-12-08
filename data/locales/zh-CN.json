@@ -1725,5 +1725,11 @@
   "User name": "用户名",
   "Opens %{address}": "将打开 %{address}",
   "From your SSH settings:": "来自你的 SSH 设置：",
-  "Open a shared folder or a remote computer": "打开共享文件夹或远程计算机"
+  "Open a shared folder or a remote computer": "打开共享文件夹或远程计算机",
+  "Default file manager": "默认文件管理器",
+  "SFE opens your folders.": "SFE 会打开你的文件夹。",
+  "Folders open in %{app}.": "文件夹在 %{app} 中打开。",
+  "Folders open in another app.": "文件夹在其他应用中打开。",
+  "Install the SFE package to make it your default.": "安装 SFE 软件包后才能将其设为默认。",
+  "Make SFE the default": "将 SFE 设为默认"
 }

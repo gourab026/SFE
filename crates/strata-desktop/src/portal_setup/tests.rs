@@ -702,3 +702,11 @@ fn file_manager_uninstall_removes_service_and_state() {
             .exists()
     );
 }
+
+#[test]
+fn the_folder_handler_is_the_launcher_sfe_installs() {
+    assert_eq!(
+        super::DESKTOP_ID,
+        format!("{}.desktop", strata_core::product::APPLICATION_ID)
+    );
+}

@@ -102,6 +102,7 @@ impl Default for Preferences {
             date_format: default_date_format(),
             release_channel: default_release_channel(),
             default_directory: None,
+            previous_folder_app: None,
             restore_tabs: true,
             remember_folder_views: true,
             folder_colors: HashMap::new(),

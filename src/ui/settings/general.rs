@@ -27,6 +27,7 @@ pub(super) fn general_page(
 ) -> (gtk::Widget, Vec<gtk::Box>, Vec<ResponsiveActivationRow>) {
     let preferences = page_content();
 
+    super::default_app::append_default_app(&super::settings_group(&preferences, ""), &manager);
     append_language_and_units_options(&preferences, &manager);
     append_browsing_options(&preferences, &manager);
     append_sidebar_options(&preferences, &manager);

@@ -1725,5 +1725,11 @@
   "User name": "Nome de usuário",
   "Opens %{address}": "Abre %{address}",
   "From your SSH settings:": "Das suas configurações SSH:",
-  "Open a shared folder or a remote computer": "Abra uma pasta compartilhada ou um computador remoto"
+  "Open a shared folder or a remote computer": "Abra uma pasta compartilhada ou um computador remoto",
+  "Default file manager": "Gerenciador de arquivos padrão",
+  "SFE opens your folders.": "O SFE abre suas pastas.",
+  "Folders open in %{app}.": "As pastas abrem no %{app}.",
+  "Folders open in another app.": "As pastas abrem em outro aplicativo.",
+  "Install the SFE package to make it your default.": "Instale o pacote do SFE para torná-lo o padrão.",
+  "Make SFE the default": "Tornar o SFE o padrão"
 }

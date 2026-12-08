@@ -1725,5 +1725,11 @@
   "User name": "Felhasználónév",
   "Opens %{address}": "Megnyitja: %{address}",
   "From your SSH settings:": "Az SSH-beállításaiból:",
-  "Open a shared folder or a remote computer": "Megosztott mappa vagy távoli számítógép megnyitása"
+  "Open a shared folder or a remote computer": "Megosztott mappa vagy távoli számítógép megnyitása",
+  "Default file manager": "Alapértelmezett fájlkezelő",
+  "SFE opens your folders.": "Az SFE nyitja meg a mappáit.",
+  "Folders open in %{app}.": "A mappák itt nyílnak meg: %{app}.",
+  "Folders open in another app.": "A mappák egy másik alkalmazásban nyílnak meg.",
+  "Install the SFE package to make it your default.": "Telepítse az SFE csomagot, hogy alapértelmezetté tehesse.",
+  "Make SFE the default": "Legyen az SFE az alapértelmezett"
 }
