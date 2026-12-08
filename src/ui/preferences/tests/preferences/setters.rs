@@ -45,6 +45,8 @@ fn all_preference_setters_publish_and_persist_without_duplicate_notifications() 
                 |m| m.set_window_show_maximize(false),
                 |m| m.set_reduce_motion(false),
                 |m| m.set_element_glow(true),
+                |m| m.set_effect_glitch(false),
+                |m| m.set_effect_particles(false),
                 |m| m.set_omarchy_variant(OmarchyVariant::Contrast),
                 |m| m.set_file_icon_colors(FileIconColors::Theme),
                 |m| m.set_browser_mode(BrowserMode::Icons),

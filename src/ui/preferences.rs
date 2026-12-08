@@ -185,6 +185,10 @@ pub(in crate::ui) struct Preferences {
     window_show_maximize: bool,
     #[serde(default)]
     reduce_motion: bool,
+    #[serde(default)]
+    effect_glitch: bool,
+    #[serde(default)]
+    effect_particles: bool,
     #[serde(default = "default_enabled")]
     element_glow: bool,
     #[serde(default)]
@@ -406,6 +410,8 @@ impl PreferenceManager {
         let parsed = preferences.clone();
         preferences.normalize_loaded();
         super::motion::set_reduce_motion(preferences.reduce_motion);
+        super::effects::set_glitch(preferences.effect_glitch);
+        super::effects::set_particles(preferences.effect_particles);
         crate::util::set_date_format(crate::util::DateFormat::parse(&preferences.date_format));
         let saved_base = toml::Table::try_from(&preferences).unwrap_or_default();
         let mut repaired: BTreeSet<SettingKey> =

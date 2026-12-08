@@ -2332,6 +2332,30 @@ scrollbar.horizontal > range > trough > slider {
   padding: 5px;
 }
 
+/* Drifting particles (Settings → Theme → Effects) show through the sidebar. */
+.sidebar-shell.with-particles .sidebar-scroll,
+.sidebar-shell.with-particles .sidebar-scroll viewport,
+.sidebar-shell.with-particles .sidebar {
+  background: transparent;
+}
+
+.sidebar-particles {
+  color: @strata_accent;
+}
+
+/* The folder-name glitch: three short frames of split colour. */
+.breadcrumb.current.glitch-1 {
+  text-shadow: -2px 0 alpha(@strata_accent, 0.8), 2px 0 alpha(@strata_danger, 0.6);
+}
+
+.breadcrumb.current.glitch-2 {
+  text-shadow: 3px 0 alpha(@strata_accent, 0.7), -1px 0 alpha(@strata_danger, 0.7);
+}
+
+.breadcrumb.current.glitch-3 {
+  text-shadow: -1px 1px alpha(@strata_highlight, 0.8), 1px -1px alpha(@strata_accent, 0.6);
+}
+
 .sidebar-update {
   background: transparent;
   border: none;

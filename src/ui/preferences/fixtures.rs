@@ -36,6 +36,8 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         window_show_maximize: true,
         reduce_motion: true,
         element_glow: false,
+        effect_glitch: true,
+        effect_particles: true,
         file_icon_colors: FileIconColors::Brand,
         browser_mode: "list".into(),
         browser_density: "airy".into(),

@@ -15,6 +15,7 @@ mod decoration;
 mod desktop_integration;
 mod document_media;
 mod document_view;
+mod effects;
 mod enter_target;
 mod entry_list_model;
 pub(crate) mod entry_tooltip;

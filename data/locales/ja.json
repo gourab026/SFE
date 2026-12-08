@@ -1700,5 +1700,9 @@
   "With the models below, Recognize Text in the menu of pictures reads Latin-script text on this computer. Turn this on to also find pictures by their words: SFE reads the pictures in the chosen folders in the background, at low priority, and keeps their text on this computer.": "下のモデルがあると、画像のメニューの［文字を認識］がこのコンピューター上でラテン文字のテキストを読み取ります。オンにすると、画像をその中の語句でも検索できます。SFE は選択したフォルダー内の画像をバックグラウンドで低い優先度で読み取り、そのテキストをこのコンピューターに保存します。",
   "Finds files by what they are about, not only by their exact words, and shows them as Related in the search window. The model below runs on this computer. SFE reads file names where search looks, and the text of documents in the chosen folders, in the background at low priority.": "正確な語句だけでなく内容からファイルを見つけ、検索ウィンドウに［関連］として表示します。下のモデルはこのコンピューター上で動作します。SFE は、検索対象の場所にあるファイル名と、選択したフォルダー内の文書のテキストを、バックグラウンドで低い優先度で読み取ります。",
   "Download the text recognition models first.": "まずテキスト認識モデルをダウンロードしてください。",
-  "Download the meaning model first.": "まず意味モデルをダウンロードしてください。"
+  "Download the meaning model first.": "まず意味モデルをダウンロードしてください。",
+  "Glitch on folder change": "フォルダー切り替え時のグリッチ",
+  "The folder name flickers briefly when you open a folder.": "フォルダーを開くと、フォルダー名が一瞬ちらつきます。",
+  "Drifting particles": "漂うパーティクル",
+  "Soft dots drift slowly behind the sidebar.": "サイドバーの背後で、淡い点がゆっくり漂います。"
 }

@@ -369,6 +369,18 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "appearance effects dialogs menus shadows accent",
     },
     Target {
+        id: "glitch",
+        page: "theme",
+        title: "Glitch on folder change",
+        aliases: "appearance effects glitch animation folder title flicker cyberpunk",
+    },
+    Target {
+        id: "particles",
+        page: "theme",
+        title: "Drifting particles",
+        aliases: "appearance effects particles dots animation sidebar background",
+    },
+    Target {
         id: "motion",
         page: "theme",
         title: "Reduce motion",

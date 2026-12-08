@@ -68,9 +68,11 @@ fn assert_saved_keyboard_and_window(manager: &PreferenceManager) {
             manager.window_show_maximize(),
             manager.reduce_motion(),
             manager.element_glow(),
+            manager.effect_glitch(),
+            manager.effect_particles(),
         ],
-        [false, true, true, true, false],
-        "(close, minimize, maximize, reduce motion, element glow)"
+        [false, true, true, true, false, true, true],
+        "(close, minimize, maximize, reduce motion, element glow, glitch, particles)"
     );
 }
 

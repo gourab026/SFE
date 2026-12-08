@@ -136,6 +136,26 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn effect_glitch(&self) -> bool {
+        self.preferences.borrow().effect_glitch
+    }
+
+    pub fn set_effect_glitch(&self, enabled: bool) {
+        self.preferences.borrow_mut().effect_glitch = enabled;
+        super::super::effects::set_glitch(enabled);
+        self.save_preferences();
+    }
+
+    pub fn effect_particles(&self) -> bool {
+        self.preferences.borrow().effect_particles
+    }
+
+    pub fn set_effect_particles(&self, enabled: bool) {
+        self.preferences.borrow_mut().effect_particles = enabled;
+        super::super::effects::set_particles(enabled);
+        self.save_preferences();
+    }
+
     pub fn browser_mode(&self) -> super::super::browser_modes::BrowserMode {
         browser_mode_from_stored(&self.preferences.borrow().browser_mode)
     }

@@ -1700,5 +1700,9 @@
   "With the models below, Recognize Text in the menu of pictures reads Latin-script text on this computer. Turn this on to also find pictures by their words: SFE reads the pictures in the chosen folders in the background, at low priority, and keeps their text on this computer.": "有了下方的模型，圖片選單中的「辨識文字」會在這台電腦上讀取拉丁字母文字。開啟後也可以依圖片中的文字尋找圖片：SFE 會在背景以低優先順序讀取所選資料夾中的圖片，並將其中的文字儲存在這台電腦上。",
   "Finds files by what they are about, not only by their exact words, and shows them as Related in the search window. The model below runs on this computer. SFE reads file names where search looks, and the text of documents in the chosen folders, in the background at low priority.": "依檔案的內容主題尋找檔案，而不只是依精確的字詞，並在搜尋視窗中顯示為「相關」。下方的模型在這台電腦上執行。SFE 會在背景以低優先順序讀取搜尋範圍內的檔名，以及所選資料夾中文件的文字。",
   "Download the text recognition models first.": "請先下載文字辨識模型。",
-  "Download the meaning model first.": "請先下載語意模型。"
+  "Download the meaning model first.": "請先下載語意模型。",
+  "Glitch on folder change": "切換資料夾時的故障效果",
+  "The folder name flickers briefly when you open a folder.": "開啟資料夾時，資料夾名稱會短暫閃爍。",
+  "Drifting particles": "漂浮粒子",
+  "Soft dots drift slowly behind the sidebar.": "柔和的小點在側邊欄後方緩慢漂浮。"
 }

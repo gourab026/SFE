@@ -138,6 +138,30 @@ pub(super) fn theme_page(
         PreferenceManager::set_element_glow,
     );
     effects.append(&row);
+    append_effect_switch(
+        &effects,
+        &preferences,
+        (
+            "Glitch on folder change",
+            "The folder name flickers briefly when you open a folder.",
+        ),
+        (
+            PreferenceManager::effect_glitch,
+            PreferenceManager::set_effect_glitch,
+        ),
+    );
+    append_effect_switch(
+        &effects,
+        &preferences,
+        (
+            "Drifting particles",
+            "Soft dots drift slowly behind the sidebar.",
+        ),
+        (
+            PreferenceManager::effect_particles,
+            PreferenceManager::set_effect_particles,
+        ),
+    );
     let motion = super::settings_group(&content, "MOTION");
     let (row, toggle) = super::settings_option(
         "Reduce motion",
@@ -165,6 +189,21 @@ pub(super) fn theme_page(
         ],
         dismiss,
     }
+}
+
+type Getter = fn(&PreferenceManager) -> bool;
+type Setter = fn(&PreferenceManager, bool);
+
+/// One decorative effect; Reduce motion turns all of them off.
+fn append_effect_switch(
+    group: &gtk::Box,
+    preferences: &Rc<PreferenceManager>,
+    (title, description): (&str, &str),
+    (get, set): (Getter, Setter),
+) {
+    let (row, toggle) = super::settings_option(title, description, get(preferences));
+    bind_switch(preferences, &toggle, get, set);
+    group.append(&row);
 }
 
 fn bind_theme_source_switches(

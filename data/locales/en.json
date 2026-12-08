@@ -1700,5 +1700,9 @@
   "With the models below, Recognize Text in the menu of pictures reads Latin-script text on this computer. Turn this on to also find pictures by their words: SFE reads the pictures in the chosen folders in the background, at low priority, and keeps their text on this computer.": "With the models below, Recognize Text in the menu of pictures reads Latin-script text on this computer. Turn this on to also find pictures by their words: SFE reads the pictures in the chosen folders in the background, at low priority, and keeps their text on this computer.",
   "Finds files by what they are about, not only by their exact words, and shows them as Related in the search window. The model below runs on this computer. SFE reads file names where search looks, and the text of documents in the chosen folders, in the background at low priority.": "Finds files by what they are about, not only by their exact words, and shows them as Related in the search window. The model below runs on this computer. SFE reads file names where search looks, and the text of documents in the chosen folders, in the background at low priority.",
   "Download the text recognition models first.": "Download the text recognition models first.",
-  "Download the meaning model first.": "Download the meaning model first."
+  "Download the meaning model first.": "Download the meaning model first.",
+  "Glitch on folder change": "Glitch on folder change",
+  "The folder name flickers briefly when you open a folder.": "The folder name flickers briefly when you open a folder.",
+  "Drifting particles": "Drifting particles",
+  "Soft dots drift slowly behind the sidebar.": "Soft dots drift slowly behind the sidebar."
 }

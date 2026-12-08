@@ -37,6 +37,8 @@ impl Default for Preferences {
             window_show_maximize: default_window_buttons(),
             reduce_motion: false,
             element_glow: true,
+            effect_glitch: false,
+            effect_particles: false,
             file_icon_colors: FileIconColors::default(),
             browser_mode: default_browser_mode(),
             browser_density: default_browser_density(),

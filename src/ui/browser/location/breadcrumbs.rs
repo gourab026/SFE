@@ -301,7 +301,16 @@ impl ViewState {
         self.breadcrumbs.append(&button);
     }
 
+    /// The current folder's name in the breadcrumbs, if one is shown.
+    fn current_crumb_text(&self) -> Option<String> {
+        std::iter::successors(self.breadcrumbs.first_child(), gtk::Widget::next_sibling)
+            .find(|child| child.has_css_class("current-breadcrumb"))
+            .and_then(|crumb| crumb.first_child().and_downcast::<gtk::Label>())
+            .map(|label| label.text().to_string())
+    }
+
     pub(in crate::ui::browser) fn set_location(self: &Rc<Self>, location: &Location) {
+        let shown_before = self.current_crumb_text();
         while let Some(child) = self.breadcrumbs.first_child() {
             self.breadcrumbs.remove(&child);
         }
@@ -319,8 +328,13 @@ impl ViewState {
             }
             let label = crumb_label(&crumb, &home);
             if index == last {
-                self.breadcrumbs
-                    .append(&current_crumb(&crumb, &label, location));
+                let current = current_crumb(&crumb, &label, location);
+                if shown_before.as_ref().is_some_and(|before| *before != label)
+                    && let Some(name) = current.first_child()
+                {
+                    crate::ui::effects::glitch(&name);
+                }
+                self.breadcrumbs.append(&current);
             } else {
                 self.append_ancestor_crumb(crumb, &label);
             }

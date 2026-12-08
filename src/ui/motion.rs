@@ -12,6 +12,7 @@ const TOOLKIT_ANIMATIONS: &str = "gtk-enable-animations";
 pub(super) fn set_reduce_motion(reduced: bool) {
     REDUCE_MOTION.set(reduced);
     sync_toolkit();
+    super::effects::sync_layers();
 }
 
 /// Stylesheet transitions and GTK's own widget animations follow the toolkit

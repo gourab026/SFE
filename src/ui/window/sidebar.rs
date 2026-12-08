@@ -236,7 +236,12 @@ impl SidebarShell {
         let (update_area, update_notice, update_label, update_version) = update_notice();
         let widget = gtk::Box::new(gtk::Orientation::Vertical, 0);
         widget.add_css_class("sidebar-shell");
-        widget.append(&scroller);
+        // Optional particles draw under the items; see `effects`.
+        let layers = gtk::Overlay::new();
+        layers.set_child(Some(&crate::ui::effects::particle_layer(&widget)));
+        layers.add_overlay(&scroller);
+        layers.set_measure_overlay(&scroller, true);
+        widget.append(&layers);
         widget.append(&update_area);
         Self {
             widget,

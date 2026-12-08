@@ -1700,5 +1700,9 @@
   "With the models below, Recognize Text in the menu of pictures reads Latin-script text on this computer. Turn this on to also find pictures by their words: SFE reads the pictures in the chosen folders in the background, at low priority, and keeps their text on this computer.": "有了下方的模型，图片菜单中的“识别文字”会在这台计算机上读取拉丁字母文字。开启后还可以按图片中的文字查找图片：SFE 会在后台以低优先级读取所选文件夹中的图片，并把其中的文字保存在这台计算机上。",
   "Finds files by what they are about, not only by their exact words, and shows them as Related in the search window. The model below runs on this computer. SFE reads file names where search looks, and the text of documents in the chosen folders, in the background at low priority.": "按文件的内容主题查找文件，而不仅仅是按精确的词语，并在搜索窗口中显示为“相关”。下方的模型在这台计算机上运行。SFE 会在后台以低优先级读取搜索范围内的文件名，以及所选文件夹中文档的文本。",
   "Download the text recognition models first.": "请先下载文字识别模型。",
-  "Download the meaning model first.": "请先下载语义模型。"
+  "Download the meaning model first.": "请先下载语义模型。",
+  "Glitch on folder change": "切换文件夹时的故障效果",
+  "The folder name flickers briefly when you open a folder.": "打开文件夹时，文件夹名称会短暂闪烁。",
+  "Drifting particles": "漂浮粒子",
+  "Soft dots drift slowly behind the sidebar.": "柔和的小点在侧边栏后方缓慢漂浮。"
 }

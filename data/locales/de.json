@@ -1700,5 +1700,9 @@
   "With the models below, Recognize Text in the menu of pictures reads Latin-script text on this computer. Turn this on to also find pictures by their words: SFE reads the pictures in the chosen folders in the background, at low priority, and keeps their text on this computer.": "Mit den Modellen unten liest „Text erkennen“ im Menü von Bildern Text in lateinischer Schrift auf diesem Computer. Schalten Sie dies ein, um Bilder auch anhand ihrer Wörter zu finden: SFE liest die Bilder in den gewählten Ordnern im Hintergrund mit niedriger Priorität und speichert ihren Text auf diesem Computer.",
   "Finds files by what they are about, not only by their exact words, and shows them as Related in the search window. The model below runs on this computer. SFE reads file names where search looks, and the text of documents in the chosen folders, in the background at low priority.": "Findet Dateien anhand ihres Inhalts, nicht nur anhand der genauen Wörter, und zeigt sie im Suchfenster als „Verwandt“ an. Das Modell unten läuft auf diesem Computer. SFE liest Dateinamen dort, wo die Suche sucht, und den Text von Dokumenten in den gewählten Ordnern im Hintergrund mit niedriger Priorität.",
   "Download the text recognition models first.": "Laden Sie zuerst die Texterkennungsmodelle herunter.",
-  "Download the meaning model first.": "Laden Sie zuerst das Bedeutungsmodell herunter."
+  "Download the meaning model first.": "Laden Sie zuerst das Bedeutungsmodell herunter.",
+  "Glitch on folder change": "Glitch beim Ordnerwechsel",
+  "The folder name flickers briefly when you open a folder.": "Der Ordnername flackert kurz, wenn Sie einen Ordner öffnen.",
+  "Drifting particles": "Schwebende Partikel",
+  "Soft dots drift slowly behind the sidebar.": "Sanfte Punkte schweben langsam hinter der Seitenleiste."
 }
