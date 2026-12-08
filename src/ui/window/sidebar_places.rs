@@ -89,15 +89,17 @@ impl SidebarState {
                     return;
                 }
                 let location = Location::uri("network:///");
-                let row = self.append_place(
+                let extra = network_location::menu_extra();
+                let row = self.append_place_with_action(
                     crate::assets::icons::NETWORK,
                     &crate::i18n::tr("Network"),
                     location.clone(),
+                    extra,
                 );
                 self.add_place_keycap(&row, crate::ui::keys::bindings::GO_NETWORK);
                 let place_menu = PlaceMenu {
                     location,
-                    extra: Some(network_location::menu_extra()),
+                    extra: Some(extra),
                 };
                 self.attach_place_context_menu_with(&row, place_menu, |state| {
                     state.preference_manager.set_sidebar_show_network(false);

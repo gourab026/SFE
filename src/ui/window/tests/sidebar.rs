@@ -233,6 +233,51 @@ fn modal_layers(overlay: &gtk::Overlay) -> usize {
 }
 
 #[test]
+fn network_row_shows_a_connect_button_that_opens_the_form() {
+    crate::test_support::gtk_test(
+        "ui::window::tests::sidebar::network_row_shows_a_connect_button_that_opens_the_form",
+        || {
+            PreferenceManager::seed_saved_preferences_for_test();
+            let preferences = PreferenceManager::shared();
+            preferences.set_sidebar_show_network(true);
+            let view = browser_for_window();
+            let sidebar = build_sidebar(view.clone(), preferences, false);
+            let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            content.append(&sidebar.widget);
+            content.append(&view.widget());
+            let overlay = gtk::Overlay::new();
+            overlay.set_child(Some(&content));
+            let window = gtk::Window::builder().child(&overlay).build();
+            window.present();
+            let network = Location::uri("network:///");
+            let network_row = sidebar
+                .state
+                .place_rows
+                .borrow()
+                .iter()
+                .find(|(candidate, _)| *candidate == network)
+                .map(|(_, row)| row.clone())
+                .expect("Network row");
+            let shell = network_row.parent().expect("Network row shell");
+            let connect = find::<gtk::Button>(&shell, |button| {
+                button.has_css_class("sidebar-place-action")
+            });
+            assert!(
+                connect.is_visible(),
+                "the button shows without a right-click"
+            );
+            assert_eq!(
+                connect.tooltip_text().as_deref(),
+                Some("Connect to server…")
+            );
+            connect.emit_clicked();
+            assert_eq!(modal_layers(&overlay), 1, "the Connect form opens");
+            window.destroy();
+        },
+    );
+}
+
+#[test]
 fn connect_to_server_stays_open_until_connecting_ends_and_pins_only_on_success() {
     // Without a GVfs backend an SMB share fails quickly and never reaches the network.
     gtk_test_with_env(

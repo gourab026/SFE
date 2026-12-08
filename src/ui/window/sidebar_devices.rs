@@ -459,6 +459,29 @@ impl SidebarState {
         row
     }
 
+    /// A place row with its extra action always shown as a small button on
+    /// the right, so it can be found without the context menu.
+    pub(super) fn append_place_with_action(
+        self: &Rc<Self>,
+        icon: &str,
+        name: &str,
+        location: Location,
+        extra: super::sidebar_context_menu::PlaceMenuExtra,
+    ) -> gtk::Button {
+        let row = sidebar_button(icon, name);
+        crate::ui::accessibility::set_description(&row, Some(&location.display_path()));
+        self.bind_place_row(&row, location, PlaceNavigation::Validate);
+        let state = Rc::downgrade(self);
+        let button = device_action_button(&crate::i18n::tr(extra.label), extra.icon, move || {
+            if let Some(state) = state.upgrade() {
+                (extra.action)(&state);
+            }
+        });
+        button.add_css_class("sidebar-place-action");
+        self.append_sidebar_row(&sidebar_device_row(&row, None, Some(&button)));
+        row
+    }
+
     pub(super) fn append_device_chrome(&self, row: &gtk::Button, entries: DeviceMenuEntries) {
         let lock = entries
             .actions

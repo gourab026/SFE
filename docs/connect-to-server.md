@@ -1,6 +1,6 @@
 # Connect to server
 
-Open **Network** in the sidebar and choose **Connect to server…** (the plus on the Network row).
+Click the **+** at the end of the **Network** row in the sidebar, or right-click **Network** and choose **Connect to server…**.
 
 1. **Connect to**: pick what you are opening.
 

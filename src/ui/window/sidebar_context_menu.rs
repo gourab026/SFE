@@ -126,6 +126,7 @@ pub(super) struct PlaceMenu {
 }
 
 /// Extra context-menu action placed above the standard place items.
+#[derive(Clone, Copy)]
 pub(super) struct PlaceMenuExtra {
     pub(super) icon: &'static str,
     /// English message key, localized when the menu item is built.
