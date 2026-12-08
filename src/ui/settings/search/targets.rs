@@ -225,6 +225,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "file transfers check compare integrity corruption checksum copy move paste",
     },
     Target {
+        id: "free-up-space",
+        page: "files",
+        title: "Free up space",
+        aliases: "clean up cleaner cache caches thumbnails downloads disk space storage trash junk",
+    },
+    Target {
         id: "watch-network-folders",
         page: "files",
         title: "Watch network folders",

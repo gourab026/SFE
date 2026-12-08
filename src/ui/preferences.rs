@@ -304,6 +304,8 @@ pub(in crate::ui) struct Preferences {
     watch_network_folders: bool,
     #[serde(default)]
     verify_copies: bool,
+    #[serde(default)]
+    free_up_space: bool,
     #[serde(default = "default_enabled")]
     zoxide_folders: bool,
     #[serde(default = "crate::sandbox::browser::default_worker_limit")]

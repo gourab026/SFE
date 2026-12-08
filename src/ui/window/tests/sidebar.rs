@@ -348,6 +348,55 @@ fn network_row_shows_a_connect_button_that_opens_the_form() {
 }
 
 #[test]
+fn free_up_space_shows_in_the_trash_menu_only_when_turned_on() {
+    crate::test_support::gtk_test(
+        "ui::window::tests::sidebar::free_up_space_shows_in_the_trash_menu_only_when_turned_on",
+        || {
+            PreferenceManager::seed_saved_preferences_for_test();
+            let preferences = PreferenceManager::shared();
+            preferences.set_sidebar_show_trash(true);
+            preferences.set_free_up_space(false);
+            let view = browser_for_window();
+            let sidebar = build_sidebar(view.clone(), preferences.clone(), false);
+            let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            content.append(&sidebar.widget);
+            content.append(&view.widget());
+            let overlay = gtk::Overlay::new();
+            overlay.set_child(Some(&content));
+            let window = gtk::Window::builder().child(&overlay).build();
+            window.present();
+            let trash = sidebar
+                .state
+                .place_rows
+                .borrow()
+                .iter()
+                .find(|(location, _)| *location == Location::uri("trash:///"))
+                .map(|(_, row)| row.clone())
+                .expect("Trash row");
+            let popover = find::<gtk::Popover>(&trash, |popover| {
+                popover.has_css_class("folder-context-popover")
+            });
+            let entry = find::<gtk::Button>(&popover, |button| {
+                find_label(button.upcast_ref(), "Free up space…")
+            });
+            popover.popup();
+            assert!(!entry.is_visible(), "off by default");
+            popover.popdown();
+
+            preferences.set_free_up_space(true);
+            popover.popup();
+            assert!(entry.is_visible());
+            entry.emit_clicked();
+            assert_eq!(modal_layers(&overlay), 1, "the Free up space dialog opens");
+            assert!(find_label(overlay.upcast_ref(), "Free up space"));
+            view.browser().clear_observer();
+            sidebar.disconnect();
+            window.destroy();
+        },
+    );
+}
+
+#[test]
 fn connect_to_server_stays_open_until_connecting_ends_and_pins_only_on_success() {
     // Without a GVfs backend an SMB share fails quickly and never reaches the network.
     gtk_test_with_env(

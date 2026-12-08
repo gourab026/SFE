@@ -41,6 +41,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **Open With from the preview.** Lists the installed apps for the file; video continues from the same second in mpv, VLC, Celluloid or MPlayer.
 - **Jump to folder knows zoxide.** Ctrl+Shift+K also lists the folders you visit in the terminal with zoxide, and forgives a typo or two.
 - **File tags** in Properties (Alt+Enter), stored where Dolphin keeps them so both see the same tags; see [`docs/file-tags.md`](docs/file-tags.md).
+- **Free up space** (off by default): finds thumbnails, app caches and old downloads in your home folder; you pick what goes to the Trash; see [`docs/free-up-space.md`](docs/free-up-space.md).
 - **Colour tags**: right-click → Colour tag puts a coloured dot on items, and the sidebar's Tags section lists every item of a colour; see [`docs/file-tags.md`](docs/file-tags.md#colour-tags).
 - **Find duplicates** from a folder's menu: identical files grouped by content, the biggest wins first, and you choose which copies go to the Trash; see [`docs/duplicates.md`](docs/duplicates.md).
 - **Git status badges**: an opt-in integration in Settings → Integrations marks conflicted, modified, staged and untracked files; see [`integrations/git/README.md`](integrations/git/README.md).

@@ -24,6 +24,7 @@ use super::{
 struct TrashMenuItems {
     properties: gtk::Button,
     unpin: gtk::Button,
+    free_up_space: gtk::Button,
     empty: gtk::Button,
 }
 
@@ -293,10 +294,14 @@ impl SidebarState {
         let properties = sidebar_context_option(crate::assets::icons::INFO, "Properties", false);
         let unpin = sidebar_context_option(crate::assets::icons::PIN, "Unpin", false);
         menu.append(&unpin);
+        let free_up_space =
+            sidebar_context_option(crate::assets::icons::HARD_DRIVE, "Free up space…", false);
+        free_up_space.set_visible(self.preference_manager.free_up_space());
         let empty = sidebar_context_option(crate::assets::icons::TRASH, "Empty Trash…", true);
         empty.add_css_class("danger");
         let separator = gtk::Separator::new(gtk::Orientation::Horizontal);
         menu.append(&properties);
+        menu.append(&free_up_space);
         menu.append(&separator);
         menu.append(&empty);
         *self.trash_menu_rows.borrow_mut() = Some(TrashMenuRows {
@@ -306,6 +311,7 @@ impl SidebarState {
         let items = TrashMenuItems {
             properties,
             unpin,
+            free_up_space,
             empty,
         };
         (menu, items)
@@ -324,5 +330,18 @@ impl SidebarState {
             &self.view,
             BrowserView::confirm_empty_trash,
         );
+        connect_view_item(
+            &items.free_up_space,
+            popover,
+            &self.view,
+            BrowserView::free_up_space,
+        );
+        let row = items.free_up_space.downgrade();
+        let weak = Rc::downgrade(self);
+        popover.connect_show(move |_| {
+            if let Some((row, state)) = row.upgrade().zip(weak.upgrade()) {
+                row.set_visible(state.preference_manager.free_up_space());
+            }
+        });
     }
 }

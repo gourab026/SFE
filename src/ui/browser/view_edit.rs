@@ -296,6 +296,10 @@ impl BrowserView {
         self.state.load_trash_summary();
     }
 
+    pub fn free_up_space(&self) {
+        self.state.show_free_up_space();
+    }
+
     pub fn confirm_delete(&self, permanent: bool) -> bool {
         self.state.sync_mode_selection();
         let entries = if let Some(entries) = self.selected_search_results() {

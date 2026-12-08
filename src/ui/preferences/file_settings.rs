@@ -107,6 +107,16 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    /// Whether the sidebar's Trash menu offers Free up space.
+    pub fn free_up_space(&self) -> bool {
+        self.preferences.borrow().free_up_space
+    }
+
+    pub fn set_free_up_space(&self, enabled: bool) {
+        self.preferences.borrow_mut().free_up_space = enabled;
+        self.save_preferences();
+    }
+
     /// Whether jump to folder also lists the folders zoxide ranks.
     pub fn zoxide_folders(&self) -> bool {
         self.preferences.borrow().zoxide_folders

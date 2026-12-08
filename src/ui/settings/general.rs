@@ -115,6 +115,18 @@ pub(super) fn files_page(manager: &Rc<PreferenceManager>) -> (gtk::Widget, Vec<g
         },
     );
 
+    let clean_up = super::settings_group(&preferences, "CLEAN UP");
+    append_preference_switch(
+        &clean_up,
+        &manager,
+        PreferenceSwitch {
+            title: "Free up space",
+            description: "Add Free up space… to the Trash menu in the sidebar. It finds caches, thumbnails and old downloads in your home folder that you can move to the Trash. Nothing is moved until you choose it.",
+            read: PreferenceManager::free_up_space,
+            write: PreferenceManager::set_free_up_space,
+        },
+    );
+
     let performance = super::settings_group(&preferences, "PERFORMANCE");
     append_preference_switch(
         &performance,

@@ -2,6 +2,7 @@
 
 pub(crate) mod actions;
 pub mod background_index;
+pub mod cleanup;
 pub mod compare;
 mod dropped_content;
 pub mod duplicates;
