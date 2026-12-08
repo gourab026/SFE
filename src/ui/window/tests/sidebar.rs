@@ -270,6 +270,18 @@ fn network_row_shows_a_connect_button_that_opens_the_form() {
                 connect.tooltip_text().as_deref(),
                 Some("Connect to server…")
             );
+            let mut outer = network_row.clone().upcast::<gtk::Widget>();
+            while outer.parent().as_ref() != Some(sidebar.state.widget.upcast_ref()) {
+                outer = outer.parent().expect("Network row inside the sidebar");
+            }
+            for neighbour in [outer.prev_sibling(), outer.next_sibling()] {
+                assert!(
+                    neighbour
+                        .as_ref()
+                        .is_some_and(super::super::sidebar_drop_feedback::is_gap),
+                    "reorder gaps sit beside the whole Network row"
+                );
+            }
             connect.emit_clicked();
             assert_eq!(modal_layers(&overlay), 1, "the Connect form opens");
             window.destroy();

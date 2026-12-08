@@ -154,6 +154,8 @@ impl SidebarState {
     }
 
     pub(super) fn insert_reorder_gap(&self, row: &gtk::Widget, after: bool) -> Option<gtk::Box> {
+        // A row with a side button sits inside a wrapper; the gap goes beside that.
+        let row = &self.top_level_row(row);
         let neighbour = if after {
             row.next_sibling()
         } else {
@@ -169,6 +171,19 @@ impl SidebarState {
         let previous = if after { Some(row.clone()) } else { neighbour };
         self.widget.insert_child_after(&gap, previous.as_ref());
         Some(gap)
+    }
+
+    /// The sidebar's own child that holds `widget`.
+    fn top_level_row(&self, widget: &gtk::Widget) -> gtk::Widget {
+        let sidebar = self.widget.upcast_ref::<gtk::Widget>();
+        let mut row = widget.clone();
+        while let Some(parent) = row.parent() {
+            if &parent == sidebar {
+                break;
+            }
+            row = parent;
+        }
+        row
     }
 
     pub(super) fn install_reorder_target(
