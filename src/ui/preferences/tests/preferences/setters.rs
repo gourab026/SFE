@@ -90,6 +90,7 @@ fn all_preference_setters_publish_and_persist_without_duplicate_notifications() 
                 |m| m.set_sidebar_expanded(true),
                 |m| m.set_sidebar_pinned_collapsed(false),
                 |m| m.set_sidebar_devices_collapsed(false),
+                |m| m.set_sidebar_tags_collapsed(false),
                 |m| m.set_sidebar_compact(false),
                 |m| m.set_sort_preferences(ViewPreferences::default()),
                 |m| m.set_text_size(TextSize::new(11)),

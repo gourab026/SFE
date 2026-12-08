@@ -195,10 +195,11 @@ fn assert_saved_sidebar(manager: &PreferenceManager) {
             manager.sidebar_expanded(),
             manager.sidebar_pinned_collapsed(),
             manager.sidebar_devices_collapsed(),
+            manager.sidebar_tags_collapsed(),
             manager.sidebar_compact(),
         ],
-        [false, true, true, true],
-        "(expanded, pinned collapsed, devices collapsed, compact)"
+        [false, true, true, true, true],
+        "(expanded, pinned collapsed, devices collapsed, tags collapsed, compact)"
     );
     assert_eq!(
         manager.sidebar_places_visibility(),
