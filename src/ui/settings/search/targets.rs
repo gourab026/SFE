@@ -171,6 +171,18 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "ocr find search words inside pictures images screenshots scans index private folders",
     },
     Target {
+        id: "meaning-model",
+        page: "general",
+        title: "Meaning model",
+        aliases: "semantic search ai embeddings related similar minilm model download",
+    },
+    Target {
+        id: "meaning-search",
+        page: "general",
+        title: "Search by meaning",
+        aliases: "semantic related similar files documents topics find by meaning ai embeddings index private folders",
+    },
+    Target {
         id: "search-time-limit",
         page: "general",
         title: "Search time limit",

@@ -25,8 +25,8 @@ pub(super) struct RefreshTarget {
 }
 
 impl RefreshTarget {
-    /// Whether a picture found by its text lies where this walk would find it.
-    pub(super) fn admits_picture(&self, path: &Path) -> bool {
+    /// Whether a file found by its text or meaning lies where this walk would find it.
+    pub(super) fn admits_path(&self, path: &Path) -> bool {
         let Some(relative) = self
             .roots
             .iter()

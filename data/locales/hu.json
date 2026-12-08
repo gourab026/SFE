@@ -1691,5 +1691,18 @@
   "Reading pictures: %{read} of %{total}": "Képek beolvasása: %{read} / %{total}",
   "Pictures read: %{count}": "Beolvasott képek: %{count}",
   "Reading stopped: %{reason}": "A beolvasás leállt: %{reason}",
-  "Text: %{line}": "Szöveg: %{line}"
+  "Text: %{line}": "Szöveg: %{line}",
+  "Meaning model": "Jelentésmodell",
+  "Lets search find files by what they are about, not only by their exact words. The model runs on this computer; it is downloaded only when you choose Download and checked against a pinned fingerprint.": "Lehetővé teszi, hogy a keresés a fájlokat a témájuk alapján is megtalálja, ne csak a pontos szavaik alapján. A modell ezen a számítógépen fut; csak akkor töltődik le, ha a Letöltés gombot választja, és rögzített ujjlenyomattal ellenőrizzük.",
+  "%{size}. all-MiniLM-L6-v2 by sentence-transformers; Apache 2.0. Works best in English.": "%{size}. all-MiniLM-L6-v2, sentence-transformers; Apache 2.0. Angolul működik a legjobban.",
+  "Downloaded. Turn on Search by meaning below.": "Letöltve. Kapcsolja be lent a Keresés jelentés szerint lehetőséget.",
+  "Search by meaning": "Keresés jelentés szerint",
+  "Shows related files under the name matches in the search window. SFE reads file names where search looks, and the text of documents in the folders below, in the background at low priority.": "Kapcsolódó fájlokat mutat a névegyezések alatt a keresőablakban. Az SFE a háttérben, alacsony prioritással olvassa a fájlneveket ott, ahol a keresés keres, valamint a lenti mappákban lévő dokumentumok szövegét.",
+  "SFE will read the names of your files and the text of documents in the chosen folders, and keep a summary of their meaning in a file on this computer. The file holds no text, but it can hint at what your documents are about to anyone who can read your files. Turning this off deletes the file.": "Az SFE beolvassa a fájljai nevét és a kiválasztott mappákban lévő dokumentumok szövegét, és a jelentésük összefoglalását egy fájlban tárolja ezen a számítógépen. A fájl nem tartalmaz szöveget, de bárki, aki olvashatja a fájljait, következtethet belőle arra, miről szólnak a dokumentumai. Kikapcsoláskor a fájl törlődik.",
+  "Download the meaning model above first.": "Először töltse le fent a jelentésmodellt.",
+  "No folders chosen. Only file names are read.": "Nincs kiválasztott mappa. Csak a fájlnevek kerülnek beolvasásra.",
+  "Choose a folder of documents": "Dokumentummappa kiválasztása",
+  "Reading files: %{read} of %{total}": "Fájlok olvasása: %{read} / %{total}",
+  "Files read: %{count}": "Beolvasott fájlok: %{count}",
+  "Related": "Kapcsolódó"
 }

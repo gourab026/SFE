@@ -23,6 +23,8 @@ impl Default for Preferences {
             search_exclusions: Vec::new(),
             picture_text_search: false,
             picture_text_folders: default_picture_text_folders(),
+            meaning_search: false,
+            meaning_search_folders: default_meaning_search_folders(),
             search_time_limit: default_search_time_limit(),
             search_entry_limit: default_search_entry_limit(),
             type_to_search: true,
@@ -117,6 +119,14 @@ impl Default for Preferences {
 /// The Pictures folder, when the desktop names one.
 pub(super) fn default_picture_text_folders() -> Vec<String> {
     glib::user_special_dir(glib::UserDirectory::Pictures)
+        .and_then(|path| path.to_str().map(str::to_owned))
+        .into_iter()
+        .collect()
+}
+
+/// The Documents folder, when the desktop names one.
+pub(super) fn default_meaning_search_folders() -> Vec<String> {
+    glib::user_special_dir(glib::UserDirectory::Documents)
         .and_then(|path| path.to_str().map(str::to_owned))
         .into_iter()
         .collect()

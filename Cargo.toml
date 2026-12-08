@@ -34,6 +34,8 @@ kamadak-exif = "0.6.1"
 landlock = "0.4.7"
 ocrs = { version = "0.14", default-features = false, features = ["onnx"] }
 rten = { version = "0.28", default-features = false, features = ["onnx_format"] }
+rten-tensor = "0.28"
+rten-text = "0.28"
 libc = "0.2"
 mermaid-svg = "0.7.0"
 pango = "0.22.9"
@@ -206,6 +208,12 @@ opt-level = 3
 opt-level = 3
 
 [profile.dev.package.rten-tensor]
+opt-level = 3
+
+[profile.dev.package.rten-text]
+opt-level = 3
+
+[profile.dev.package.fancy-regex]
 opt-level = 3
 
 [profile.dev.package.rten-vecmath]

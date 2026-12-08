@@ -33,6 +33,8 @@ fn assert_saved_search(manager: &PreferenceManager) {
     );
     assert!(manager.picture_text_search());
     assert_eq!(manager.picture_text_folders(), vec!["/fixture/Scans"]);
+    assert!(manager.meaning_search());
+    assert_eq!(manager.meaning_search_folders(), vec!["/fixture/Papers"]);
     assert_eq!(
         (manager.search_time_limit(), manager.search_entry_limit()),
         (300, 1_000_000),

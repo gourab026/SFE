@@ -394,6 +394,48 @@ fn enter_and_field_activation_open_the_selected_result() {
     );
 }
 
+#[test]
+fn related_files_follow_the_name_matches_under_one_heading() {
+    crate::test_support::gtk_test(
+        "ui::search::tests::related_files_follow_the_name_matches_under_one_heading",
+        || {
+            let (dialog, window) = mapped_dialog(Rc::new(|_| {}));
+            let mut items = search_items("name", 2);
+            items.extend(
+                search_items("related", 2)
+                    .into_iter()
+                    .map(SearchItem::with_related),
+            );
+            render_results(&dialog.state, items, false, SearchCoverage::default());
+            drain_main_context();
+            let heading = |position: i32| {
+                dialog
+                    .state
+                    .list
+                    .row_at_index(position)
+                    .expect("row")
+                    .header()
+                    .and_downcast::<gtk::Label>()
+                    .map(|label| label.text().to_string())
+            };
+            assert_eq!(
+                (0..4).map(heading).collect::<Vec<_>>(),
+                [None, None, Some("Related".to_owned()), None]
+            );
+
+            render_results(
+                &dialog.state,
+                search_items("name", 2),
+                false,
+                SearchCoverage::default(),
+            );
+            drain_main_context();
+            assert_eq!((0..2).map(heading).collect::<Vec<_>>(), [None, None]);
+            window.destroy();
+        },
+    );
+}
+
 fn mapped_dialog(activate: Rc<dyn Fn(SearchItem)>) -> (SearchDialog, gtk::Window) {
     let dialog = SearchDialog::new(activate, Rc::new(|_| {}), Rc::new(|| {}));
     let window = gtk::Window::builder()

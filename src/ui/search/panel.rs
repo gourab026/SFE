@@ -131,6 +131,7 @@ fn results_list() -> (gtk::ListBox, Rc<RefCell<HashMap<gtk::ListBoxRow, usize>>>
         let positions = sorted_positions.borrow();
         positions.get(left).cmp(&positions.get(right)).into()
     });
+    list.set_header_func(super::results::related_heading);
     (list, positions)
 }
 

@@ -160,6 +160,7 @@ fn reconcile_rows(state: &Rc<SearchState>, old_items: &[SearchItem], results: Ve
     );
     state.visible_results.replace(results);
     state.list.invalidate_sort();
+    state.list.invalidate_headers();
     state.reconciling_results.set(false);
 }
 
@@ -306,10 +307,31 @@ fn result_row(state: &Rc<SearchState>, item: &SearchItem) -> gtk::ListBoxRow {
         labels.append(&label);
         crate::ui::accessibility::set_label(&row, &format!("{full_path}. {text}"));
     }
+    if item.is_related() {
+        row.add_css_class(RELATED_ROW);
+        let related = crate::i18n::tr("Related");
+        crate::ui::accessibility::set_label(&row, &format!("{full_path}. {related}"));
+    }
     content.append(&labels);
     row.set_child(Some(&content));
     install_result_menu(state, &row, item);
     row
+}
+
+const RELATED_ROW: &str = "search-result-related";
+
+/// Files found by meaning follow the name matches under one "Related" heading.
+pub(super) fn related_heading(row: &gtk::ListBoxRow, before: Option<&gtk::ListBoxRow>) {
+    let starts_related = row.has_css_class(RELATED_ROW)
+        && before.is_none_or(|previous| !previous.has_css_class(RELATED_ROW));
+    if !starts_related {
+        row.set_header(None::<&gtk::Widget>);
+    } else if row.header().is_none() {
+        let heading = gtk::Label::new(Some(&crate::i18n::tr("Related")));
+        heading.add_css_class("search-results-heading");
+        heading.set_xalign(0.0);
+        row.set_header(Some(&heading));
+    }
 }
 
 fn result_label(text: &str, class: &str) -> gtk::Label {

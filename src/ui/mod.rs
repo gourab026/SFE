@@ -2,6 +2,7 @@
 
 mod accessibility;
 mod actions;
+mod background_readers;
 mod blur;
 mod browser;
 mod browser_modes;
@@ -36,7 +37,6 @@ pub(crate) mod modified_date;
 mod motion;
 mod notice;
 mod open_with;
-mod picture_text;
 mod pointer;
 mod portal_preferences;
 pub(crate) mod preferences;

@@ -7,21 +7,23 @@
 use std::{
     collections::{HashMap, HashSet},
     fs, io,
-    os::unix::fs::{DirBuilderExt, OpenOptionsExt, PermissionsExt},
     path::{Path, PathBuf},
     sync::{
         Mutex, MutexGuard, OnceLock, PoisonError,
         atomic::{AtomicBool, Ordering},
     },
-    time::UNIX_EPOCH,
 };
 
 use serde::{Deserialize, Serialize};
 
-use super::search::fold_for_search;
+pub use super::background_index::{BackgroundReader, Models, PassEnd, Progress, ReaderStatus};
+use super::{
+    background_index::{Found, PrivateIndex, Walk, find_files, has_extension},
+    search::fold_for_search,
+};
 
 mod control;
-pub use control::{Models, PictureTextReader, ReaderStatus};
+pub use control::start_reader;
 
 /// Shorter queries match too much text to be useful.
 pub const MIN_QUERY_CHARS: usize = 3;
@@ -34,7 +36,6 @@ const MAX_INDEX_BYTES: u64 = 256 * 1024 * 1024;
 const SAVE_EVERY: usize = 10;
 const SNIPPET_CHARS: usize = 80;
 const FORMAT_VERSION: u32 = 1;
-const LOCK_NAME: &str = "reading.lock";
 
 /// What reading one picture gave.
 pub enum Reading {
@@ -43,18 +44,6 @@ pub enum Reading {
     Unreadable,
     /// No picture can be read now, so the pass ends.
     Stop,
-}
-
-#[derive(Debug, Eq, PartialEq)]
-pub enum PassEnd {
-    Finished,
-    Stopped,
-}
-
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub struct Progress {
-    pub read: usize,
-    pub total: usize,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -98,27 +87,17 @@ struct State {
     unsaved: usize,
 }
 
-struct Found {
-    path: PathBuf,
-    size: u64,
-    modified: u64,
-}
-
 pub struct PictureTextStore {
-    file: PathBuf,
+    index: PrivateIndex,
     state: Mutex<State>,
 }
 
 /// The store kept in the user's cache folder.
 pub fn store() -> &'static PictureTextStore {
     static STORE: OnceLock<PictureTextStore> = OnceLock::new();
-    STORE.get_or_init(|| {
-        PictureTextStore::new(
-            glib::user_cache_dir()
-                .join(strata_core::product::DIR_NAME)
-                .join("picture-text")
-                .join("index.json"),
-        )
+    STORE.get_or_init(|| PictureTextStore {
+        index: PrivateIndex::in_cache("picture-text", "index.json"),
+        state: Mutex::new(State::default()),
     })
 }
 
@@ -126,7 +105,7 @@ impl PictureTextStore {
     /// `file` sits in a folder of its own, which is made owner-only.
     pub fn new(file: PathBuf) -> Self {
         Self {
-            file,
+            index: PrivateIndex::new(file),
             state: Mutex::new(State::default()),
         }
     }
@@ -148,7 +127,7 @@ impl PictureTextStore {
         let mut state = self.lock();
         state.enabled = true;
         if !state.loaded {
-            state.pictures = load(&self.file);
+            state.pictures = load(&self.index);
             state.loaded = true;
         }
     }
@@ -157,45 +136,13 @@ impl PictureTextStore {
     pub fn disable_and_clear(&self) -> io::Result<()> {
         let mut state = self.lock();
         *state = State::default();
-        let removed = match fs::remove_file(&self.file) {
-            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
-            result => result,
-        };
-        if let Some(folder) = self.file.parent() {
-            let _ = fs::remove_file(folder.join(LOCK_NAME));
-            let _ = fs::remove_dir(folder);
-        }
-        removed
+        self.index.delete()
     }
 
     /// Held while a pass runs, so a second SFE process does not read the same
     /// pictures. `None` while another process holds it.
     pub fn try_lock_reading(&self) -> io::Result<Option<fs::File>> {
-        let lock = fs::OpenOptions::new()
-            .create(true)
-            .write(true)
-            .truncate(false)
-            .mode(0o600)
-            .open(self.private_folder()?.join(LOCK_NAME))?;
-        match lock.try_lock() {
-            Ok(()) => Ok(Some(lock)),
-            Err(fs::TryLockError::WouldBlock) => Ok(None),
-            Err(fs::TryLockError::Error(error)) => Err(error),
-        }
-    }
-
-    /// The index's own folder, created owner-only and kept so.
-    fn private_folder(&self) -> io::Result<&Path> {
-        let folder = self
-            .file
-            .parent()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "index has no folder"))?;
-        fs::DirBuilder::new()
-            .recursive(true)
-            .mode(0o700)
-            .create(folder)?;
-        fs::set_permissions(folder, fs::Permissions::from_mode(0o700))?;
-        Ok(folder)
+        self.index.try_lock_reading()
     }
 
     /// Forgets the text of pictures outside `folders` and saves at once.
@@ -360,16 +307,15 @@ impl PictureTextStore {
                 .collect(),
         };
         let bytes = serde_json::to_vec(&stored).map_err(io::Error::other)?;
-        self.private_folder()?;
-        strata_core::storage::atomic_write(&self.file, &bytes)?;
+        self.index.write(&bytes)?;
         state.unsaved = 0;
         Ok(())
     }
 }
 
 /// A missing, damaged or older file reads as empty, so reading starts over.
-fn load(file: &Path) -> HashMap<PathBuf, Picture> {
-    let Ok(bytes) = strata_core::storage::read_untrusted(file, MAX_INDEX_BYTES) else {
+fn load(index: &PrivateIndex) -> HashMap<PathBuf, Picture> {
+    let Some(bytes) = index.read(MAX_INDEX_BYTES) else {
         return HashMap::new();
     };
     match serde_json::from_slice::<StoredIndex>(&bytes) {
@@ -387,67 +333,15 @@ fn load(file: &Path) -> HashMap<PathBuf, Picture> {
 
 /// Pictures in `folders`, without following links or entering hidden folders.
 fn find_pictures(folders: &[PathBuf], stop: &AtomicBool) -> Vec<Found> {
-    let mut found = Vec::new();
-    let mut seen = HashSet::new();
-    for folder in folders {
-        let mut pending = vec![(folder.clone(), 0)];
-        while let Some((directory, depth)) = pending.pop() {
-            if stop.load(Ordering::Relaxed) || found.len() >= MAX_PICTURES {
-                return found;
-            }
-            let Ok(entries) = fs::read_dir(&directory) else {
-                continue;
-            };
-            for entry in entries.flatten() {
-                let name = entry.file_name();
-                let Ok(kind) = entry.file_type() else {
-                    continue;
-                };
-                if name.as_encoded_bytes().starts_with(b".") {
-                    continue;
-                }
-                let path = entry.path();
-                if kind.is_dir() {
-                    if depth < MAX_DEPTH {
-                        pending.push((path, depth + 1));
-                    }
-                } else if kind.is_file()
-                    && is_picture_name(&path)
-                    && path.to_str().is_some()
-                    && let Ok(metadata) = entry.metadata()
-                    && (1..=MAX_PICTURE_BYTES).contains(&metadata.len())
-                    && seen.insert(path.clone())
-                {
-                    found.push(Found {
-                        path,
-                        size: metadata.len(),
-                        modified: modified_nanos(&metadata),
-                    });
-                }
-            }
-        }
-    }
-    found
-}
-
-fn is_picture_name(path: &Path) -> bool {
-    path.extension()
-        .and_then(|extension| extension.to_str())
-        .is_some_and(|extension| {
-            PICTURE_EXTENSIONS
-                .iter()
-                .any(|known| extension.eq_ignore_ascii_case(known))
-        })
-}
-
-fn modified_nanos(metadata: &fs::Metadata) -> u64 {
-    metadata
-        .modified()
-        .ok()
-        .and_then(|modified| modified.duration_since(UNIX_EPOCH).ok())
-        .map_or(0, |since| {
-            u64::try_from(since.as_nanos()).unwrap_or(u64::MAX)
-        })
+    let accept = |path: &Path, size: u64| {
+        has_extension(path, &PICTURE_EXTENSIONS) && (1..=MAX_PICTURE_BYTES).contains(&size)
+    };
+    let walk = Walk {
+        accept: &accept,
+        max_files: MAX_PICTURES,
+        max_depth: MAX_DEPTH,
+    };
+    find_files(folders, stop, &walk)
 }
 
 /// The first line that matches, cut to about `SNIPPET_CHARS` around the match.

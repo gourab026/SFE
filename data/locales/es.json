@@ -1691,5 +1691,18 @@
   "Reading pictures: %{read} of %{total}": "Leyendo imágenes: %{read} de %{total}",
   "Pictures read: %{count}": "Imágenes leídas: %{count}",
   "Reading stopped: %{reason}": "Lectura detenida: %{reason}",
-  "Text: %{line}": "Texto: %{line}"
+  "Text: %{line}": "Texto: %{line}",
+  "Meaning model": "Modelo de significado",
+  "Lets search find files by what they are about, not only by their exact words. The model runs on this computer; it is downloaded only when you choose Download and checked against a pinned fingerprint.": "Permite que la búsqueda encuentre archivos por su tema, no solo por sus palabras exactas. El modelo se ejecuta en este equipo; solo se descarga cuando eliges Descargar y se comprueba con una huella fijada.",
+  "%{size}. all-MiniLM-L6-v2 by sentence-transformers; Apache 2.0. Works best in English.": "%{size}. all-MiniLM-L6-v2 de sentence-transformers; Apache 2.0. Funciona mejor en inglés.",
+  "Downloaded. Turn on Search by meaning below.": "Descargado. Activa Buscar por significado abajo.",
+  "Search by meaning": "Buscar por significado",
+  "Shows related files under the name matches in the search window. SFE reads file names where search looks, and the text of documents in the folders below, in the background at low priority.": "Muestra archivos relacionados bajo las coincidencias por nombre en la ventana de búsqueda. SFE lee los nombres de archivo donde busca la búsqueda y el texto de los documentos de las carpetas de abajo, en segundo plano y con prioridad baja.",
+  "SFE will read the names of your files and the text of documents in the chosen folders, and keep a summary of their meaning in a file on this computer. The file holds no text, but it can hint at what your documents are about to anyone who can read your files. Turning this off deletes the file.": "SFE leerá los nombres de tus archivos y el texto de los documentos de las carpetas elegidas, y guardará un resumen de su significado en un archivo de este equipo. El archivo no contiene texto, pero puede dar pistas sobre el tema de tus documentos a cualquiera que pueda leer tus archivos. Al desactivarlo se elimina el archivo.",
+  "Download the meaning model above first.": "Descarga primero el modelo de significado de arriba.",
+  "No folders chosen. Only file names are read.": "No hay carpetas elegidas. Solo se leen los nombres de archivo.",
+  "Choose a folder of documents": "Elige una carpeta de documentos",
+  "Reading files: %{read} of %{total}": "Leyendo archivos: %{read} de %{total}",
+  "Files read: %{count}": "Archivos leídos: %{count}",
+  "Related": "Relacionados"
 }

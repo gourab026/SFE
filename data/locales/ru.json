@@ -1691,5 +1691,18 @@
   "Reading pictures: %{read} of %{total}": "Чтение изображений: %{read} из %{total}",
   "Pictures read: %{count}": "Прочитано изображений: %{count}",
   "Reading stopped: %{reason}": "Чтение остановлено: %{reason}",
-  "Text: %{line}": "Текст: %{line}"
+  "Text: %{line}": "Текст: %{line}",
+  "Meaning model": "Модель смысла",
+  "Lets search find files by what they are about, not only by their exact words. The model runs on this computer; it is downloaded only when you choose Download and checked against a pinned fingerprint.": "Позволяет поиску находить файлы по их теме, а не только по точным словам. Модель работает на этом компьютере; она скачивается только после нажатия «Скачать» и проверяется по закреплённому отпечатку.",
+  "%{size}. all-MiniLM-L6-v2 by sentence-transformers; Apache 2.0. Works best in English.": "%{size}. all-MiniLM-L6-v2 от sentence-transformers; Apache 2.0. Лучше всего работает с английским.",
+  "Downloaded. Turn on Search by meaning below.": "Скачано. Включите «Поиск по смыслу» ниже.",
+  "Search by meaning": "Поиск по смыслу",
+  "Shows related files under the name matches in the search window. SFE reads file names where search looks, and the text of documents in the folders below, in the background at low priority.": "Показывает похожие файлы под совпадениями по имени в окне поиска. SFE читает имена файлов там, где ищет поиск, и текст документов в папках ниже — в фоне, с низким приоритетом.",
+  "SFE will read the names of your files and the text of documents in the chosen folders, and keep a summary of their meaning in a file on this computer. The file holds no text, but it can hint at what your documents are about to anyone who can read your files. Turning this off deletes the file.": "SFE прочитает имена ваших файлов и текст документов в выбранных папках и сохранит сводку их смысла в файле на этом компьютере. В файле нет текста, но любой, кто может читать ваши файлы, сможет догадаться, о чём ваши документы. При выключении файл удаляется.",
+  "Download the meaning model above first.": "Сначала скачайте модель смысла выше.",
+  "No folders chosen. Only file names are read.": "Папки не выбраны. Читаются только имена файлов.",
+  "Choose a folder of documents": "Выберите папку с документами",
+  "Reading files: %{read} of %{total}": "Чтение файлов: %{read} из %{total}",
+  "Files read: %{count}": "Прочитано файлов: %{count}",
+  "Related": "Похожие"
 }

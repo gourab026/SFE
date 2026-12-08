@@ -1,41 +1,58 @@
 // SPDX-License-Identifier: MIT
 
-//! The text recognition row: the Ocrs models are fetched only when the user asks, and
-//! having them is what turns on Recognize Text.
+//! The row of a model SFE downloads only when the user asks; having it is what
+//! makes the feature that uses it available.
 
-use std::{path::PathBuf, rc::Rc};
+use std::{
+    io,
+    path::{Path, PathBuf},
+    rc::Rc,
+};
 
 use gtk::prelude::*;
 
 use super::theme::downloads::{self, RowActions, Running};
-use crate::services::text_recognition::{self, DownloadError};
+use crate::services::pinned_download::{DownloadCancel, DownloadError};
 
-const TITLE: &str = "Recognize text in pictures";
+/// Downloads into a folder, reporting bytes done and the total.
+type Download = fn(&Path, &DownloadCancel, &mut dyn FnMut(u64, u64)) -> Result<(), DownloadError>;
+
+/// What one model row says and how it manages the model's files.
+pub(super) struct ModelRowSpec {
+    pub(super) title: &'static str,
+    pub(super) description: &'static str,
+    /// The model's origin and licence, after its size.
+    pub(super) licence: &'static str,
+    pub(super) downloaded: &'static str,
+    pub(super) directory: fn() -> PathBuf,
+    pub(super) is_installed: fn(&Path) -> bool,
+    pub(super) download_size: fn() -> u64,
+    pub(super) download: Download,
+    pub(super) remove: fn(&Path) -> io::Result<()>,
+}
 
 #[derive(Clone)]
 struct ModelsRow {
+    spec: &'static ModelRowSpec,
     directory: Rc<PathBuf>,
     detail: gtk::Label,
     actions: RowActions,
     running: Running,
 }
 
-pub(super) fn append_text_recognition(group: &gtk::Box) {
-    group.append(&models_row(text_recognition::directory()).0);
+pub(super) fn append_model_row(group: &gtk::Box, spec: &'static ModelRowSpec) {
+    group.append(&models_row(spec, (spec.directory)()).0);
 }
 
-fn models_row(directory: PathBuf) -> (gtk::Box, ModelsRow) {
+fn models_row(spec: &'static ModelRowSpec, directory: PathBuf) -> (gtk::Box, ModelsRow) {
     let row = ModelsRow {
+        spec,
         directory: Rc::new(directory),
         detail: gtk::Label::new(None),
-        actions: RowActions::standalone(&crate::i18n::tr(TITLE)),
+        actions: RowActions::standalone(&crate::i18n::tr(spec.title)),
         running: Running::default(),
     };
-    let widget = super::control_row(
-        TITLE,
-        "Adds Recognize Text to the menu of pictures. It reads Latin-script text on this computer with the Ocrs models, which are downloaded only when you choose Download and checked against a pinned fingerprint.",
-        &row.actions.widget(),
-    );
+    let widget = super::control_row(spec.title, spec.description, &row.actions.widget());
     row.detail.add_css_class("settings-option-description");
     row.detail.set_xalign(0.0);
     row.detail.set_wrap(true);
@@ -52,7 +69,7 @@ fn models_row(directory: PathBuf) -> (gtk::Box, ModelsRow) {
 
 impl ModelsRow {
     fn installed(&self) -> bool {
-        text_recognition::is_installed(&self.directory)
+        (self.spec.is_installed)(&self.directory)
     }
 
     /// Shows the size and the models' licence, or `note` in their place.
@@ -60,8 +77,8 @@ impl ModelsRow {
         let detail = match note {
             Some(note) => note.to_owned(),
             None => rust_i18n::t!(
-                "%{size}. Ocrs models, trained on the HierText dataset by Google Research; CC BY-SA 4.0.",
-                size = crate::i18n::file_size(text_recognition::download_size())
+                self.spec.licence,
+                size = crate::i18n::file_size((self.spec.download_size)())
             )
             .into_owned(),
         };
@@ -89,9 +106,10 @@ impl ModelsRow {
         self.detail.set_text(&crate::i18n::tr("Connecting…"));
         let directory = self.directory.as_ref().clone();
         let (progress, done) = (self.clone(), self.clone());
+        let download = self.spec.download;
         self.running.start(
             move |cancel, report| {
-                text_recognition::download(&directory, cancel, &mut |bytes, total| {
+                download(&directory, cancel, &mut |bytes, total| {
                     report((bytes, total));
                 })
             },
@@ -106,7 +124,7 @@ impl ModelsRow {
 
     fn finish(&self, result: Result<(), DownloadError>) {
         let note = match result {
-            Ok(()) => crate::i18n::tr("Downloaded. Recognize Text is now in the menu of pictures."),
+            Ok(()) => crate::i18n::tr(self.spec.downloaded),
             Err(error) => downloads::failure_text(error, |detail| {
                 rust_i18n::t!("Could not download the models: %{error}", error = detail)
                     .into_owned()
@@ -118,8 +136,9 @@ impl ModelsRow {
     fn remove(&self) {
         let directory = self.directory.as_ref().clone();
         let row = self.clone();
+        let remove = self.spec.remove;
         crate::ui::theme::run_io(
-            move || text_recognition::remove(&directory),
+            move || remove(&directory),
             move |removed| match removed {
                 Ok(()) => row.show_idle(None),
                 Err(error) => row.show_idle(Some(&rust_i18n::t!(

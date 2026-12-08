@@ -20,10 +20,10 @@ use crate::services::{ModelPreviewStage, model_preview::MAX_MODEL_INPUT_BYTES};
 pub mod archive;
 pub mod archive_listing;
 pub mod browser;
+pub mod helper_text;
 pub mod media;
 pub mod metadata;
 mod model;
-pub mod picture_text;
 pub mod raw_metadata;
 pub mod runtime;
 

@@ -1691,5 +1691,18 @@
   "Reading pictures: %{read} of %{total}": "正在讀取圖片：%{read} / %{total}",
   "Pictures read: %{count}": "已讀取的圖片：%{count}",
   "Reading stopped: %{reason}": "讀取已停止：%{reason}",
-  "Text: %{line}": "文字：%{line}"
+  "Text: %{line}": "文字：%{line}",
+  "Meaning model": "語意模型",
+  "Lets search find files by what they are about, not only by their exact words. The model runs on this computer; it is downloaded only when you choose Download and checked against a pinned fingerprint.": "讓搜尋依檔案的內容主題尋找檔案，而不只是依精確的字詞。模型在這台電腦上執行；只有在你選擇「下載」時才會下載，並以固定的指紋驗證。",
+  "%{size}. all-MiniLM-L6-v2 by sentence-transformers; Apache 2.0. Works best in English.": "%{size}。sentence-transformers 的 all-MiniLM-L6-v2；Apache 2.0。英文效果最好。",
+  "Downloaded. Turn on Search by meaning below.": "已下載。請在下方開啟「依語意搜尋」。",
+  "Search by meaning": "依語意搜尋",
+  "Shows related files under the name matches in the search window. SFE reads file names where search looks, and the text of documents in the folders below, in the background at low priority.": "在搜尋視窗中名稱相符項目的下方顯示相關檔案。SFE 會在背景以低優先順序讀取搜尋範圍內的檔名，以及下方資料夾中文件的文字。",
+  "SFE will read the names of your files and the text of documents in the chosen folders, and keep a summary of their meaning in a file on this computer. The file holds no text, but it can hint at what your documents are about to anyone who can read your files. Turning this off deletes the file.": "SFE 會讀取你的檔名以及所選資料夾中文件的文字，並將其語意摘要儲存在這台電腦上的一個檔案中。該檔案不含文字，但能讀取你檔案的人可能據此推測你的文件內容。關閉後會刪除該檔案。",
+  "Download the meaning model above first.": "請先在上方下載語意模型。",
+  "No folders chosen. Only file names are read.": "未選擇資料夾。只讀取檔名。",
+  "Choose a folder of documents": "選擇文件資料夾",
+  "Reading files: %{read} of %{total}": "正在讀取檔案：%{read} / %{total}",
+  "Files read: %{count}": "已讀取檔案：%{count}",
+  "Related": "相關"
 }

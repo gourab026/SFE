@@ -4,6 +4,8 @@ pub mod font_catalog;
 pub mod icon_packs;
 mod install_source;
 pub mod integration_catalog;
+pub mod meaning_model;
+pub mod model_files;
 pub mod package_manager;
 pub mod pinned_download;
 mod release_channel;

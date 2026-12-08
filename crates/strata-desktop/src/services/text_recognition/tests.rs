@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 
+use std::fs;
+
 use super::*;
+use crate::services::pinned_download;
 
 #[test]
 fn models_are_pinned_and_counted_only_when_complete() {

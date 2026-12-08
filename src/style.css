@@ -894,6 +894,13 @@ button.appearance-density-snap:focus-visible {
   opacity: 0.85;
 }
 
+.search-results-heading {
+  color: @strata_dim_text;
+  font-size: 0.78em;
+  font-weight: 700;
+  padding: 12px 12px 4px 12px;
+}
+
 .search-footer {
   background: alpha(@strata_bg, 0.18);
   border-top: 1px solid alpha(@strata_border, 0.5);

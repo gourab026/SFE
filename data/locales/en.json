@@ -1691,5 +1691,18 @@
   "Reading pictures: %{read} of %{total}": "Reading pictures: %{read} of %{total}",
   "Pictures read: %{count}": "Pictures read: %{count}",
   "Reading stopped: %{reason}": "Reading stopped: %{reason}",
-  "Text: %{line}": "Text: %{line}"
+  "Text: %{line}": "Text: %{line}",
+  "Meaning model": "Meaning model",
+  "Lets search find files by what they are about, not only by their exact words. The model runs on this computer; it is downloaded only when you choose Download and checked against a pinned fingerprint.": "Lets search find files by what they are about, not only by their exact words. The model runs on this computer; it is downloaded only when you choose Download and checked against a pinned fingerprint.",
+  "%{size}. all-MiniLM-L6-v2 by sentence-transformers; Apache 2.0. Works best in English.": "%{size}. all-MiniLM-L6-v2 by sentence-transformers; Apache 2.0. Works best in English.",
+  "Downloaded. Turn on Search by meaning below.": "Downloaded. Turn on Search by meaning below.",
+  "Search by meaning": "Search by meaning",
+  "Shows related files under the name matches in the search window. SFE reads file names where search looks, and the text of documents in the folders below, in the background at low priority.": "Shows related files under the name matches in the search window. SFE reads file names where search looks, and the text of documents in the folders below, in the background at low priority.",
+  "SFE will read the names of your files and the text of documents in the chosen folders, and keep a summary of their meaning in a file on this computer. The file holds no text, but it can hint at what your documents are about to anyone who can read your files. Turning this off deletes the file.": "SFE will read the names of your files and the text of documents in the chosen folders, and keep a summary of their meaning in a file on this computer. The file holds no text, but it can hint at what your documents are about to anyone who can read your files. Turning this off deletes the file.",
+  "Download the meaning model above first.": "Download the meaning model above first.",
+  "No folders chosen. Only file names are read.": "No folders chosen. Only file names are read.",
+  "Choose a folder of documents": "Choose a folder of documents",
+  "Reading files: %{read} of %{total}": "Reading files: %{read} of %{total}",
+  "Files read: %{count}": "Files read: %{count}",
+  "Related": "Related"
 }

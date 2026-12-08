@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 
 use super::*;
-use crate::services::picture_text::Progress;
 use crate::test_support::gtk_test;
+use crate::ui::settings::{meaning_search, picture_text::READER};
 
 /// The confirmation's Cancel and Turn on buttons, in that order.
-fn confirmation_buttons(row: &PictureTextRow) -> (gtk::Button, gtk::Button) {
+fn confirmation_buttons(row: &ReaderRow) -> (gtk::Button, gtk::Button) {
     let buttons = row.confirmation.last_child().expect("buttons");
     let cancel = buttons.first_child().and_downcast().expect("cancel");
     let accept = buttons.last_child().and_downcast().expect("turn on");
@@ -15,11 +15,11 @@ fn confirmation_buttons(row: &PictureTextRow) -> (gtk::Button, gtk::Button) {
 #[test]
 fn it_is_off_by_default_and_turns_on_only_after_the_warning_is_accepted() {
     gtk_test(
-        "ui::settings::picture_text::tests::it_is_off_by_default_and_turns_on_only_after_the_warning_is_accepted",
+        "ui::settings::background_reader::tests::it_is_off_by_default_and_turns_on_only_after_the_warning_is_accepted",
         || {
             let manager = PreferenceManager::shared();
             assert!(!manager.picture_text_search());
-            let (_, row) = picture_text_row(&manager);
+            let (_, row) = reader_row(&READER, &manager);
             assert!(!row.toggle.is_sensitive(), "no models were downloaded");
             assert!(row.detail.is_visible());
             assert!(!row.controls.is_visible());
@@ -49,12 +49,12 @@ fn it_is_off_by_default_and_turns_on_only_after_the_warning_is_accepted() {
 #[test]
 fn removing_a_folder_updates_the_list_and_the_setting() {
     gtk_test(
-        "ui::settings::picture_text::tests::removing_a_folder_updates_the_list_and_the_setting",
+        "ui::settings::background_reader::tests::removing_a_folder_updates_the_list_and_the_setting",
         || {
             let manager = PreferenceManager::shared();
             manager
                 .set_picture_text_folders(vec!["/srv/Scans".to_owned(), "/srv/Photos".to_owned()]);
-            let (_, row) = picture_text_row(&manager);
+            let (_, row) = reader_row(&READER, &manager);
             row.remove_folder("/srv/Scans");
             assert_eq!(manager.picture_text_folders(), vec!["/srv/Photos"]);
             row.remove_folder("/srv/Photos");
@@ -70,17 +70,21 @@ fn removing_a_folder_updates_the_list_and_the_setting() {
 
 #[test]
 fn the_status_line_names_progress_and_why_reading_stopped() {
-    assert_eq!(status_text(&ReaderStatus::Off), "");
+    let reading = ReaderStatus::Reading(Progress { read: 3, total: 40 });
+    assert_eq!(status_text(&READER, &ReaderStatus::Off), "");
+    assert_eq!(status_text(&READER, &reading), "Reading pictures: 3 of 40");
     assert_eq!(
-        status_text(&ReaderStatus::Reading(Progress { read: 3, total: 40 })),
-        "Reading pictures: 3 of 40"
-    );
-    assert_eq!(
-        status_text(&ReaderStatus::Done { pictures: 40 }),
+        status_text(&READER, &ReaderStatus::Done { items: 40 }),
         "Pictures read: 40"
     );
     assert_eq!(
-        status_text(&ReaderStatus::Unavailable("no sandbox".to_owned())),
+        status_text(&READER, &ReaderStatus::Unavailable("no sandbox".to_owned())),
         "Reading stopped: no sandbox"
+    );
+    let meaning = &meaning_search::READER;
+    assert_eq!(status_text(meaning, &reading), "Reading files: 3 of 40");
+    assert_eq!(
+        status_text(meaning, &ReaderStatus::NeedsModels),
+        "Download the meaning model above first."
     );
 }

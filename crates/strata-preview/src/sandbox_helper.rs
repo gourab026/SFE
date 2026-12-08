@@ -78,7 +78,10 @@ fn read_text(models: &str, input: &str) -> Result<(), String> {
     let read = TEXT_READER
         .get()
         .ok_or_else(|| "Text recognition is unavailable in this helper.".to_owned())?;
-    let text = read(Path::new(models), Path::new(input))?;
+    write_text(&read(Path::new(models), Path::new(input))?)
+}
+
+fn write_text(text: &str) -> Result<(), String> {
     let mut stdout = std::io::stdout().lock();
     std::io::Write::write_all(&mut stdout, text.as_bytes())
         .and_then(|()| std::io::Write::flush(&mut stdout))
@@ -160,6 +163,12 @@ pub fn run(arguments: &[String]) -> Result<(), String> {
         && operation == "read-text"
     {
         return read_text(models, input);
+    }
+    if let [operation, input] = arguments
+        && operation == "pdf-text"
+    {
+        let _priority = rustix::process::setpriority_process(None, 19);
+        return write_text(&pdf::document_text(Path::new(input))?);
     }
     let (arguments, start_tick) = split_start_tick(arguments)?;
     let secret_fd = secret_descriptor(arguments)?;

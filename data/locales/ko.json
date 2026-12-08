@@ -1691,5 +1691,18 @@
   "Reading pictures: %{read} of %{total}": "그림 읽는 중: %{read}/%{total}",
   "Pictures read: %{count}": "읽은 그림: %{count}",
   "Reading stopped: %{reason}": "읽기 중지됨: %{reason}",
-  "Text: %{line}": "텍스트: %{line}"
+  "Text: %{line}": "텍스트: %{line}",
+  "Meaning model": "의미 모델",
+  "Lets search find files by what they are about, not only by their exact words. The model runs on this computer; it is downloaded only when you choose Download and checked against a pinned fingerprint.": "정확한 단어뿐 아니라 내용으로도 파일을 찾을 수 있게 합니다. 모델은 이 컴퓨터에서 실행되며, 다운로드를 선택할 때만 다운로드되고 고정된 지문으로 검증됩니다.",
+  "%{size}. all-MiniLM-L6-v2 by sentence-transformers; Apache 2.0. Works best in English.": "%{size}. sentence-transformers의 all-MiniLM-L6-v2, Apache 2.0. 영어에서 가장 잘 작동합니다.",
+  "Downloaded. Turn on Search by meaning below.": "다운로드했습니다. 아래에서 의미로 검색을 켜세요.",
+  "Search by meaning": "의미로 검색",
+  "Shows related files under the name matches in the search window. SFE reads file names where search looks, and the text of documents in the folders below, in the background at low priority.": "검색 창에서 이름 일치 항목 아래에 관련 파일을 표시합니다. SFE는 검색이 살펴보는 위치의 파일 이름과 아래 폴더에 있는 문서의 텍스트를 백그라운드에서 낮은 우선순위로 읽습니다.",
+  "SFE will read the names of your files and the text of documents in the chosen folders, and keep a summary of their meaning in a file on this computer. The file holds no text, but it can hint at what your documents are about to anyone who can read your files. Turning this off deletes the file.": "SFE는 파일 이름과 선택한 폴더에 있는 문서의 텍스트를 읽고, 그 의미의 요약을 이 컴퓨터의 파일에 보관합니다. 이 파일에는 텍스트가 없지만, 사용자의 파일을 읽을 수 있는 사람은 문서의 내용을 짐작할 수 있습니다. 끄면 파일이 삭제됩니다.",
+  "Download the meaning model above first.": "먼저 위에서 의미 모델을 다운로드하세요.",
+  "No folders chosen. Only file names are read.": "선택한 폴더가 없습니다. 파일 이름만 읽습니다.",
+  "Choose a folder of documents": "문서 폴더 선택",
+  "Reading files: %{read} of %{total}": "파일 읽는 중: %{read} / %{total}",
+  "Files read: %{count}": "읽은 파일: %{count}",
+  "Related": "관련"
 }

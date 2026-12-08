@@ -12,6 +12,7 @@ use std::{
 };
 
 mod picture_text;
+mod related;
 mod scope;
 
 use super::{

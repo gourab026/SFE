@@ -1691,5 +1691,18 @@
   "Reading pictures: %{read} of %{total}": "Lecture des images : %{read} sur %{total}",
   "Pictures read: %{count}": "Images lues : %{count}",
   "Reading stopped: %{reason}": "Lecture arrêtée : %{reason}",
-  "Text: %{line}": "Texte : %{line}"
+  "Text: %{line}": "Texte : %{line}",
+  "Meaning model": "Modèle de sens",
+  "Lets search find files by what they are about, not only by their exact words. The model runs on this computer; it is downloaded only when you choose Download and checked against a pinned fingerprint.": "Permet à la recherche de trouver des fichiers selon leur sujet, pas seulement selon leurs mots exacts. Le modèle s’exécute sur cet ordinateur ; il n’est téléchargé que lorsque vous choisissez Télécharger et il est vérifié par une empreinte fixée.",
+  "%{size}. all-MiniLM-L6-v2 by sentence-transformers; Apache 2.0. Works best in English.": "%{size}. all-MiniLM-L6-v2 par sentence-transformers ; Apache 2.0. Fonctionne mieux en anglais.",
+  "Downloaded. Turn on Search by meaning below.": "Téléchargé. Activez Rechercher par le sens ci-dessous.",
+  "Search by meaning": "Rechercher par le sens",
+  "Shows related files under the name matches in the search window. SFE reads file names where search looks, and the text of documents in the folders below, in the background at low priority.": "Affiche des fichiers liés sous les correspondances de nom dans la fenêtre de recherche. SFE lit les noms de fichiers là où la recherche regarde, ainsi que le texte des documents des dossiers ci-dessous, en arrière-plan et en basse priorité.",
+  "SFE will read the names of your files and the text of documents in the chosen folders, and keep a summary of their meaning in a file on this computer. The file holds no text, but it can hint at what your documents are about to anyone who can read your files. Turning this off deletes the file.": "SFE lira les noms de vos fichiers et le texte des documents des dossiers choisis, et conservera un résumé de leur sens dans un fichier sur cet ordinateur. Le fichier ne contient aucun texte, mais il peut laisser deviner le sujet de vos documents à toute personne pouvant lire vos fichiers. Le désactiver supprime le fichier.",
+  "Download the meaning model above first.": "Téléchargez d’abord le modèle de sens ci-dessus.",
+  "No folders chosen. Only file names are read.": "Aucun dossier choisi. Seuls les noms de fichiers sont lus.",
+  "Choose a folder of documents": "Choisir un dossier de documents",
+  "Reading files: %{read} of %{total}": "Lecture des fichiers : %{read} sur %{total}",
+  "Files read: %{count}": "Fichiers lus : %{count}",
+  "Related": "Liés"
 }

@@ -113,8 +113,8 @@ pub(super) fn general_page(
     desktop.append(&udiskie_row);
 
     let optional = super::settings_group(&preferences, "OPTIONAL FEATURES");
-    super::text_recognition::append_text_recognition(&optional);
     super::picture_text::append_picture_text(&optional, &manager);
+    super::meaning_search::append_meaning_search(&optional, &manager);
 
     let startup = super::settings_group(&preferences, "STARTUP");
     append_default_directory_option(&startup, &manager);

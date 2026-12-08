@@ -55,9 +55,9 @@ use defaults::{
     default_browser_density, default_browser_mode, default_cross_volume_drop_strategy,
     default_date_format, default_density_custom_px, default_double_clicks, default_enabled,
     default_file_clicks, default_folder_clicks, default_frame_density, default_full_volume,
-    default_icons_thumbnail_size, default_picture_text_folders, default_release_channel,
-    default_search_entry_limit, default_search_time_limit, default_sidebar_order,
-    default_sort_direction, default_sort_key, default_video_preview_backend,
+    default_icons_thumbnail_size, default_meaning_search_folders, default_picture_text_folders,
+    default_release_channel, default_search_entry_limit, default_search_time_limit,
+    default_sidebar_order, default_sort_direction, default_sort_key, default_video_preview_backend,
     default_window_buttons,
 };
 #[cfg(test)]
@@ -159,6 +159,10 @@ pub(in crate::ui) struct Preferences {
     picture_text_search: bool,
     #[serde(default = "default_picture_text_folders")]
     picture_text_folders: Vec<String>,
+    #[serde(default)]
+    meaning_search: bool,
+    #[serde(default = "default_meaning_search_folders")]
+    meaning_search_folders: Vec<String>,
     #[serde(default = "default_search_time_limit")]
     search_time_limit: u32,
     #[serde(default = "default_search_entry_limit")]

@@ -4,22 +4,16 @@
 //! user asks. The models are pinned by URL, size and SHA-256 like downloaded fonts.
 
 use std::{
-    fs, io,
+    io,
     path::{Path, PathBuf},
 };
 
 use image::{ImageReader, Limits, imageops::FilterType};
 use ocrs::{ImageSource, OcrEngine, OcrEngineParams};
 
-use super::pinned_download::{self, Pin};
+pub use super::model_files::ModelFile;
+use super::model_files::{self, are_installed, total_size};
 pub use super::pinned_download::{DownloadCancel, DownloadError};
-
-pub struct ModelFile {
-    pub file: &'static str,
-    pub url: &'static str,
-    pub size: u64,
-    pub sha256: &'static str,
-}
 
 const DETECTION: ModelFile = ModelFile {
     file: "text-detection.onnx",
@@ -59,17 +53,12 @@ pub fn directory() -> PathBuf {
 }
 
 pub fn download_size() -> u64 {
-    MODELS.iter().map(|model| model.size).sum()
+    total_size(&MODELS)
 }
 
 /// Whether every model is present at its pinned size.
 pub fn is_installed(directory: &Path) -> bool {
-    MODELS.iter().all(|model| {
-        directory
-            .join(model.file)
-            .symlink_metadata()
-            .is_ok_and(|metadata| metadata.is_file() && metadata.len() == model.size)
-    })
+    are_installed(directory, &MODELS)
 }
 
 /// Downloads both models into `directory`; `progress` receives bytes done and the total.
@@ -79,43 +68,12 @@ pub fn download(
     cancel: &DownloadCancel,
     progress: &mut dyn FnMut(u64, u64),
 ) -> Result<(), DownloadError> {
-    fs::create_dir_all(directory)?;
-    let agent = pinned_download::agent(cancel);
-    let total = download_size();
-    let mut done = 0;
-    let result = MODELS.iter().try_for_each(|model| {
-        let pin = Pin {
-            url: model.url,
-            size: model.size,
-            sha256: model.sha256,
-        };
-        pinned_download::fetch(
-            &agent,
-            pin,
-            &directory.join(model.file),
-            cancel,
-            &mut |bytes| {
-                progress(done + bytes, total);
-            },
-        )?;
-        done += model.size;
-        Ok(())
-    });
-    if result.is_err() {
-        let _ = remove(directory);
-    }
-    result
+    model_files::download(directory, &MODELS, cancel, progress)
 }
 
 /// Deletes the models; files already gone are fine.
 pub fn remove(directory: &Path) -> io::Result<()> {
-    for model in &MODELS {
-        match fs::remove_file(directory.join(model.file)) {
-            Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
-            _ => {}
-        }
-    }
-    Ok(())
+    model_files::remove(directory, &MODELS)
 }
 
 /// The text in the picture at `path`, one line per recognized line of text.

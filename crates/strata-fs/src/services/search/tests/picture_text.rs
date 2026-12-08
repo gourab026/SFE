@@ -5,7 +5,7 @@ use crate::services::search::{IndexKey, RefreshTarget, SearchLimits, shared_inde
 use super::*;
 
 fn admits(target: &RefreshTarget, path: &str) -> bool {
-    target.admits_picture(Path::new(path))
+    target.admits_path(Path::new(path))
 }
 
 #[test]
@@ -60,5 +60,5 @@ fn a_new_index_knows_its_scope_before_any_refresh() {
     });
 
     assert_eq!(index.scope().roots, vec![root.clone()]);
-    assert!(index.scope().admits_picture(&root.join("card.png")));
+    assert!(index.scope().admits_path(&root.join("card.png")));
 }

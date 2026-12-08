@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 pub(crate) mod actions;
+pub mod background_index;
 pub mod compare;
 mod dropped_content;
 pub mod duplicates;
@@ -13,6 +14,7 @@ mod item_identity;
 pub(crate) mod jobs;
 pub mod letter_bookmarks;
 mod listeners;
+pub mod meaning;
 mod mime_type;
 mod native_fs;
 mod navigation_history;

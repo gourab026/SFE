@@ -22,6 +22,8 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         search_exclusions: vec![".venv".into(), "/fixture/custom_excluded".into()],
         picture_text_search: true,
         picture_text_folders: vec!["/fixture/Scans".into()],
+        meaning_search: true,
+        meaning_search_folders: vec!["/fixture/Papers".into()],
         search_time_limit: 300,
         search_entry_limit: 1_000_000,
         type_to_search: false,

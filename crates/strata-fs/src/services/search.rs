@@ -107,6 +107,17 @@ pub fn fold_for_search(text: &str) -> String {
     text.to_lowercase().nfc().collect()
 }
 
+/// What found an item besides its name.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+enum FoundBy {
+    #[default]
+    Name,
+    /// A picture's text; the line that matched.
+    Text(String),
+    /// Its name or content is about the query.
+    Meaning,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct SearchItem {
     pub path: PathBuf,
@@ -117,8 +128,7 @@ pub struct SearchItem {
     search_path: String,
     search_name_start: usize,
     depth: u8,
-    /// For a picture found by the text in it: the line that matched.
-    text_match: Option<String>,
+    found_by: FoundBy,
 }
 
 impl SearchItem {
@@ -152,7 +162,7 @@ impl SearchItem {
             search_path,
             search_name_start,
             depth: 0,
-            text_match: None,
+            found_by: FoundBy::Name,
         }
     }
 
@@ -207,29 +217,57 @@ impl SearchItem {
             search_path,
             search_name_start,
             depth,
-            text_match: None,
+            found_by: FoundBy::Name,
         }
     }
 
     /// A picture found by the text in it, with the line that matched.
     fn for_text_match(path: PathBuf, root: &Path, line: String) -> Self {
         Self {
-            text_match: Some(line),
+            found_by: FoundBy::Text(line),
             ..Self::with_metadata(path, root, false, EntryKind::File, MetadataValue::Unknown)
+        }
+    }
+
+    /// A document whose content is about the query.
+    fn for_related_document(path: PathBuf, root: &Path) -> Self {
+        Self {
+            found_by: FoundBy::Meaning,
+            ..Self::with_metadata(path, root, false, EntryKind::File, MetadataValue::Unknown)
+        }
+    }
+
+    fn into_related(self) -> Self {
+        Self {
+            found_by: FoundBy::Meaning,
+            ..self
         }
     }
 
     /// The line of text that matched, for a picture found by the text in it.
     pub fn text_match(&self) -> Option<&str> {
-        self.text_match.as_deref()
+        match &self.found_by {
+            FoundBy::Text(line) => Some(line),
+            FoundBy::Name | FoundBy::Meaning => None,
+        }
+    }
+
+    /// Found because its name or content is about the query.
+    pub fn is_related(&self) -> bool {
+        self.found_by == FoundBy::Meaning
     }
 
     #[cfg(any(test, feature = "test-support"))]
     pub fn with_text_match(self, line: &str) -> Self {
         Self {
-            text_match: Some(line.to_owned()),
+            found_by: FoundBy::Text(line.to_owned()),
             ..self
         }
+    }
+
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn with_related(self) -> Self {
+        self.into_related()
     }
 
     fn search_name(&self) -> &str {
@@ -327,6 +365,7 @@ struct WalkProgress {
     limit: usize,
     /// Pictures found by their text and not by their name.
     text_matches: Vec<SearchItem>,
+    related: Vec<SearchItem>,
 }
 
 struct IndexLifecycle {
@@ -481,6 +520,7 @@ impl SharedIndex {
     }
 }
 
+mod content;
 mod directory;
 pub(crate) mod exclusions;
 mod pattern;
@@ -504,7 +544,7 @@ pub use scoring::RefusedFolders;
 use scoring::{SearchScorer, filter_score_normalized, fuzzy_score_normalized};
 #[cfg(test)]
 use scoring::{fuzzy_subsequence_score, insert_match, score_index};
-use session::{start_picture_text_session, start_search_session};
+use session::{start_search_session, start_tree_search_session};
 #[cfg(test)]
 use test_support::{
     index_scoped, index_tree, index_trees, index_trees_with_budget,
@@ -631,7 +671,7 @@ pub fn index_trees_with_exclusions(
 ) -> (SearchHandle, Receiver<SearchEvent>) {
     let target = RefreshTarget::new(roots, show_hidden, true, &exclusions);
     let index = shared_index(IndexKey { target, limits });
-    start_picture_text_session(index, SearchScorer::Name(fuzzy_score_normalized))
+    start_tree_search_session(index, SearchScorer::Name(fuzzy_score_normalized))
 }
 
 /// A live index for `key`, joining a running one when another session shares it.

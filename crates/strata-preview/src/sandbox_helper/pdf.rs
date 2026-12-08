@@ -27,6 +27,27 @@ pub(super) fn render_pdf_thumbnail(path: &Path, size: i32) -> Result<Vec<u8>, St
     render_pdf_surface(&page, width, height, scale)
 }
 
+/// Pages read for a document's text; the start tells what it is about.
+const TEXT_PAGES: i32 = 3;
+const MAX_TEXT_BYTES: usize = 64 * 1024;
+
+/// The text of the first pages, one page after another.
+pub(super) fn document_text(path: &Path) -> Result<String, String> {
+    let uri = gio::File::for_path(path).uri();
+    let document = poppler::Document::from_file(&uri, None).map_err(|error| error.to_string())?;
+    let mut text = String::new();
+    for index in 0..document.n_pages().min(TEXT_PAGES) {
+        if let Some(page_text) = document.page(index).and_then(|page| page.text()) {
+            text.push_str(&page_text);
+            text.push('\n');
+        }
+        if text.len() >= MAX_TEXT_BYTES {
+            break;
+        }
+    }
+    Ok(text)
+}
+
 type PdfPageRender = (Vec<u8>, i32, i32, Option<Vec<u8>>);
 
 fn render_pdf_page(

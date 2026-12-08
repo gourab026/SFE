@@ -51,6 +51,25 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn meaning_search(&self) -> bool {
+        self.preferences.borrow().meaning_search
+    }
+
+    pub fn set_meaning_search(&self, enabled: bool) {
+        self.preferences.borrow_mut().meaning_search = enabled;
+        self.save_preferences();
+    }
+
+    /// Folders whose documents are read for search by meaning, as absolute paths.
+    pub fn meaning_search_folders(&self) -> Vec<String> {
+        self.preferences.borrow().meaning_search_folders.clone()
+    }
+
+    pub fn set_meaning_search_folders(&self, folders: Vec<String>) {
+        self.preferences.borrow_mut().meaning_search_folders = folders;
+        self.save_preferences();
+    }
+
     /// Seconds one search walk may index; 0 means no limit.
     pub fn search_time_limit(&self) -> u32 {
         self.preferences.borrow().search_time_limit

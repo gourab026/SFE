@@ -1691,5 +1691,18 @@
   "Reading pictures: %{read} of %{total}": "画像を読み取り中: %{read} / %{total}",
   "Pictures read: %{count}": "読み取った画像: %{count}",
   "Reading stopped: %{reason}": "読み取りを停止しました: %{reason}",
-  "Text: %{line}": "文字: %{line}"
+  "Text: %{line}": "文字: %{line}",
+  "Meaning model": "意味モデル",
+  "Lets search find files by what they are about, not only by their exact words. The model runs on this computer; it is downloaded only when you choose Download and checked against a pinned fingerprint.": "正確な語句だけでなく、内容からファイルを検索できるようにします。モデルはこのコンピューター上で動作し、［ダウンロード］を選んだときだけダウンロードされ、固定されたフィンガープリントで検証されます。",
+  "%{size}. all-MiniLM-L6-v2 by sentence-transformers; Apache 2.0. Works best in English.": "%{size}。sentence-transformers による all-MiniLM-L6-v2、Apache 2.0。英語で最もよく機能します。",
+  "Downloaded. Turn on Search by meaning below.": "ダウンロードしました。下の［意味で検索］をオンにしてください。",
+  "Search by meaning": "意味で検索",
+  "Shows related files under the name matches in the search window. SFE reads file names where search looks, and the text of documents in the folders below, in the background at low priority.": "検索ウィンドウで、名前の一致の下に関連ファイルを表示します。SFE は、検索対象の場所にあるファイル名と、下のフォルダー内の文書のテキストを、バックグラウンドで低い優先度で読み取ります。",
+  "SFE will read the names of your files and the text of documents in the chosen folders, and keep a summary of their meaning in a file on this computer. The file holds no text, but it can hint at what your documents are about to anyone who can read your files. Turning this off deletes the file.": "SFE はファイルの名前と、選択したフォルダー内の文書のテキストを読み取り、その意味の要約をこのコンピューター上のファイルに保存します。このファイルにテキストは含まれませんが、あなたのファイルを読める人には文書の内容を推測される可能性があります。オフにするとファイルは削除されます。",
+  "Download the meaning model above first.": "まず上の意味モデルをダウンロードしてください。",
+  "No folders chosen. Only file names are read.": "フォルダーが選択されていません。ファイル名だけを読み取ります。",
+  "Choose a folder of documents": "文書のフォルダーを選択",
+  "Reading files: %{read} of %{total}": "ファイルを読み取り中: %{read} / %{total}",
+  "Files read: %{count}": "読み取ったファイル: %{count}",
+  "Related": "関連"
 }
