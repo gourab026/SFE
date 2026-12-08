@@ -7,6 +7,7 @@
 use std::{
     cell::RefCell,
     io,
+    panic::{self, AssertUnwindSafe},
     path::{Path, PathBuf},
     rc::Rc,
     sync::{Arc, Mutex, OnceLock, PoisonError},
@@ -16,6 +17,8 @@ use rten::{Model, NodeId, RunOptions, ThreadPool};
 use rten_tensor::{Layout, NdTensor};
 use rten_text::{Tokenizer, tokenizer::EncodeOptions};
 use strata_fs::services::meaning::Embedder;
+use unicode_categories::UnicodeCategories;
+use unicode_normalization::UnicodeNormalization;
 
 pub use super::model_files::ModelFile;
 use super::model_files::{self, are_installed, total_size};
@@ -168,9 +171,7 @@ impl SentenceEmbedder {
             if let Some(tokenizer) = slot.borrow().as_ref() {
                 return Ok(tokenizer.clone());
             }
-            let tokenizer = Tokenizer::from_file(self.directory.join(TOKENIZER_FILE.file))
-                .map(Rc::new)
-                .map_err(|error| format!("{error:?}"))?;
+            let tokenizer = Rc::new(load_tokenizer(&self.directory)?);
             slot.replace(Some(tokenizer.clone()));
             Ok(tokenizer)
         })
@@ -184,10 +185,13 @@ impl Embedder for SentenceEmbedder {
         let sequences = texts
             .iter()
             .map(|text| {
-                let encoded = tokenizer
-                    .encode(*text, Some(window()))
-                    .map_err(|error| error.to_string())?;
-                ids(encoded.token_ids())
+                let text = model_text(text);
+                guarded(|| {
+                    let encoded = tokenizer
+                        .encode(text.as_str(), Some(window()))
+                        .map_err(|error| error.to_string())?;
+                    ids(encoded.token_ids())
+                })
             })
             .collect::<Result<Vec<_>, _>>()?;
         self.vectors(&loaded, &sequences)
@@ -199,21 +203,38 @@ impl Embedder for SentenceEmbedder {
             Some((end, _)) => &text[..end],
             None => text,
         };
-        let chunks = self
-            .tokenizer()?
-            .encode_chunks(start.into(), window())
-            .map_err(|error| error.to_string())?;
-        let sequences = chunks
-            .iter()
-            .take(max_chunks)
-            .map(|chunk| ids(chunk.token_ids()))
-            .collect::<Result<Vec<_>, _>>()?;
+        let tokenizer = self.tokenizer()?;
+        let text = model_text(start);
+        let sequences = guarded(|| {
+            tokenizer
+                .encode_chunks(text.as_str().into(), window())
+                .map_err(|error| error.to_string())?
+                .iter()
+                .take(max_chunks)
+                .map(|chunk| ids(chunk.token_ids()))
+                .collect::<Result<Vec<_>, _>>()
+        })?;
         self.vectors(&loaded, &sequences)
     }
 
     fn model_id(&self) -> &str {
         REVISION
     }
+}
+
+/// The tokenizer without its normalizer: `model_text` does the same work,
+/// because rten-text 0.28 panics mapping offsets back through its normalizer
+/// for any word split into pieces.
+fn load_tokenizer(directory: &Path) -> Result<Tokenizer, String> {
+    let json = std::fs::read_to_string(directory.join(TOKENIZER_FILE.file))
+        .map_err(|error| error.to_string())?;
+    let mut config: serde_json::Value =
+        serde_json::from_str(&json).map_err(|error| error.to_string())?;
+    let normalizer = config
+        .get_mut("normalizer")
+        .ok_or_else(|| "The meaning tokenizer has no normalizer.".to_owned())?;
+    *normalizer = serde_json::Value::Null;
+    Tokenizer::from_json(&config.to_string()).map_err(|error| format!("{error:?}"))
 }
 
 fn load(directory: &Path) -> Result<Loaded, String> {
@@ -230,6 +251,23 @@ fn load(directory: &Path) -> Result<Loaded, String> {
         output,
         model,
     })
+}
+
+/// The text as the model's BERT normalizer leaves it: lowercase, with accents
+/// and other combining marks removed.
+fn model_text(text: &str) -> String {
+    text.chars()
+        .flat_map(char::to_lowercase)
+        .nfd()
+        .filter(|ch| !ch.is_mark_nonspacing())
+        .collect()
+}
+
+/// Turns a panic in the tokenizer into an error, so a file the tokenizer
+/// cannot handle never ends the reader or the search thread.
+fn guarded<T>(work: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
+    panic::catch_unwind(AssertUnwindSafe(work))
+        .unwrap_or_else(|_| Err("The tokenizer could not read this text.".to_owned()))
 }
 
 fn window() -> EncodeOptions {

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-//! The row of a feature that reads files in the background. It stays off
-//! until the user accepts a warning about what the stored index can hold; then
-//! it lists the folders to read, shows progress and offers Pause.
+//! The row of a feature that reads files in the background, with the line of
+//! the model it needs. It stays off until the model is there and the user
+//! accepts a warning about what the stored index can hold; then it lists the
+//! folders to read, shows progress and offers Pause.
 
 use std::{cell::RefCell, path::Path, rc::Rc, time::Duration};
 
@@ -15,6 +16,8 @@ use crate::{
     ui::{background_readers::ReaderSlot, preferences::PreferenceManager},
 };
 
+use super::model_row::{ModelRowSpec, model_line};
+
 const STATUS_REFRESH: Duration = Duration::from_secs(1);
 
 /// What one background reader row says and which settings it drives.
@@ -22,7 +25,8 @@ pub(super) struct ReaderRowSpec {
     pub(super) title: &'static str,
     pub(super) description: &'static str,
     pub(super) warning: &'static str,
-    /// Shown while the models it needs are missing.
+    pub(super) model: &'static ModelRowSpec,
+    /// The status while on but the model is missing.
     pub(super) needs_models: &'static str,
     pub(super) no_folders: &'static str,
     pub(super) choose_folder: &'static str,
@@ -34,14 +38,12 @@ pub(super) struct ReaderRowSpec {
     pub(super) set_enabled: fn(&PreferenceManager, bool),
     pub(super) folders: fn(&PreferenceManager) -> Vec<String>,
     pub(super) set_folders: fn(&PreferenceManager, Vec<String>),
-    pub(super) models_installed: fn() -> bool,
 }
 
 pub(super) struct ReaderRow {
     spec: &'static ReaderRowSpec,
     manager: Rc<PreferenceManager>,
     toggle: gtk::Switch,
-    detail: gtk::Label,
     confirmation: gtk::Box,
     controls: gtk::Box,
     folders: gtk::Box,
@@ -77,15 +79,13 @@ pub(super) fn reader_row(
 ) -> (gtk::Box, Rc<ReaderRow>) {
     let (row, toggle) =
         super::settings_option(spec.title, spec.description, (spec.enabled)(manager));
-    let detail = description_label(spec.needs_models);
     if let Some(copy) = row.first_child().and_downcast::<gtk::Box>() {
-        copy.append(&detail);
+        copy.append(&model_line(spec.model));
     }
     let state = Rc::new(ReaderRow {
         spec,
         manager: manager.clone(),
         toggle,
-        detail,
         confirmation: gtk::Box::new(gtk::Orientation::Vertical, 8),
         controls: gtk::Box::new(gtk::Orientation::Vertical, 8),
         folders: gtk::Box::new(gtk::Orientation::Vertical, 0),
@@ -135,15 +135,11 @@ impl ReaderRow {
 
     fn build_controls(self: &Rc<Self>) {
         self.controls.add_css_class("settings-row-detail");
-        let list = gtk::ScrolledWindow::builder()
-            .child(&self.folders)
-            .hscrollbar_policy(gtk::PolicyType::Never)
-            .vscrollbar_policy(gtk::PolicyType::Automatic)
-            .max_content_height(180)
-            .propagate_natural_height(true)
-            .build();
-        list.add_css_class("settings-exclusions-list");
-        self.controls.append(&list);
+        // A plain box, not a scrolled one: a few folders always fit, and a
+        // scrolled window's natural height cut the last row off at larger text sizes.
+        self.folders.add_css_class("settings-exclusions-list");
+        self.folders.set_overflow(gtk::Overflow::Hidden);
+        self.controls.append(&self.folders);
         let actions = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         self.status.set_hexpand(true);
         self.status.set_valign(gtk::Align::Center);
@@ -198,9 +194,9 @@ impl ReaderRow {
     /// Also follows the models being downloaded or removed above.
     fn refresh_status(&self) {
         let on = self.is_on();
-        let models = (self.spec.models_installed)();
-        self.toggle.set_sensitive(on || models);
-        self.detail.set_visible(!on && !models);
+        let model = self.spec.model;
+        let installed = (model.is_installed)(&(model.directory)());
+        self.toggle.set_sensitive(on || installed);
         let status = self.spec.slot.status();
         let text = status_text(self.spec, &status);
         if self.status.text() != text {

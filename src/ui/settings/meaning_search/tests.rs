@@ -19,13 +19,7 @@ fn search_by_meaning_is_off_by_default_and_findable_in_settings_search() {
                     .map(|row| row.widget_name().to_string())
                     .filter(|name| name.starts_with("settings-search-"))
                     .collect();
-            assert_eq!(
-                names,
-                [
-                    "settings-search-meaning-model",
-                    "settings-search-meaning-search"
-                ]
-            );
+            assert_eq!(names, ["settings-search-meaning-search"], "one row");
         },
     );
 }

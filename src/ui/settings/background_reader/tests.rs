@@ -21,7 +21,6 @@ fn it_is_off_by_default_and_turns_on_only_after_the_warning_is_accepted() {
             assert!(!manager.picture_text_search());
             let (_, row) = reader_row(&READER, &manager);
             assert!(!row.toggle.is_sensitive(), "no models were downloaded");
-            assert!(row.detail.is_visible());
             assert!(!row.controls.is_visible());
 
             row.toggle.set_active(true);
@@ -85,6 +84,6 @@ fn the_status_line_names_progress_and_why_reading_stopped() {
     assert_eq!(status_text(meaning, &reading), "Reading files: 3 of 40");
     assert_eq!(
         status_text(meaning, &ReaderStatus::NeedsModels),
-        "Download the meaning model above first."
+        "Download the meaning model first."
     );
 }

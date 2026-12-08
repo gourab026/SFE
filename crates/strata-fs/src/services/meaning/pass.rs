@@ -144,15 +144,31 @@ impl MeaningPass {
             return Some(self.stop_pass());
         }
         let texts: Vec<&str> = batch.iter().map(String::as_str).collect();
-        let vectors = match self.embedder.embed(&texts) {
-            Ok(vectors) => vectors,
-            Err(error) => return Some(self.unavailable(error, stopped_because)),
+        let (names, vectors) = match self.embedder.embed(&texts) {
+            Ok(vectors) => (batch.to_vec(), vectors),
+            Err(error) => match self.embed_one_by_one(batch) {
+                Some(found) => found,
+                None => return Some(self.unavailable(error, stopped_because)),
+            },
         };
-        if !self.store.record_names(batch, &vectors) {
+        if !self.store.record_names(&names, &vectors) {
             return Some(PassEnd::Stopped);
         }
         rest(stop, PAUSE_BETWEEN_NAME_BATCHES);
         None
+    }
+
+    /// After a batch fails: the names the model can read, one at a time.
+    /// `None` when it reads none of them, as when the model itself fails.
+    fn embed_one_by_one(&self, batch: &[String]) -> Option<(Vec<String>, Vec<Vec<f32>>)> {
+        let (names, vectors): (Vec<_>, Vec<_>) = batch
+            .iter()
+            .filter_map(|name| {
+                let mut vector = self.embedder.embed(&[name.as_str()]).ok()?;
+                Some((name.clone(), vector.pop()?))
+            })
+            .unzip();
+        (!names.is_empty()).then_some((names, vectors))
     }
 
     /// `Some` when the pass must end.
@@ -181,7 +197,11 @@ impl MeaningPass {
         } else {
             match self.embedder.embed_chunks(&text, MAX_CHUNKS) {
                 Ok(vectors) => vectors,
-                Err(error) => return Some(self.unavailable(error, stopped_because)),
+                // Kept without vectors, so it is tried again only once it changes.
+                Err(detail) => {
+                    tracing::debug!(%detail, "a document could not be read for search by meaning");
+                    Vec::new()
+                }
             }
         };
         if !self.store.record_document(document, &vectors) {

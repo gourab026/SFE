@@ -51,6 +51,9 @@ impl TopicEmbedder {
 
 impl Embedder for TopicEmbedder {
     fn embed(&self, texts: &[&str]) -> Result<Vec<Vec<f32>>, String> {
+        if texts.iter().any(|text| text.contains("unreadable")) {
+            return Err("cannot read".to_owned());
+        }
         self.calls.fetch_add(texts.len(), Ordering::Relaxed);
         let mut seen = self.texts.lock().expect("texts");
         seen.extend(texts.iter().map(|text| (*text).to_owned()));
@@ -196,6 +199,25 @@ fn names_come_from_the_search_roots_and_documents_from_the_chosen_folders() {
         fixture.store.score(&query("rust compiler")).is_empty(),
         "unrelated queries find nothing"
     );
+}
+
+#[test]
+fn a_name_or_document_the_model_cannot_read_is_skipped_not_fatal() {
+    let fixture = fixture();
+    fs::write(fixture.root.join("Photos/unreadable_scan.jpg"), b"jpg").expect("name");
+    fs::write(fixture.documents.join("broken.txt"), "unreadable words").expect("document");
+    let pass = pass(fixture.store, TopicEmbedder::new());
+
+    assert_eq!(
+        run(&pass, std::slice::from_ref(&fixture.documents)),
+        PassEnd::Finished
+    );
+    let holiday = fixture.store.score(&query("holiday"));
+    assert!(
+        holiday.names.contains_key("beach day jpg"),
+        "its batch was read"
+    );
+    assert!(!fixture.store.score(&query("tax")).documents.is_empty());
 }
 
 #[test]

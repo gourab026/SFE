@@ -6773,6 +6773,10 @@ two-column presentation. */
   border-top: 1px solid alpha(@strata_border, 0.35);
 }
 
+.settings-model-line {
+  margin-top: 6px;
+}
+
 .settings-choice {
   min-width: 160px;
 }

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-//! The row of a model SFE downloads only when the user asks; having it is what
-//! makes the feature that uses it available.
+//! The model line inside a feature's row: its size and licence, with Download,
+//! then Installed and a delete button. SFE downloads a model only when the user
+//! asks; having it is what makes the feature available.
 
 use std::{
     io,
@@ -17,13 +18,12 @@ use crate::services::pinned_download::{DownloadCancel, DownloadError};
 /// Downloads into a folder, reporting bytes done and the total.
 type Download = fn(&Path, &DownloadCancel, &mut dyn FnMut(u64, u64)) -> Result<(), DownloadError>;
 
-/// What one model row says and how it manages the model's files.
+/// What one model line says and how it manages the model's files.
 pub(super) struct ModelRowSpec {
-    pub(super) title: &'static str,
-    pub(super) description: &'static str,
+    /// Names the model to screen readers on the line's buttons.
+    pub(super) name: &'static str,
     /// The model's origin and licence, after its size.
     pub(super) licence: &'static str,
-    pub(super) downloaded: &'static str,
     pub(super) directory: fn() -> PathBuf,
     pub(super) is_installed: fn(&Path) -> bool,
     pub(super) download_size: fn() -> u64,
@@ -40,8 +40,9 @@ struct ModelsRow {
     running: Running,
 }
 
-pub(super) fn append_model_row(group: &gtk::Box, spec: &'static ModelRowSpec) {
-    group.append(&models_row(spec, (spec.directory)()).0);
+/// The model line, for the feature row to place under its description.
+pub(super) fn model_line(spec: &'static ModelRowSpec) -> gtk::Box {
+    models_row(spec, (spec.directory)()).0
 }
 
 fn models_row(spec: &'static ModelRowSpec, directory: PathBuf) -> (gtk::Box, ModelsRow) {
@@ -49,16 +50,19 @@ fn models_row(spec: &'static ModelRowSpec, directory: PathBuf) -> (gtk::Box, Mod
         spec,
         directory: Rc::new(directory),
         detail: gtk::Label::new(None),
-        actions: RowActions::standalone(&crate::i18n::tr(spec.title)),
+        actions: RowActions::standalone(&crate::i18n::tr(spec.name)),
         running: Running::default(),
     };
-    let widget = super::control_row(spec.title, spec.description, &row.actions.widget());
+    let widget = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    widget.add_css_class("settings-model-line");
     row.detail.add_css_class("settings-option-description");
     row.detail.set_xalign(0.0);
     row.detail.set_wrap(true);
-    if let Some(copy) = widget.first_child().and_downcast::<gtk::Box>() {
-        copy.append(&row.detail);
-    }
+    row.detail.set_hexpand(true);
+    widget.append(&row.detail);
+    let actions = row.actions.widget();
+    actions.set_valign(gtk::Align::Center);
+    widget.append(&actions);
     let state = row.clone();
     row.actions.main.connect_clicked(move |_| state.act());
     let state = row.clone();
@@ -122,15 +126,16 @@ impl ModelsRow {
         );
     }
 
+    /// A finished download shows the usual size and licence beside Installed;
+    /// only a failure leaves a note.
     fn finish(&self, result: Result<(), DownloadError>) {
-        let note = match result {
-            Ok(()) => crate::i18n::tr(self.spec.downloaded),
-            Err(error) => downloads::failure_text(error, |detail| {
+        let note = result.err().map(|error| {
+            downloads::failure_text(error, |detail| {
                 rust_i18n::t!("Could not download the models: %{error}", error = detail)
                     .into_owned()
-            }),
-        };
-        self.show_idle(Some(&note));
+            })
+        });
+        self.show_idle(note.as_deref());
     }
 
     fn remove(&self) {

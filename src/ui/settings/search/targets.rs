@@ -159,28 +159,16 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "zoxide jump folder history terminal frecency",
     },
     Target {
-        id: "text-recognition",
+        id: "text-in-pictures",
         page: "general",
-        title: "Recognize text in pictures",
-        aliases: "ocr text recognition scan image picture screenshot copy text ocrs models download",
-    },
-    Target {
-        id: "picture-text-search",
-        page: "general",
-        title: "Search text in pictures",
-        aliases: "ocr find search words inside pictures images screenshots scans index private folders",
-    },
-    Target {
-        id: "meaning-model",
-        page: "general",
-        title: "Meaning model",
-        aliases: "semantic search ai embeddings related similar minilm model download",
+        title: "Text in pictures",
+        aliases: "ocr recognize text recognition scan image picture screenshot copy text find search words inside pictures images scans index private folders ocrs models download",
     },
     Target {
         id: "meaning-search",
         page: "general",
         title: "Search by meaning",
-        aliases: "semantic related similar files documents topics find by meaning ai embeddings index private folders",
+        aliases: "semantic related similar files documents topics find by meaning ai embeddings index private folders minilm model download",
     },
     Target {
         id: "search-time-limit",
