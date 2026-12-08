@@ -1704,5 +1704,7 @@
   "Glitch on folder change": "Glitch al cambiar de carpeta",
   "The folder name flickers briefly when you open a folder.": "El nombre de la carpeta parpadea un instante al abrir una carpeta.",
   "Drifting particles": "Partículas flotantes",
-  "Soft dots drift slowly behind the sidebar.": "Puntos suaves flotan despacio detrás de la barra lateral."
+  "Soft dots drift slowly behind the sidebar.": "Puntos suaves flotan despacio detrás de la barra lateral.",
+  "%{size} free": "%{size} libres",
+  "Free space on this folder's drive": "Espacio libre en la unidad de esta carpeta"
 }

@@ -1704,5 +1704,7 @@
   "Glitch on folder change": "Hiệu ứng nhiễu khi đổi thư mục",
   "The folder name flickers briefly when you open a folder.": "Tên thư mục nhấp nháy thoáng qua khi bạn mở một thư mục.",
   "Drifting particles": "Hạt trôi",
-  "Soft dots drift slowly behind the sidebar.": "Các chấm mờ trôi chậm phía sau thanh bên."
+  "Soft dots drift slowly behind the sidebar.": "Các chấm mờ trôi chậm phía sau thanh bên.",
+  "%{size} free": "còn trống %{size}",
+  "Free space on this folder's drive": "Dung lượng trống trên ổ đĩa của thư mục này"
 }

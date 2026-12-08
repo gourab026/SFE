@@ -1704,5 +1704,7 @@
   "Glitch on folder change": "Glitch au changement de dossier",
   "The folder name flickers briefly when you open a folder.": "Le nom du dossier scintille brièvement quand vous ouvrez un dossier.",
   "Drifting particles": "Particules flottantes",
-  "Soft dots drift slowly behind the sidebar.": "De petits points dérivent lentement derrière la barre latérale."
+  "Soft dots drift slowly behind the sidebar.": "De petits points dérivent lentement derrière la barre latérale.",
+  "%{size} free": "%{size} libres",
+  "Free space on this folder's drive": "Espace libre sur le disque de ce dossier"
 }

@@ -1704,5 +1704,7 @@
   "Glitch on folder change": "切换文件夹时的故障效果",
   "The folder name flickers briefly when you open a folder.": "打开文件夹时，文件夹名称会短暂闪烁。",
   "Drifting particles": "漂浮粒子",
-  "Soft dots drift slowly behind the sidebar.": "柔和的小点在侧边栏后方缓慢漂浮。"
+  "Soft dots drift slowly behind the sidebar.": "柔和的小点在侧边栏后方缓慢漂浮。",
+  "%{size} free": "可用 %{size}",
+  "Free space on this folder's drive": "此文件夹所在驱动器的可用空间"
 }

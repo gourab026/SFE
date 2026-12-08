@@ -13,6 +13,7 @@ mod collection_interaction;
 mod controls;
 mod decoration;
 mod desktop_integration;
+mod disk_space;
 mod document_media;
 mod document_view;
 mod effects;

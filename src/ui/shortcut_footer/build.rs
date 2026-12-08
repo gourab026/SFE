@@ -26,6 +26,7 @@ struct StatusRow {
     root: gtk::Stack,
     status: gtk::Box,
     count: gtk::Label,
+    space: gtk::Label,
     paste: gtk::Label,
     tag: gtk::Label,
     chord: gtk::Label,
@@ -96,6 +97,11 @@ impl StatusRow {
         let status = gtk::Box::new(gtk::Orientation::Horizontal, 12);
         let count = status_label("shortcut-footer-count");
         count.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
+        let space = status_label("shortcut-footer-count");
+        crate::ui::accessibility::set_description(
+            &space,
+            Some(&crate::i18n::tr("Free space on this folder's drive")),
+        );
         let paste = paste_label();
         let tag = tenxer_tag();
         let chord = status_label("shortcut-footer-chord-pill");
@@ -109,7 +115,9 @@ impl StatusRow {
         let current = CurrentHit::new();
         let prompt = PromptBar::new();
         let feedback = status_label("shortcut-footer-feedback");
-        for widget in [&paste, &filter, &visual, &feedback, &count, &chord, &tag] {
+        for widget in [
+            &paste, &filter, &visual, &feedback, &count, &space, &chord, &tag,
+        ] {
             status.append(widget);
         }
         root.add_child(&status);
@@ -118,6 +126,7 @@ impl StatusRow {
             root,
             status,
             count,
+            space,
             paste,
             tag,
             chord,
@@ -145,6 +154,7 @@ impl StatusRow {
         Rc::new(RefCell::new(vec![
             self.paste.clone().upcast::<gtk::Widget>(),
             self.count.clone().upcast(),
+            self.space.clone().upcast(),
             more.clone().upcast(),
             self.tag.clone().upcast(),
             self.chord.clone().upcast(),
@@ -361,6 +371,8 @@ impl ShortcutFooter {
             status: row.status,
             paste: row.paste,
             count: row.count,
+            space: row.space,
+            space_query: super::space::SharedSpace::default(),
             show_hints,
             more,
             panel: panel.content,

@@ -1704,5 +1704,7 @@
   "Glitch on folder change": "フォルダー切り替え時のグリッチ",
   "The folder name flickers briefly when you open a folder.": "フォルダーを開くと、フォルダー名が一瞬ちらつきます。",
   "Drifting particles": "漂うパーティクル",
-  "Soft dots drift slowly behind the sidebar.": "サイドバーの背後で、淡い点がゆっくり漂います。"
+  "Soft dots drift slowly behind the sidebar.": "サイドバーの背後で、淡い点がゆっくり漂います。",
+  "%{size} free": "空き %{size}",
+  "Free space on this folder's drive": "このフォルダーがあるドライブの空き容量"
 }

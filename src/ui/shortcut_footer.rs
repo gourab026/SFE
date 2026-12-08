@@ -39,6 +39,8 @@ pub(super) struct ShortcutFooter {
     status: gtk::Box,
     paste: gtk::Label,
     count: gtk::Label,
+    space: gtk::Label,
+    space_query: space::SharedSpace,
     show_hints: Rc<Cell<bool>>,
     more: gtk::ToggleButton,
     panel: gtk::Box,
@@ -294,6 +296,7 @@ impl ShortcutFooter {
             _ => browser.visual_kind(),
         };
         update_visual_mode(&self.visual, visual);
+        self.refresh_space(browser);
     }
 
     #[cfg(test)]
@@ -383,6 +386,7 @@ mod indicators;
 mod prompt;
 mod reference;
 mod reference_keys;
+mod space;
 mod status;
 #[cfg(test)]
 mod tests;
