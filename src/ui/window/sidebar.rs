@@ -239,6 +239,9 @@ impl SidebarShell {
         widget.add_css_class("sidebar-shell");
         // Optional particles draw under the items; see `effects`.
         let layers = gtk::Overlay::new();
+        // An overlay takes its expand flags from its child alone, and the
+        // particle layer is hidden while particles are off.
+        layers.set_vexpand(true);
         layers.set_child(Some(&crate::ui::effects::particle_layer(&widget)));
         layers.add_overlay(&scroller);
         layers.set_measure_overlay(&scroller, true);

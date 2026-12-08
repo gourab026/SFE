@@ -348,6 +348,36 @@ fn network_row_shows_a_connect_button_that_opens_the_form() {
 }
 
 #[test]
+fn the_places_fill_the_sidebar_height_while_particles_are_off() {
+    crate::test_support::gtk_test(
+        "ui::window::tests::sidebar::the_places_fill_the_sidebar_height_while_particles_are_off",
+        || {
+            PreferenceManager::seed_saved_preferences_for_test();
+            let preferences = PreferenceManager::shared();
+            preferences.set_effect_particles(false);
+            let view = browser_for_window();
+            let sidebar = build_sidebar(view.clone(), preferences, false);
+            let window = gtk::Window::builder()
+                .child(&sidebar.widget)
+                .default_height(600)
+                .build();
+            window.present();
+            let layers = sidebar.widget.first_child().expect("sidebar layers");
+            assert!(layers.compute_expand(gtk::Orientation::Vertical));
+            wait_until(|| layers.height() > 0, "the sidebar to be laid out");
+            assert!(
+                layers.height() * 2 > sidebar.widget.height(),
+                "places get the sidebar's height, not one row: {} of {}",
+                layers.height(),
+                sidebar.widget.height()
+            );
+            sidebar.disconnect();
+            window.destroy();
+        },
+    );
+}
+
+#[test]
 fn free_up_space_shows_in_the_trash_menu_only_when_turned_on() {
     crate::test_support::gtk_test(
         "ui::window::tests::sidebar::free_up_space_shows_in_the_trash_menu_only_when_turned_on",
