@@ -43,7 +43,8 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **File tags** in Properties (Alt+Enter), stored where Dolphin keeps them so both see the same tags; see [`docs/file-tags.md`](docs/file-tags.md).
 - **Find duplicates** from a folder's menu: identical files grouped by content, the biggest wins first, and you choose which copies go to the Trash; see [`docs/duplicates.md`](docs/duplicates.md).
 - **Git status badges**: an opt-in integration in Settings → Integrations marks conflicted, modified, staged and untracked files; see [`integrations/git/README.md`](integrations/git/README.md).
-- **Text in pictures**: download the optional Ocrs models in Settings and Recognize Text reads, lets you correct, and copies the text in a picture, on this computer; see [`docs/text-recognition.md`](docs/text-recognition.md).
+- **Text in pictures**: download the optional Ocrs models in Settings and Recognize Text reads, lets you correct, and copies the text in a picture, on this computer; see [`docs/text-recognition.md`](docs/text-recognition.md). Turn the row on and the search window (Ctrl+K) also finds pictures in folders you choose by the words in them; it is off by default and warns first, because the stored text can hold personal documents; see [`docs/picture-text-search/design.md`](docs/picture-text-search/design.md).
+- **Search by meaning**: an optional 23 MB model (all-MiniLM-L6-v2) lets the search window list **Related** files by what they are about, not only by their exact words, so "tax bill" finds an accountant's invoice letter. It reads file names where search looks and the text of documents (text, code, PDF) in folders you choose, on this computer, at low priority; off by default; see [`docs/meaning-search/design.md`](docs/meaning-search/design.md).
 - **Compare two files**: select two and choose Compare Files for a themed line-by-line diff; see [`docs/compare-files.md`](docs/compare-files.md).
 - **Verify copies** (Settings → General → File transfers): each copy is read back and compared with the original before it is kept.
 - **Thumbnails on network drives** is a setting, off by default, so remote folders stay fast.
@@ -111,7 +112,7 @@ Design notes live in [`docs/superpowers/`](docs/superpowers/) and [`docs/sfe-vis
 
 ## Credits
 
-SFE is a fork of [Strata](https://github.com/lgse/strata) by LGSE Ltd., released under the MIT licence; Strata's original README is kept in [`docs/upstream-strata-readme.md`](docs/upstream-strata-readme.md). Interface text uses JetBrains Mono, Red Hat Text and Red Hat Display (SIL Open Font License). Icons come from Lucide and Catppuccin; the optional icon packs come from Tabler, Phosphor and Iconoir, and the optional palettes from their own projects. Full notices are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+SFE is a fork of [Strata](https://github.com/lgse/strata) by LGSE Ltd., released under the MIT licence; Strata's original README is kept in [`docs/upstream-strata-readme.md`](docs/upstream-strata-readme.md). Interface text uses JetBrains Mono, Red Hat Text and Red Hat Display (SIL Open Font License). The optional models are the Ocrs models (CC BY-SA 4.0) and all-MiniLM-L6-v2 by sentence-transformers (Apache 2.0), downloaded only on request and run with rten. Icons come from Lucide and Catppuccin; the optional icon packs come from Tabler, Phosphor and Iconoir, and the optional palettes from their own projects. Full notices are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
 
 ## Licence
 
