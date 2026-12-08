@@ -68,8 +68,8 @@ impl<'de> Deserialize<'de> for TextSize {
     }
 }
 
-/// A stored size, where the old fixed default of 13 px reads as unset so existing
-/// settings follow the desktop's font size too.
+/// A size stored under the old key, where the old fixed default of 13 px reads as
+/// unset so existing settings follow the desktop's font size too.
 pub(super) fn chosen<'de, D: Deserializer<'de>>(
     deserializer: D,
 ) -> Result<Option<TextSize>, D::Error> {

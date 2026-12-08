@@ -73,6 +73,7 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         sidebar_compact: true,
         show_hidden: true,
         text_size: Some(TextSize::new(24)),
+        legacy_text_size: None,
         corner_roundness: CornerRoundness::new(40),
         interface_font: Some("Fixture Sans".into()),
         interface_icon_pack: Some("tabler".into()),

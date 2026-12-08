@@ -88,11 +88,27 @@ fn desktop_font_names_convert_to_logical_pixels() {
 #[test]
 fn the_old_fixed_default_reads_as_following_the_desktop() {
     let chosen = |text: &str| {
-        super::super::persistence::parse_preferences(text)
-            .expect("settings parse")
-            .text_size
+        let mut preferences =
+            super::super::persistence::parse_preferences(text).expect("settings parse");
+        preferences.normalize_loaded();
+        preferences.text_size
     };
     assert_eq!(chosen("text_size = 13\n"), None);
     assert_eq!(chosen("text_size = 14\n"), Some(TextSize::new(14)));
     assert_eq!(chosen(""), None);
+    assert_eq!(
+        chosen("text_size = 14\ninterface_text_size = 16\n"),
+        Some(TextSize::new(16))
+    );
+}
+
+#[test]
+fn a_chosen_13_px_survives_a_save_and_reload() {
+    let mut preferences = Preferences::default();
+    preferences.text_size = Some(TextSize::new(13));
+    let saved = toml::to_string(&preferences).expect("settings serialize");
+    assert!(!saved.contains("\ntext_size"));
+    let mut loaded = super::super::persistence::parse_preferences(&saved).expect("settings parse");
+    loaded.normalize_loaded();
+    assert_eq!(loaded.text_size, Some(TextSize::new(13)));
 }

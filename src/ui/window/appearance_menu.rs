@@ -16,7 +16,7 @@ use crate::{
             Keys,
             bindings::{HIDDEN_FILES, TEXT_LARGER, TEXT_RESET, TEXT_SMALLER},
         },
-        preferences::{PreferenceManager, TextSize},
+        preferences::PreferenceManager,
         preview::PreviewDrawer,
         shortcut_reference::with_keys,
     },
@@ -452,7 +452,9 @@ fn append_text_size_section(shell: &MenuShell, preferences: &Rc<PreferenceManage
             .set_label(&format!("{} px", size.root_font_px()));
     });
     let manager = preferences.clone();
-    reset_size.connect_clicked(move |_| manager.set_text_size(TextSize::default()));
+    reset_size.connect_clicked(move |_| {
+        manager.set_text_size(crate::ui::preferences::desktop_text_size());
+    });
     shell.content.append(&text_controls);
 }
 

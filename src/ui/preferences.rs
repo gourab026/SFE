@@ -238,10 +238,18 @@ pub(in crate::ui) struct Preferences {
     /// `None` follows the desktop's font size.
     #[serde(
         default,
-        deserialize_with = "text_size::chosen",
+        rename = "interface_text_size",
         skip_serializing_if = "Option::is_none"
     )]
     text_size: Option<TextSize>,
+    /// The size stored before following the desktop, where 13 was the fixed default.
+    #[serde(
+        default,
+        rename = "text_size",
+        deserialize_with = "text_size::chosen",
+        skip_serializing
+    )]
+    legacy_text_size: Option<TextSize>,
     #[serde(default)]
     corner_roundness: CornerRoundness,
     #[serde(default, skip_serializing_if = "Option::is_none")]

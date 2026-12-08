@@ -176,6 +176,9 @@ impl Preferences {
         self.list_column_order = sanitize_list_column_order(&self.list_column_order);
         self.list_hidden_columns = sanitize_list_hidden_columns(&self.list_hidden_columns);
         self.interface_font = normalized_font_family(self.interface_font.take());
+        if let Some(legacy) = self.legacy_text_size.take() {
+            self.text_size = self.text_size.or(Some(legacy));
+        }
         self.interface_icon_pack = self
             .interface_icon_pack
             .take()
