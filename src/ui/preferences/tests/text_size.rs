@@ -104,8 +104,10 @@ fn the_old_fixed_default_reads_as_following_the_desktop() {
 
 #[test]
 fn a_chosen_13_px_survives_a_save_and_reload() {
-    let mut preferences = Preferences::default();
-    preferences.text_size = Some(TextSize::new(13));
+    let preferences = Preferences {
+        text_size: Some(TextSize::new(13)),
+        ..Preferences::default()
+    };
     let saved = toml::to_string(&preferences).expect("settings serialize");
     assert!(!saved.contains("\ntext_size"));
     let mut loaded = super::super::persistence::parse_preferences(&saved).expect("settings parse");
