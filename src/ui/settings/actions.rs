@@ -63,6 +63,7 @@ pub(super) fn actions_page() -> gtk::Widget {
     let new_action = gtk::Button::with_label(&crate::i18n::tr("New action…"));
     new_action.add_css_class("settings-action-button");
     new_action.add_css_class("settings-actions-create-button");
+    new_action.add_css_class("primary");
     search::tag(&new_action, "New custom action");
     let import = gtk::Button::with_label(&crate::i18n::tr("Import…"));
     import.add_css_class("settings-action-button");
@@ -156,7 +157,10 @@ impl PageState {
         let heading = gtk::Box::new(gtk::Orientation::Horizontal, 12);
         heading.set_hexpand(true);
         heading.set_valign(gtk::Align::Center);
-        let icon = crate::assets::text_icon(action_icon(action.definition.icon.as_deref()), 20);
+        let icon = crate::assets::text_icon(
+            action_icon(action.definition.icon.as_deref()),
+            crate::assets::NAV_ICON_PX,
+        );
         icon.set_valign(gtk::Align::Start);
         heading.append(&icon);
         heading.append(&action_copy(action));

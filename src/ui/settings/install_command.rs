@@ -32,7 +32,10 @@ pub(super) fn install_command(command: &str, finished: &str) -> gtk::Box {
     run.set_widget_name("run-install-command");
     run.set_has_frame(false);
     run.set_cursor_from_name(Some("pointer"));
-    run.set_child(Some(&assets::primary_icon(icons::PLAY, 16)));
+    run.set_child(Some(&assets::primary_icon(
+        icons::PLAY,
+        crate::assets::CHROME_ICON_PX,
+    )));
     accessibility::set_label(&run, &label);
     field.add_overlay(&run);
     let status = gtk::Label::new(None);

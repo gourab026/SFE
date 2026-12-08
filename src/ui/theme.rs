@@ -717,6 +717,7 @@ impl ThemeManager {
         );
         crate::assets::set_text_icon_color(&color_to_hex(&tokens.text));
         crate::assets::set_danger_icon_color(&color_to_hex(&tokens.danger));
+        crate::assets::set_on_accent_icon_color(&color_to_hex(&generated_css::on_accent(tokens)));
         super::thumbnail::refresh_all_customized_icons();
         stage_source_style_scheme(tokens, source_palette);
         style_document_buffers(tokens);

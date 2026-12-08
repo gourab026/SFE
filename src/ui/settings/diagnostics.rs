@@ -285,9 +285,18 @@ fn pending_row(id: CheckId) -> (gtk::Box, Row) {
     spinner.start();
     icon.add_named(&spinner, Some("pending"));
     for (name, image) in [
-        ("passed", assets::primary_icon(icons::CIRCLE_CHECK, 18)),
-        ("warning", assets::text_icon(icons::TRIANGLE_ALERT, 18)),
-        ("problem", assets::danger_icon(icons::CIRCLE_X, 18)),
+        (
+            "passed",
+            assets::primary_icon(icons::CIRCLE_CHECK, crate::assets::NAV_ICON_PX),
+        ),
+        (
+            "warning",
+            assets::text_icon(icons::TRIANGLE_ALERT, crate::assets::NAV_ICON_PX),
+        ),
+        (
+            "problem",
+            assets::danger_icon(icons::CIRCLE_X, crate::assets::NAV_ICON_PX),
+        ),
     ] {
         icon.add_named(&image, Some(name));
     }

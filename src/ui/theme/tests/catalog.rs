@@ -151,3 +151,51 @@ fn gtk_color_formats_canonicalize_for_persistence_and_scheme_xml() {
         assert_eq!(color_to_hex(value), opaque, "{value}");
     }
 }
+
+#[test]
+fn primary_button_text_reaches_aa_contrast_and_keeps_theme_colors_when_they_do() {
+    use crate::ui::theme::generated_css::{contrast, on_accent};
+
+    let mut adjusted = Vec::new();
+    for theme in builtins() {
+        let tokens = &theme.tokens;
+        let chosen = on_accent(tokens);
+        let ratio = contrast(&chosen, &tokens.accent).expect("valid colors");
+        assert!(
+            ratio >= 4.5,
+            "{}: {chosen} reads at {ratio:.2}:1",
+            tokens.name
+        );
+        let best_theme_color = [&tokens.background, &tokens.text]
+            .into_iter()
+            .max_by(|left, right| {
+                let score = |color: &str| contrast(color, &tokens.accent).expect("valid colors");
+                score(left).total_cmp(&score(right))
+            })
+            .expect("two candidates");
+        if contrast(best_theme_color, &tokens.accent).expect("valid colors") >= 4.5 {
+            assert_eq!(&chosen, best_theme_color, "{}", tokens.name);
+        } else {
+            adjusted.push(tokens.name.clone());
+        }
+    }
+    println!("adjusted for contrast: {}", adjusted.join(", "));
+}
+
+#[test]
+fn light_themes_fill_controls_with_the_page_and_dark_themes_keep_muted() {
+    use crate::ui::theme::generated_css::control_fill;
+
+    let themes = builtins();
+    let tokens = |id: &str| {
+        &themes
+            .iter()
+            .find(|theme| theme.id == id)
+            .expect("bundled theme")
+            .tokens
+    };
+    let light = tokens("solarized-light");
+    assert_eq!(control_fill(light), light.background);
+    let dark = tokens("sfe-tide");
+    assert_eq!(control_fill(dark), dark.muted);
+}

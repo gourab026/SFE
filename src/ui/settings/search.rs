@@ -52,7 +52,7 @@ pub(super) fn append(navigation: &gtk::Box) -> Search {
     let compact = gtk::MenuButton::new();
     compact.set_child(Some(&crate::assets::primary_icon(
         crate::assets::icons::SEARCH,
-        18,
+        crate::assets::NAV_ICON_PX,
     )));
     compact.set_tooltip_text(Some(&crate::i18n::tr("Search settings")));
     crate::ui::accessibility::set_label(&compact, &crate::i18n::tr("Search settings"));

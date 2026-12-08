@@ -43,7 +43,7 @@ pub(super) fn about_page() -> gtk::Widget {
     copy.append(&description);
     identity.append(&copy);
     let button = gtk::Button::with_label(&crate::i18n::tr("Copy version info"));
-    button.add_css_class("settings-update-check");
+    button.add_css_class("settings-action-button");
     button.set_valign(gtk::Align::Center);
     button.connect_clicked(|button| button.clipboard().set_text(&version_info()));
     identity.append(&button);
@@ -81,7 +81,10 @@ pub(super) fn about_page() -> gtk::Widget {
         let label = crate::i18n::tr(label);
         crate::ui::accessibility::set_label(&button, &label);
         let row = super::wrap::WrapRow::new(16);
-        row.append(&crate::assets::primary_icon(icon, 18));
+        row.append(&crate::assets::primary_icon(
+            icon,
+            crate::assets::NAV_ICON_PX,
+        ));
         let title = gtk::Label::new(Some(&label));
         title.set_xalign(0.0);
         title.set_hexpand(true);
@@ -94,7 +97,10 @@ pub(super) fn about_page() -> gtk::Widget {
         detail.add_css_class("settings-control-label");
         detail.set_visible(!detail.text().is_empty());
         metadata.append(&detail);
-        metadata.append(&crate::assets::primary_icon(icons::EXTERNAL_LINK, 16));
+        metadata.append(&crate::assets::primary_icon(
+            icons::EXTERNAL_LINK,
+            crate::assets::CHROME_ICON_PX,
+        ));
         row.append(&metadata);
         button.set_child(Some(&row));
         links.append(&button);

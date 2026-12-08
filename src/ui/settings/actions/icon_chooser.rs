@@ -147,7 +147,7 @@ impl IconChoice {
 }
 
 fn picker_icon(name: &str) -> gtk::Image {
-    let icon = crate::assets::primary_icon(name, 18);
+    let icon = crate::assets::primary_icon(name, crate::assets::NAV_ICON_PX);
     icon.set_halign(gtk::Align::Center);
     icon.set_valign(gtk::Align::Center);
     icon

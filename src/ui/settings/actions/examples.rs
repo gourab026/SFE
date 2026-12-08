@@ -20,7 +20,10 @@ use crate::{
 
 pub(super) fn button() -> gtk::MenuButton {
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-    content.append(&assets::primary_icon(assets::icons::LIBRARY, 15));
+    content.append(&assets::primary_icon(
+        assets::icons::LIBRARY,
+        crate::assets::CHROME_ICON_PX,
+    ));
     content.append(&gtk::Label::new(Some(&crate::i18n::tr("Library"))));
     let button = gtk::MenuButton::builder().child(&content).build();
     button.add_css_class("settings-action-library-button");

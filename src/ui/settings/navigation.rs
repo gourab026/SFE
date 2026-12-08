@@ -83,7 +83,7 @@ pub(super) static NAVIGATION: [NavigationEntry; 8] = [
 pub(super) fn navigation_button(entry: &NavigationEntry) -> (gtk::Button, gtk::Label, gtk::Box) {
     let label = entry.label;
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-    let icon_image = crate::assets::primary_icon(entry.icon, 18);
+    let icon_image = crate::assets::primary_icon(entry.icon, crate::assets::NAV_ICON_PX);
     let text = gtk::Label::new(None);
     text.set_markup(&format!(
         "{}\n<span size=\"small\" weight=\"normal\">{}</span>",

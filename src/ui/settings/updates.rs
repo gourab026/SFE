@@ -115,7 +115,10 @@ fn append_current_release_notes(preferences: &gtk::Box) {
     header.set_hexpand(true);
     let heading = gtk::Box::new(gtk::Orientation::Horizontal, 16);
     heading.append(&header);
-    heading.append(&crate::assets::primary_icon(icons::CHEVRON_RIGHT, 16));
+    heading.append(&crate::assets::primary_icon(
+        icons::CHEVRON_RIGHT,
+        crate::assets::CHROME_ICON_PX,
+    ));
     let toggle = gtk::Button::builder().child(&heading).build();
     toggle.add_css_class("release-notes-toggle");
     let details = gtk::Revealer::builder()
@@ -353,7 +356,7 @@ fn build_update_row(
     status.set_use_markup(true);
     status.add_css_class("settings-option-description");
     let heading = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-    let status_icon = crate::assets::primary_icon(icons::INFO, 18);
+    let status_icon = crate::assets::primary_icon(icons::INFO, crate::assets::NAV_ICON_PX);
     status_icon.set_valign(gtk::Align::Center);
     title.set_valign(gtk::Align::Center);
     heading.append(&status_icon);
@@ -366,7 +369,8 @@ fn build_update_row(
     progress.set_visible(false);
     copy.append(&progress);
     let button = gtk::Button::with_label(&crate::i18n::tr("Check now"));
-    button.add_css_class("settings-update-check");
+    button.add_css_class("settings-action-button");
+    button.add_css_class("primary");
     button.set_valign(gtk::Align::Center);
     summary.append(&copy);
     summary.append(&button);

@@ -22,11 +22,11 @@ pub(super) fn indicator(
     row.set_valign(gtk::Align::Center);
     let icons = gtk::Stack::new();
     icons.add_named(
-        &assets::primary_icon(assets::icons::CIRCLE_CHECK, 15),
+        &assets::primary_icon(assets::icons::CIRCLE_CHECK, crate::assets::STATUS_ICON_PX),
         Some("available"),
     );
     icons.add_named(
-        &assets::danger_icon(assets::icons::TRIANGLE_ALERT, 15),
+        &assets::danger_icon(assets::icons::TRIANGLE_ALERT, crate::assets::STATUS_ICON_PX),
         Some("unavailable"),
     );
     row.append(&icons);

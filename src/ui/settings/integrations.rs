@@ -149,7 +149,7 @@ pub(super) fn integrations_page_with(source: Source) -> gtk::Widget {
         manager: Cell::new(None),
         generation: Cell::new(0),
     });
-    let refresh = icon_label_button(icons::REFRESH, "Refresh");
+    let refresh = icon_label_button(icons::REFRESH, "Refresh", false);
     refresh.set_widget_name("integrations-refresh");
     let refreshing = Rc::downgrade(&page);
     refresh.connect_clicked(move |_| {
@@ -161,7 +161,7 @@ pub(super) fn integrations_page_with(source: Source) -> gtk::Widget {
     });
     actions.append(&refresh);
     if let (Some(root), Some(open_folder)) = (&page.source.root, page.source.open_folder.clone()) {
-        let open = icon_label_button(icons::FOLDER_OPEN, "Open folder");
+        let open = icon_label_button(icons::FOLDER_OPEN, "Open folder", false);
         open.set_widget_name("integrations-open-folder");
         let root = root.clone();
         open.connect_clicked(move |_| open_folder(root.clone()));
@@ -466,7 +466,7 @@ impl Page {
                 confirmation: gtk::Box::new(gtk::Orientation::Vertical, 0),
                 actions: actions.clone(),
             });
-            let install = icon_label_button(icons::DOWNLOADS, "Install");
+            let install = icon_label_button(icons::DOWNLOADS, "Install", true);
             accessibility::set_label(&install, &rust_i18n::t!("Install %{name}", name = name));
             install.set_widget_name(&format!("integration-{}-install", entry.id));
             actions.append(&install);
@@ -475,7 +475,10 @@ impl Page {
         } else {
             let installed = gtk::Box::new(gtk::Orientation::Horizontal, 6);
             installed.add_css_class("integration-installed");
-            installed.append(&assets::primary_icon(icons::CHECK, 14));
+            installed.append(&assets::primary_icon(
+                icons::CHECK,
+                crate::assets::STATUS_ICON_PX,
+            ));
             installed.append(&gtk::Label::new(Some(&crate::i18n::tr("Installed"))));
             actions.append(&installed);
         }
@@ -498,14 +501,14 @@ impl Page {
         heading.append(&title);
         if let Some(met) = met {
             let status = if met {
-                assets::primary_icon(icons::CIRCLE_CHECK, 14)
+                assets::primary_icon(icons::CIRCLE_CHECK, crate::assets::STATUS_ICON_PX)
             } else {
-                assets::danger_icon(icons::CIRCLE_X, 14)
+                assets::danger_icon(icons::CIRCLE_X, crate::assets::STATUS_ICON_PX)
             };
             status.add_css_class(if met { "met" } else { "missing" });
             heading.append(&status);
         }
-        let chevron = assets::primary_icon(icons::CHEVRON_RIGHT, 14);
+        let chevron = assets::primary_icon(icons::CHEVRON_RIGHT, crate::assets::STATUS_ICON_PX);
         chevron.add_css_class("integration-chevron");
         chevron.set_hexpand(true);
         chevron.set_halign(gtk::Align::End);
@@ -591,9 +594,9 @@ impl Page {
             let chip = gtk::Box::new(gtk::Orientation::Horizontal, 4);
             chip.add_css_class("integration-requirement");
             let icon = if result.satisfied {
-                assets::primary_icon(icons::CIRCLE_CHECK, 14)
+                assets::primary_icon(icons::CIRCLE_CHECK, crate::assets::STATUS_ICON_PX)
             } else {
-                assets::danger_icon(icons::CIRCLE_X, 14)
+                assets::danger_icon(icons::CIRCLE_X, crate::assets::STATUS_ICON_PX)
             };
             chip.append(&icon);
             let name = result.requirement.label();
@@ -872,7 +875,9 @@ impl RowContext {
         let cancel = gtk::Button::with_label(&crate::i18n::tr("Cancel"));
         cancel.add_css_class("action-dialog-cancel");
         let proceed = named_button(accept, &accessible);
+        // Every confirmation here replaces or removes files, so it reads as danger.
         proceed.add_css_class("action-dialog-confirm");
+        proceed.add_css_class("danger");
         proceed.set_widget_name(&format!("integration-{}-confirm", self.id));
         buttons.append(&cancel);
         buttons.append(&proceed);
@@ -968,17 +973,25 @@ fn toggle_label(enabled: bool) -> String {
     crate::i18n::tr(if enabled { "Enabled" } else { "Disabled" })
 }
 
-/// A text button with a leading icon; the accessible name is the label.
-fn icon_label_button(icon: &str, label: &str) -> gtk::Button {
+/// A text button with a leading icon; the accessible name is the label. A primary
+/// button is filled with the accent, so its icon takes the on-accent color.
+fn icon_label_button(icon: &str, label: &str, primary: bool) -> gtk::Button {
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     content.set_halign(gtk::Align::Center);
-    let image = assets::text_icon(icon, assets::CHROME_ICON_PX);
+    let image = if primary {
+        assets::on_accent_icon(icon, assets::CHROME_ICON_PX)
+    } else {
+        assets::text_icon(icon, assets::CHROME_ICON_PX)
+    };
     image.set_valign(gtk::Align::Center);
     content.append(&image);
     let text = crate::i18n::tr(label);
     content.append(&gtk::Label::new(Some(&text)));
     let button = gtk::Button::builder().child(&content).build();
     button.add_css_class("settings-action-button");
+    if primary {
+        button.add_css_class("primary");
+    }
     accessibility::set_label(&button, &text);
     button
 }

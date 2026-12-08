@@ -160,6 +160,7 @@ fn append_language_option(group: &gtk::Box, manager: &Rc<PreferenceManager>) {
     let restart = gtk::Button::with_label(&crate::i18n::tr("Restart now"));
     restart.set_widget_name("settings-language-restart");
     restart.add_css_class("settings-action-button");
+    restart.add_css_class("primary");
     manager.bind_preference(
         &restart,
         PreferenceManager::language_restart_required,
@@ -215,7 +216,7 @@ fn append_date_format_option(content: &gtk::Box, manager: &Rc<PreferenceManager>
         example.add_css_class("settings-option-description");
         copy.append(&title);
         copy.append(&example);
-        let check = crate::assets::primary_icon(icons::CHECK, 16);
+        let check = crate::assets::primary_icon(icons::CHECK, crate::assets::CHROME_ICON_PX);
         check.set_visible(manager.date_format() == format);
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
         row.append(&copy);
@@ -457,7 +458,7 @@ fn append_folder_view_options(content: &gtk::Box, manager: &Rc<PreferenceManager
     ));
 
     let forget = gtk::Button::with_label(&crate::i18n::tr("Clear"));
-    forget.add_css_class("form-control");
+    forget.add_css_class("settings-action-button");
     forget.set_valign(gtk::Align::Center);
     crate::ui::accessibility::set_label(&forget, &crate::i18n::tr("Forget all folder settings"));
     manager.bind_preference(
@@ -614,7 +615,7 @@ fn bind_tenxer_unused_subtitle(
 fn append_default_directory_option(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
     let choose = gtk::Button::with_label(&default_directory_text(manager.default_directory()));
     choose.set_valign(gtk::Align::Center);
-    choose.add_css_class("form-control");
+    choose.add_css_class("settings-action-button");
     choose.add_css_class("settings-choice");
     crate::ui::accessibility::set_description(
         &choose,
@@ -623,7 +624,7 @@ fn append_default_directory_option(content: &gtk::Box, manager: &Rc<PreferenceMa
     super::super::accessibility::set_label(&choose, &crate::i18n::tr("Default directory"));
 
     let reset = gtk::Button::with_label(&crate::i18n::tr("Reset"));
-    reset.add_css_class("form-control");
+    reset.add_css_class("settings-action-button");
     reset.set_valign(gtk::Align::Center);
     reset.set_sensitive(manager.default_directory().is_some());
     crate::ui::accessibility::set_description(
@@ -799,7 +800,10 @@ fn append_sidebar_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
         let button = gtk::ToggleButton::new();
         button.add_css_class("sidebar-place-chip");
         let content = gtk::Box::new(gtk::Orientation::Horizontal, 6);
-        content.append(&crate::assets::primary_icon(icon, 16));
+        content.append(&crate::assets::primary_icon(
+            icon,
+            crate::assets::CHROME_ICON_PX,
+        ));
         let label = gtk::Label::new(Some(&crate::i18n::tr(label)));
         label.add_css_class("settings-word-wrap");
         content.append(&label);

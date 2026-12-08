@@ -167,7 +167,7 @@ mod responsive_bin {
             }
             for (row, action) in self.responsive_actions.borrow().iter() {
                 row.set_orientation(stacked_orientation(compact));
-                action.set_halign(gtk::Align::Fill);
+                action.set_halign(control_alignment(compact));
             }
             for row in self.responsive_setting_rows.borrow().iter() {
                 row.set_orientation(stacked_orientation(compact));
@@ -354,11 +354,6 @@ fn reflow_settings(widget: &gtk::Widget, reflow: Reflow) {
     {
         reflow_setting_row(row, reflow);
     }
-    if widget.has_css_class("settings-integration-actions")
-        && let Some(actions) = widget.downcast_ref::<gtk::Box>()
-    {
-        actions.set_orientation(stacked_orientation(reflow.compact));
-    }
     if widget.has_css_class("theme-appearance-filter")
         || widget.has_css_class("settings-integration-actions")
     {
@@ -404,6 +399,26 @@ fn reflow_setting_row(row: &gtk::Box, reflow: Reflow) {
         row.has_css_class("settings-update-status") || row.has_css_class("settings-sidebar-places");
     if !pinned {
         set_orientation_if_changed(row, orientation);
+        align_row_control(row, stack_row && !switch_row);
+    }
+}
+
+/// Fixed-size controls and segmented choices keep their own width; inputs that expand
+/// still fill their row.
+fn align_row_control(row: &gtk::Box, stacked: bool) {
+    let fills = row.has_css_class("settings-renderer-row")
+        || row.has_css_class("settings-exclusions-row")
+        || row.has_css_class("settings-text-size-row");
+    let aligned = row.has_css_class("settings-option") || row.has_css_class("about-identity");
+    if fills || !aligned || row.first_child() == row.last_child() {
+        return;
+    }
+    if let Some(control) = row.last_child()
+        && (!control.compute_expand(gtk::Orientation::Horizontal)
+            || control.has_css_class("segmented-control"))
+        && control.halign() != control_alignment(stacked)
+    {
+        control.set_halign(control_alignment(stacked));
     }
 }
 
@@ -413,17 +428,18 @@ fn set_orientation_if_changed(row: &gtk::Box, orientation: gtk::Orientation) {
     }
 }
 
+/// Button groups keep their natural width: at the start under stacked copy, otherwise
+/// at the end of the row.
 fn reflow_button_group(widget: &gtk::Widget, compact: bool) {
-    widget.set_halign(if compact {
-        gtk::Align::Fill
+    widget.set_halign(control_alignment(compact));
+}
+
+/// Controls never stretch: under stacked copy they line up with its start.
+fn control_alignment(stacked: bool) -> gtk::Align {
+    if stacked {
+        gtk::Align::Start
     } else {
         gtk::Align::End
-    });
-    widget.set_hexpand(compact);
-    let mut child = widget.first_child();
-    while let Some(button) = child {
-        child = button.next_sibling();
-        button.set_hexpand(compact);
     }
 }
 

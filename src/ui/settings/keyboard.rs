@@ -812,7 +812,10 @@ impl Row {
         key.set_valign(gtk::Align::Center);
         chip.append(&key);
         let remove = gtk::Button::builder()
-            .child(&assets::primary_icon(icons::X, 12))
+            .child(&assets::primary_icon(
+                icons::X,
+                crate::assets::STATUS_ICON_PX,
+            ))
             .tooltip_text(crate::i18n::tr("Remove"))
             .valign(gtk::Align::Center)
             .build();

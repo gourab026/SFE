@@ -97,6 +97,7 @@ pub(super) fn theme_page(
     restart.set_hexpand(true);
     restart.set_halign(gtk::Align::Fill);
     restart.add_css_class("settings-action-button");
+    restart.add_css_class("primary");
     crate::ui::accessibility::set_label(
         &restart,
         &crate::i18n::tr("Restart to apply interface renderer"),
@@ -584,7 +585,7 @@ fn interface_font_choice(preferences: &Rc<PreferenceManager>) -> gtk::MenuButton
             label.set_xalign(0.0);
             label.set_hexpand(true);
             label.set_ellipsize(gtk::pango::EllipsizeMode::End);
-            let check = crate::assets::primary_icon(icons::CHECK, 16);
+            let check = crate::assets::primary_icon(icons::CHECK, crate::assets::CHROME_ICON_PX);
             let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
             row.append(&label);
             row.append(&check);
@@ -953,7 +954,10 @@ fn library_button(icon: &str, label: &str) -> gtk::Button {
     let label = gtk::Label::new(Some(&crate::i18n::tr(label)));
     label.set_wrap(true);
     label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-    content.append(&crate::assets::primary_icon(icon, 16));
+    content.append(&crate::assets::primary_icon(
+        icon,
+        crate::assets::CHROME_ICON_PX,
+    ));
     content.append(&label);
     button.set_child(Some(&content));
     button
@@ -1058,7 +1062,7 @@ fn append_theme_card(
     let metadata = gtk::Box::new(gtk::Orientation::Horizontal, 16);
     metadata.append(&kind);
     content.append(&metadata);
-    let check = crate::assets::primary_icon(icons::CHECK, 14);
+    let check = crate::assets::primary_icon(icons::CHECK, crate::assets::STATUS_ICON_PX);
     let selected = !themes.follows_omarchy() && themes.effective_theme_id() == theme.id;
     check.set_visible(selected);
     metadata.append(&check);

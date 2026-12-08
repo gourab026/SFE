@@ -38,7 +38,7 @@ pub(super) fn tokens_css(tokens: &ThemeTokens, root_font_px: f64) -> String {
         "headerbar, headerbar > windowhandle > box, .mode-pane-header, .preview-header {{ min-height: {header}px; }}\n.column-header {{ min-height: {column_header}px; }}\nheaderbar .sidebar-toggle, button.header-action, headerbar menubutton.header-action > button, .preview-header-action, button.column-header-action, menubutton.column-header-action > button {{ min-width: {control}px; min-height: {control}px; }}\n.file-operation-card button.progress-card-action {{ min-width: 0; min-height: 0; }}\n.tab-strip, headerbar.browser-header, headerbar.browser-header > windowhandle > box, .mode-pane-header, .preview-header {{ min-height: {browser_header}px; }}\n.directory-column .column-header {{ min-height: {browser_column_header}px; }}\n.mode-pane-header .list-navigation-button, .sidebar-row > box > image, .sidebar-update > box > image, .sidebar-device-action {{ min-width: {control}px; min-height: {control}px; }}\n.sidebar-heading-chevron {{ min-height: {control}px; }}\n.sidebar-heading {{ padding-left: {sidebar_heading_inset}px; }}\n.sidebar-device-spinner {{ margin-right: {sidebar_spinner_inset}px; }}\n"
     );
     let colors = format!(
-        "@define-color strata_bg {};\n@define-color strata_surface {};\n@define-color strata_text {};\n@define-color strata_accent {};\n@define-color strata_danger {};\n@define-color strata_muted {};\n@define-color strata_highlight {};\n@define-color strata_border {};\n@define-color strata_dim_text {};\nwindow, popover, popover.background {{ font-size: {root_font_px:.6}px; }}\n",
+        "@define-color strata_bg {};\n@define-color strata_surface {};\n@define-color strata_text {};\n@define-color strata_accent {};\n@define-color strata_danger {};\n@define-color strata_muted {};\n@define-color strata_highlight {};\n@define-color strata_border {};\n@define-color strata_dim_text {};\n@define-color strata_on_accent {};\n@define-color strata_control {};\nwindow, popover, popover.background {{ font-size: {root_font_px:.6}px; }}\n",
         tokens.background,
         tokens.surface,
         tokens.text,
@@ -48,8 +48,74 @@ pub(super) fn tokens_css(tokens: &ThemeTokens, root_font_px: f64) -> String {
         tokens.highlight,
         tokens.border,
         tokens.dim_text,
+        on_accent(tokens),
+        control_fill(tokens),
     );
     colors + &component_colors_css(tokens) + &sizing
+}
+
+/// Text on an accent fill, such as a primary button, at WCAG AA contrast.
+const ON_ACCENT_CONTRAST: f64 = 4.5;
+
+/// The theme's background or text color, whichever contrasts more with the accent.
+/// When neither reaches [`ON_ACCENT_CONTRAST`], the one nearer the better pole, black
+/// or white, moves toward it until it does; the better pole always reaches 4.5:1.
+pub(super) fn on_accent(tokens: &ThemeTokens) -> String {
+    let accent = &tokens.accent;
+    let score = |color: &str| contrast(color, accent).unwrap_or(0.0);
+    let (background, text) = (score(&tokens.background), score(&tokens.text));
+    let theme_color = if background >= text {
+        &tokens.background
+    } else {
+        &tokens.text
+    };
+    if background.max(text) >= ON_ACCENT_CONTRAST || contrast(accent, accent).is_none() {
+        return theme_color.clone();
+    }
+    let pole = if score("#000000") >= score("#ffffff") {
+        "#000000"
+    } else {
+        "#ffffff"
+    };
+    let nearer_pole = |color: &str| contrast(color, pole).unwrap_or(f64::MAX);
+    let start = if nearer_pole(&tokens.background) <= nearer_pole(&tokens.text) {
+        &tokens.background
+    } else {
+        &tokens.text
+    };
+    (1..=64)
+        .map(|step| super::blend(start, pole, f64::from(step) / 64.0))
+        .find(|color| score(color) >= ON_ACCENT_CONTRAST)
+        .unwrap_or_else(|| pole.to_owned())
+}
+
+/// Fill for fields and dropdowns. Dark themes keep their muted color; light themes use
+/// the page background, so fields read as white wells with a border rather than grey
+/// blocks, and their text keeps the theme's full contrast.
+pub(super) fn control_fill(tokens: &ThemeTokens) -> &str {
+    let lightness = |color: &str| contrast(color, "#000000").unwrap_or(0.0);
+    if lightness(&tokens.background) > lightness(&tokens.text) {
+        &tokens.background
+    } else {
+        &tokens.muted
+    }
+}
+
+/// WCAG contrast ratio; `None` when either color does not parse.
+pub(super) fn contrast(left: &str, right: &str) -> Option<f64> {
+    let luminance = |color: &str| {
+        let [red, green, blue] = super::parse_rgb_channels(color)?.map(|channel| {
+            let value = f64::from(channel) / 255.0;
+            if value <= 0.04045 {
+                value / 12.92
+            } else {
+                ((value + 0.055) / 1.055).powf(2.4)
+            }
+        });
+        Some(red * 0.2126 + green * 0.7152 + blue * 0.0722)
+    };
+    let (left, right) = (luminance(left)?, luminance(right)?);
+    Some((left.max(right) + 0.05) / (left.min(right) + 0.05))
 }
 
 /// Each component color falls back to the expression the stylesheet used before it

@@ -286,7 +286,10 @@ fn titlebar() -> (gtk::Box, gtk::Label, gtk::Button) {
         .tooltip_text(crate::i18n::tr("Close settings"))
         .build();
     super::accessibility::set_own_label(&close, &crate::i18n::tr("Close settings"));
-    close.set_child(Some(&crate::assets::primary_icon(icons::X, 18)));
+    close.set_child(Some(&crate::assets::primary_icon(
+        icons::X,
+        crate::assets::CHROME_ICON_PX,
+    )));
     close.add_css_class("settings-close");
     close.set_valign(gtk::Align::Center);
     titlebar.append(&title);
@@ -632,7 +635,10 @@ fn search_field(placeholder: &str) -> (gtk::Overlay, gtk::Entry, gtk::Button) {
     });
     theme_search.add_controller(search_keys);
     let clear_search = gtk::Button::builder()
-        .child(&crate::assets::primary_icon(icons::X, 15))
+        .child(&crate::assets::primary_icon(
+            icons::X,
+            crate::assets::STATUS_ICON_PX,
+        ))
         .halign(gtk::Align::End)
         .valign(gtk::Align::Center)
         .margin_end(6)
@@ -646,7 +652,7 @@ fn search_field(placeholder: &str) -> (gtk::Overlay, gtk::Entry, gtk::Button) {
     clear_search.set_has_frame(false);
     let search_overlay = gtk::Overlay::new();
     search_overlay.set_child(Some(&theme_search));
-    let icon = crate::assets::primary_icon(icons::SEARCH, 16);
+    let icon = crate::assets::primary_icon(icons::SEARCH, crate::assets::CHROME_ICON_PX);
     icon.set_halign(gtk::Align::Start);
     icon.set_valign(gtk::Align::Center);
     icon.set_margin_start(12);
@@ -683,7 +689,7 @@ fn control_row(title: &str, description: &str, control: &impl IsA<gtk::Widget>) 
 }
 
 fn indent_row(row: &gtk::Box) {
-    let arrow = crate::assets::primary_icon(icons::CORNER_DOWN_RIGHT, 18);
+    let arrow = crate::assets::primary_icon(icons::CORNER_DOWN_RIGHT, crate::assets::NAV_ICON_PX);
     arrow.add_css_class("settings-indent");
     arrow.set_valign(gtk::Align::Center);
     // Keep the dependency marker with its heading when the control stacks below.

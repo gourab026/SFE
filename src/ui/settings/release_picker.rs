@@ -238,7 +238,7 @@ fn release_option(release: &ReleaseMetadata, installed: bool) -> gtk::Button {
     copy.set_hexpand(true);
     copy.append(&title);
     copy.append(&description);
-    let check = crate::assets::primary_icon(icons::CHECK, 16);
+    let check = crate::assets::primary_icon(icons::CHECK, crate::assets::CHROME_ICON_PX);
     check.set_visible(installed);
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 10);
     content.append(&copy);

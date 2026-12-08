@@ -240,7 +240,11 @@ const JETBRAINS_MONO: &[u8] = include_bytes!("../data/fonts/JetBrainsMono[wght].
 const RED_HAT_TEXT: &[u8] = include_bytes!("../data/fonts/RedHatText[wght].ttf");
 const RED_HAT_DISPLAY: &[u8] = include_bytes!("../data/fonts/RedHatDisplay[wght].ttf");
 
+/// Interface icon sizes (docs/settings-controls/design.md): status marks inside text,
+/// icons in buttons and inline with text, and navigation or row-leading icons.
+pub const STATUS_ICON_PX: i32 = 14;
 pub const CHROME_ICON_PX: i32 = 16;
+pub const NAV_ICON_PX: i32 = 18;
 
 struct PrimaryIcon {
     image: glib::WeakRef<gtk::Image>,
@@ -258,6 +262,8 @@ thread_local! {
     static TEXT_ICONS: RefCell<Vec<PrimaryIcon>> = const { RefCell::new(Vec::new()) };
     static DANGER_ICON_COLOR: RefCell<String> = RefCell::new("#e5484d".to_owned());
     static DANGER_ICONS: RefCell<Vec<PrimaryIcon>> = const { RefCell::new(Vec::new()) };
+    static ON_ACCENT_ICON_COLOR: RefCell<String> = RefCell::new("#0b1015".to_owned());
+    static ON_ACCENT_ICONS: RefCell<Vec<PrimaryIcon>> = const { RefCell::new(Vec::new()) };
     static ICON_TEXTURES: RefCell<IconTextureCache> = RefCell::new(IconTextureCache::default());
     static CATPPUCCIN_FLAVOR: Cell<CatppuccinFlavor> = const { Cell::new(CatppuccinFlavor::Mocha) };
     static CATPPUCCIN_THEME_COLORS: Cell<bool> = const { Cell::new(false) };
@@ -383,6 +389,10 @@ fn register_interface_icon(image: &gtk::Image, base: i32) {
             (
                 &DANGER_ICONS,
                 DANGER_ICON_COLOR.with(|color| color.borrow().clone()),
+            ),
+            (
+                &ON_ACCENT_ICONS,
+                ON_ACCENT_ICON_COLOR.with(|color| color.borrow().clone()),
             ),
         ] {
             let name = registry.with(|icons| {
@@ -544,6 +554,21 @@ pub fn danger_icon(name: &str, pixel_size: i32) -> gtk::Image {
 pub fn set_danger_icon_color(color: &str) {
     DANGER_ICON_COLOR.with(|current| current.replace(color.to_owned()));
     DANGER_ICONS.with(|icons| recolor_registered_icons(icons, color));
+}
+
+/// An icon on an accent fill, such as inside a primary button.
+pub fn on_accent_icon(name: &str, pixel_size: i32) -> gtk::Image {
+    let image = gtk::Image::new();
+    register_interface_icon(&image, pixel_size);
+    let color = ON_ACCENT_ICON_COLOR.with(|color| color.borrow().clone());
+    apply_primary_icon(&image, name, &color);
+    ON_ACCENT_ICONS.with(|icons| register_icon(icons, &image, name));
+    image
+}
+
+pub fn set_on_accent_icon_color(color: &str) {
+    ON_ACCENT_ICON_COLOR.with(|current| current.replace(color.to_owned()));
+    ON_ACCENT_ICONS.with(|icons| recolor_registered_icons(icons, color));
 }
 
 fn register_icon(icons: &RefCell<Vec<PrimaryIcon>>, image: &gtk::Image, name: &str) {

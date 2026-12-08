@@ -172,7 +172,10 @@ fn render_exclusion_rows(
     for item in exclusions {
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 9);
         row.add_css_class("settings-exclusion-row");
-        row.append(&crate::assets::primary_icon(icons::FOLDER, 16));
+        row.append(&crate::assets::primary_icon(
+            icons::FOLDER,
+            crate::assets::CHROME_ICON_PX,
+        ));
 
         let name_label = gtk::Label::new(Some(&item));
         name_label.set_xalign(0.0);

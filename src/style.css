@@ -1208,19 +1208,24 @@ window.dialog.colorchooser .dialog-action-box {
   padding: 24px 12px;
 }
 
+/* Button system, docs/settings-controls/design.md: every button is 30 px tall with
+   6 px corners. Secondary is outlined, primary is filled with the accent, danger uses
+   the danger colour. Only colours and the press scale animate. */
 .action-dialog-cancel,
 .retry-button,
 .settings-action-button,
 .settings-action-library-button > button,
-window.dialog.colorchooser button.text-button:not(.suggested-action) {
-  background: transparent;
-  border: 1px solid alpha(@strata_border, 0.54);
-  border-radius: 5px;
+.action-dialog-confirm,
+window.dialog.colorchooser button.text-button {
+  background: alpha(@strata_text, 0.04);
+  border: 1px solid alpha(@strata_text, 0.14);
+  border-radius: 6px;
   box-shadow: none;
   color: @strata_text;
-  min-height: 26px;
-  padding: 2px 11px;
-  transition: transform 160ms ease-out, background 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
+  font-weight: 500;
+  min-height: 28px;
+  padding: 0 12px;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
 }
 
 .action-dialog-cancel:hover,
@@ -1228,8 +1233,8 @@ window.dialog.colorchooser button.text-button:not(.suggested-action) {
 .settings-action-button:hover,
 .settings-action-library-button > button:hover,
 window.dialog.colorchooser button.text-button:not(.suggested-action):hover {
-  background: alpha(@strata_accent, 0.15);
-  border-color: @strata_text;
+  background: alpha(@strata_accent, 0.1);
+  border-color: alpha(@strata_accent, 0.5);
 }
 
 .action-dialog-cancel:active,
@@ -1238,68 +1243,101 @@ window.dialog.colorchooser button.text-button:not(.suggested-action):hover {
 .settings-action-library-button > button:active,
 .settings-action-library-button > button:checked,
 window.dialog.colorchooser button.text-button:not(.suggested-action):active {
-  background: alpha(@strata_accent, 0.22);
+  background: alpha(@strata_accent, 0.16);
   border-color: @strata_accent;
-  color: @strata_accent;
-  transform: scale(0.97);
+  transform: scale(0.98);
+}
+
+.settings-action-button.primary,
+.action-dialog-confirm,
+window.dialog.colorchooser button.text-button.suggested-action {
+  background: @strata_accent;
+  border-color: @strata_accent;
+  color: @strata_on_accent;
+  font-weight: 600;
+}
+
+.settings-action-button.primary:hover,
+.action-dialog-confirm:hover,
+window.dialog.colorchooser button.text-button.suggested-action:hover {
+  background: mix(@strata_accent, @strata_text, 0.14);
+  border-color: mix(@strata_accent, @strata_text, 0.14);
+}
+
+.settings-action-button.primary:active,
+.action-dialog-confirm:active,
+window.dialog.colorchooser button.text-button.suggested-action:active {
+  background: mix(@strata_accent, @strata_bg, 0.18);
+  border-color: mix(@strata_accent, @strata_bg, 0.18);
+  transform: scale(0.98);
+}
+
+.settings-action-button.danger,
+.action-dialog-confirm.danger {
+  background: transparent;
+  border-color: alpha(@strata_danger, 0.5);
+  color: @strata_danger;
+  font-weight: 500;
+}
+
+.settings-action-button.danger:hover,
+.action-dialog-confirm.danger:hover {
+  background: alpha(@strata_danger, 0.12);
+  border-color: @strata_danger;
+}
+
+.settings-action-button.danger:active,
+.action-dialog-confirm.danger:active {
+  background: alpha(@strata_danger, 0.2);
+  border-color: @strata_danger;
+  transform: scale(0.98);
+}
+
+.settings-action-button.settings-action-icon-button {
+  min-width: 28px;
+  padding: 0;
+}
+
+/* Icon-only remove buttons stay quiet until pointed at. */
+.settings-action-button.settings-action-icon-button.danger {
+  background: transparent;
+  border-color: transparent;
+}
+
+.settings-action-button.settings-action-icon-button.danger > image {
+  opacity: 0.7;
+}
+
+.settings-action-button.settings-action-icon-button.danger:hover,
+.settings-action-button.settings-action-icon-button.danger:focus-visible {
+  background: alpha(@strata_danger, 0.12);
+  border-color: alpha(@strata_danger, 0.4);
+}
+
+.settings-action-button.settings-action-icon-button.danger:hover > image,
+.settings-action-button.settings-action-icon-button.danger:focus-visible > image {
+  opacity: 1;
 }
 
 .action-dialog-cancel:focus-visible,
 .retry-button:focus-visible,
 .settings-action-button:focus-visible,
+.settings-dialog .settings-action-button:focus-visible,
 .settings-action-library-button > button:focus-visible,
-window.dialog.colorchooser button.text-button:not(.suggested-action):focus-visible {
-  border-color: @strata_accent;
-  outline: 2px solid alpha(@strata_accent, 0.5);
-  outline-offset: 1px;
-}
-
-.action-dialog-confirm,
-window.dialog.colorchooser button.text-button.suggested-action {
-  background: alpha(@strata_accent, 0.1);
-  border: 1px solid @strata_accent;
-  border-radius: 5px;
-  box-shadow: none;
-  color: @strata_accent;
-  min-height: 26px;
-  padding: 2px 11px;
-  transition: transform 160ms ease-out, background 160ms ease-out;
-}
-
-.action-dialog-confirm:hover,
-window.dialog.colorchooser button.text-button.suggested-action:hover {
-  background: alpha(@strata_accent, 0.18);
-}
-
-.action-dialog-confirm:active,
-window.dialog.colorchooser button.text-button.suggested-action:active {
-  background: alpha(@strata_accent, 0.28);
-  transform: scale(0.97);
-}
-
+.settings-dialog .settings-action-library-button > button:focus-visible,
 .action-dialog-confirm:focus-visible,
-window.dialog.colorchooser button.text-button.suggested-action:focus-visible {
-  box-shadow: 0 0 0 3px alpha(@strata_accent, 0.28);
-  outline: none;
+.settings-dialog .action-dialog-confirm:focus-visible,
+.settings-dialog .action-dialog-cancel:focus-visible,
+window.dialog.colorchooser button.text-button:focus-visible {
+  box-shadow: none;
+  outline: 2px solid alpha(@strata_accent, 0.7);
+  outline-offset: 2px;
 }
 
-.action-dialog-confirm.danger {
-  background: alpha(@strata_danger, 0.1);
-  border-color: @strata_danger;
-  color: @strata_danger;
-}
-
-.action-dialog-confirm.danger:hover {
-  background: alpha(@strata_danger, 0.18);
-}
-
-.action-dialog-confirm.danger:active {
-  background: alpha(@strata_danger, 0.28);
-  transform: scale(0.97);
-}
-
+.settings-action-button.danger:focus-visible,
+.settings-dialog .settings-action-button.danger:focus-visible,
 .action-dialog-confirm.danger:focus-visible {
-  box-shadow: 0 0 0 3px alpha(@strata_danger, 0.28);
+  outline-color: alpha(@strata_danger, 0.7);
 }
 
 .action-dialog-cancel:disabled,
@@ -1308,13 +1346,9 @@ window.dialog.colorchooser button.text-button.suggested-action:focus-visible {
 .settings-action-library-button > button:disabled,
 .action-dialog-confirm:disabled,
 .action-dialog-close:disabled,
-window.dialog.colorchooser button.text-button:not(.suggested-action):disabled,
-window.dialog.colorchooser button.text-button.suggested-action:disabled,
+window.dialog.colorchooser button.text-button:disabled,
 colorchooser button.circular:disabled {
-  background: alpha(@strata_muted, 0.3);
-  border-color: alpha(@strata_border, 0.38);
-  color: @strata_dim_text;
-  opacity: 0.7;
+  opacity: 0.45;
 }
 
 .form-check {
@@ -1792,15 +1826,22 @@ menubutton > button arrow.down {
 }
 
 .settings-navigation {
-  background: @strata_surface;
-  border-right: 1px solid alpha(@strata_border, 0.6);
-  border-radius: 8px 0 0 8px;
-  min-width: 220px;
-  padding: 18px 12px;
+  background: transparent;
+  border-right: 1px solid alpha(@strata_border, 0.55);
+  border-radius: 13px 0 0 13px;
+  min-width: 216px;
+  padding: 16px 12px;
+}
+
+.settings-navigation > .menu-heading {
+  font-size: 0.875em;
+  letter-spacing: 0;
+  margin: 2px 10px 12px;
+  padding: 0;
 }
 
 .settings-navigation.compact {
-  min-width: 52px;
+  min-width: 42px;
   padding: 12px 8px;
 }
 
@@ -1809,28 +1850,28 @@ menubutton > button arrow.down {
   border: none;
   border-radius: 6px;
   box-shadow: none;
-  color: @strata_text;
+  color: @strata_dim_text;
   min-height: 38px;
-  padding: 5px 10px;
-  transition: background 160ms ease-out, color 160ms ease-out, transform 160ms ease-out;
+  padding: 4px 12px;
+  transition: background-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
 }
 
 .settings-navigation.compact button {
-  padding: 5px 9px;
+  padding: 4px 9px;
 }
 
 .settings-navigation button:hover {
-  background: alpha(@strata_accent, 0.15);
+  background: alpha(@strata_accent, 0.07);
   color: @strata_text;
 }
 
 .settings-navigation button:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .settings-navigation button.settings-nav-active,
 .settings-navigation button.settings-nav-active:hover {
-  background: alpha(@strata_accent, 0.18);
+  background: alpha(@strata_accent, 0.12);
   color: @strata_text;
 }
 
@@ -1854,21 +1895,23 @@ menubutton > button arrow.down {
 .settings-close {
   background: transparent;
   border: none;
-  border-radius: 5px;
+  border-radius: 6px;
   box-shadow: none;
-  min-height: 28px;
-  min-width: 28px;
-  padding: 4px;
-  transition: transform 160ms ease-out, background 160ms ease-out;
+  color: @strata_dim_text;
+  min-height: 30px;
+  min-width: 30px;
+  padding: 0;
+  transition: background-color 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
 }
 
 .settings-close:hover {
-  background: alpha(@strata_accent, 0.15);
+  background: alpha(@strata_accent, 0.1);
+  color: @strata_text;
 }
 
 .settings-close:active {
-  background: alpha(@strata_accent, 0.22);
-  transform: scale(0.97);
+  background: alpha(@strata_accent, 0.16);
+  transform: scale(0.98);
 }
 
 .settings-preferences {
@@ -2025,41 +2068,6 @@ menubutton > button arrow.down {
 
 .settings-update-progress.error progress {
   background: @strata_danger;
-}
-
-.settings-update-check {
-  background: alpha(@strata_accent, 0.14);
-  border: 1px solid @strata_accent;
-  border-radius: 5px;
-  box-shadow: none;
-  color: @strata_accent;
-  min-height: 28px;
-  padding: 3px 12px;
-  transition: transform 160ms ease-out, background 160ms ease-out;
-}
-
-.settings-update-check:hover {
-  background: alpha(@strata_accent, 0.22);
-  border-color: @strata_accent;
-  color: @strata_accent;
-}
-
-.settings-update-check:active {
-  background: alpha(@strata_accent, 0.32);
-  border-color: @strata_accent;
-  color: @strata_accent;
-  transform: scale(0.97);
-}
-
-.settings-update-check:focus-visible {
-  outline: 2px solid alpha(@strata_accent, 0.5);
-  outline-offset: 1px;
-}
-
-.settings-update-check:disabled {
-  background: alpha(@strata_muted, 0.3);
-  border-color: alpha(@strata_border, 0.54);
-  color: @strata_dim_text;
 }
 
 .about-page {
@@ -5942,18 +5950,27 @@ button.theme-accent-swatch:focus-visible {
   font-weight: 600;
 }
 
-.font-download-row {
-  padding: 4px 0;
+/* Download lists read as a table: even rows split by a hairline. */
+.font-download-list > .font-download-row {
+  padding: 8px 0;
 }
 
+.font-download-list > .font-download-row + .font-download-row {
+  border-top: 1px solid alpha(@strata_text, 0.07);
+}
+
+/* A status in place of a row's button: a soft accent badge. */
 .download-row-status {
+  background: alpha(@strata_accent, 0.12);
+  border-radius: 999px;
+  min-height: 24px;
   padding: 0 10px;
-  min-height: 30px;
 }
 
 .download-row-status label {
   color: @strata_accent;
-  font-weight: 600;
+  font-size: 0.92em;
+  font-weight: 500;
 }
 
 .font-file-row {
@@ -6453,40 +6470,8 @@ two-column presentation. */
   box-shadow: 0 0 28px alpha(@strata_glow, 0.08);
 }
 
-.settings-navigation {
-  background: transparent;
-  min-width: 216px;
-  padding: 16px 12px;
-  border-right: 1px solid alpha(@strata_border, 0.55);
-  border-radius: 13px 0 0 13px;
-}
-
-.settings-navigation > .menu-heading {
-  margin: 2px 10px 12px;
-  padding: 0;
-  font-size: 0.875em;
-  letter-spacing: 0;
-}
-
-.settings-navigation button {
-  min-height: 38px;
-  padding: 4px 12px;
-  border-radius: 8px;
-  color: @strata_dim_text;
-}
-
-.settings-navigation button.settings-nav-active {
-  background: alpha(@strata_accent, 0.10);
-  color: @strata_text;
-}
-
 .settings-nav-copy {
   font-weight: 600;
-}
-
-.settings-navigation.compact {
-  min-width: 42px;
-  padding: 12px 8px;
 }
 
 .settings-titlebar {
@@ -6498,13 +6483,6 @@ two-column presentation. */
 .settings-title {
   font-size: 1.125em;
   font-weight: 700;
-}
-
-.settings-close {
-  color: @strata_dim_text;
-  min-width: 24px;
-  min-height: 24px;
-  padding: 4px;
 }
 
 .settings-preferences {
@@ -6776,15 +6754,19 @@ two-column presentation. */
   min-width: 160px;
 }
 
+/* Stacked rows keep controls at their own width; dropdowns stay readable. */
+.settings-option dropdown.form-control {
+  min-width: 220px;
+}
+
 .settings-dialog menubutton > button,
-.settings-dialog .settings-update-check,
 .settings-dialog .form-control {
-  min-height: 18px;
+  min-height: 16px;
   padding: 6px 12px;
-  background: @strata_muted;
+  background: @strata_control;
   color: @strata_text;
   border: 1px solid alpha(@strata_border, 0.9);
-  border-radius: 8px;
+  border-radius: 6px;
   box-shadow: none;
 }
 
@@ -6794,14 +6776,12 @@ two-column presentation. */
   background: transparent;
 }
 
-.settings-dialog menubutton > button:hover,
-.settings-dialog .settings-update-check:hover {
+.settings-dialog menubutton > button:hover {
   background: alpha(@strata_accent, 0.14);
   border-color: @strata_accent;
 }
 
-.settings-dialog menubutton > button:active,
-.settings-dialog .settings-update-check:active {
+.settings-dialog menubutton > button:active {
   background: @strata_highlight;
   color: @strata_accent;
 }
@@ -7497,38 +7477,6 @@ popover.jobs-popover.background {
 
 .settings-actions-page .settings-action-row {
   min-height: 64px;
-}
-
-.settings-action-button,
-.settings-action-library-button > button {
-  min-width: 0;
-  padding: 0 8px;
-}
-
-.settings-actions-create-button {
-  padding: 4px 10px;
-}
-
-.settings-action-button.settings-action-icon-button {
-  min-width: 26px;
-  padding: 0;
-}
-
-.settings-action-button.danger {
-  color: @strata_danger;
-  border-color: alpha(@strata_danger, 0.4);
-}
-
-.settings-action-button.danger:hover,
-.settings-action-button.danger:active {
-  background: alpha(@strata_danger, 0.14);
-  border-color: @strata_danger;
-  color: @strata_danger;
-}
-
-.settings-action-button.danger:focus-visible {
-  border-color: @strata_danger;
-  outline-color: @strata_danger;
 }
 
 .settings-action-problem {

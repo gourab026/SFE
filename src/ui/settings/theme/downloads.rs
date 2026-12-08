@@ -149,7 +149,11 @@ impl RowActions {
         let status_box = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         status_box.add_css_class("download-row-status");
         status_box.set_halign(gtk::Align::Center);
-        status_box.append(&crate::assets::primary_icon(icons::CHECK, 14));
+        status_box.set_valign(gtk::Align::Center);
+        status_box.append(&crate::assets::primary_icon(
+            icons::CHECK,
+            crate::assets::STATUS_ICON_PX,
+        ));
         status_box.append(&status);
         let main_slot = gtk::Stack::new();
         main_slot.add_named(&main, Some("main"));
@@ -183,7 +187,14 @@ impl RowActions {
         actions
     }
 
+    /// A standalone row's Download is its primary button; in long lists it stays
+    /// secondary so a column of filled buttons does not compete.
     pub(in crate::ui::settings) fn show_button(&self, label: &str) {
+        if self.standalone && label == "Download" {
+            self.main.add_css_class("primary");
+        } else {
+            self.main.remove_css_class("primary");
+        }
         self.main.set_label(&crate::i18n::tr(label));
         self.main_slot.set_visible_child_name("main");
     }
