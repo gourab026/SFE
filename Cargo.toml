@@ -82,7 +82,7 @@ strata-test-support = { version = "0.0.0", path = "crates/strata-test-support" }
 
 [package]
 name = "strata"
-version = "0.1.0"
+version = "0.2.0"
 edition.workspace = true
 description = "A fast, keyboard-first file manager for Linux"
 authors.workspace = true
