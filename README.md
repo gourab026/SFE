@@ -43,6 +43,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **File tags** in Properties (Alt+Enter), stored where Dolphin keeps them so both see the same tags; see [`docs/file-tags.md`](docs/file-tags.md).
 - **Find duplicates** from a folder's menu: identical files grouped by content, the biggest wins first, and you choose which copies go to the Trash; see [`docs/duplicates.md`](docs/duplicates.md).
 - **Git status badges**: an opt-in integration in Settings → Integrations marks conflicted, modified, staged and untracked files; see [`integrations/git/README.md`](integrations/git/README.md).
+- **Text in pictures**: download the optional Ocrs models in Settings and Recognize Text reads, lets you correct, and copies the text in a picture, on this computer; see [`docs/text-recognition.md`](docs/text-recognition.md).
 - **Compare two files**: select two and choose Compare Files for a themed line-by-line diff; see [`docs/compare-files.md`](docs/compare-files.md).
 - **Verify copies** (Settings → General → File transfers): each copy is read back and compared with the original before it is kept.
 - **Thumbnails on network drives** is a setting, off by default, so remote folders stay fast.

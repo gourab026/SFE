@@ -1661,5 +1661,17 @@
   "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "Os arquivos são diferentes. Um deles tem mais de 2 MB, então as linhas não são comparadas.",
   "Only the first 20,000 lines of the comparison are shown.": "Só as primeiras 20.000 linhas da comparação são mostradas.",
   "Git status": "Status do Git",
-  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Marca arquivos e pastas em conflito, modificados, preparados e não rastreados em repositórios Git."
+  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Marca arquivos e pastas em conflito, modificados, preparados e não rastreados em repositórios Git.",
+  "OPTIONAL FEATURES": "Recursos opcionais",
+  "Recognize text in pictures": "Reconhecer texto em imagens",
+  "Adds Recognize Text to the menu of pictures. It reads Latin-script text on this computer with the Ocrs models, which are downloaded only when you choose Download and checked against a pinned fingerprint.": "Adiciona Reconhecer texto ao menu das imagens. Lê texto em alfabeto latino neste computador com os modelos Ocrs, baixados só quando você escolhe Baixar e conferidos com uma impressão digital fixada.",
+  "Downloaded. Recognize Text is now in the menu of pictures.": "Baixado. Reconhecer texto agora está no menu das imagens.",
+  "Recognize Text…": "Reconhecer texto…",
+  "Recognize Text": "Reconhecer texto",
+  "Copy Text": "Copiar texto",
+  "Recognizing text…": "Reconhecendo texto…",
+  "Recognized text": "Texto reconhecido",
+  "No text was found in this picture.": "Nenhum texto foi encontrado nesta imagem.",
+  "Check the text before you rely on it: recognition can misread characters. You can correct it here before copying.": "Confira o texto antes de confiar nele: o reconhecimento pode ler caracteres errado. Você pode corrigi-lo aqui antes de copiar.",
+  "The text recognition models are not downloaded. Download them in Settings → General → Optional features.": "Os modelos de reconhecimento de texto não foram baixados. Baixe-os em Configurações → Geral → Recursos opcionais."
 }

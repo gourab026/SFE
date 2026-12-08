@@ -1182,5 +1182,10 @@
   "%{sets}; %{size} can be freed.": "%{sets}。%{size} を空けられます。",
   "%{left} and %{right}": "%{left} と %{right}",
   "%{added}, %{removed}.": "%{added}、%{removed}。",
-  "Could not compare the files: %{error}": "ファイルを比較できませんでした: %{error}"
+  "Could not compare the files: %{error}": "ファイルを比較できませんでした: %{error}",
+  "%{size}. Ocrs models, trained on the HierText dataset by Google Research; CC BY-SA 4.0.": "%{size}。Ocrs モデル（Google Research の HierText データセットで学習）、CC BY-SA 4.0。",
+  "Could not download the models: %{error}": "モデルをダウンロードできませんでした: %{error}",
+  "Could not remove the models: %{error}": "モデルを削除できませんでした: %{error}",
+  "Could not read the picture: %{error}": "画像を読み込めませんでした: %{error}",
+  "Could not recognize the text: %{error}": "文字を認識できませんでした: %{error}"
 }

@@ -1182,5 +1182,10 @@
   "%{sets}; %{size} can be freed.": "%{sets}；可释放 %{size}。",
   "%{left} and %{right}": "%{left} 和 %{right}",
   "%{added}, %{removed}.": "%{added}，%{removed}。",
-  "Could not compare the files: %{error}": "无法比较文件：%{error}"
+  "Could not compare the files: %{error}": "无法比较文件：%{error}",
+  "%{size}. Ocrs models, trained on the HierText dataset by Google Research; CC BY-SA 4.0.": "%{size}。Ocrs 模型，基于 Google Research 的 HierText 数据集训练；CC BY-SA 4.0。",
+  "Could not download the models: %{error}": "无法下载模型：%{error}",
+  "Could not remove the models: %{error}": "无法移除模型：%{error}",
+  "Could not read the picture: %{error}": "无法读取图片：%{error}",
+  "Could not recognize the text: %{error}": "无法识别文字：%{error}"
 }

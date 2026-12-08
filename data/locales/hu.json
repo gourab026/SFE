@@ -1661,5 +1661,17 @@
   "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "A fájlok eltérnek. Az egyik nagyobb 2 MB-nál, ezért a sorokat nem hasonlítja össze.",
   "Only the first 20,000 lines of the comparison are shown.": "Csak az összehasonlítás első 20 000 sora látható.",
   "Git status": "Git-állapot",
-  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Megjelöli a Git-tárolók ütköző, módosított, előkészített és nem követett fájljait és mappáit."
+  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Megjelöli a Git-tárolók ütköző, módosított, előkészített és nem követett fájljait és mappáit.",
+  "OPTIONAL FEATURES": "Választható funkciók",
+  "Recognize text in pictures": "Szövegfelismerés képeken",
+  "Adds Recognize Text to the menu of pictures. It reads Latin-script text on this computer with the Ocrs models, which are downloaded only when you choose Download and checked against a pinned fingerprint.": "A képek menüjébe felveszi a Szöveg felismerése parancsot. A latin betűs szöveget ezen a számítógépen olvassa az Ocrs modellekkel, amelyek csak a Letöltés választásakor töltődnek le, és rögzített ujjlenyomattal ellenőrzöttek.",
+  "Downloaded. Recognize Text is now in the menu of pictures.": "Letöltve. A Szöveg felismerése most már a képek menüjében van.",
+  "Recognize Text…": "Szöveg felismerése…",
+  "Recognize Text": "Szöveg felismerése",
+  "Copy Text": "Szöveg másolása",
+  "Recognizing text…": "Szövegfelismerés…",
+  "Recognized text": "Felismert szöveg",
+  "No text was found in this picture.": "Ezen a képen nem található szöveg.",
+  "Check the text before you rely on it: recognition can misread characters. You can correct it here before copying.": "Ellenőrizze a szöveget, mielőtt támaszkodna rá: a felismerés téveszthet karaktereket. Másolás előtt itt javíthatja.",
+  "The text recognition models are not downloaded. Download them in Settings → General → Optional features.": "A szövegfelismerő modellek nincsenek letöltve. Töltse le őket itt: Beállítások → Általános → Választható funkciók."
 }

@@ -1661,5 +1661,17 @@
   "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "两个文件不同。其中一个大于 2 MB，因此不逐行比较。",
   "Only the first 20,000 lines of the comparison are shown.": "仅显示比较结果的前 20,000 行。",
   "Git status": "Git 状态",
-  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "标记 Git 仓库中有冲突、已修改、已暂存和未跟踪的文件与文件夹。"
+  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "标记 Git 仓库中有冲突、已修改、已暂存和未跟踪的文件与文件夹。",
+  "OPTIONAL FEATURES": "可选功能",
+  "Recognize text in pictures": "识别图片中的文字",
+  "Adds Recognize Text to the menu of pictures. It reads Latin-script text on this computer with the Ocrs models, which are downloaded only when you choose Download and checked against a pinned fingerprint.": "在图片菜单中加入“识别文字”。使用 Ocrs 模型在本机读取拉丁字母文字；模型仅在你选择“下载”时获取，并按固定指纹校验。",
+  "Downloaded. Recognize Text is now in the menu of pictures.": "已下载。图片菜单中现在有“识别文字”。",
+  "Recognize Text…": "识别文字…",
+  "Recognize Text": "识别文字",
+  "Copy Text": "复制文字",
+  "Recognizing text…": "正在识别文字…",
+  "Recognized text": "识别出的文字",
+  "No text was found in this picture.": "这张图片中没有找到文字。",
+  "Check the text before you rely on it: recognition can misread characters. You can correct it here before copying.": "使用前请检查文字：识别可能会认错字符。复制前可以在这里修改。",
+  "The text recognition models are not downloaded. Download them in Settings → General → Optional features.": "尚未下载文字识别模型。请在“设置 → 常规 → 可选功能”中下载。"
 }

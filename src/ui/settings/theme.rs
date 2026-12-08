@@ -26,7 +26,7 @@ use super::{
 };
 
 mod custom_css;
-mod downloads;
+pub(super) mod downloads;
 mod editor;
 mod font_downloads;
 mod font_files;

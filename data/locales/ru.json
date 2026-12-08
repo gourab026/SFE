@@ -1661,5 +1661,17 @@
   "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "Файлы различаются. Один из них больше 2 МБ, поэтому строки не сравниваются.",
   "Only the first 20,000 lines of the comparison are shown.": "Показаны только первые 20 000 строк сравнения.",
   "Git status": "Состояние Git",
-  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Отмечает файлы и папки с конфликтами, изменённые, в индексе и неотслеживаемые в репозиториях Git."
+  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Отмечает файлы и папки с конфликтами, изменённые, в индексе и неотслеживаемые в репозиториях Git.",
+  "OPTIONAL FEATURES": "Дополнительные функции",
+  "Recognize text in pictures": "Распознавать текст на изображениях",
+  "Adds Recognize Text to the menu of pictures. It reads Latin-script text on this computer with the Ocrs models, which are downloaded only when you choose Download and checked against a pinned fingerprint.": "Добавляет «Распознать текст» в меню изображений. Текст латиницей читается на этом компьютере моделями Ocrs, которые скачиваются только по кнопке «Скачать» и проверяются по закреплённому отпечатку.",
+  "Downloaded. Recognize Text is now in the menu of pictures.": "Скачано. Пункт «Распознать текст» теперь есть в меню изображений.",
+  "Recognize Text…": "Распознать текст…",
+  "Recognize Text": "Распознать текст",
+  "Copy Text": "Копировать текст",
+  "Recognizing text…": "Распознавание текста…",
+  "Recognized text": "Распознанный текст",
+  "No text was found in this picture.": "На этом изображении текст не найден.",
+  "Check the text before you rely on it: recognition can misread characters. You can correct it here before copying.": "Проверьте текст, прежде чем на него полагаться: распознавание может ошибаться в символах. Его можно исправить здесь перед копированием.",
+  "The text recognition models are not downloaded. Download them in Settings → General → Optional features.": "Модели распознавания текста не скачаны. Скачайте их в разделе «Настройки → Общие → Дополнительные функции»."
 }

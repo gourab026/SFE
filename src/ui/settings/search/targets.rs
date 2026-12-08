@@ -159,6 +159,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "zoxide jump folder history terminal frecency",
     },
     Target {
+        id: "text-recognition",
+        page: "general",
+        title: "Recognize text in pictures",
+        aliases: "ocr text recognition scan image picture screenshot copy text ocrs models download",
+    },
+    Target {
         id: "search-time-limit",
         page: "general",
         title: "Search time limit",

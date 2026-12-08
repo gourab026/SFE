@@ -1661,5 +1661,17 @@
   "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "Hai tệp khác nhau. Một tệp lớn hơn 2 MB nên không so sánh từng dòng.",
   "Only the first 20,000 lines of the comparison are shown.": "Chỉ hiển thị 20.000 dòng đầu của kết quả so sánh.",
   "Git status": "Trạng thái Git",
-  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Đánh dấu tệp và thư mục bị xung đột, đã sửa đổi, đã đưa vào stage và chưa theo dõi trong kho Git."
+  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Đánh dấu tệp và thư mục bị xung đột, đã sửa đổi, đã đưa vào stage và chưa theo dõi trong kho Git.",
+  "OPTIONAL FEATURES": "Tính năng tùy chọn",
+  "Recognize text in pictures": "Nhận dạng chữ trong ảnh",
+  "Adds Recognize Text to the menu of pictures. It reads Latin-script text on this computer with the Ocrs models, which are downloaded only when you choose Download and checked against a pinned fingerprint.": "Thêm Nhận dạng chữ vào menu của ảnh. Chữ Latinh được đọc ngay trên máy này bằng các mô hình Ocrs, chỉ tải về khi bạn chọn Tải xuống và được kiểm tra bằng dấu vân tay cố định.",
+  "Downloaded. Recognize Text is now in the menu of pictures.": "Đã tải xuống. Nhận dạng chữ giờ có trong menu của ảnh.",
+  "Recognize Text…": "Nhận dạng chữ…",
+  "Recognize Text": "Nhận dạng chữ",
+  "Copy Text": "Sao chép chữ",
+  "Recognizing text…": "Đang nhận dạng chữ…",
+  "Recognized text": "Chữ đã nhận dạng",
+  "No text was found in this picture.": "Không tìm thấy chữ trong ảnh này.",
+  "Check the text before you rely on it: recognition can misread characters. You can correct it here before copying.": "Hãy kiểm tra chữ trước khi dùng: việc nhận dạng có thể đọc sai ký tự. Bạn có thể sửa ở đây trước khi sao chép.",
+  "The text recognition models are not downloaded. Download them in Settings → General → Optional features.": "Chưa tải các mô hình nhận dạng chữ. Hãy tải chúng trong Cài đặt → Chung → Tính năng tùy chọn."
 }

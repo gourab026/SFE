@@ -1182,5 +1182,10 @@
   "%{sets}; %{size} can be freed.": "%{sets}, %{size}를 확보할 수 있습니다.",
   "%{left} and %{right}": "%{left}와(과) %{right}",
   "%{added}, %{removed}.": "%{added}, %{removed}.",
-  "Could not compare the files: %{error}": "파일을 비교하지 못했습니다: %{error}"
+  "Could not compare the files: %{error}": "파일을 비교하지 못했습니다: %{error}",
+  "%{size}. Ocrs models, trained on the HierText dataset by Google Research; CC BY-SA 4.0.": "%{size}. Google Research의 HierText 데이터셋으로 학습한 Ocrs 모델, CC BY-SA 4.0.",
+  "Could not download the models: %{error}": "모델을 다운로드하지 못했습니다: %{error}",
+  "Could not remove the models: %{error}": "모델을 제거하지 못했습니다: %{error}",
+  "Could not read the picture: %{error}": "그림을 읽지 못했습니다: %{error}",
+  "Could not recognize the text: %{error}": "텍스트를 인식하지 못했습니다: %{error}"
 }

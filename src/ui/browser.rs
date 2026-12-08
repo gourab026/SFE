@@ -73,6 +73,7 @@ mod properties;
 mod result_selection;
 mod tab_location;
 mod tab_stops;
+mod text_recognition;
 mod transfer;
 mod transfer_report;
 mod trash;

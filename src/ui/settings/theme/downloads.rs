@@ -17,21 +17,21 @@ enum Message<P> {
 
 /// The download a row has running, if any.
 #[derive(Clone, Default)]
-pub(super) struct Running(Rc<RefCell<Option<DownloadCancel>>>);
+pub(in crate::ui::settings) struct Running(Rc<RefCell<Option<DownloadCancel>>>);
 
 impl Running {
-    pub(super) fn is_running(&self) -> bool {
+    pub(in crate::ui::settings) fn is_running(&self) -> bool {
         self.0.borrow().is_some()
     }
 
-    pub(super) fn cancel(&self) {
+    pub(in crate::ui::settings) fn cancel(&self) {
         if let Some(cancel) = self.0.borrow().as_ref() {
             cancel.cancel();
         }
     }
 
     /// Starts `work` with a fresh cancel; `progress` sees only the latest report per poll.
-    pub(super) fn start<P: Send + 'static>(
+    pub(in crate::ui::settings) fn start<P: Send + 'static>(
         &self,
         work: impl FnOnce(&DownloadCancel, &mut dyn FnMut(P)) -> Result<(), DownloadError>
         + Send
@@ -79,7 +79,10 @@ impl Running {
 }
 
 /// What to show for a finished download that did not succeed.
-pub(super) fn failure_text(error: DownloadError, failed: fn(&str) -> String) -> String {
+pub(in crate::ui::settings) fn failure_text(
+    error: DownloadError,
+    failed: fn(&str) -> String,
+) -> String {
     match error {
         DownloadError::Cancelled => crate::i18n::tr("Download cancelled."),
         DownloadError::Mismatch => {
@@ -90,13 +93,13 @@ pub(super) fn failure_text(error: DownloadError, failed: fn(&str) -> String) -> 
     }
 }
 
-pub(super) fn percent_text(done: u64, total: u64) -> String {
+pub(in crate::ui::settings) fn percent_text(done: u64, total: u64) -> String {
     let percent = done.saturating_mul(100) / total.max(1);
     rust_i18n::t!("Downloading… %{percent}%", percent = percent).into_owned()
 }
 
 /// An icon-only button that removes `name`.
-pub(super) fn remove_button(name: &str) -> gtk::Button {
+pub(in crate::ui::settings) fn remove_button(name: &str) -> gtk::Button {
     let remove = gtk::Button::new();
     for class in [
         "settings-action-button",
@@ -118,16 +121,18 @@ pub(super) fn remove_button(name: &str) -> gtk::Button {
 /// The end of a download row: a remove button in a slot that keeps its width when empty,
 /// then one main button or a status, as wide as every other row's.
 #[derive(Clone)]
-pub(super) struct RowActions {
-    pub(super) remove: gtk::Button,
-    pub(super) main: gtk::Button,
+pub(in crate::ui::settings) struct RowActions {
+    pub(in crate::ui::settings) remove: gtk::Button,
+    pub(in crate::ui::settings) main: gtk::Button,
     status: gtk::Label,
     remove_slot: gtk::Stack,
     main_slot: gtk::Stack,
+    /// A row on its own hides the empty remove slot instead of keeping its width.
+    standalone: bool,
 }
 
 impl RowActions {
-    pub(super) fn new(name: &str, widths: &gtk::SizeGroup) -> Self {
+    pub(in crate::ui::settings) fn new(name: &str, widths: &gtk::SizeGroup) -> Self {
         let remove = remove_button(name);
         let remove_slot = gtk::Stack::new();
         remove_slot.add_named(&remove, Some("remove"));
@@ -159,33 +164,45 @@ impl RowActions {
             status,
             remove_slot,
             main_slot,
+            standalone: false,
         }
     }
 
-    pub(super) fn widget(&self) -> gtk::Box {
+    /// Actions for a row with no neighbours to line up with.
+    pub(in crate::ui::settings) fn standalone(name: &str) -> Self {
+        Self {
+            standalone: true,
+            ..Self::new(name, &gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal))
+        }
+    }
+
+    pub(in crate::ui::settings) fn widget(&self) -> gtk::Box {
         let actions = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         actions.append(&self.remove_slot);
         actions.append(&self.main_slot);
         actions
     }
 
-    pub(super) fn show_button(&self, label: &str) {
+    pub(in crate::ui::settings) fn show_button(&self, label: &str) {
         self.main.set_label(&crate::i18n::tr(label));
         self.main_slot.set_visible_child_name("main");
     }
 
-    pub(super) fn show_status(&self, label: &str) {
+    pub(in crate::ui::settings) fn show_status(&self, label: &str) {
         self.status.set_text(&crate::i18n::tr(label));
         self.main_slot.set_visible_child_name("status");
     }
 
-    pub(super) fn set_removable(&self, removable: bool) {
+    pub(in crate::ui::settings) fn set_removable(&self, removable: bool) {
         self.remove_slot
             .set_visible_child_name(if removable { "remove" } else { "empty" });
+        if self.standalone {
+            self.remove_slot.set_visible(removable);
+        }
     }
 
     #[cfg(test)]
-    pub(super) fn shown(&self) -> String {
+    pub(in crate::ui::settings) fn shown(&self) -> String {
         if self.main_slot.visible_child_name().as_deref() == Some("status") {
             self.status.text().to_string()
         } else {

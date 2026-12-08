@@ -265,6 +265,9 @@ impl ItemMenu {
         self.on_selection(&options.multiple.copy_names, |_, entries| {
             copy_names(&entries)
         });
+        self.on_entry(&options.single.recognize_text, |state, _, entry| {
+            state.show_text_recognition(&entry);
+        });
         self.on_selection(&options.multiple.compare, |state, entries| {
             state.show_comparison(&entries);
         });
@@ -622,6 +625,11 @@ impl ItemMenuOptions {
             .pin
             .set_visible(entry.is_directory() && !is_trash_location(&entry.location));
         self.single.pin.set_sensitive(target.pin_available());
+        self.single.recognize_text.set_visible(
+            !self.in_trash
+                && target.entries.len() == 1
+                && crate::ui::browser::text_recognition::offers_recognition(entry),
+        );
         self.single.customize.set_visible(
             !self.in_trash && target.entries.len() == 1 && entry.location.native_path().is_some(),
         );

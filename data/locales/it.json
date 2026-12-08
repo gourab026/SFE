@@ -1661,5 +1661,17 @@
   "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "I file sono diversi. Uno dei due supera i 2 MB, quindi le righe non vengono confrontate.",
   "Only the first 20,000 lines of the comparison are shown.": "Sono mostrate solo le prime 20.000 righe del confronto.",
   "Git status": "Stato Git",
-  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Segna file e cartelle in conflitto, modificati, in stage e non tracciati nei repository Git."
+  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Segna file e cartelle in conflitto, modificati, in stage e non tracciati nei repository Git.",
+  "OPTIONAL FEATURES": "Funzioni facoltative",
+  "Recognize text in pictures": "Riconosci il testo nelle immagini",
+  "Adds Recognize Text to the menu of pictures. It reads Latin-script text on this computer with the Ocrs models, which are downloaded only when you choose Download and checked against a pinned fingerprint.": "Aggiunge Riconosci testo al menu delle immagini. Legge il testo in alfabeto latino su questo computer con i modelli Ocrs, scaricati solo quando scegli Scarica e verificati con un’impronta fissata.",
+  "Downloaded. Recognize Text is now in the menu of pictures.": "Scaricato. Riconosci testo ora è nel menu delle immagini.",
+  "Recognize Text…": "Riconosci testo…",
+  "Recognize Text": "Riconosci testo",
+  "Copy Text": "Copia testo",
+  "Recognizing text…": "Riconoscimento del testo…",
+  "Recognized text": "Testo riconosciuto",
+  "No text was found in this picture.": "Nessun testo trovato in questa immagine.",
+  "Check the text before you rely on it: recognition can misread characters. You can correct it here before copying.": "Controlla il testo prima di farci affidamento: il riconoscimento può leggere male alcuni caratteri. Puoi correggerlo qui prima di copiarlo.",
+  "The text recognition models are not downloaded. Download them in Settings → General → Optional features.": "I modelli di riconoscimento del testo non sono scaricati. Scaricali in Impostazioni → Generale → Funzioni facoltative."
 }

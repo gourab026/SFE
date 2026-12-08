@@ -1182,5 +1182,10 @@
   "%{sets}; %{size} can be freed.": "%{sets}; se pueden liberar %{size}.",
   "%{left} and %{right}": "%{left} y %{right}",
   "%{added}, %{removed}.": "%{added}, %{removed}.",
-  "Could not compare the files: %{error}": "No se pudieron comparar los archivos: %{error}"
+  "Could not compare the files: %{error}": "No se pudieron comparar los archivos: %{error}",
+  "%{size}. Ocrs models, trained on the HierText dataset by Google Research; CC BY-SA 4.0.": "%{size}. Modelos Ocrs, entrenados con el conjunto de datos HierText de Google Research; CC BY-SA 4.0.",
+  "Could not download the models: %{error}": "No se pudieron descargar los modelos: %{error}",
+  "Could not remove the models: %{error}": "No se pudieron quitar los modelos: %{error}",
+  "Could not read the picture: %{error}": "No se pudo leer la imagen: %{error}",
+  "Could not recognize the text: %{error}": "No se pudo reconocer el texto: %{error}"
 }

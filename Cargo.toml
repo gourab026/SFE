@@ -32,6 +32,8 @@ ignore = "0.4.23"
 image = { version = "0.25.10", default-features = false, features = ["bmp", "gif", "jpeg", "png", "webp"] }
 kamadak-exif = "0.6.1"
 landlock = "0.4.7"
+ocrs = { version = "0.14", default-features = false, features = ["onnx"] }
+rten = { version = "0.28", default-features = false, features = ["onnx_format"] }
 libc = "0.2"
 mermaid-svg = "0.7.0"
 pango = "0.22.9"
@@ -183,6 +185,31 @@ glib-build-tools.workspace = true
 # flow, not here, so crash reports keep symbols.)
 lto = true
 codegen-units = 1
+
+# Unoptimized, the OCR engine takes minutes per picture; optimize it in dev builds too.
+[profile.dev.package.ocrs]
+opt-level = 3
+
+[profile.dev.package.rten]
+opt-level = 3
+
+[profile.dev.package.rten-base]
+opt-level = 3
+
+[profile.dev.package.rten-gemm]
+opt-level = 3
+
+[profile.dev.package.rten-imageproc]
+opt-level = 3
+
+[profile.dev.package.rten-simd]
+opt-level = 3
+
+[profile.dev.package.rten-tensor]
+opt-level = 3
+
+[profile.dev.package.rten-vecmath]
+opt-level = 3
 
 [workspace.lints.rust]
 unsafe_code = "deny"

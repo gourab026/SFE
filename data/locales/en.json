@@ -1661,5 +1661,17 @@
   "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "The files differ. One of them is larger than 2 MB, so their lines are not compared.",
   "Only the first 20,000 lines of the comparison are shown.": "Only the first 20,000 lines of the comparison are shown.",
   "Git status": "Git status",
-  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Marks conflicted, modified, staged and untracked files and folders in Git repositories."
+  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Marks conflicted, modified, staged and untracked files and folders in Git repositories.",
+  "OPTIONAL FEATURES": "Optional features",
+  "Recognize text in pictures": "Recognize text in pictures",
+  "Adds Recognize Text to the menu of pictures. It reads Latin-script text on this computer with the Ocrs models, which are downloaded only when you choose Download and checked against a pinned fingerprint.": "Adds Recognize Text to the menu of pictures. It reads Latin-script text on this computer with the Ocrs models, which are downloaded only when you choose Download and checked against a pinned fingerprint.",
+  "Downloaded. Recognize Text is now in the menu of pictures.": "Downloaded. Recognize Text is now in the menu of pictures.",
+  "Recognize Text…": "Recognize Text…",
+  "Recognize Text": "Recognize Text",
+  "Copy Text": "Copy Text",
+  "Recognizing text…": "Recognizing text…",
+  "Recognized text": "Recognized text",
+  "No text was found in this picture.": "No text was found in this picture.",
+  "Check the text before you rely on it: recognition can misread characters. You can correct it here before copying.": "Check the text before you rely on it: recognition can misread characters. You can correct it here before copying.",
+  "The text recognition models are not downloaded. Download them in Settings → General → Optional features.": "The text recognition models are not downloaded. Download them in Settings → General → Optional features."
 }

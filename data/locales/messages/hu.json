@@ -1182,5 +1182,10 @@
   "%{sets}; %{size} can be freed.": "%{sets}; %{size} szabadítható fel.",
   "%{left} and %{right}": "%{left} és %{right}",
   "%{added}, %{removed}.": "%{added}, %{removed}.",
-  "Could not compare the files: %{error}": "A fájlokat nem sikerült összehasonlítani: %{error}"
+  "Could not compare the files: %{error}": "A fájlokat nem sikerült összehasonlítani: %{error}",
+  "%{size}. Ocrs models, trained on the HierText dataset by Google Research; CC BY-SA 4.0.": "%{size}. Ocrs modellek, a Google Research HierText adatkészletén tanítva; CC BY-SA 4.0.",
+  "Could not download the models: %{error}": "A modelleket nem sikerült letölteni: %{error}",
+  "Could not remove the models: %{error}": "A modelleket nem sikerült eltávolítani: %{error}",
+  "Could not read the picture: %{error}": "A képet nem sikerült beolvasni: %{error}",
+  "Could not recognize the text: %{error}": "A szöveget nem sikerült felismerni: %{error}"
 }

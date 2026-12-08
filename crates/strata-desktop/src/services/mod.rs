@@ -7,6 +7,7 @@ pub mod integration_catalog;
 pub mod package_manager;
 pub mod pinned_download;
 mod release_channel;
+pub mod text_recognition;
 pub mod update_check;
 mod update_install;
 pub mod user_fonts;

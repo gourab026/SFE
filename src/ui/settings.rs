@@ -36,6 +36,7 @@ mod release_picker;
 mod responsive;
 mod restart;
 mod search;
+mod text_recognition;
 mod theme;
 mod update_check;
 mod update_dialog;

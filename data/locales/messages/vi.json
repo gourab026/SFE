@@ -1182,5 +1182,10 @@
   "%{sets}; %{size} can be freed.": "%{sets}; có thể giải phóng %{size}.",
   "%{left} and %{right}": "%{left} và %{right}",
   "%{added}, %{removed}.": "%{added}, %{removed}.",
-  "Could not compare the files: %{error}": "Không thể so sánh tệp: %{error}"
+  "Could not compare the files: %{error}": "Không thể so sánh tệp: %{error}",
+  "%{size}. Ocrs models, trained on the HierText dataset by Google Research; CC BY-SA 4.0.": "%{size}. Mô hình Ocrs, huấn luyện trên bộ dữ liệu HierText của Google Research; CC BY-SA 4.0.",
+  "Could not download the models: %{error}": "Không thể tải các mô hình: %{error}",
+  "Could not remove the models: %{error}": "Không thể gỡ các mô hình: %{error}",
+  "Could not read the picture: %{error}": "Không thể đọc ảnh: %{error}",
+  "Could not recognize the text: %{error}": "Không thể nhận dạng chữ: %{error}"
 }

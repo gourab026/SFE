@@ -1661,5 +1661,17 @@
   "The files differ. One of them is larger than 2 MB, so their lines are not compared.": "Los archivos son distintos. Uno de ellos ocupa más de 2 MB, así que no se comparan sus líneas.",
   "Only the first 20,000 lines of the comparison are shown.": "Solo se muestran las primeras 20.000 líneas de la comparación.",
   "Git status": "Estado de Git",
-  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Marca los archivos y carpetas en conflicto, modificados, preparados y sin seguimiento de los repositorios Git."
+  "Marks conflicted, modified, staged and untracked files and folders in Git repositories.": "Marca los archivos y carpetas en conflicto, modificados, preparados y sin seguimiento de los repositorios Git.",
+  "OPTIONAL FEATURES": "Funciones opcionales",
+  "Recognize text in pictures": "Reconocer texto en imágenes",
+  "Adds Recognize Text to the menu of pictures. It reads Latin-script text on this computer with the Ocrs models, which are downloaded only when you choose Download and checked against a pinned fingerprint.": "Añade Reconocer texto al menú de las imágenes. Lee texto en alfabeto latino en este equipo con los modelos Ocrs, que solo se descargan cuando eliges Descargar y se comprueban con una huella fijada.",
+  "Downloaded. Recognize Text is now in the menu of pictures.": "Descargado. Reconocer texto ya está en el menú de las imágenes.",
+  "Recognize Text…": "Reconocer texto…",
+  "Recognize Text": "Reconocer texto",
+  "Copy Text": "Copiar texto",
+  "Recognizing text…": "Reconociendo texto…",
+  "Recognized text": "Texto reconocido",
+  "No text was found in this picture.": "No se encontró texto en esta imagen.",
+  "Check the text before you rely on it: recognition can misread characters. You can correct it here before copying.": "Revisa el texto antes de fiarte de él: el reconocimiento puede leer mal algunos caracteres. Puedes corregirlo aquí antes de copiarlo.",
+  "The text recognition models are not downloaded. Download them in Settings → General → Optional features.": "Los modelos de reconocimiento de texto no están descargados. Descárgalos en Ajustes → General → Funciones opcionales."
 }
