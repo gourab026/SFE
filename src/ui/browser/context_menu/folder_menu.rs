@@ -88,7 +88,7 @@ impl FolderMenuOptions {
             toggle_hidden_label,
             customize: context_menu_option(icons::PALETTE, "Customize…", ContextHint::None),
             properties: context_menu_option(icons::INFO, "Properties", ContextHint::None),
-            directory_actions: !is_trash_location(location) && !location.is_recent_location(),
+            directory_actions: !is_trash_location(location) && !location.is_collection(),
         };
         options.apply_location(location);
         options.arrange();
@@ -107,7 +107,7 @@ impl FolderMenuOptions {
         self.find_duplicates
             .set_visible(directory_actions && location.native_path().is_some());
         self.paste.set_visible(directory_actions);
-        self.properties.set_visible(!location.is_recent_location());
+        self.properties.set_visible(!location.is_collection());
     }
 
     fn arrange(&self) {
@@ -221,7 +221,7 @@ impl FolderMenu {
 }
 
 fn open_folder_with(state: &Rc<ViewState>, location: &Location, history: &RecentApps) {
-    if location.is_recent_location() {
+    if location.is_collection() {
         return;
     }
     let file = gio_file_for_location(location);

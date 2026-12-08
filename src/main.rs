@@ -343,6 +343,9 @@ fn main() -> gtk::glib::ExitCode {
         tracing::warn!(%error, "could not refresh the stale Strata portal");
     }
 
+    strata_fs::services::file_tags::index::use_file(Some(
+        strata_fs::services::file_tags::index::default_file(),
+    ));
     let assets_started = std::time::Instant::now();
     if let Err(error) = assets::prepare() {
         eprintln!("Unable to prepare bundled assets: {error}");

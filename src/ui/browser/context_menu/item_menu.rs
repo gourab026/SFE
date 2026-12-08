@@ -477,9 +477,7 @@ impl MenuTarget<'_> {
                 .state
                 .browser
                 .location_at(self.depth)
-                .is_some_and(|location| {
-                    !is_trash_location(&location) && !location.is_recent_location()
-                })
+                .is_some_and(|location| !is_trash_location(&location) && !location.is_collection())
     }
 
     fn groupable(&self, removable: bool) -> bool {

@@ -211,6 +211,11 @@ fn file_drop_commit_waits_for_the_volume_answer_and_rejects_the_recent_collectio
                     crate::services::DropCommit::Forbidden,
                 ),
                 (
+                    Location::tag_view("red").expect("red listing"),
+                    Location::local("/fixture/source.txt"),
+                    crate::services::DropCommit::Forbidden,
+                ),
+                (
                     Location::local(root.path().join("folder")),
                     Location::local(root.path().join("note.txt")),
                     crate::services::DropCommit::Move,
@@ -252,6 +257,8 @@ fn paste_into_rejects_the_recent_collection_at_the_action_boundary() {
                 .observe(move |event| observed.borrow_mut().push(event.clone()));
 
             view.state.paste_into(Location::uri("recent:///"));
+            view.state
+                .paste_into(Location::tag_view("red").expect("red listing"));
 
             assert!(
                 !events

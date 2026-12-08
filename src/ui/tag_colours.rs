@@ -9,6 +9,7 @@ use std::{
     cell::{Cell, RefCell},
     collections::{HashMap, HashSet},
     path::{Path, PathBuf},
+    rc::Rc,
     time::{Duration, Instant},
 };
 
@@ -25,6 +26,8 @@ const FRESH_FOR: Duration = Duration::from_secs(15);
 const CACHE_LIMIT: usize = 8192;
 const BATCH_LIMIT: usize = 512;
 const FLUSH_DELAY: Duration = Duration::from_millis(30);
+/// Changes to the list of coloured items are written after this quiet spell.
+const SAVE_DELAY: Duration = Duration::from_millis(1500);
 
 /// Soft shades for dark themes, deeper ones for light themes, in `TagColour::ALL` order.
 const DARK: [&str; 7] = [
@@ -33,6 +36,8 @@ const DARK: [&str; 7] = [
 const LIGHT: [&str; 7] = [
     "#c82829", "#f5871f", "#c99e00", "#718c00", "#4271ae", "#8959a8", "#8e908c",
 ];
+
+type ListListener = Rc<dyn Fn(ColourSet) -> bool>;
 
 #[derive(Default)]
 struct Hub {
@@ -43,6 +48,9 @@ struct Hub {
     pending: RefCell<Vec<PathBuf>>,
     in_flight: RefCell<HashSet<PathBuf>>,
     flush_scheduled: Cell<bool>,
+    save_scheduled: Cell<bool>,
+    /// Told which colours' lists changed; one returning `false` is dropped.
+    listeners: RefCell<Vec<ListListener>>,
 }
 
 thread_local! {
@@ -192,12 +200,15 @@ async fn read_folder(folder: PathBuf, paths: Vec<PathBuf>) {
 
 /// Stores `colours` for `path` and redraws every row showing it.
 fn remember(path: &Path, colours: ColourSet) {
-    let rows = HUB.with(|hub| {
+    let (rows, before) = HUB.with(|hub| {
         let mut cache = hub.cache.borrow_mut();
         if cache.len() >= CACHE_LIMIT {
             cache.retain(|_, (_, at)| at.elapsed() < FRESH_FOR);
         }
-        cache.insert(path.to_path_buf(), (colours, Instant::now()));
+        let before = cache
+            .insert(path.to_path_buf(), (colours, Instant::now()))
+            .map(|(colours, _)| colours)
+            .unwrap_or_default();
         let mut bound = hub.bound.borrow_mut();
         bound.retain(|_, (weak, _)| weak.upgrade().is_some());
         let rows: Vec<gtk::Box> = bound
@@ -205,11 +216,60 @@ fn remember(path: &Path, colours: ColourSet) {
             .filter(|(_, shown)| shown == path)
             .filter_map(|(weak, _)| weak.upgrade())
             .collect();
-        rows
+        (rows, before)
     });
     for row in rows {
         show(&row, colours);
     }
+    if file_tags::index::record(path, colours) {
+        let mut touched = colours;
+        for colour in before.iter() {
+            touched.insert(colour);
+        }
+        list_changed(touched);
+    }
+}
+
+/// Runs `listener` whenever the list of coloured items changes, with the
+/// colours whose lists changed, until it returns `false`.
+pub(crate) fn connect_list_changed(listener: impl Fn(ColourSet) -> bool + 'static) {
+    HUB.with(|hub| hub.listeners.borrow_mut().push(Rc::new(listener)));
+}
+
+/// Colours with at least one listed item.
+pub(crate) fn in_use() -> ColourSet {
+    file_tags::index::in_use()
+}
+
+fn list_changed(touched: ColourSet) {
+    let listeners = HUB.with(|hub| {
+        if !hub.save_scheduled.replace(true) {
+            glib::timeout_add_local_once(SAVE_DELAY, save_list);
+        }
+        hub.listeners.borrow().clone()
+    });
+    let dropped: Vec<_> = listeners
+        .iter()
+        .filter(|listener| !listener(touched))
+        .cloned()
+        .collect();
+    if !dropped.is_empty() {
+        HUB.with(|hub| {
+            hub.listeners
+                .borrow_mut()
+                .retain(|kept| !dropped.iter().any(|gone| Rc::ptr_eq(kept, gone)));
+        });
+    }
+}
+
+fn save_list() {
+    HUB.with(|hub| hub.save_scheduled.set(false));
+    glib::spawn_future_local(async {
+        let saved = gio::spawn_blocking(file_tags::index::save).await;
+        if let Ok(Err(error)) = saved {
+            tracing::warn!(%error, "could not save the list of colour-tagged items");
+        }
+    });
 }
 
 /// Adds `colour` to every item in `paths`, or removes it, keeping their other

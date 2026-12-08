@@ -13,6 +13,7 @@ mod recent_removal;
 mod stalled_mounts;
 mod stamps;
 mod support;
+mod tag_views;
 mod trash;
 mod validation;
 

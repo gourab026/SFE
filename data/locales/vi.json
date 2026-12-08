@@ -1748,5 +1748,6 @@
   "Theme settings": "Cài đặt chủ đề",
   "Colour tag": "Thẻ màu",
   "Grey": "Xám",
-  "%{items} couldn't be tagged. The drive may not store tags.": "Không thể gắn thẻ %{items}. Ổ đĩa có thể không lưu được thẻ."
+  "%{items} couldn't be tagged. The drive may not store tags.": "Không thể gắn thẻ %{items}. Ổ đĩa có thể không lưu được thẻ.",
+  "sidebar.tags": "Thẻ"
 }

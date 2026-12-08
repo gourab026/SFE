@@ -67,7 +67,7 @@ impl TransferRequest {
                 .any(|source| !can_remove_location(source))
         };
         is_trash_location(&self.destination)
-            || self.destination.is_recent_location()
+            || self.destination.is_collection()
             || (self.move_sources && unremovable())
     }
 }

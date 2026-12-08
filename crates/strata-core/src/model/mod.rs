@@ -195,6 +195,20 @@ pub fn administrator_access_available() -> bool {
     })
 }
 
+pub const TAGS_SCHEME: &str = "tags";
+
+/// Colour-tag listings: address id and English name, in menu order. The
+/// file-tag service checks this matches its colours.
+pub const TAG_VIEWS: [(&str, &str); 7] = [
+    ("red", "Red"),
+    ("orange", "Orange"),
+    ("yellow", "Yellow"),
+    ("green", "Green"),
+    ("blue", "Blue"),
+    ("purple", "Purple"),
+    ("grey", "Grey"),
+];
+
 fn uri_scheme_eq(uri: &str, scheme: &str) -> bool {
     gio::glib::Uri::parse_scheme(uri).is_some_and(|parsed| parsed.eq_ignore_ascii_case(scheme))
 }
@@ -262,6 +276,37 @@ impl Location {
         self.is_administrator() && self.parent().is_none()
     }
 
+    /// The listing of every item with one colour tag, such as `tags:///red`.
+    pub fn tag_view(id: &str) -> Option<Self> {
+        TAG_VIEWS
+            .iter()
+            .any(|(known, _)| *known == id)
+            .then(|| Self::uri(format!("{TAGS_SCHEME}:///{id}")))
+    }
+
+    pub fn is_tag_location(&self) -> bool {
+        self.uri_value()
+            .is_some_and(|uri| uri_scheme_eq(uri, TAGS_SCHEME))
+    }
+
+    /// The colour id of a colour's listing, when it is one SFE knows.
+    pub fn tag_view_id(&self) -> Option<&'static str> {
+        let rest = self
+            .uri_value()?
+            .strip_prefix(TAGS_SCHEME)?
+            .strip_prefix(":///")?;
+        TAG_VIEWS
+            .iter()
+            .find(|(id, _)| *id == rest)
+            .map(|(id, _)| *id)
+    }
+
+    /// A listing of items gathered from other folders (Recent, a colour tag):
+    /// nothing can be created, pasted or dropped into it, and it has no parent.
+    pub fn is_collection(&self) -> bool {
+        self.is_recent_location() || self.is_tag_location()
+    }
+
     /// Directory operations must reject virtual children as well as the root.
     pub fn is_recent_location(&self) -> bool {
         self.uri_value()
@@ -280,7 +325,7 @@ impl Location {
     }
 
     pub fn parent(&self) -> Option<Self> {
-        if self.is_recent_root() {
+        if self.is_recent_root() || self.is_tag_location() {
             return None;
         }
         match &self.kind {
@@ -474,6 +519,10 @@ impl Location {
         if self.is_recent_root() {
             return crate::i18n::tr("Recent");
         }
+        if let Some(id) = self.tag_view_id() {
+            let name = TAG_VIEWS.iter().find(|(known, _)| *known == id);
+            return name.map_or_else(String::new, |(_, name)| crate::i18n::tr(name));
+        }
         if self.is_camera_photo_root() {
             return crate::i18n::tr("Photos");
         }
@@ -493,7 +542,7 @@ impl Location {
     }
 
     pub fn breadcrumbs(&self) -> Vec<Self> {
-        if self.is_recent_root() {
+        if self.is_recent_root() || self.is_tag_location() {
             return vec![self.clone()];
         }
         if let Some(path) = self.native_path() {

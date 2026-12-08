@@ -89,7 +89,9 @@ impl Browser {
         let open_locations = self.open_locations();
         let by_folder = group_by_deletion_parent(locations);
         for (depth, watched) in open_locations {
-            let aggregate = watched.is_recent_root() || watched.is_camera_photo_root();
+            let aggregate = watched.is_recent_root()
+                || watched.is_tag_location()
+                || watched.is_camera_photo_root();
             if aggregate && locations.len() > MAX_INCREMENTAL_OPERATION_UPDATES {
                 if !rescanning.contains(&depth) {
                     self.refresh_column(depth);
@@ -316,7 +318,9 @@ fn aggregated_removals(watched: &Location, locations: &[Location]) -> Vec<Locati
     locations
         .iter()
         .filter(|location| {
-            watched.is_recent_root() || watched.contains_camera_photo_location(location)
+            watched.is_recent_root()
+                || watched.is_tag_location()
+                || watched.contains_camera_photo_location(location)
         })
         .cloned()
         .collect()

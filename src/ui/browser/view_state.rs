@@ -274,7 +274,7 @@ impl ViewState {
     fn accepts_drops_at(&self, depth: usize) -> bool {
         self.browser
             .location_at(depth)
-            .is_some_and(|location| !is_trash_location(&location) && !location.is_recent_location())
+            .is_some_and(|location| !is_trash_location(&location) && !location.is_collection())
     }
 
     pub(super) fn focused_column_depth(&self) -> Option<usize> {

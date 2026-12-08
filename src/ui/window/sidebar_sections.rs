@@ -138,6 +138,7 @@ impl SectionHeader {
 pub(super) enum SidebarSection {
     Pinned,
     Devices,
+    Tags,
 }
 
 impl SidebarSection {
@@ -145,6 +146,7 @@ impl SidebarSection {
         match self {
             SidebarSection::Pinned => "sidebar.pinned",
             SidebarSection::Devices => "sidebar.devices",
+            SidebarSection::Tags => "sidebar.tags",
         }
     }
 
@@ -152,6 +154,7 @@ impl SidebarSection {
         match self {
             SidebarSection::Pinned => manager.sidebar_pinned_collapsed(),
             SidebarSection::Devices => manager.sidebar_devices_collapsed(),
+            SidebarSection::Tags => manager.sidebar_tags_collapsed(),
         }
     }
 
@@ -159,6 +162,7 @@ impl SidebarSection {
         match self {
             SidebarSection::Pinned => manager.set_sidebar_pinned_collapsed(collapsed),
             SidebarSection::Devices => manager.set_sidebar_devices_collapsed(collapsed),
+            SidebarSection::Tags => manager.set_sidebar_tags_collapsed(collapsed),
         }
     }
 }
@@ -279,6 +283,9 @@ impl SidebarState {
         }
         if let Some(section) = self.devices_section.borrow().as_ref() {
             section.apply_state(self.section_collapsed(SidebarSection::Devices), rail);
+        }
+        if let Some(section) = self.tags_section.borrow().as_ref() {
+            section.apply_state(self.section_collapsed(SidebarSection::Tags), rail);
         }
     }
 

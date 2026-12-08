@@ -215,7 +215,7 @@ impl ViewState {
         let Some(location) = self
             .browser
             .location_at(depth)
-            .filter(|location| !is_trash_location(location) && !location.is_recent_location())
+            .filter(|location| !is_trash_location(location) && !location.is_collection())
         else {
             return false;
         };
@@ -256,7 +256,7 @@ impl ViewState {
 
     fn may_create_in(&self, location: &Location) -> bool {
         let interactive = self.interactive || self.chooser_allows_create.get();
-        interactive && !is_trash_location(location) && !location.is_recent_location()
+        interactive && !is_trash_location(location) && !location.is_collection()
     }
 
     fn begin_new_entry_inner(self: &Rc<Self>, depth: usize, entry: NewEntry) {

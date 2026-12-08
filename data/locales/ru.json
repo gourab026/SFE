@@ -1748,5 +1748,6 @@
   "Theme settings": "Настройки темы",
   "Colour tag": "Цветная метка",
   "Grey": "Серый",
-  "%{items} couldn't be tagged. The drive may not store tags.": "Не удалось пометить: %{items}. Возможно, диск не хранит метки."
+  "%{items} couldn't be tagged. The drive may not store tags.": "Не удалось пометить: %{items}. Возможно, диск не хранит метки.",
+  "sidebar.tags": "Метки"
 }

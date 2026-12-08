@@ -131,6 +131,15 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn sidebar_tags_collapsed(&self) -> bool {
+        self.preferences.borrow().sidebar_tags_collapsed
+    }
+
+    pub fn set_sidebar_tags_collapsed(&self, collapsed: bool) {
+        self.preferences.borrow_mut().sidebar_tags_collapsed = collapsed;
+        self.save_preferences();
+    }
+
     pub fn sidebar_compact(&self) -> bool {
         self.preferences.borrow().sidebar_compact
     }

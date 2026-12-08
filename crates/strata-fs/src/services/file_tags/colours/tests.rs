@@ -77,3 +77,13 @@ fn links_report_no_colours_and_are_never_followed() {
     ));
     assert!(read_colours(&directory.path().join("missing")).is_err());
 }
+
+#[test]
+fn colour_listings_use_the_same_ids_and_names() {
+    let listed: Vec<(&str, &str)> = strata_core::model::TAG_VIEWS.to_vec();
+    let colours: Vec<(&str, &str)> = TagColour::ALL
+        .iter()
+        .map(|colour| (colour.id(), colour.name()))
+        .collect();
+    assert_eq!(listed, colours);
+}

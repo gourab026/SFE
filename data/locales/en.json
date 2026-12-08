@@ -1748,5 +1748,6 @@
   "Theme settings": "Theme settings",
   "Colour tag": "Colour tag",
   "Grey": "Grey",
-  "%{items} couldn't be tagged. The drive may not store tags.": "%{items} couldn't be tagged. The drive may not store tags."
+  "%{items} couldn't be tagged. The drive may not store tags.": "%{items} couldn't be tagged. The drive may not store tags.",
+  "sidebar.tags": "Tags"
 }

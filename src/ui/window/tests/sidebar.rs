@@ -196,6 +196,64 @@ fn navigation_and_history_keep_only_the_current_sidebar_place_active() {
     );
 }
 
+#[test]
+fn tags_section_lists_colours_in_use_and_opens_their_listing() {
+    gtk_test_with_env(
+        "ui::window::tests::sidebar::tags_section_lists_colours_in_use_and_opens_their_listing",
+        [("GIO_USE_VFS", "local")],
+        || {
+            let directory = tempfile::tempdir().expect("tags fixture");
+            let report = directory.path().join("report.txt");
+            std::fs::write(&report, b"x").expect("file");
+            if crate::services::file_tags::write(&report, &["work".into()]).is_err() {
+                return;
+            }
+            let view = browser_for_window();
+            let sidebar = build_sidebar(view.clone(), PreferenceManager::shared(), false);
+            let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            content.append(&sidebar.widget);
+            content.append(&view.widget());
+            let window = gtk::Window::builder().child(&content).build();
+            window.present();
+            sidebar.state.rebuild();
+            let tag_rows = || {
+                descendants(sidebar.state.widget.upcast_ref())
+                    .into_iter()
+                    .filter(|widget| widget.has_css_class("sidebar-tag-row"))
+                    .count()
+            };
+            assert_eq!(tag_rows(), 0, "no colour in use, no Tags section");
+
+            crate::ui::tag_colours::set_colour(
+                vec![report],
+                crate::ui::tag_colours::TagColour::Green,
+                true,
+                |_| {},
+            );
+            let green = Location::tag_view("green").expect("green listing");
+            let row = || {
+                sidebar
+                    .state
+                    .place_rows
+                    .borrow()
+                    .iter()
+                    .find(|(candidate, _)| *candidate == green)
+                    .map(|(_, row)| row.clone())
+            };
+            wait_until(|| row().is_some(), "the Tags section to appear");
+            assert_eq!(tag_rows(), 1, "only the colour in use is listed");
+            row().expect("green row").emit_clicked();
+            wait_until(
+                || view.browser().active_location().as_ref() == Some(&green),
+                "the green listing to open",
+            );
+            view.browser().clear_observer();
+            sidebar.disconnect();
+            window.destroy();
+        },
+    );
+}
+
 fn descendants(widget: &gtk::Widget) -> Vec<gtk::Widget> {
     let mut widgets = vec![widget.clone()];
     let mut child = widget.first_child();

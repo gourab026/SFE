@@ -148,6 +148,7 @@ pub(in crate::ui) fn build_sidebar(
     let (handlers, mount_handler) = connect_device_changes(&state);
     let recent_setting_handler = connect_recent_setting_changes(&state);
     reveal_empty_pins_during_file_drags(&state, &shell.widget);
+    super::sidebar_tags::follow_tag_changes(&state);
     // Device discovery remains deferred to the window's first-paint callback.
     state.append_static_places();
     state.sync_active_place();
@@ -351,6 +352,8 @@ impl SidebarState {
             visible_pins: RefCell::new(Vec::new()),
             pinned_section: RefCell::new(None),
             devices_section: RefCell::new(None),
+            tags_section: RefCell::new(None),
+            tags_shown: Cell::new(Default::default()),
             empty_pinned_section: RefCell::new(Vec::new()),
             file_drag_over: Cell::new(false),
             drop_feedback,
@@ -392,6 +395,7 @@ impl SidebarState {
                 (
                     manager.sidebar_pinned_collapsed(),
                     manager.sidebar_devices_collapsed(),
+                    manager.sidebar_tags_collapsed(),
                 )
             },
             move |_, _| {

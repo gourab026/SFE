@@ -280,7 +280,7 @@ impl Browser {
     }
 
     fn create_entry(self: &Rc<Self>, entry: NewEntry) {
-        if entry.parent.is_recent_location() {
+        if entry.parent.is_collection() {
             return;
         }
         if let Err(message) = validate_basename(&entry.name) {
@@ -350,7 +350,7 @@ impl Browser {
             move_sources,
             reveal,
         } = transfer;
-        if items.is_empty() || destination.is_recent_location() {
+        if items.is_empty() || destination.is_collection() {
             return;
         }
         let Some(provider) = self.available_operation_provider() else {

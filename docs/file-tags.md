@@ -15,6 +15,17 @@ Grey), kept beside typed tags, so Dolphin lists it too. SFE reads colours only f
 in the background and through each drive's own queue, so a slow drive shows no dots instead of
 freezing the window. If a drive can't store tags, a short notice says how many items were missed.
 
+### The Tags section
+
+Once an item has a colour, the sidebar shows a **Tags** heading with one row per colour in use.
+Click **Red** to see every red item SFE knows of, from any folder, at once. The list is one SFE
+keeps in `~/.local/share/sfe/colour-tags.json`: an item joins when you colour it, or when SFE
+shows it with a colour set in another app. Opening a colour checks each item again; one that
+lost the colour or was deleted leaves the list, while items on an unplugged or unanswering drive
+stay listed for later. Each colour lists at most 5,000 items. A colour's row goes away when
+nothing has it, and the section hides when no colour is in use. Colour listings can't take new
+files, pastes or drops.
+
 ## Where tags are stored
 
 SFE stores tags where KDE's Dolphin does: the `user.xdg.tags` extended attribute, a comma-separated

@@ -114,6 +114,26 @@ fn uri_entries_keep_roots_and_reject_secrets_and_transients() {
 }
 
 #[test]
+fn colour_listings_restore_only_for_known_colours() {
+    let (_directory, path) = session_file();
+    let stored = StoredSession {
+        split: None,
+        version: SESSION_VERSION,
+        active: 0,
+        tabs: vec![
+            StoredTab::from(KIND_URI, "tags:///red"),
+            StoredTab::from(KIND_URI, "tags:///teal"),
+            StoredTab::from(KIND_URI, "tags:///red/extra"),
+            StoredTab::from(KIND_URI, "tags://host/red"),
+        ],
+    };
+    fs::write(&path, toml::to_string(&stored).expect("session fixture"))
+        .expect("write session fixture");
+    let restored = load_from(&path).expect("restored session");
+    assert_eq!(restored.tabs, [Location::tag_view("red").expect("red")]);
+}
+
+#[test]
 fn invalid_tab_before_active_preserves_the_selected_location() {
     let (directory, path) = session_file();
     let first = existing_dir(directory.path(), "first");

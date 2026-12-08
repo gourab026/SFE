@@ -368,7 +368,7 @@ pub(super) fn install_directory_drop_target(
     widget: &impl IsA<gtk::Widget>,
     destination: Location,
 ) {
-    if is_trash_location(&destination) || destination.is_recent_location() {
+    if is_trash_location(&destination) || destination.is_collection() {
         return;
     }
     widget.add_css_class("file-drop-zone");
@@ -528,7 +528,7 @@ fn classify_file_drop(
         hover_override(target, &state.last_override)
     };
     let destination = destination?;
-    if destination.is_recent_location() {
+    if destination.is_collection() {
         return None;
     }
     let (relation, is_noop) = state.classify(target, destination, sources.clone());
@@ -1067,7 +1067,7 @@ impl ViewState {
         focus: ConflictFocus,
         nothing: Rc<dyn Fn()>,
     ) {
-        if is_trash_location(&destination) || destination.is_recent_location() {
+        if is_trash_location(&destination) || destination.is_collection() {
             return;
         }
         let Some(display) = gtk::gdk::Display::default() else {

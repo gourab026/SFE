@@ -45,6 +45,7 @@ mod sidebar_rail;
 mod sidebar_reorder;
 mod sidebar_rows;
 mod sidebar_sections;
+mod sidebar_tags;
 mod sidebar_trash;
 mod sidebar_view;
 mod sidebar_width;
@@ -152,6 +153,9 @@ pub(super) struct SidebarState {
     visible_pins: RefCell<Vec<Location>>,
     pinned_section: RefCell<Option<PinnedSection>>,
     devices_section: RefCell<Option<CollapsibleSection>>,
+    tags_section: RefCell<Option<CollapsibleSection>>,
+    /// The colours the Tags section was last built with.
+    tags_shown: Cell<crate::ui::tag_colours::ColourSet>,
     /// The separator, heading and drop gap of a Pinned section with no pins.
     empty_pinned_section: RefCell<Vec<glib::WeakRef<gtk::Widget>>>,
     file_drag_over: Cell<bool>,

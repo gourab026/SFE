@@ -201,7 +201,7 @@ impl BrowserView {
 
     pub fn can_create_entry(&self) -> bool {
         self.new_entry_parent()
-            .is_some_and(|(_, parent)| !is_trash_location(&parent) && !parent.is_recent_location())
+            .is_some_and(|(_, parent)| !is_trash_location(&parent) && !parent.is_collection())
     }
 
     pub fn prepare_typed_entry(&self, text: &str) -> Result<TypedEntry, CreateRefusal> {
@@ -212,7 +212,7 @@ impl BrowserView {
         crate::services::validate_basename(name).map_err(CreateRefusal::Invalid)?;
         let Some((_, parent)) = self
             .new_entry_parent()
-            .filter(|(_, parent)| !is_trash_location(parent) && !parent.is_recent_location())
+            .filter(|(_, parent)| !is_trash_location(parent) && !parent.is_collection())
         else {
             return Err(CreateRefusal::Unsupported);
         };

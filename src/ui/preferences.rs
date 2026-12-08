@@ -246,6 +246,8 @@ pub(in crate::ui) struct Preferences {
     #[serde(default)]
     sidebar_devices_collapsed: bool,
     #[serde(default)]
+    sidebar_tags_collapsed: bool,
+    #[serde(default)]
     sidebar_compact: bool,
     #[serde(default)]
     show_hidden: bool,

@@ -1748,5 +1748,6 @@
   "Theme settings": "Design-Einstellungen",
   "Colour tag": "Farbmarkierung",
   "Grey": "Grau",
-  "%{items} couldn't be tagged. The drive may not store tags.": "%{items} konnten nicht markiert werden. Das Laufwerk speichert eventuell keine Markierungen."
+  "%{items} couldn't be tagged. The drive may not store tags.": "%{items} konnten nicht markiert werden. Das Laufwerk speichert eventuell keine Markierungen.",
+  "sidebar.tags": "Markierungen"
 }

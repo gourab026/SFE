@@ -53,6 +53,7 @@ mod native;
 mod recent;
 mod remote;
 mod stamps;
+mod tag_views;
 
 use fill::*;
 use icon_cache::*;
@@ -486,6 +487,10 @@ impl FileSource for LocalFileSource {
         if location.is_recent_root() {
             return enumerate_recent(request, emit, started);
         }
+        if location.is_tag_location() {
+            let id = location.tag_view_id().unwrap_or_default();
+            return tag_views::enumerate(request, emit, started, id);
+        }
         if location.is_camera_photo_root() {
             return camera_photos::enumerate(request, emit);
         }
@@ -564,7 +569,10 @@ impl FileSource for LocalFileSource {
     fn responsiveness(&self, location: &Location) -> Responsiveness {
         match location.native_path() {
             Some(path) => mount_lanes::responsiveness(path),
-            None if location.is_recent_root() || location.is_camera_photo_root() => {
+            None if location.is_recent_root()
+                || location.is_tag_location()
+                || location.is_camera_photo_root() =>
+            {
                 Responsiveness::Answering
             }
             None => mount_lanes::remote_responsiveness(mount_lanes::authority(

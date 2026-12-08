@@ -1748,5 +1748,6 @@
   "Theme settings": "테마 설정",
   "Colour tag": "색상 태그",
   "Grey": "회색",
-  "%{items} couldn't be tagged. The drive may not store tags.": "%{items}에 태그를 붙일 수 없습니다. 드라이브가 태그를 저장하지 못할 수 있습니다."
+  "%{items} couldn't be tagged. The drive may not store tags.": "%{items}에 태그를 붙일 수 없습니다. 드라이브가 태그를 저장하지 못할 수 있습니다.",
+  "sidebar.tags": "태그"
 }

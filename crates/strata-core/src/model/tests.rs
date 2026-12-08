@@ -515,3 +515,18 @@ fn children_reject_names_that_would_escape_the_parent() {
         "a root has no name to carry into a destination"
     );
 }
+
+#[test]
+fn colour_listings_are_named_roots_with_known_ids_only() {
+    let red = Location::tag_view("red").expect("red listing");
+    assert_eq!(red.uri_value(), Some("tags:///red"));
+    assert_eq!(red.tag_view_id(), Some("red"));
+    assert!(red.is_tag_location() && red.is_collection());
+    assert_eq!(red.display_name(), "Red");
+    assert_eq!(red.parent(), None);
+    assert_eq!(red.breadcrumbs(), std::slice::from_ref(&red));
+    assert_eq!(Location::tag_view("teal"), None);
+    assert_eq!(Location::uri("tags:///teal").tag_view_id(), None);
+    assert!(Location::uri("recent:///").is_collection());
+    assert!(!Location::local("/home").is_collection());
+}
