@@ -274,7 +274,9 @@ fn connect_to_server_stays_open_until_connecting_ends_and_pins_only_on_success()
             .emit_clicked();
             assert_eq!(modal_layers(&overlay), 1, "the dialog opens");
             let address = find::<gtk::Entry>(&overlay, |entry| entry.has_css_class("form-control"));
-            let pin = find::<gtk::CheckButton>(&overlay, |_| true);
+            let pin = find::<gtk::CheckButton>(&overlay, |check| {
+                check.label().as_deref() == Some("Pin to sidebar")
+            });
             let connect = find::<gtk::Button>(&overlay, |button| {
                 button.has_css_class("action-dialog-confirm")
             });

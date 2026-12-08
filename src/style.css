@@ -1412,6 +1412,40 @@ colorchooser button.circular:disabled {
   font-size: 0.82em;
 }
 
+.server-plain-warning {
+  color: @strata_danger;
+  font-size: 0.82em;
+}
+
+.server-address-preview {
+  color: @strata_dim_text;
+  font-size: 0.82em;
+}
+
+button.server-suggestion {
+  padding: 3px 10px;
+  min-height: 0;
+  border-radius: 999px;
+  border: 1px solid alpha(@strata_border, 0.55);
+  background: @strata_bg;
+  color: @strata_dim_text;
+  box-shadow: none;
+}
+
+button.server-suggestion:hover {
+  background: @strata_highlight;
+  color: @strata_text;
+}
+
+button.server-suggestion:focus-visible {
+  outline: 2px solid @strata_accent;
+  outline-offset: 2px;
+}
+
+flowbox.server-suggestions > flowboxchild {
+  padding: 0;
+}
+
 .portal-setup-dialog .form-message:not(.error) {
   padding: 0;
   color: @strata_text;
