@@ -32,6 +32,25 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn picture_text_search(&self) -> bool {
+        self.preferences.borrow().picture_text_search
+    }
+
+    pub fn set_picture_text_search(&self, enabled: bool) {
+        self.preferences.borrow_mut().picture_text_search = enabled;
+        self.save_preferences();
+    }
+
+    /// Folders whose pictures are read for search, as absolute paths.
+    pub fn picture_text_folders(&self) -> Vec<String> {
+        self.preferences.borrow().picture_text_folders.clone()
+    }
+
+    pub fn set_picture_text_folders(&self, folders: Vec<String>) {
+        self.preferences.borrow_mut().picture_text_folders = folders;
+        self.save_preferences();
+    }
+
     /// Seconds one search walk may index; 0 means no limit.
     pub fn search_time_limit(&self) -> u32 {
         self.preferences.borrow().search_time_limit

@@ -31,6 +31,8 @@ fn assert_saved_search(manager: &PreferenceManager) {
         manager.search_exclusions(),
         vec![".venv", "/fixture/custom_excluded"]
     );
+    assert!(manager.picture_text_search());
+    assert_eq!(manager.picture_text_folders(), vec!["/fixture/Scans"]);
     assert_eq!(
         (manager.search_time_limit(), manager.search_entry_limit()),
         (300, 1_000_000),

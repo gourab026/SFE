@@ -31,6 +31,7 @@ mod keyboard;
 mod managed_update;
 mod navigation;
 mod page;
+mod picture_text;
 mod release_notes;
 mod release_picker;
 mod responsive;

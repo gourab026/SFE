@@ -20,6 +20,8 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         video_preview_backend: "vulkan".into(),
         search_open_files_directly: true,
         search_exclusions: vec![".venv".into(), "/fixture/custom_excluded".into()],
+        picture_text_search: true,
+        picture_text_folders: vec!["/fixture/Scans".into()],
         search_time_limit: 300,
         search_entry_limit: 1_000_000,
         type_to_search: false,

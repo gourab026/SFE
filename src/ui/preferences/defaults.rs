@@ -21,6 +21,8 @@ impl Default for Preferences {
             video_preview_backend: default_video_preview_backend(),
             search_open_files_directly: false,
             search_exclusions: Vec::new(),
+            picture_text_search: false,
+            picture_text_folders: default_picture_text_folders(),
             search_time_limit: default_search_time_limit(),
             search_entry_limit: default_search_entry_limit(),
             type_to_search: true,
@@ -110,6 +112,14 @@ impl Default for Preferences {
             keymap: KeymapOverrides::default(),
         }
     }
+}
+
+/// The Pictures folder, when the desktop names one.
+pub(super) fn default_picture_text_folders() -> Vec<String> {
+    glib::user_special_dir(glib::UserDirectory::Pictures)
+        .and_then(|path| path.to_str().map(str::to_owned))
+        .into_iter()
+        .collect()
 }
 
 pub(super) fn default_enabled() -> bool {

@@ -298,6 +298,14 @@ fn result_row(state: &Rc<SearchState>, item: &SearchItem) -> gtk::ListBoxRow {
     let path = result_label(&full_path, "search-result-path");
     labels.append(&name);
     labels.append(&path);
+    // A picture found by its text shows the line that matched.
+    if let Some(line) = item.text_match() {
+        let text = rust_i18n::t!("Text: %{line}", line = line);
+        let label = result_label(&text, "search-result-text");
+        label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        labels.append(&label);
+        crate::ui::accessibility::set_label(&row, &format!("{full_path}. {text}"));
+    }
     content.append(&labels);
     row.set_child(Some(&content));
     install_result_menu(state, &row, item);

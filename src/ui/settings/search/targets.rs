@@ -165,6 +165,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "ocr text recognition scan image picture screenshot copy text ocrs models download",
     },
     Target {
+        id: "picture-text-search",
+        page: "general",
+        title: "Search text in pictures",
+        aliases: "ocr find search words inside pictures images screenshots scans index private folders",
+    },
+    Target {
         id: "search-time-limit",
         page: "general",
         title: "Search time limit",

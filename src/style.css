@@ -884,6 +884,16 @@ button.appearance-density-snap:focus-visible {
   opacity: 0.72;
 }
 
+.search-result-text {
+  color: mix(@strata_dim_text, @strata_text, 0.35);
+  font-size: 0.84em;
+}
+
+.search-result:selected .search-result-text {
+  color: @strata_text;
+  opacity: 0.85;
+}
+
 .search-footer {
   background: alpha(@strata_bg, 0.18);
   border-top: 1px solid alpha(@strata_border, 0.5);
@@ -6721,6 +6731,15 @@ two-column presentation. */
 
 .settings-dependent {
   padding-left: 20px;
+}
+
+/* Parts shown under a row, in the same card: keep the row's inset on the right and below. */
+.settings-group .settings-row-detail {
+  padding: 0 18px 18px 38px;
+}
+
+.settings-dialog.compact .settings-group .settings-row-detail {
+  padding: 0 10px 10px 20px;
 }
 
 .settings-indent {

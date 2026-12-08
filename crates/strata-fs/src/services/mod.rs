@@ -19,6 +19,7 @@ mod navigation_history;
 pub mod network_error;
 mod operations;
 mod path_match;
+pub mod picture_text;
 mod remote_download;
 mod search;
 mod transfer_action;

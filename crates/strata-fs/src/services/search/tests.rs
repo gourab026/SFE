@@ -11,6 +11,7 @@ use std::{
     time::{Duration, SystemTime},
 };
 
+mod picture_text;
 mod scope;
 
 use super::{

@@ -99,6 +99,7 @@ pub(in crate::ui) fn present_target(
     let browser = tabs.active_browser();
     window.present();
     crate::metrics::mark_window_presented();
+    crate::ui::picture_text::start_after_first_window(&preference_manager);
     if auto_navigate {
         let first_folder = FirstFolder {
             restore: restore_tabs && location.is_none(),

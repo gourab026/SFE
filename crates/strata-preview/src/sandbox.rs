@@ -23,6 +23,7 @@ pub mod browser;
 pub mod media;
 pub mod metadata;
 mod model;
+pub mod picture_text;
 pub mod raw_metadata;
 pub mod runtime;
 
@@ -30,11 +31,11 @@ mod command;
 mod decoders;
 mod operation;
 mod output;
+mod pipe;
 mod process;
 
 #[cfg(test)]
 use command::polaris_gpu_available_at;
-#[cfg(any(test, feature = "rar"))]
 use command::sandbox_input_path;
 use command::{SandboxCommand, runtime_command, sandbox_command};
 pub use command::{gpu_devices, numbered_name, polaris_gpu_available, sandbox_tool};
@@ -49,6 +50,7 @@ use output::{NEXT_DIRECTORY, OutputError, prune_orphaned_private_outputs};
 use output::{
     PrivateOutput, archive_output_error, read_metadata, read_private_output, valid_output,
 };
+use pipe::TimedPipeReader;
 pub(crate) use process::Renderer;
 use process::{
     kill_renderer, monitor_renderer, spawn_renderer, terminate, wait_for_renderer,

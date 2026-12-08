@@ -59,6 +59,32 @@ pub fn install_archive_lister(lister: ArchiveLister) {
     let _ = ARCHIVE_LISTER.set(lister);
 }
 
+/// Reads the text in a picture (second path) with the recognition models in a
+/// directory (first path).
+pub type TextReader = fn(&Path, &Path) -> Result<String, String>;
+
+static TEXT_READER: std::sync::OnceLock<TextReader> = std::sync::OnceLock::new();
+
+/// Text recognition lives with the desktop services, above the helper, so the
+/// process that runs the helper installs it before its first `read-text` request.
+pub fn install_text_reader(reader: TextReader) {
+    let _ = TEXT_READER.set(reader);
+}
+
+/// Writes the text to stdout at the lowest priority; threads started after
+/// this inherit it.
+fn read_text(models: &str, input: &str) -> Result<(), String> {
+    let _priority = rustix::process::setpriority_process(None, 19);
+    let read = TEXT_READER
+        .get()
+        .ok_or_else(|| "Text recognition is unavailable in this helper.".to_owned())?;
+    let text = read(Path::new(models), Path::new(input))?;
+    let mut stdout = std::io::stdout().lock();
+    std::io::Write::write_all(&mut stdout, text.as_bytes())
+        .and_then(|()| std::io::Write::flush(&mut stdout))
+        .map_err(|error| error.to_string())
+}
+
 fn parse_descriptor(descriptor: &str) -> Result<RawFd, String> {
     descriptor
         .parse::<RawFd>()
@@ -129,6 +155,11 @@ pub fn run(arguments: &[String]) -> Result<(), String> {
         && operation == "extract-rar"
     {
         return extract_rar(input, rest);
+    }
+    if let [operation, models, input] = arguments
+        && operation == "read-text"
+    {
+        return read_text(models, input);
     }
     let (arguments, start_tick) = split_start_tick(arguments)?;
     let secret_fd = secret_descriptor(arguments)?;

@@ -567,6 +567,13 @@ fn run_preview_helper(arguments: &[OsString]) -> Result<(), String> {
         })
         .collect::<Result<Vec<_>, _>>()?;
     sandbox_helper::install_archive_lister(adapters::list_archive_entries_direct);
+    sandbox_helper::install_text_reader(|models, picture| {
+        use strata_desktop::services::text_recognition::{RecognitionError, recognize};
+        recognize(models, picture).map_err(|error| match error {
+            RecognitionError::NotInstalled => "Text recognition is not installed.".to_owned(),
+            RecognitionError::Unreadable(detail) | RecognitionError::Failed(detail) => detail,
+        })
+    });
     sandbox_helper::run(&arguments)
 }
 

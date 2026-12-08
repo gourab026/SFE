@@ -117,6 +117,8 @@ pub struct SearchItem {
     search_path: String,
     search_name_start: usize,
     depth: u8,
+    /// For a picture found by the text in it: the line that matched.
+    text_match: Option<String>,
 }
 
 impl SearchItem {
@@ -150,6 +152,7 @@ impl SearchItem {
             search_path,
             search_name_start,
             depth: 0,
+            text_match: None,
         }
     }
 
@@ -204,6 +207,28 @@ impl SearchItem {
             search_path,
             search_name_start,
             depth,
+            text_match: None,
+        }
+    }
+
+    /// A picture found by the text in it, with the line that matched.
+    fn for_text_match(path: PathBuf, root: &Path, line: String) -> Self {
+        Self {
+            text_match: Some(line),
+            ..Self::with_metadata(path, root, false, EntryKind::File, MetadataValue::Unknown)
+        }
+    }
+
+    /// The line of text that matched, for a picture found by the text in it.
+    pub fn text_match(&self) -> Option<&str> {
+        self.text_match.as_deref()
+    }
+
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn with_text_match(self, line: &str) -> Self {
+        Self {
+            text_match: Some(line.to_owned()),
+            ..self
         }
     }
 
@@ -300,6 +325,8 @@ struct WalkProgress {
     normalized_query: String,
     matches: Vec<(i64, SearchItem)>,
     limit: usize,
+    /// Pictures found by their text and not by their name.
+    text_matches: Vec<SearchItem>,
 }
 
 struct IndexLifecycle {
@@ -437,6 +464,15 @@ impl SharedIndex {
             .clone()
     }
 
+    /// What this index walks, for matches found outside the walk.
+    fn scope(&self) -> RefreshTarget {
+        self.refresh
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .target
+            .clone()
+    }
+
     fn is_retired(&self) -> bool {
         self.lifecycle
             .lock()
@@ -468,7 +504,7 @@ pub use scoring::RefusedFolders;
 use scoring::{SearchScorer, filter_score_normalized, fuzzy_score_normalized};
 #[cfg(test)]
 use scoring::{fuzzy_subsequence_score, insert_match, score_index};
-use session::start_search_session;
+use session::{start_picture_text_session, start_search_session};
 #[cfg(test)]
 use test_support::{
     index_scoped, index_tree, index_trees, index_trees_with_budget,
@@ -594,7 +630,8 @@ pub fn index_trees_with_exclusions(
     limits: SearchLimits,
 ) -> (SearchHandle, Receiver<SearchEvent>) {
     let target = RefreshTarget::new(roots, show_hidden, true, &exclusions);
-    open_index(target, limits, SearchScorer::Name(fuzzy_score_normalized))
+    let index = shared_index(IndexKey { target, limits });
+    start_picture_text_session(index, SearchScorer::Name(fuzzy_score_normalized))
 }
 
 /// A live index for `key`, joining a running one when another session shares it.

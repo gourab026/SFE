@@ -55,9 +55,10 @@ use defaults::{
     default_browser_density, default_browser_mode, default_cross_volume_drop_strategy,
     default_date_format, default_density_custom_px, default_double_clicks, default_enabled,
     default_file_clicks, default_folder_clicks, default_frame_density, default_full_volume,
-    default_icons_thumbnail_size, default_release_channel, default_search_entry_limit,
-    default_search_time_limit, default_sidebar_order, default_sort_direction, default_sort_key,
-    default_video_preview_backend, default_window_buttons,
+    default_icons_thumbnail_size, default_picture_text_folders, default_release_channel,
+    default_search_entry_limit, default_search_time_limit, default_sidebar_order,
+    default_sort_direction, default_sort_key, default_video_preview_backend,
+    default_window_buttons,
 };
 #[cfg(test)]
 use desktop_scale::text_scale_factor_from_xft_dpi;
@@ -153,6 +154,11 @@ pub(in crate::ui) struct Preferences {
     search_open_files_directly: bool,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     search_exclusions: Vec<String>,
+    /// Off by default: the text it keeps can come from personal documents.
+    #[serde(default)]
+    picture_text_search: bool,
+    #[serde(default = "default_picture_text_folders")]
+    picture_text_folders: Vec<String>,
     #[serde(default = "default_search_time_limit")]
     search_time_limit: u32,
     #[serde(default = "default_search_entry_limit")]

@@ -2,6 +2,7 @@
 //! The query worker behind each `SearchHandle`.
 
 use std::{
+    collections::HashSet,
     path::Path,
     sync::{
         Arc,
@@ -21,6 +22,22 @@ pub(super) fn start_search_session(
     index: Arc<SharedIndex>,
     scorer: SearchScorer,
 ) -> (SearchHandle, Receiver<SearchEvent>) {
+    start_session(index, scorer, false)
+}
+
+/// Also lists pictures in its scope whose text matches, when that is turned on.
+pub(super) fn start_picture_text_session(
+    index: Arc<SharedIndex>,
+    scorer: SearchScorer,
+) -> (SearchHandle, Receiver<SearchEvent>) {
+    start_session(index, scorer, true)
+}
+
+fn start_session(
+    index: Arc<SharedIndex>,
+    scorer: SearchScorer,
+    picture_text: bool,
+) -> (SearchHandle, Receiver<SearchEvent>) {
     let (command_sender, command_receiver) = mpsc::channel();
     let (event_sender, event_receiver) = mpsc::channel();
     let cancelled = Arc::new(AtomicBool::new(false));
@@ -30,7 +47,8 @@ pub(super) fn start_search_session(
     let worker = std::thread::Builder::new()
         .name("strata-search-query".into())
         .spawn(move || {
-            let worker = QueryWorker::new(&worker_index, &event_sender, &scorer);
+            let mut worker = QueryWorker::new(&worker_index, &event_sender, &scorer);
+            worker.picture_text = picture_text;
             run_search_session(worker, &worker_cancelled, &command_receiver);
         });
     if let Err(error) = worker {
@@ -72,6 +90,7 @@ struct QueryWorker<'a> {
     progress: WalkProgress,
     indexed_items: usize,
     revision: usize,
+    picture_text: bool,
 }
 
 impl<'a> QueryWorker<'a> {
@@ -87,6 +106,7 @@ impl<'a> QueryWorker<'a> {
             progress: WalkProgress::default(),
             indexed_items: 0,
             revision: 0,
+            picture_text: false,
         }
     }
 
@@ -152,6 +172,9 @@ impl<'a> QueryWorker<'a> {
         let indexing = state.indexing;
         let coverage = state.coverage;
         drop(state);
+        if self.picture_text && (query_changed || index_changed) {
+            self.progress.text_matches = picture_text_matches(index, &self.progress);
+        }
         let visible_change = self.lists() || !indexing;
         let announces_index = index_changed && visible_change;
         if query_changed || announces_index {
@@ -176,6 +199,33 @@ fn run_search_session(
     }
 }
 
+/// Pictures in this index's scope whose text matches and whose name did not.
+fn picture_text_matches(index: &SharedIndex, progress: &WalkProgress) -> Vec<SearchItem> {
+    let store = crate::services::picture_text::store();
+    if !store.is_enabled() {
+        return Vec::new();
+    }
+    let scope = index.scope();
+    let named: HashSet<&Path> = progress
+        .matches
+        .iter()
+        .map(|(_, item)| item.path.as_path())
+        .collect();
+    let admits = |path: &Path| !named.contains(path) && scope.admits_picture(path);
+    store
+        .search(
+            &progress.normalized_query,
+            admits,
+            crate::services::picture_text::MAX_TEXT_MATCHES,
+        )
+        .into_iter()
+        .filter_map(|(path, line)| {
+            let root = scope.roots.iter().find(|root| path.starts_with(root))?;
+            Some(SearchItem::for_text_match(path, root, line))
+        })
+        .collect()
+}
+
 fn publish(
     sender: &Sender<SearchEvent>,
     progress: &WalkProgress,
@@ -190,6 +240,7 @@ fn publish(
             .matches
             .iter()
             .map(|(_, item)| item)
+            .chain(&progress.text_matches)
             .filter(|item| search_path_present(&item.path))
             .cloned()
             .collect(),

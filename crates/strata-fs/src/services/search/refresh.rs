@@ -25,6 +25,24 @@ pub(super) struct RefreshTarget {
 }
 
 impl RefreshTarget {
+    /// Whether a picture found by its text lies where this walk would find it.
+    pub(super) fn admits_picture(&self, path: &Path) -> bool {
+        let Some(relative) = self
+            .roots
+            .iter()
+            .find_map(|root| path.strip_prefix(root).ok())
+        else {
+            return false;
+        };
+        let hidden = relative
+            .components()
+            .any(|part| part.as_os_str().as_encoded_bytes().starts_with(b"."));
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        (self.recursive || relative.components().count() == 1)
+            && (self.hidden || !hidden)
+            && !self.exclusions.is_excluded(path, &name, false)
+    }
+
     pub(super) fn new(
         roots: Vec<PathBuf>,
         hidden: bool,
@@ -350,11 +368,15 @@ pub(super) fn start_indexer(
     target: RefreshTarget,
     budget: TraversalBudget,
 ) {
-    index
-        .refresh
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-        .budget = budget;
+    {
+        let mut refresh = index
+            .refresh
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        refresh.budget = budget;
+        // The first walk's scope, which pictures found by their text must share.
+        refresh.target = target.clone();
+    }
     let worker_index = index.clone();
     let worker = std::thread::Builder::new()
         .name("strata-search-index".into())
