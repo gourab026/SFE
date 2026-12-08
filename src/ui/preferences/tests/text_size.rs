@@ -7,7 +7,10 @@ fn custom_text_size_shortcuts_accept_standard_and_keypad_keys_without_stealing_a
     use gtk::gdk::{Key, ModifierType as M};
     let size = TextSize::new(24);
     let shortcut = |key, modifiers| {
-        size.for_shortcut(&crate::ui::keys::KeyPress::from_signal(key, 0, modifiers))
+        size.for_shortcut(
+            &crate::ui::keys::KeyPress::from_signal(key, 0, modifiers),
+            TextSize::default(),
+        )
     };
     for key in [Key::plus, Key::equal] {
         assert_eq!(shortcut(key, M::CONTROL_MASK), Some(TextSize::new(25)));
@@ -71,4 +74,25 @@ fn xft_dpi_converts_to_desktop_text_scale() {
     assert_eq!(text_scale_factor_from_xft_dpi(-1), 1.0);
     assert_eq!(text_scale_factor_from_xft_dpi(96 * 1024), 1.0);
     assert!((text_scale_factor_from_xft_dpi(115_200) - 1.171_875).abs() < f64::EPSILON);
+}
+
+#[test]
+fn desktop_font_names_convert_to_logical_pixels() {
+    use super::super::desktop_scale::text_size_from_font_name as size;
+    assert_eq!(size("JetBrainsMono Nerd Font 11"), Some(TextSize::new(15)));
+    assert_eq!(size("Sans 10"), Some(TextSize::new(13)));
+    assert_eq!(size("Inter 14px"), Some(TextSize::new(14)));
+    assert_eq!(size("Sans"), None);
+}
+
+#[test]
+fn the_old_fixed_default_reads_as_following_the_desktop() {
+    let chosen = |text: &str| {
+        super::super::persistence::parse_preferences(text)
+            .expect("settings parse")
+            .text_size
+    };
+    assert_eq!(chosen("text_size = 13\n"), None);
+    assert_eq!(chosen("text_size = 14\n"), Some(TextSize::new(14)));
+    assert_eq!(chosen(""), None);
 }

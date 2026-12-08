@@ -7,15 +7,14 @@ use gtk::{glib, prelude::*};
 
 use super::font;
 
-/// Manual rendering rounds every glyph advance to whole pixels, which suits
-/// Strata's monospace default but squeezes a proportional interface face
-/// (spaces vanish, letters bunch). SFE uses automatic rendering; GTK may then
-/// clip the top pixel row of some glyphs at some sizes (GNOME/gtk#8395).
+/// Manual rendering follows the desktop's hinting and rounds every glyph advance
+/// to whole pixels: crisp for a monospace face, but it squeezes a proportional one
+/// (spaces vanish, letters bunch). Proportional faces use automatic rendering; GTK
+/// may then clip the top pixel row of some glyphs at some sizes (GNOME/gtk#8395).
 /// Application values outrank the settings portal for the whole process.
-pub(super) fn pin_font_rendering() {
-    if let Some(settings) = gtk::Settings::default() {
-        set_enum_setting(&settings, "gtk-font-rendering", "automatic");
-    }
+fn apply_font_rendering(settings: &gtk::Settings, monospace: bool) {
+    let mode = if monospace { "manual" } else { "automatic" };
+    set_enum_setting(settings, "gtk-font-rendering", mode);
 }
 
 /// An empty theme bundled in Strata's resources. GTK's own theme provider sits
@@ -76,6 +75,7 @@ fn set_enum_setting(settings: &gtk::Settings, property: &str, nick: &str) {
 
 pub(super) fn apply_interface_font(family: Option<&str>, root_font_px: f64) {
     if let Some(settings) = gtk::Settings::default() {
+        apply_font_rendering(&settings, font::is_monospace(family));
         settings.set_gtk_font_name(Some(&font::font_name(family, root_font_px)));
     }
 }

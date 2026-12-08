@@ -213,16 +213,22 @@ impl PreferenceManager {
         self.interface_renderer() != self.startup_interface_renderer
     }
 
+    /// The chosen size, or the desktop's font size when none is chosen.
     pub fn text_size(&self) -> TextSize {
-        self.preferences.borrow().text_size
+        self.preferences
+            .borrow()
+            .text_size
+            .unwrap_or_else(desktop_text_size)
     }
 
+    /// Choosing the desktop's size follows the desktop again.
     pub fn set_text_size(&self, size: TextSize) {
-        if self.text_size() == size {
+        let chosen = (size != desktop_text_size()).then_some(size);
+        if self.preferences.borrow().text_size == chosen {
             self.save_preferences();
             return;
         }
-        self.preferences.borrow_mut().text_size = size;
+        self.preferences.borrow_mut().text_size = chosen;
         self.save_preferences();
     }
 

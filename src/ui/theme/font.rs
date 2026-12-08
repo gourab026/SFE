@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+use gtk::prelude::*;
+
 /// The bundled interface font; the Nerd Font build covers icon glyphs it lacks.
 pub(super) const DEFAULT_FAMILIES: [&str; 2] = ["JetBrains Mono", "JetBrainsMono Nerd Font"];
 
@@ -25,6 +27,21 @@ pub(super) fn stylesheet(custom: Option<&str>) -> String {
     format!(
         "*, popover.background, popover.background > contents, popover.background label, popover.background button {{ font-family: {stack}; }}\n"
     )
+}
+
+/// Whether the interface face is monospace. The bundled default is; a chosen family
+/// is looked up among installed fonts, and one no longer installed falls back to the
+/// default.
+pub(super) fn is_monospace(custom: Option<&str>) -> bool {
+    let Some(name) = custom.filter(|name| !name.is_empty()) else {
+        return true;
+    };
+    gtk::Label::new(None)
+        .pango_context()
+        .list_families()
+        .iter()
+        .find(|family| family.name().eq_ignore_ascii_case(name))
+        .is_none_or(|family| family.is_monospace())
 }
 
 /// The `gtk-font-name` value for widgets that read the setting instead of CSS.

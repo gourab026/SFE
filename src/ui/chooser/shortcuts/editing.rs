@@ -37,7 +37,7 @@ impl ChooserShortcuts {
         let size = context
             .preferences
             .text_size()
-            .for_shortcut(&context.press)?;
+            .for_shortcut(&context.press, crate::ui::preferences::desktop_text_size())?;
         context.view().set_text_size(size);
         STOP
     }

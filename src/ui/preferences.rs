@@ -61,7 +61,9 @@ use defaults::{
 };
 #[cfg(test)]
 use desktop_scale::text_scale_factor_from_xft_dpi;
-pub(in crate::ui) use desktop_scale::{desktop_text_scale_factor, snapped_root_font_px};
+pub(in crate::ui) use desktop_scale::{
+    desktop_text_scale_factor, desktop_text_size, snapped_root_font_px,
+};
 pub(crate) use folder_view_settings::flush_pending_folder_views;
 use keymap::KeymapOverrides;
 use list_columns::is_default_list_column_order;
@@ -233,8 +235,13 @@ pub(in crate::ui) struct Preferences {
     sidebar_compact: bool,
     #[serde(default)]
     show_hidden: bool,
-    #[serde(default)]
-    text_size: TextSize,
+    /// `None` follows the desktop's font size.
+    #[serde(
+        default,
+        deserialize_with = "text_size::chosen",
+        skip_serializing_if = "Option::is_none"
+    )]
+    text_size: Option<TextSize>,
     #[serde(default)]
     corner_roundness: CornerRoundness,
     #[serde(default, skip_serializing_if = "Option::is_none")]

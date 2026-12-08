@@ -62,7 +62,7 @@ impl Default for Preferences {
             sidebar_devices_collapsed: false,
             sidebar_compact: false,
             show_hidden: false,
-            text_size: TextSize::default(),
+            text_size: None,
             corner_roundness: CornerRoundness::default(),
             interface_font: None,
             interface_icon_pack: None,

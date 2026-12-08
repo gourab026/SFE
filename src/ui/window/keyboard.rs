@@ -486,7 +486,7 @@ impl Dispatcher {
             .type_to_search
             .preferences
             .text_size()
-            .for_shortcut(press)
+            .for_shortcut(press, crate::ui::preferences::desktop_text_size())
         {
             self.shortcuts.cancel_chord();
             self.view.set_text_size(size);

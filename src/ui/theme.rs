@@ -43,9 +43,7 @@ pub(crate) use color::{color_to_hex, parse_rgb_channels};
 pub(super) use document_style::{register_document_buffer, register_document_view};
 use document_style::{style_document_buffers, style_document_views};
 use generated_css::{frame_density_css, tokens_css};
-use gtk_settings::{
-    apply_base_variant, apply_interface_font, base_theme_import, pin_base_theme, pin_font_rendering,
-};
+use gtk_settings::{apply_base_variant, apply_interface_font, base_theme_import, pin_base_theme};
 use library::{
     azure_tokens, builtins, custom_theme_id, is_custom_theme_event, linked_theme_targets,
     load_custom_themes, merge_builtin_and_custom_themes, themes_directory, validate_tokens,
@@ -326,7 +324,8 @@ impl ThemeManager {
             }
         }));
         super::motion::sync_toolkit();
-        pin_font_rendering();
+        // Read before the first apply replaces `gtk-font-name` with SFE's own.
+        super::preferences::desktop_text_size();
         pin_base_theme();
         self.install_provider();
         self.load_icon_pack_now();

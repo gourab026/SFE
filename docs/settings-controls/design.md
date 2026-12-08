@@ -101,6 +101,14 @@ Fewer distinct sizes also means fewer textures in the icon cache, which keys on 
 
 The change is CSS rules and class names on existing widgets. The rule count goes down, because duplicate blocks are removed. No layout property animates. No widget is added, and the `WrapRow` reflow logic is unchanged.
 
+### 3.4 Readable text
+
+Side by side with a GTK 3 file manager, SFE's text read thinner and smaller. GTK 4 draws text with grey antialiasing only, so the coloured subpixel look of GTK 3 is out of reach. Three causes are in SFE's control:
+
+- **Size.** The default was a fixed 13 px, while desktops commonly use 11 pt, about 15 px. With no size chosen, SFE now uses the desktop's interface font size, read once at startup from `gtk-font-name` before SFE replaces it. A stored 13, the old default, reads as unset, so existing settings follow the desktop too. Ctrl+0 returns to the desktop size, and choosing the desktop size stores nothing. Cost: a user who deliberately chose 13 px now follows the desktop until they choose again.
+- **Hinting.** SFE forced GTK's automatic font rendering, which ignores the desktop's hinting. Monospace interface faces, including the bundled default, now use manual rendering, which follows the desktop's hinting and keeps whole-pixel advances. Proportional faces keep automatic rendering, because manual rendering squeezes their spacing.
+- **Contrast.** Setting descriptions move a third of the way from the dim text colour toward the main text colour.
+
 ## 4. Acceptance and proof
 
 Invariants:
@@ -123,6 +131,7 @@ Invariants:
 | AC-8 | INV-1 and INV-4 hold | Review the CSS diff: no hex colours, no blur shadows, no `filter`, no transitions on size properties |
 | AC-9 | No slowdown | Compare scrolling the General page with the GTK inspector frame meter, before and after; no new dropped frames |
 | AC-10 | Light themes fill Settings fields with the page background; dark themes keep the muted fill | Unit test over Solarized Light and SFE Tide; screenshots of General and Keyboard in Solarized Light |
+| AC-11 | Unset text size follows the desktop font; the old 13 px default migrates to unset; font names convert at 96 DPI | `./scripts/test-headless.py preferences::` (text size tests) |
 
 ## 5. Open questions
 
