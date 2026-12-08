@@ -126,26 +126,26 @@ fn shortcut_rows_never_take_a_query_from_a_setting() {
 #[test]
 fn ranks_exact_labels_aliases_and_small_typing_errors() {
     for (query, page, id) in [
-        ("Folder peeking", "general", "peeking"),
-        ("Show sizes in Columns view", "general", "columns-sizes"),
-        ("miller", "general", "columns-sizes"),
-        ("Autoplay media previews", "general", "preview-autoplay"),
-        ("paused", "general", "preview-autoplay"),
-        ("Items shown in sidebar", "general", "sidebar-places"),
-        ("sidebar downloads", "general", "sidebar-places"),
-        ("show network", "general", "sidebar-places"),
-        ("show recent", "general", "sidebar-places"),
-        ("tezt size", "theme", "text"),
-        ("font size", "theme", "text"),
-        ("Show thumbnails", "theme", "show-thumbnails"),
-        ("photos", "theme", "show-thumbnails"),
+        ("Folder peeking", "browsing", "peeking"),
+        ("Show sizes in Columns view", "browsing", "columns-sizes"),
+        ("miller", "browsing", "columns-sizes"),
+        ("Autoplay media previews", "browsing", "preview-autoplay"),
+        ("paused", "browsing", "preview-autoplay"),
+        ("Items shown in sidebar", "browsing", "sidebar-places"),
+        ("sidebar downloads", "browsing", "sidebar-places"),
+        ("show network", "browsing", "sidebar-places"),
+        ("show recent", "browsing", "sidebar-places"),
+        ("tezt size", "text-icons", "text"),
+        ("font size", "text-icons", "text"),
+        ("Show thumbnails", "text-icons", "show-thumbnails"),
+        ("photos", "text-icons", "show-thumbnails"),
         ("nightly", "updates", "channel"),
         ("relase chanel", "updates", "channel"),
         ("copyright", "about", "license"),
-        ("shortcuts button", "general", "hints"),
-        ("keybindings", "general", "hints"),
-        ("render documents", "general", "render-documents"),
-        ("markdown", "general", "render-documents"),
+        ("shortcuts button", "browsing", "hints"),
+        ("keybindings", "browsing", "hints"),
+        ("render documents", "browsing", "render-documents"),
+        ("markdown", "browsing", "render-documents"),
         ("add-ons", "integrations", "integrations"),
         ("plugins", "integrations", "integrations"),
         ("troubleshoot", "diagnostics", "diagnostics"),
@@ -244,12 +244,12 @@ fn global_search_navigates_filters_lazy_pages_and_restores_without_editing_prefe
             let layer = &layer;
             assert!(stack.child_by_name("theme").is_none());
             entry.set_text("folder peeking");
-            assert_eq!(stack.visible_child_name().as_deref(), Some("general"));
+            assert_eq!(stack.visible_child_name().as_deref(), Some("browsing"));
             assert!(item(layer, "peeking").is_visible());
             assert!(!item(layer, "previews").is_visible());
             assert!(!item(layer, "render-documents").is_visible());
             entry.set_text("autoplay");
-            assert_eq!(stack.visible_child_name().as_deref(), Some("general"));
+            assert_eq!(stack.visible_child_name().as_deref(), Some("browsing"));
             assert!(item(layer, "preview-autoplay").is_visible());
             assert!(!item(layer, "peeking").is_visible());
             entry.set_text("window buttons");
@@ -263,10 +263,14 @@ fn global_search_navigates_filters_lazy_pages_and_restores_without_editing_prefe
             assert!(!item(layer, "window-minimize").is_visible());
             assert!(!item(layer, "window-close").is_visible());
             entry.set_text("tezt size");
-            assert_eq!(stack.visible_child_name().as_deref(), Some("theme"));
+            assert_eq!(stack.visible_child_name().as_deref(), Some("text-icons"));
+            assert!(
+                stack.child_by_name("theme").is_none(),
+                "other pages stay unbuilt"
+            );
             assert!(item(layer, "text").is_visible());
-            assert!(!item(layer, "motion").is_visible());
-            assert!(!item(layer, "themes").is_visible());
+            assert!(!item(layer, "roundness").is_visible());
+            assert!(!item(layer, "icon-packs").is_visible());
             entry.set_text("unfindablequantumsetting");
             assert_eq!(
                 stack.visible_child_name().as_deref(),
@@ -275,8 +279,8 @@ fn global_search_navigates_filters_lazy_pages_and_restores_without_editing_prefe
             entry.set_text("");
             assert_eq!(stack.visible_child_name().as_deref(), Some("general"));
             assert!(item(layer, "previews").is_visible());
-            assert!(item(layer, "themes").is_visible());
-            assert!(item(layer, "motion").is_visible());
+            assert!(item(layer, "roundness").is_visible());
+            assert!(item(layer, "icon-packs").is_visible());
             assert_eq!(manager.folder_peeking(), original);
         },
     );
@@ -557,12 +561,17 @@ fn describe(widget: &gtk::Widget) -> String {
 fn navigation_pages() -> Vec<(&'static str, gtk::Widget)> {
     let manager = PreferenceManager::shared();
     let pages = vec![
-        ("general", super::super::general_page(manager.clone()).0),
+        ("general", super::super::general_page(&manager)),
+        ("browsing", super::super::browsing_page(&manager).0),
+        ("files", super::super::files_page(&manager).0),
+        ("search", super::super::search_page(&manager)),
         (
             "theme",
             super::super::theme_page(manager.clone(), crate::ui::theme::ThemeManager::shared())
                 .widget,
         ),
+        ("text-icons", super::super::theme::text_icons_page(&manager)),
+        ("effects", super::super::theme::effects_page(&manager)),
         ("actions", super::super::actions::actions_page()),
         (
             "keyboard",

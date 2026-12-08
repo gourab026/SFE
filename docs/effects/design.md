@@ -8,12 +8,12 @@ Some users want SFE to feel alive, in keeping with its terminal look. Effects ar
 
 ## 2. User experience
 
-Settings → Theme → Effects has two switches under Element glow, both off:
+Settings → Effects has two switches under Element glow, both off:
 
 - **Glitch on folder change**: "The folder name flickers briefly when you open a folder." The current folder's name in the header shows three quick frames of split colour, about a quarter of a second.
 - **Drifting particles**: "Soft dots drift slowly behind the sidebar." About 30 small dots in the accent colour rise slowly behind the sidebar's items and come back at the bottom.
 
-Both stay still while Reduce motion is on (Settings → Theme → Motion) or the desktop turns animations off; the switches keep their state for when motion is allowed again. Settings search finds them as "glitch" and "particles".
+Both stay still while Reduce motion is on (Settings → Effects → Motion) or the desktop turns animations off; the switches keep their state for when motion is allowed again. Settings search finds them as "glitch" and "particles".
 
 ## 3. Technical design
 

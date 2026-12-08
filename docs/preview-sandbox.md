@@ -222,7 +222,7 @@ model XML when selecting an embedded image. G-code thumbnails are shown whenever
 Missing or unusable images leave the
 file icon, with the existing failure cache preventing immediate retries.
 
-Local STL browser thumbnails are a separate opt-in under **Settings → Appearance
+Local STL browser thumbnails are a separate opt-in under **Settings → Text & icons
 → File icons → STL model thumbnails**; **Show thumbnails** must also be enabled.
 They reuse the software model renderer in a one-shot sandbox at 256×256, with a
 fixed camera, neutral model colors and a transparent background for the shared
@@ -355,7 +355,7 @@ visible previews reload on theme changes. No browser thumbnail job is added.
 ## Browser worker pool
 
 Columns, List, and Icons share one lazy process-wide pool, retained across
-navigation, view changes, and windows. **Settings → General → Performance →
+navigation, view changes, and windows. **Settings → Files → Performance →
 Thumbnail workers** sets its maximum live (default: available parallelism capped
 at four; range 1–16). The saved `thumbnail_workers` preference takes precedence
 over `STRATA_THUMBNAIL_WORKERS`, which seeds the default when no count is saved

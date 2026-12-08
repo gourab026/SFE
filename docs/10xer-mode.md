@@ -2,7 +2,7 @@
 
 > This document is the target product specification, not a completion report.
 
-10xer mode is an opt-in Yazi-style browsing map. In **Settings → General → Browsing** the row is titled **10xer mode** and its subtitle is **Opinionated keyboard-centric mode with Yazi-style navigation. Disables some features. Toggle with Ctrl+Shift+M.** The footer shows a compact **10X** pill in its far right corner, after the item count, while the mode is on. It hides window Search, pane
+10xer mode is an opt-in Yazi-style browsing map. In **Settings → Browsing** the row is titled **10xer mode** and its subtitle is **Opinionated keyboard-centric mode with Yazi-style navigation. Disables some features. Toggle with Ctrl+Shift+M.** The footer shows a compact **10X** pill in its far right corner, after the item count, while the mode is on. It hides window Search, pane
 Close/filter/refresh/sort chrome, and the List and Icons pane header (back,
 forward, and up buttons with the folder title) in interactive browsers, disables
 type-to-search, and uses the footer as the typed-command surface. List column
@@ -14,7 +14,7 @@ a prompt, filter, or preview. The chooser
 continues to disallow folder peeking and column mirroring, so **i** does not
 open a peek or an extra Miller column there.
 
-Turn it on in **Settings → General → Browsing → 10xer mode**, or with
+Turn it on in **Settings → Browsing → 10xer mode**, or with
 **Ctrl+Shift+M**. The choice is saved and live-updates every window. **F1** or
 **~** opens the in-app table of commands that currently run; it is the only
 in-app keybinding reference. While the mode is on, the Settings row and the

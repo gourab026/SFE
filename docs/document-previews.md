@@ -1,6 +1,6 @@
 # Rendered document previews
 
-SFE can render local Markdown, a deliberately small HTML subset, RTF, CSV, and TSV with native GTK widgets. Each document preview has **Rendered** and **Source** views. **Render documents by default** under **Settings → General → Browsing** chooses the initial view for each newly opened document; switching the current preview does not change that preference.
+SFE can render local Markdown, a deliberately small HTML subset, RTF, CSV, and TSV with native GTK widgets. Each document preview has **Rendered** and **Source** views. **Render documents by default** under **Settings → Browsing** chooses the initial view for each newly opened document; switching the current preview does not change that preference.
 
 Remote Markdown and HTML locations remain source-only. Rendered previews are selected from the local filename or content type:
 

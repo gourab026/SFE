@@ -50,12 +50,12 @@ mod updates;
 mod wrap;
 use about::about_page;
 use bindings::bind_switch;
-use general::general_page;
+use general::{browsing_page, files_page, general_page, search_page};
 use theme::theme_page;
 
 pub(crate) use install::{InstallGuard, install_guard};
 use install::{InstallLauncher, default_install_launcher};
-use navigation::{NAVIGATION, navigation_button, page_shown};
+use navigation::{NAVIGATION, navigation_button, page_shown, section_heading};
 use page::{page_content, scrollable_page};
 use release_notes::release_date;
 use responsive::{ResponsiveActivationRow, ResponsiveBin, ResponsiveContent};
@@ -155,9 +155,12 @@ pub fn build_layer(
     page.append(&titlebar);
 
     let stack = page_stack();
-    let (general, responsive_setting_rows, responsive_activation_rows) =
-        general_page(preferences.clone());
-    stack.add_named(&general, Some("general"));
+    stack.add_named(&general_page(&preferences), Some("general"));
+    let (browsing, responsive_activation_rows) = browsing_page(&preferences);
+    stack.add_named(&browsing, Some("browsing"));
+    let (files, responsive_setting_rows) = files_page(&preferences);
+    stack.add_named(&files, Some("files"));
+    stack.add_named(&search_page(&preferences), Some("search"));
     stack.add_named(&diagnostics::diagnostics_page(), Some("diagnostics"));
     stack.add_named(&about_page(), Some("about"));
     // Heavy pages build on first selection, never during startup: the
@@ -194,7 +197,16 @@ pub fn build_layer(
         stack: stack.clone(),
         title: title.clone(),
         built: Rc::new(RefCell::new(
-            ["general", "diagnostics", "about"].into_iter().collect(),
+            [
+                "general",
+                "browsing",
+                "files",
+                "search",
+                "diagnostics",
+                "about",
+            ]
+            .into_iter()
+            .collect(),
         )),
         navigation: CurrentPage::default(),
         preferences,
@@ -209,7 +221,12 @@ pub fn build_layer(
     };
     // Navigation entries register as their buttons are created, so the
     // responsive panel compacts correctly even with lazy pages.
+    let mut section = "";
     for entry in NAVIGATION.iter().filter(|entry| page_shown(entry.page)) {
+        if entry.section != section {
+            section = entry.section;
+            navigation.append(&section_heading(section));
+        }
         navigation.append(&pages.navigation_button(entry));
     }
 
@@ -454,6 +471,8 @@ impl PageHost {
     fn build(&self, name: &'static str) {
         match name {
             "theme" => self.build_theme_page(),
+            "text-icons" => self.add_page(name, &theme::text_icons_page(&self.preferences)),
+            "effects" => self.add_page(name, &theme::effects_page(&self.preferences)),
             "actions" => self.add_page(name, &actions::actions_page()),
             keyboard::PAGE => {
                 self.add_page(name, &keyboard::keyboard_page(self.preferences.clone()));

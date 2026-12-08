@@ -22,64 +22,26 @@ use super::{
     page_content, scrollable_page, settings_option,
 };
 
-pub(super) fn general_page(
-    manager: Rc<PreferenceManager>,
-) -> (gtk::Widget, Vec<gtk::Box>, Vec<ResponsiveActivationRow>) {
+/// General: who opens folders, language, dates, startup and window buttons.
+pub(super) fn general_page(manager: &Rc<PreferenceManager>) -> gtk::Widget {
     let preferences = page_content();
-
+    let manager = manager.clone();
     super::default_app::append_default_app(&super::settings_group(&preferences, ""), &manager);
     append_language_and_units_options(&preferences, &manager);
-    append_browsing_options(&preferences, &manager);
-    append_sidebar_options(&preferences, &manager);
-
-    append_heading(&preferences, "OPENING ITEMS");
-    let description = gtk::Label::new(Some(&crate::i18n::tr(
-        "How many clicks open a file or folder in each view.",
-    )));
-    description.set_xalign(0.0);
-    description.add_css_class("settings-section-description");
-    preferences.append(&description);
-    let responsive_activation_rows = append_click_activation(&preferences, &manager);
-
-    let transfers = super::settings_group(&preferences, "FILE TRANSFERS");
-    append_cross_volume_drop_option(&transfers, &manager);
-    append_preference_switch(
-        &transfers,
-        &manager,
-        PreferenceSwitch {
-            title: "Open folder after dropping files",
-            description: "Show the destination folder after a successful drag and drop.",
-            read: PreferenceManager::open_folder_after_drop,
-            write: PreferenceManager::set_open_folder_after_drop,
-        },
-    );
-    append_preference_switch(
-        &transfers,
-        &manager,
-        PreferenceSwitch {
-            title: "Verify copies",
-            description: "Read each copied file back and compare it with the original before keeping it. Copying and moving take longer. Transfers through network addresses such as sftp:// are not checked.",
-            read: PreferenceManager::verify_copies,
-            write: PreferenceManager::set_verify_copies,
-        },
-    );
-
     let date_time = super::settings_group(&preferences, "DATE & TIME");
     append_date_format_option(&date_time, &manager);
-
-    let performance = super::settings_group(&preferences, "PERFORMANCE");
+    let startup = super::settings_group(&preferences, "STARTUP");
+    append_default_directory_option(&startup, &manager);
     append_preference_switch(
-        &performance,
+        &startup,
         &manager,
         PreferenceSwitch {
-            title: "Watch network folders",
-            description: "Check open folders on network shares every few seconds for changes made on other computers. When off, those changes show only after a refresh.",
-            read: PreferenceManager::watch_network_folders,
-            write: PreferenceManager::set_watch_network_folders,
+            title: "Restore open tabs",
+            description: "Reopen your tabs from the last session when launching Strata without a target.",
+            read: PreferenceManager::restore_tabs,
+            write: PreferenceManager::set_restore_tabs,
         },
     );
-    append_thumbnail_workers_option(&performance, &manager);
-    append_video_preview_option(&performance, &manager);
 
     let window_buttons = super::settings_group(&preferences, "WINDOW BUTTONS");
     for switch in [
@@ -105,6 +67,68 @@ pub(super) fn general_page(
         append_preference_switch(&window_buttons, &manager, switch);
     }
 
+    scrollable_page(&preferences, None)
+}
+
+/// Browsing: views and previews, how clicks open items, and the sidebar.
+pub(super) fn browsing_page(
+    manager: &Rc<PreferenceManager>,
+) -> (gtk::Widget, Vec<ResponsiveActivationRow>) {
+    let preferences = page_content();
+    append_browsing_options(&preferences, manager);
+    append_heading(&preferences, "OPENING ITEMS");
+    let description = gtk::Label::new(Some(&crate::i18n::tr(
+        "How many clicks open a file or folder in each view.",
+    )));
+    description.set_xalign(0.0);
+    description.add_css_class("settings-section-description");
+    preferences.append(&description);
+    let activation_rows = append_click_activation(&preferences, manager);
+    append_sidebar_options(&preferences, manager);
+    (scrollable_page(&preferences, None), activation_rows)
+}
+
+/// Files: transfers, speed, and how SFE fits into the desktop.
+pub(super) fn files_page(manager: &Rc<PreferenceManager>) -> (gtk::Widget, Vec<gtk::Box>) {
+    let preferences = page_content();
+    let manager = manager.clone();
+    let transfers = super::settings_group(&preferences, "FILE TRANSFERS");
+    append_cross_volume_drop_option(&transfers, &manager);
+    append_preference_switch(
+        &transfers,
+        &manager,
+        PreferenceSwitch {
+            title: "Open folder after dropping files",
+            description: "Show the destination folder after a successful drag and drop.",
+            read: PreferenceManager::open_folder_after_drop,
+            write: PreferenceManager::set_open_folder_after_drop,
+        },
+    );
+    append_preference_switch(
+        &transfers,
+        &manager,
+        PreferenceSwitch {
+            title: "Verify copies",
+            description: "Read each copied file back and compare it with the original before keeping it. Copying and moving take longer. Transfers through network addresses such as sftp:// are not checked.",
+            read: PreferenceManager::verify_copies,
+            write: PreferenceManager::set_verify_copies,
+        },
+    );
+
+    let performance = super::settings_group(&preferences, "PERFORMANCE");
+    append_preference_switch(
+        &performance,
+        &manager,
+        PreferenceSwitch {
+            title: "Watch network folders",
+            description: "Check open folders on network shares every few seconds for changes made on other computers. When off, those changes show only after a refresh.",
+            read: PreferenceManager::watch_network_folders,
+            write: PreferenceManager::set_watch_network_folders,
+        },
+    );
+    append_thumbnail_workers_option(&performance, &manager);
+    append_video_preview_option(&performance, &manager);
+
     let desktop = super::settings_group(&preferences, "DESKTOP INTEGRATION");
     let portal_row = crate::ui::portal_preferences::settings_row();
     super::search::tag(&portal_row, "Desktop integration");
@@ -112,29 +136,20 @@ pub(super) fn general_page(
     let udiskie_row = crate::ui::udiskie_preferences::settings_row();
     super::search::tag(&udiskie_row, "Unlock encrypted volumes");
     desktop.append(&udiskie_row);
-
-    let optional = super::settings_group(&preferences, "OPTIONAL FEATURES");
-    super::picture_text::append_picture_text(&optional, &manager);
-    super::meaning_search::append_meaning_search(&optional, &manager);
-
-    let startup = super::settings_group(&preferences, "STARTUP");
-    append_default_directory_option(&startup, &manager);
-    append_preference_switch(
-        &startup,
-        &manager,
-        PreferenceSwitch {
-            title: "Restore open tabs",
-            description: "Reopen your tabs from the last session when launching Strata without a target.",
-            read: PreferenceManager::restore_tabs,
-            write: PreferenceManager::set_restore_tabs,
-        },
-    );
-
     (
         scrollable_page(&preferences, None),
         vec![portal_row, udiskie_row],
-        responsive_activation_rows,
     )
+}
+
+/// Search: filtering, limits, and the optional readers for pictures and meaning.
+pub(super) fn search_page(manager: &Rc<PreferenceManager>) -> gtk::Widget {
+    let preferences = page_content();
+    append_search_options(&preferences, manager);
+    let optional = super::settings_group(&preferences, "OPTIONAL FEATURES");
+    super::picture_text::append_picture_text(&optional, manager);
+    super::meaning_search::append_meaning_search(&optional, manager);
+    scrollable_page(&preferences, None)
 }
 
 fn append_language_and_units_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
@@ -372,6 +387,9 @@ fn append_browsing_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) 
         append_preference_switch(&browsing, manager, switch);
     }
     append_folder_view_options(&browsing, manager);
+}
+
+fn append_search_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
     let search = super::settings_group(content, "SEARCH & FILTERING");
     for switch in [
         PreferenceSwitch {

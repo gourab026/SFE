@@ -1891,6 +1891,13 @@ menubutton > button arrow.down {
   padding: 0;
 }
 
+.settings-navigation > .menu-heading.settings-nav-section {
+  font-size: 0.72em;
+  letter-spacing: 0.04em;
+  margin: 14px 10px 4px;
+  opacity: 0.85;
+}
+
 .settings-navigation.compact {
   min-width: 42px;
   padding: 12px 8px;

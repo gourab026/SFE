@@ -5,7 +5,7 @@ download its models.
 
 ## Turning it on and off
 
-**Settings → General → Optional features → Recognize text in pictures** has a
+**Settings → Search → Optional features → Recognize text in pictures** has a
 **Download** button. It fetches the two [Ocrs](https://github.com/robertknight/ocrs)
 models (about 12 MB in all) over HTTPS from the Ocrs project's model storage, and keeps
 them only if each file matches its pinned size and SHA-256, the way downloaded fonts are

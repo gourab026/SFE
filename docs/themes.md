@@ -81,7 +81,7 @@ without a restart; deleting it restores the default appearance. Rules GTK
 cannot parse are skipped and logged as warnings. Class names are not a stable
 interface and may change between releases.
 
-**Settings → Appearance → Custom CSS** manages the same file:
+**Settings → Theme → Custom CSS** manages the same file:
 
 - **Edit CSS** opens it in the default text editor, creating an empty file
   when there is none.
@@ -154,7 +154,7 @@ Theme files may be symlinks into a dotfiles repository. The configurator never r
 
 SFE watches `~/.config/sfe/themes/` while it runs, along with the directory of each file a `.toml` symlink there points to, so a theme kept in a dotfiles repository also updates live when its target is rewritten. When a theme file changes, the custom themes are read again; if the theme currently selected resolves to different colors, it is re-applied to every open window, including icon colors and code-preview syntax colors. No restart is needed.
 
-This makes dynamic themes work: a generator can rewrite a theme file in place, for example the [matugen template](#matugen-template) below, which follows the wallpaper and writes `~/.config/sfe/themes/matugen.toml` on every change. Select that theme once (Settings → Appearance, or `theme = "matugen"` in `settings.toml`) and open windows follow the file.
+This makes dynamic themes work: a generator can rewrite a theme file in place, for example the [matugen template](#matugen-template) below, which follows the wallpaper and writes `~/.config/sfe/themes/matugen.toml` on every change. Select that theme once (Settings → Theme, or `theme = "matugen"` in `settings.toml`) and open windows follow the file.
 
 Writes are debounced, so a generator touching several files in a row triggers one re-read. If a file is caught mid-write, invalid, or removed, the current appearance stays in place; the next read that produces valid colors applies them.
 
@@ -190,7 +190,7 @@ Writes are debounced, so a generator touching several files in a row triggers on
    output_path = '~/.config/sfe/themes/matugen.toml'
    ```
 
-3. Run matugen once, for example `matugen image ~/Pictures/wallpaper.png`, then select **Matugen** in **Settings → Appearance**.
+3. Run matugen once, for example `matugen image ~/Pictures/wallpaper.png`, then select **Matugen** in **Settings → Theme**.
 
 From then on, every matugen run recolors open windows. Shells that run user matugen templates on each wallpaper change, such as DankMaterialShell, keep SFE in sync with no further setup.
 
@@ -211,7 +211,7 @@ From then on, every matugen run recolors open windows. Shells that run user matu
 
 All 95 bundled themes include explicit code-preview palettes. Tinted Base16 palettes map `base0E` to keywords, `base0B` to strings, `base09` to constants, `base0A` to types, and `base0C` to preprocessor directives. Catppuccin and Tokyo Night use the pinned `catppuccin-mocha` and `tokyo-night-dark` syntax palettes; Azure Glow and Omarchy Light have original curated palettes.
 
-Under **Settings → Appearance → Add theme**, the syntax color pickers start with the selected theme's colors. Each picker previews changes immediately in open code previews; Cancel restores the selected theme, and Add theme saves all five syntax colors with the interface palette. Closing Settings by any route (Escape, Close settings, a click outside it, or closing the window) discards an unsaved preview the same way. Opening the editor again starts from the selected theme's colors. Changing text size or glow while previewing keeps the preview until it is cancelled or saved. **Dim text / comments** controls comments as well as dim interface text. Markdown headings continue to use the accent color.
+Under **Settings → Theme → Add theme**, the syntax color pickers start with the selected theme's colors. Each picker previews changes immediately in open code previews; Cancel restores the selected theme, and Add theme saves all five syntax colors with the interface palette. Closing Settings by any route (Escape, Close settings, a click outside it, or closing the window) discards an unsaved preview the same way. Opening the editor again starts from the selected theme's colors. Changing text size or glow while previewing keeps the preview until it is cancelled or saved. **Dim text / comments** controls comments as well as dim interface text. Markdown headings continue to use the accent color.
 
 Each color swatch in the editor opens GTK's color chooser. Its Cancel and Select buttons and its custom color editor (hex entry, hue slider, and the value popups) follow the active theme and update live, as does the same chooser in the custom folder color dialog.
 
@@ -240,7 +240,7 @@ On Omarchy Quattro, SFE detects the active theme from:
 
 The application maps Quattro's `background`, `dark_background`, `lighter_background`, `foreground`, `accent`, `selection`, and `muted` values into its semantic tokens: the window uses `background` unchanged, panes and headers use `dark_background`, hover surfaces use `lighter_background`, and borders use `muted`. Missing optional values are derived from `background` and `foreground`; ANSI `color8` is not used, because its meaning varies between themes. SFE monitors the current-theme state for changes, including edits to `colors.toml`. It defaults to following Omarchy on first launch.
 
-Under **Settings → Appearance → Follow Omarchy**, **Omarchy variant** offers:
+Under **Settings → Theme → Follow Omarchy**, **Omarchy variant** offers:
 
 - **Lighter**: the mapping above. File columns use `background`; the sidebar, headers, and preview use `dark_background`.
 - **Darker** (default): file columns move onto `dark_background`, so the whole window, including the sidebar, headers, and preview, uses the darker color.

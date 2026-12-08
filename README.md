@@ -26,7 +26,7 @@ SFE is early. It runs well enough for daily use on the author's machine. A Debia
 
 ![SFE in the Nightfox theme with the Tabler icon pack, previewing a Python script with highlighted code](docs/assets/sfe-nightfox-tabler.png)
 
-![Settings → Appearance: the current theme above a searchable library of light and dark themes](docs/assets/sfe-theme-page.png)
+![Settings → Theme: the current theme above a searchable library of light and dark themes](docs/assets/sfe-theme-page.png)
 
 ![Choosing an interface icon pack: Lucide is built in, Tabler is in use, Phosphor and Iconoir can be downloaded](docs/assets/sfe-icon-packs.png)
 
@@ -48,8 +48,8 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **Compare two files**: select two and choose Compare Files for a themed line-by-line diff; see [`docs/compare-files.md`](docs/compare-files.md).
 - **Easy Connect to server**: pick Windows/NAS share, SSH, FTP, WebDAV/Nextcloud or NFS, type the server's name, and connect; SSH hosts from `~/.ssh/config` are one click, a pasted `\\nas\share` just works, and FTP and WebDAV are encrypted by default; see [`docs/connect-to-server.md`](docs/connect-to-server.md).
 - **Free space in the status bar**: the current folder's drive shows how much room is left next to the selection size.
-- **Optional effects** (Settings → Theme): a brief glitch on the folder name when you open a folder, and soft particles behind the sidebar; both off by default and still while Reduce motion is on.
-- **Verify copies** (Settings → General → File transfers): each copy is read back and compared with the original before it is kept.
+- **Optional effects** (Settings → Effects): a brief glitch on the folder name when you open a folder, and soft particles behind the sidebar; both off by default and still while Reduce motion is on.
+- **Verify copies** (Settings → Files → File transfers): each copy is read back and compared with the original before it is kept.
 - **Thumbnails on network drives** is a setting, off by default, so remote folders stay fast.
 - **A new look:** SFE Tide by default, JetBrains Mono, theme-colored file icons, a folder-and-prompt logo, and a drag card that names what you drag and where it will land.
 - **12 more palettes:** Kanagawa Lotus, Kanso (Zen, Ink, Mist, Pearl), Nightfox, Dayfox, Terafox, Mellow, Mellow Light and Zenbones (dark and light).

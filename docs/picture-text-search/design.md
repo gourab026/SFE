@@ -4,7 +4,7 @@
 
 ## 1. Requirements: what and why
 
-Search matches file names only. A user who searched for a name printed on a scanned card found nothing, because the name is inside the picture. SFE can already read text in one picture on request (Recognize Text, with models downloaded from Settings → General → Optional features). This feature reads the pictures in chosen folders ahead of time and lets search match their text.
+Search matches file names only. A user who searched for a name printed on a scanned card found nothing, because the name is inside the picture. SFE can already read text in one picture on request (Recognize Text, with models downloaded from Settings → Search → Optional features). This feature reads the pictures in chosen folders ahead of time and lets search match their text.
 
 The stored text can include personal documents such as ID cards, so the feature is off by default, warns before it turns on, and stays under the user's control: they choose the folders, can pause reading, and turning it off deletes the stored text.
 
@@ -12,7 +12,7 @@ Out of scope: text in PDFs and documents, the folder filter (type-to-search in a
 
 ## 2. User experience
 
-**Turning it on.** Settings → General → Optional features gains **Search text in pictures**, below Recognize text in pictures. Its switch is unavailable until the text recognition models are downloaded, and its description says so. Turning it on shows a confirmation under the row, as Settings does for integrations: SFE will read text in pictures in the chosen folders and keep it in a file on this computer; pictures of ID cards, bank cards or other personal documents can end up in that file, and anyone who can read the user's files can read it; turning the feature off deletes the file. **Cancel** leaves it off; **Turn on** starts reading.
+**Turning it on.** Settings → Search → Optional features gains **Search text in pictures**, below Recognize text in pictures. Its switch is unavailable until the text recognition models are downloaded, and its description says so. Turning it on shows a confirmation under the row, as Settings does for integrations: SFE will read text in pictures in the chosen folders and keep it in a file on this computer; pictures of ID cards, bank cards or other personal documents can end up in that file, and anyone who can read the user's files can read it; turning the feature off deletes the file. **Cancel** leaves it off; **Turn on** starts reading.
 
 **Folders.** While on, the row lists the folders to read, starting with the user's Pictures folder. Each folder has a remove button, and **Add folder…** opens a folder chooser. Removing a folder deletes its stored text at once. Nothing outside the listed folders is read.
 

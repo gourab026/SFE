@@ -26,8 +26,8 @@ fn language_choices_and_restart_notice_synchronize_without_changing_running_ui()
             let manager = PreferenceManager::shared();
             let startup = manager.language();
             let running = rust_i18n::locale().to_string();
-            let (first, _, _) = general_page(manager.clone());
-            let (second, _, _) = general_page(manager.clone());
+            let first = general_page(&manager);
+            let second = general_page(&manager);
             let alternate = if running == "ja" {
                 crate::i18n::Language::French
             } else {
@@ -53,7 +53,7 @@ fn language_choices_and_restart_notice_synchronize_without_changing_running_ui()
                         .is_visible()
                 );
             }
-            let (rebuilt, _, _) = general_page(manager.clone());
+            let rebuilt = general_page(&manager);
             assert!(
                 named_widget(&rebuilt, "settings-language-restart")
                     .expect("rebuilt restart button")
@@ -118,8 +118,8 @@ fn tenxer_experimental_label_follows_the_mode_across_windows() {
         || {
             let manager = PreferenceManager::shared();
             manager.set_tenxer_mode(false);
-            let (first, _, _) = general_page(manager.clone());
-            let (second, _, _) = general_page(manager.clone());
+            let (first, _) = browsing_page(&manager);
+            let (second, _) = browsing_page(&manager);
             let phrase = crate::ui::shortcut_reference::EXPERIMENTAL_LABEL;
             for page in [&first, &second] {
                 assert!(!page_text(page).contains(phrase));

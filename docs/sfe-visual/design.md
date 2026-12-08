@@ -81,7 +81,7 @@ Invariants (the P0 list of tells we remove):
 
 | ID | Done when | How to check |
 |---|---|---|
-| AC-1 | Fresh profile starts with `sfe-graphite` | Start with empty config dir; theme name in Settings → Appearance |
+| AC-1 | Fresh profile starts with `sfe-graphite` | Start with empty config dir; theme name in Settings → Theme |
 | AC-2 | INV-1 holds | Manual screenshot review of browser, sidebar, settings, dialogs |
 | AC-3 | INV-2 holds and F1 works | Fresh profile screenshot; press F1 |
 | AC-4 | INV-3, INV-4 hold | Side-by-side screenshot against stock Strata, reviewed by the owner (AGENTS.md bans layout tests) |

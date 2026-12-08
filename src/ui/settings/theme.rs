@@ -121,10 +121,37 @@ pub(super) fn theme_page(
     renderer_row.set_orientation(gtk::Orientation::Vertical);
     rendering.append(&renderer_row);
 
-    append_text_size_option(&content, &preferences);
-    append_corner_roundness_option(&content, &preferences);
-    icon_packs::append_icon_packs(&content, &preferences);
-    append_file_icon_colors_option(&content, &preferences);
+    custom_css::append_custom_css_option(&content, &themes);
+
+    let scroller = scrollable_page(&content, None);
+    bind_theme_source_switches(&themes, &follow_system, &follow_omarchy);
+    ThemePage {
+        widget: scroller,
+        flows: vec![
+            (catalog.packaged, 1),
+            (custom, 1),
+            (editor_fields, 4),
+            (part_fields, 3),
+        ],
+        dismiss,
+    }
+}
+
+/// Text & icons: fonts and text size, corner shape, icon packs and file icons.
+pub(super) fn text_icons_page(preferences: &Rc<PreferenceManager>) -> gtk::Widget {
+    let content = page_content();
+    content.add_css_class("theme-page");
+    append_text_size_option(&content, preferences);
+    append_corner_roundness_option(&content, preferences);
+    icon_packs::append_icon_packs(&content, preferences);
+    append_file_icon_colors_option(&content, preferences);
+    scrollable_page(&content, None)
+}
+
+/// Effects: glow, the optional glitch and particles, and Reduce motion.
+pub(super) fn effects_page(preferences: &Rc<PreferenceManager>) -> gtk::Widget {
+    let content = page_content();
+    let preferences = preferences.clone();
     let effects = super::settings_group(&content, "EFFECTS");
     let (row, toggle) = super::settings_option(
         "Element glow",
@@ -175,20 +202,7 @@ pub(super) fn theme_page(
         PreferenceManager::set_reduce_motion,
     );
     motion.append(&row);
-    custom_css::append_custom_css_option(&content, &themes);
-
-    let scroller = scrollable_page(&content, None);
-    bind_theme_source_switches(&themes, &follow_system, &follow_omarchy);
-    ThemePage {
-        widget: scroller,
-        flows: vec![
-            (catalog.packaged, 1),
-            (custom, 1),
-            (editor_fields, 4),
-            (part_fields, 3),
-        ],
-        dismiss,
-    }
+    scrollable_page(&content, None)
 }
 
 type Getter = fn(&PreferenceManager) -> bool;

@@ -145,6 +145,7 @@ mod responsive_bin {
             if let Some(navigation) = self.navigation.borrow().as_ref() {
                 search::set_compact(navigation, compact);
                 set_css_class(navigation, "compact", compact);
+                crate::ui::settings::navigation::refresh_section_headings(navigation.upcast_ref());
             }
             if let Some(heading) = self.navigation_heading.borrow().as_ref() {
                 heading.set_visible(!compact);

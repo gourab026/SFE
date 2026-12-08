@@ -8,6 +8,8 @@ use super::keyboard;
 use crate::assets::icons;
 
 pub(super) struct NavigationEntry {
+    /// The small heading this entry sits under.
+    pub(super) section: &'static str,
     pub(super) page: &'static str,
     pub(super) label: &'static str,
     pub(super) subtitle: &'static str,
@@ -19,24 +21,67 @@ pub(super) fn page_shown(page: &str) -> bool {
     page != "updates" || crate::build_info::updater_enabled()
 }
 
-/// Settings pages in navigation order. Search finds page titles here and routes
-/// to the button built from each entry.
-pub(super) static NAVIGATION: [NavigationEntry; 8] = [
+/// Settings pages in navigation order, grouped under small headings. Search
+/// finds page titles here and routes to the button built from each entry.
+pub(super) static NAVIGATION: [NavigationEntry; 13] = [
     NavigationEntry {
+        section: "BASICS",
         page: "general",
         label: "General",
-        subtitle: "Browsing, search, files",
+        subtitle: "Language, startup, window",
         icon: icons::SLIDERS,
         accessible_label: None,
     },
     NavigationEntry {
-        page: "theme",
-        label: "Appearance",
-        subtitle: "Theme, text, motion",
-        icon: icons::PALETTE,
-        accessible_label: Some("Appearance settings"),
+        section: "BASICS",
+        page: "browsing",
+        label: "Browsing",
+        subtitle: "Views, clicks, sidebar",
+        icon: icons::COLUMNS,
+        accessible_label: None,
     },
     NavigationEntry {
+        section: "BASICS",
+        page: "files",
+        label: "Files",
+        subtitle: "Copying, speed, desktop",
+        icon: icons::FOLDER,
+        accessible_label: None,
+    },
+    NavigationEntry {
+        section: "BASICS",
+        page: "search",
+        label: "Search",
+        subtitle: "Filters, smart search",
+        icon: icons::SEARCH,
+        accessible_label: Some("Search settings page"),
+    },
+    NavigationEntry {
+        section: "LOOK",
+        page: "theme",
+        label: "Theme",
+        subtitle: "Themes and colors",
+        icon: icons::PALETTE,
+        accessible_label: Some("Theme settings"),
+    },
+    NavigationEntry {
+        section: "LOOK",
+        page: "text-icons",
+        label: "Text & icons",
+        subtitle: "Fonts, icons, shape",
+        icon: icons::FILE_TYPE,
+        accessible_label: None,
+    },
+    NavigationEntry {
+        section: "LOOK",
+        page: "effects",
+        label: "Effects",
+        subtitle: "Motion and effects",
+        icon: icons::EYE,
+        accessible_label: None,
+    },
+    NavigationEntry {
+        section: "MORE",
         page: "actions",
         label: "Actions",
         subtitle: "Custom actions",
@@ -44,6 +89,7 @@ pub(super) static NAVIGATION: [NavigationEntry; 8] = [
         accessible_label: None,
     },
     NavigationEntry {
+        section: "MORE",
         page: keyboard::PAGE,
         label: "Keyboard",
         subtitle: "Shortcuts for each mode",
@@ -51,6 +97,7 @@ pub(super) static NAVIGATION: [NavigationEntry; 8] = [
         accessible_label: Some("Keyboard settings"),
     },
     NavigationEntry {
+        section: "MORE",
         page: "integrations",
         label: "Integrations",
         subtitle: "Apps and services",
@@ -58,6 +105,7 @@ pub(super) static NAVIGATION: [NavigationEntry; 8] = [
         accessible_label: None,
     },
     NavigationEntry {
+        section: "MORE",
         page: "updates",
         label: "Updates",
         subtitle: "Channel, release notes",
@@ -65,6 +113,7 @@ pub(super) static NAVIGATION: [NavigationEntry; 8] = [
         accessible_label: None,
     },
     NavigationEntry {
+        section: "MORE",
         page: "diagnostics",
         label: "Diagnostics",
         subtitle: "Troubleshooting",
@@ -72,6 +121,7 @@ pub(super) static NAVIGATION: [NavigationEntry; 8] = [
         accessible_label: None,
     },
     NavigationEntry {
+        section: "MORE",
         page: "about",
         label: "About",
         subtitle: "Version and links",
@@ -79,6 +129,41 @@ pub(super) static NAVIGATION: [NavigationEntry; 8] = [
         accessible_label: None,
     },
 ];
+
+const SECTION_CLASS: &str = "settings-nav-section";
+
+pub(super) fn section_heading(text: &str) -> gtk::Label {
+    let heading = gtk::Label::new(Some(&crate::i18n::tr(text)));
+    heading.set_xalign(0.0);
+    heading.add_css_class("menu-heading");
+    heading.add_css_class(SECTION_CLASS);
+    heading
+}
+
+/// Shows each section heading only while the menu is wide and at least one
+/// of its pages is listed (search hides the pages with no match).
+pub(super) fn refresh_section_headings(navigation: &gtk::Widget) {
+    let compact = navigation.has_css_class("compact");
+    let mut child = navigation.first_child();
+    let mut heading: Option<gtk::Widget> = None;
+    let mut any_shown = false;
+    let finish = |heading: &Option<gtk::Widget>, any_shown: bool| {
+        if let Some(heading) = heading {
+            heading.set_visible(!compact && any_shown);
+        }
+    };
+    while let Some(widget) = child {
+        if widget.has_css_class(SECTION_CLASS) {
+            finish(&heading, any_shown);
+            heading = Some(widget.clone());
+            any_shown = false;
+        } else if heading.is_some() && widget.is::<gtk::Button>() && widget.is_visible() {
+            any_shown = true;
+        }
+        child = widget.next_sibling();
+    }
+    finish(&heading, any_shown);
+}
 
 pub(super) fn navigation_button(entry: &NavigationEntry) -> (gtk::Button, gtk::Label, gtk::Box) {
     let label = entry.label;

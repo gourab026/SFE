@@ -12,7 +12,7 @@ metadata, using `access(2)` so that ACLs count.
 
 - **Opening it** switches the tab to the folder's `admin://` form, such as
   `admin:///run/media/user/drive/backups`, as GNOME Files does. Opening means the click that opens
-  folders in that view (set under **Settings → General → Opening items**; a single click in
+  folders in that view (set under **Settings → Browsing → Opening items**; a single click in
   Columns by default), <kbd>Enter</kbd>, <kbd>→</kbd> or the context menu's Open.
 - **Moving the selection onto it** with the arrow keys never prompts. In Columns the next column
   shows the permission error with **Open as Administrator** and Retry.

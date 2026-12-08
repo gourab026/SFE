@@ -203,10 +203,17 @@ impl Pages {
     }
 
     fn show_page_buttons(&self, matches: Option<&Matches>) {
+        let navigation = self
+            .buttons
+            .iter()
+            .find_map(|(button, _)| button.upgrade()?.parent());
         for (button, page) in &self.buttons {
             if let Some(button) = button.upgrade() {
                 button.set_visible(matches.is_none_or(|matches| matches.pages.contains(page)));
             }
+        }
+        if let Some(navigation) = navigation {
+            super::navigation::refresh_section_headings(&navigation);
         }
     }
 

@@ -87,7 +87,7 @@ asks once whether to replace your Open and Save dialogs. **Nothing changes witho
 consent.** “Not now”, Escape, closing the offer, or clicking outside it keeps your
 current chooser. Portal requests themselves never show the offer.
 
-You can always enable SFE later through **Settings → General → Desktop
+You can always enable SFE later through **Settings → Files → Desktop
 integration → System file manager → Complete setup**. **Restore default** in the
 same row restores your previous chooser when SFE is configured. File chooser
 replacement is separate from making SFE the default file manager, folder

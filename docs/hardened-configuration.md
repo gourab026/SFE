@@ -40,9 +40,9 @@ parsing.
 
 | Setting | Location | Hardened value |
 |---|---|---|
-| **Hardware-accelerated video previews** | Settings → General | Off |
-| **Show thumbnails** | Settings → Appearance | Off, for untrusted folders |
-| **Single-click file previews** | Settings → General | Off, for untrusted folders |
+| **Hardware-accelerated video previews** | Settings → Files | Off |
+| **Show thumbnails** | Settings → Text & icons | Off, for untrusted folders |
+| **Single-click file previews** | Settings → Browsing | Off, for untrusted folders |
 
 With hardware acceleration off, media previews decode in software and the
 sandbox receives no GPU render nodes, NVIDIA device files, or `/sys` mount.
@@ -71,4 +71,4 @@ SFE connects to a remote location only when you open it. Remote image and
 video previews are copied to a private, size-limited temporary file and parsed by
 the same sandbox as local files. To keep network browsing out of the way, turn
 off **Show Network in sidebar** under **Items shown in sidebar** in
-Settings → General. Direct URIs remain available through **Ctrl+L**.
+Settings → Browsing. Direct URIs remain available through **Ctrl+L**.
