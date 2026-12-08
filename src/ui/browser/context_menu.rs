@@ -6,6 +6,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 mod actions;
+mod colour_tags;
 mod commands;
 mod focus;
 mod folder_menu;

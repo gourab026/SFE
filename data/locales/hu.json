@@ -1745,5 +1745,8 @@
   "LOOK": "Megjelenés",
   "MORE": "Egyebek",
   "Search settings page": "Keresési beállítások",
-  "Theme settings": "Témabeállítások"
+  "Theme settings": "Témabeállítások",
+  "Colour tag": "Színcímke",
+  "Grey": "Szürke",
+  "%{items} couldn't be tagged. The drive may not store tags.": "%{items} nem kaphatott címkét. Lehet, hogy a meghajtó nem tárol címkéket."
 }

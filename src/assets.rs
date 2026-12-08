@@ -26,6 +26,8 @@ pub mod icons {
     pub const CHECK: &str = "strata-check";
     pub const CIRCLE_CHECK: &str = "strata-circle-check";
     pub const CIRCLE_X: &str = "strata-circle-x";
+    pub const TAG: &str = "strata-tag";
+    pub const TAG_DOT: &str = "strata-tag-dot";
     pub const CHECK_ON_PRIMARY: &str = "strata-check-on-primary";
     pub const CHEVRON_DOWN: &str = "strata-chevron-down";
     pub const CHEVRON_RIGHT: &str = "strata-chevron-right";

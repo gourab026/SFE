@@ -1745,5 +1745,8 @@
   "LOOK": "外觀",
   "MORE": "更多",
   "Search settings page": "搜尋設定",
-  "Theme settings": "主題設定"
+  "Theme settings": "主題設定",
+  "Colour tag": "顏色標籤",
+  "Grey": "灰色",
+  "%{items} couldn't be tagged. The drive may not store tags.": "無法為 %{items}加上標籤。此磁碟可能無法儲存標籤。"
 }

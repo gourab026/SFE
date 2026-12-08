@@ -15,6 +15,9 @@ pub const MAX_TAG_CHARS: usize = 64;
 pub const MAX_TAGS: usize = 32;
 const VALUE_LIMIT: usize = 4096;
 
+pub mod colours;
+pub use colours::{ColourSet, TagColour};
+
 /// Why typed text cannot become a tag.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TagInput {

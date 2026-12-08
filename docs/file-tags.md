@@ -3,6 +3,20 @@
 Open an item's properties (Alt+Enter, or **Properties** in its menu) to tag it. Type a tag in the
 **Tags** field and press Enter; the cross on a tag removes it.
 
+## Colour tags
+
+Right-click an item, or a selection, and choose **Colour tag**: Red, Orange, Yellow, Green, Blue,
+Purple or Grey. A colour every chosen item already has shows a check and removes it; any other
+colour is added to them all. Coloured items show small dots after their name in every view, in
+shades that suit light and dark themes.
+
+A colour tag is an ordinary tag named after the colour ("Red", any letter case; "Gray" counts as
+Grey), kept beside typed tags, so Dolphin lists it too. SFE reads colours only for items on screen,
+in the background and through each drive's own queue, so a slow drive shows no dots instead of
+freezing the window. If a drive can't store tags, a short notice says how many items were missed.
+
+## Where tags are stored
+
 SFE stores tags where KDE's Dolphin does: the `user.xdg.tags` extended attribute, a comma-separated
 UTF-8 list. Tags set in either file manager show in both, and copying or moving an item keeps them.
 

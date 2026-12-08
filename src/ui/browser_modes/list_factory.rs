@@ -188,6 +188,7 @@ pub(super) struct ListRow {
     pub(super) icon: thumbnail::ThumbnailSlot,
     pub(super) name: gtk::Label,
     pub(super) field: gtk::Entry,
+    tag_dots: gtk::Box,
     labels: [Option<gtk::Label>; ListColumnId::ALL.len()],
 }
 
@@ -214,12 +215,14 @@ impl ListRow {
             .ok()?;
         let name = icon.next_sibling()?.downcast::<gtk::Label>().ok()?;
         let field = name.next_sibling()?.downcast::<gtk::Entry>().ok()?;
+        let tag_dots = field.next_sibling()?.downcast::<gtk::Box>().ok()?;
         Some(Self {
             widget,
             name_cell,
             icon,
             name,
             field,
+            tag_dots,
             labels,
         })
     }
@@ -281,6 +284,7 @@ impl ListRow {
         self.name
             .set_opacity(if entry.is_hidden { 0.65 } else { 1.0 });
         self.update_text_columns(Some(entry));
+        crate::ui::tag_colours::bind(&self.tag_dots, entry.location.native_path());
         accessibility::describe_entry(
             item,
             pending_name.unwrap_or(&entry.display_name),
@@ -290,6 +294,7 @@ impl ListRow {
 
     fn clear(&self) {
         crate::ui::file_providers::bind(&self.icon, None);
+        crate::ui::tag_colours::bind(&self.tag_dots, None);
         set_mode_mark_style(&self.widget, ClipboardMark::None);
         thumbnail::show_fallback_icon(&self.icon, crate::assets::icons::DOCUMENTS, 18);
         self.icon.set_hidden(false);

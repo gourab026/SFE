@@ -1745,5 +1745,8 @@
   "LOOK": "Aparência",
   "MORE": "Mais",
   "Search settings page": "Configurações de busca",
-  "Theme settings": "Configurações de tema"
+  "Theme settings": "Configurações de tema",
+  "Colour tag": "Etiqueta de cor",
+  "Grey": "Cinza",
+  "%{items} couldn't be tagged. The drive may not store tags.": "Não foi possível etiquetar %{items}. A unidade pode não guardar etiquetas."
 }

@@ -68,8 +68,28 @@ impl OpenInRow {
             "New Window",
             ContextHint::OpenInNewWindow,
         );
-        let row = submenu_row(&open_in, [&tab, &window]);
+        let row = submenu_row(&open_in, &[&tab, &window]);
         Self { row, tab, window }
+    }
+}
+
+/// "Colour tag" with one entry per colour; each adds or removes its colour.
+pub(super) struct ColourTagRow {
+    pub(super) row: gtk::Box,
+    pub(super) colours: [(crate::ui::tag_colours::TagColour, gtk::Button); 7],
+}
+
+impl ColourTagRow {
+    fn build() -> Self {
+        let header = item_context_option(icons::TAG, "Colour tag", ContextHint::None);
+        let colours = crate::ui::tag_colours::TagColour::ALL.map(|colour| {
+            let button = item_context_option(icons::TAG_DOT, colour.name(), ContextHint::None);
+            button.add_css_class(&format!("tag-option-{}", colour.id()));
+            (colour, button)
+        });
+        let entries: Vec<&gtk::Button> = colours.iter().map(|(_, button)| button).collect();
+        let row = submenu_row(&header, &entries);
+        Self { row, colours }
     }
 }
 
@@ -251,6 +271,7 @@ pub(super) struct SingleEditOptions {
     pub(super) compress: gtk::Button,
     pub(super) recognize_text: gtk::Button,
     pub(super) pin: gtk::Button,
+    pub(super) colour_tag: ColourTagRow,
     pub(super) customize: gtk::Button,
     pub(super) copy_path: gtk::Button,
     pub(super) copy_name: gtk::Button,
@@ -303,6 +324,7 @@ impl SingleEditOptions {
                 ContextHint::None,
             ),
             pin: item_context_option(icons::PIN, "Pin to sidebar", ContextHint::Pin),
+            colour_tag: ColourTagRow::build(),
             customize: item_context_option(icons::PALETTE, "Customize…", ContextHint::None),
             copy_path: item_context_option(icons::ROUTE, "Copy path", ContextHint::CopyPath),
             copy_name: item_context_option(icons::FILE_TYPE, "Copy name", ContextHint::None),
@@ -324,6 +346,7 @@ impl SingleEditOptions {
                 options.recognize_text.upcast_ref(),
                 separator().upcast_ref(),
                 options.pin.upcast_ref(),
+                options.colour_tag.row.upcast_ref(),
                 options.customize.upcast_ref(),
                 options.copy_path.upcast_ref(),
                 options.copy_name.upcast_ref(),
@@ -387,6 +410,7 @@ pub(super) struct MultipleEditOptions {
     pub(super) copy_to: gtk::Button,
     pub(super) compress: gtk::Button,
     pub(super) compare: gtk::Button,
+    pub(super) colour_tag: ColourTagRow,
     pub(super) copy_paths: gtk::Button,
     pub(super) copy_names: gtk::Button,
     pub(super) properties: gtk::Button,
@@ -405,6 +429,7 @@ impl MultipleEditOptions {
             copy_to: copy_to_option(),
             compress: compress_option(),
             compare: item_context_option(icons::SCALE, "Compare Files", ContextHint::None),
+            colour_tag: ColourTagRow::build(),
             copy_paths: item_context_option(icons::ROUTE, "Copy paths", ContextHint::CopyPaths),
             copy_names: item_context_option(icons::FILE_TYPE, "Copy names", ContextHint::None),
             properties: properties_option(),
@@ -424,6 +449,7 @@ impl MultipleEditOptions {
                 options.compress.upcast_ref(),
                 options.compare.upcast_ref(),
                 separator().upcast_ref(),
+                options.colour_tag.row.upcast_ref(),
                 options.copy_paths.upcast_ref(),
                 options.copy_names.upcast_ref(),
                 options.properties.upcast_ref(),

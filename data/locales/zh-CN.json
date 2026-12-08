@@ -1745,5 +1745,8 @@
   "LOOK": "外观",
   "MORE": "更多",
   "Search settings page": "搜索设置",
-  "Theme settings": "主题设置"
+  "Theme settings": "主题设置",
+  "Colour tag": "颜色标签",
+  "Grey": "灰色",
+  "%{items} couldn't be tagged. The drive may not store tags.": "无法为 %{items}添加标签。该驱动器可能无法保存标签。"
 }

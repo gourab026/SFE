@@ -57,6 +57,7 @@ mod shortcut_reference;
 mod sidebar_toggle;
 mod table_view;
 mod tabs_session;
+mod tag_colours;
 mod tenxer_mode;
 mod terminal;
 mod theme;

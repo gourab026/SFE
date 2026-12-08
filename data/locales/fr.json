@@ -1745,5 +1745,8 @@
   "LOOK": "Apparence",
   "MORE": "Plus",
   "Search settings page": "Réglages de recherche",
-  "Theme settings": "Réglages du thème"
+  "Theme settings": "Réglages du thème",
+  "Colour tag": "Étiquette de couleur",
+  "Grey": "Gris",
+  "%{items} couldn't be tagged. The drive may not store tags.": "Impossible d'étiqueter %{items}. Le lecteur n'enregistre peut-être pas les étiquettes."
 }

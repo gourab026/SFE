@@ -64,6 +64,9 @@ impl IconsCard {
             look.thumbnail_size,
             look.thumbnail_size,
         );
+        if let Some(dots) = self.icon.next_sibling().and_downcast::<gtk::Box>() {
+            crate::ui::tag_colours::bind(&dots, entry.location.native_path());
+        }
         if look.scrolling {
             self.dim(entry);
         } else {

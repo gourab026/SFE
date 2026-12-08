@@ -5,14 +5,14 @@ use crate::ui::preferences::PreferenceManager;
 use crate::ui::shortcut_reference::{self, ContextHint};
 use gtk::prelude::*;
 
-pub(super) fn submenu_row(header: &gtk::Button, entries: [&gtk::Button; 2]) -> gtk::Box {
+pub(super) fn submenu_row(header: &gtk::Button, entries: &[&gtk::Button]) -> gtk::Box {
     let wrapper = gtk::Box::new(gtk::Orientation::Vertical, 0);
     wrapper.add_css_class(SUBMENU_ROW_CLASS);
     wrapper.append(header);
     let entries_box = gtk::Box::new(gtk::Orientation::Vertical, 0);
     entries_box.add_css_class(SUBMENU_ENTRIES_CLASS);
     for entry in entries {
-        entries_box.append(entry);
+        entries_box.append(*entry);
     }
     wrapper.append(&entries_box);
     wrapper

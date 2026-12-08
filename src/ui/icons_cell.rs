@@ -38,6 +38,9 @@ pub(super) fn new_card(slot: i32) -> gtk::Box {
     let icon_frame = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     icon_frame.add_css_class("icons-card-icon-frame");
     icon_frame.append(&icon);
+    let tag_dots = crate::ui::tag_colours::dots();
+    tag_dots.set_valign(gtk::Align::End);
+    icon_frame.append(&tag_dots);
 
     let label = gtk::Inscription::new(None);
     label.add_css_class("icons-card-label");

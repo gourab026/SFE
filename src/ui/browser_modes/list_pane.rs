@@ -522,6 +522,7 @@ fn list_name_cell() -> gtk::Box {
     name_cell.append(&icon);
     name_cell.append(&name);
     name_cell.append(&field);
+    name_cell.append(&crate::ui::tag_colours::dots());
     crate::ui::entry_tooltip::EntryTooltip::install(&name_cell, {
         let name_label = name.clone();
         move |_, _, _| {

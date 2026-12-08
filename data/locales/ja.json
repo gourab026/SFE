@@ -1745,5 +1745,8 @@
   "LOOK": "外観",
   "MORE": "その他",
   "Search settings page": "検索の設定",
-  "Theme settings": "テーマの設定"
+  "Theme settings": "テーマの設定",
+  "Colour tag": "カラータグ",
+  "Grey": "グレー",
+  "%{items} couldn't be tagged. The drive may not store tags.": "%{items}にタグを付けられませんでした。ドライブがタグを保存できない可能性があります。"
 }

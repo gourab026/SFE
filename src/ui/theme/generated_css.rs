@@ -51,7 +51,15 @@ pub(super) fn tokens_css(tokens: &ThemeTokens, root_font_px: f64) -> String {
         on_accent(tokens),
         control_fill(tokens),
     );
-    colors + &component_colors_css(tokens) + &sizing
+    let light = is_light(tokens);
+    crate::ui::tag_colours::set_light_theme(light);
+    colors + &component_colors_css(tokens) + &crate::ui::tag_colours::palette_css(light) + &sizing
+}
+
+/// Whether the theme is light: its background is brighter than its text.
+pub(super) fn is_light(tokens: &ThemeTokens) -> bool {
+    let lightness = |color: &str| contrast(color, "#000000").unwrap_or(0.0);
+    lightness(&tokens.background) > lightness(&tokens.text)
 }
 
 /// Text on an accent fill, such as a primary button, at WCAG AA contrast.
@@ -93,8 +101,7 @@ pub(super) fn on_accent(tokens: &ThemeTokens) -> String {
 /// the page background, so fields read as white wells with a border rather than grey
 /// blocks, and their text keeps the theme's full contrast.
 pub(super) fn control_fill(tokens: &ThemeTokens) -> &str {
-    let lightness = |color: &str| contrast(color, "#000000").unwrap_or(0.0);
-    if lightness(&tokens.background) > lightness(&tokens.text) {
+    if is_light(tokens) {
         &tokens.background
     } else {
         &tokens.muted

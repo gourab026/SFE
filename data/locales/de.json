@@ -1745,5 +1745,8 @@
   "LOOK": "Aussehen",
   "MORE": "Mehr",
   "Search settings page": "Sucheinstellungen",
-  "Theme settings": "Design-Einstellungen"
+  "Theme settings": "Design-Einstellungen",
+  "Colour tag": "Farbmarkierung",
+  "Grey": "Grau",
+  "%{items} couldn't be tagged. The drive may not store tags.": "%{items} konnten nicht markiert werden. Das Laufwerk speichert eventuell keine Markierungen."
 }

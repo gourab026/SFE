@@ -119,6 +119,10 @@ impl RowBinding<'_> {
             &self.widgets.icon,
             self.entry.as_ref().and_then(|e| e.location.native_path()),
         );
+        crate::ui::tag_colours::bind(
+            &self.widgets.tag_dots,
+            self.entry.as_ref().and_then(|e| e.location.native_path()),
+        );
         let show_sizes = crate::ui::preferences::PreferenceManager::shared().columns_show_sizes();
         if let Some(entry) = self.entry.as_ref() {
             self.show_entry_icon(entry, show_sizes);

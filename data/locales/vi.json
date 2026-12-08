@@ -1745,5 +1745,8 @@
   "LOOK": "Giao diện",
   "MORE": "Thêm",
   "Search settings page": "Cài đặt tìm kiếm",
-  "Theme settings": "Cài đặt chủ đề"
+  "Theme settings": "Cài đặt chủ đề",
+  "Colour tag": "Thẻ màu",
+  "Grey": "Xám",
+  "%{items} couldn't be tagged. The drive may not store tags.": "Không thể gắn thẻ %{items}. Ổ đĩa có thể không lưu được thẻ."
 }

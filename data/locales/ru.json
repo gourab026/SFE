@@ -1745,5 +1745,8 @@
   "LOOK": "Внешний вид",
   "MORE": "Ещё",
   "Search settings page": "Настройки поиска",
-  "Theme settings": "Настройки темы"
+  "Theme settings": "Настройки темы",
+  "Colour tag": "Цветная метка",
+  "Grey": "Серый",
+  "%{items} couldn't be tagged. The drive may not store tags.": "Не удалось пометить: %{items}. Возможно, диск не хранит метки."
 }

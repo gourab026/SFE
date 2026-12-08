@@ -15,6 +15,7 @@ pub(super) struct RowWidgets {
     pub(super) spacer: gtk::Box,
     pub(super) size: gtk::Label,
     pub(super) path: gtk::Label,
+    pub(super) tag_dots: gtk::Box,
     pub(super) chevron: gtk::Image,
     pub(super) modified: gtk::Label,
 }
@@ -115,6 +116,8 @@ impl RowWidgets {
         modified.set_visible(false);
         row.append(&icon);
         row.append(&middle);
+        let tag_dots = crate::ui::tag_colours::dots();
+        row.append(&tag_dots);
         row.append(&chevron);
         row.append(&modified);
 
@@ -143,6 +146,7 @@ impl RowWidgets {
             spacer,
             size,
             path,
+            tag_dots,
             chevron,
             modified,
         }
@@ -159,7 +163,8 @@ impl RowWidgets {
         let rename = label.next_sibling().and_downcast::<gtk::Entry>()?;
         let spacer = rename.next_sibling().and_downcast::<gtk::Box>()?;
         let size = middle.last_child().and_downcast::<gtk::Label>()?;
-        let chevron = middle.next_sibling().and_downcast::<gtk::Image>()?;
+        let tag_dots = middle.next_sibling().and_downcast::<gtk::Box>()?;
+        let chevron = tag_dots.next_sibling().and_downcast::<gtk::Image>()?;
         let modified = chevron.next_sibling().and_downcast::<gtk::Label>()?;
         Some(Self {
             row,
@@ -169,6 +174,7 @@ impl RowWidgets {
             spacer,
             size,
             path,
+            tag_dots,
             chevron,
             modified,
         })

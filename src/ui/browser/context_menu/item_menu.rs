@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-use super::item_options::{CreationOptions, DeleteOptions, ItemMenuOptions, OpenInRow};
+use super::item_options::{
+    ColourTagRow, CreationOptions, DeleteOptions, ItemMenuOptions, OpenInRow,
+};
 use super::open_with::{
     OpenWithButtons, OpenWithLookup, OpenWithSelection, prepare_open_with,
     set_open_with_explanation,
@@ -158,6 +160,15 @@ impl ItemMenu {
         ] {
             self.on_selection(button, move |state, entries| {
                 open_entries_in_action(state, entries, action);
+            });
+        }
+    }
+
+    fn connect_colour_tags(&self, row: &ColourTagRow) {
+        for (colour, button) in &row.colours {
+            let colour = *colour;
+            self.on_selection(button, move |state, entries| {
+                super::colour_tags::toggle(state, &entries, colour);
             });
         }
     }
@@ -633,6 +644,9 @@ impl ItemMenuOptions {
         self.single.customize.set_visible(
             !self.in_trash && target.entries.len() == 1 && entry.location.native_path().is_some(),
         );
+        for row in [&self.single.colour_tag, &self.multiple.colour_tag] {
+            super::colour_tags::refresh(row, target.entries, self.in_trash);
+        }
     }
 
     fn refresh_header(&self, target: &MenuTarget) {
@@ -796,6 +810,8 @@ pub(in crate::ui) fn install_resolved_item_context_menu(
     menu.connect_creation_rows(&options.creation);
     menu.connect_open_rows(&options, &lookup);
     menu.connect_item_rows(&options);
+    menu.connect_colour_tags(&options.single.colour_tag);
+    menu.connect_colour_tags(&options.multiple.colour_tag);
     menu.connect_selection_rows(&options);
     mark_context_selection(&popover, widget);
 

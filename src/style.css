@@ -7940,3 +7940,34 @@ menubutton.column-header-action > button:not(:focus-visible),
   margin: 0 6px;
 }
 
+
+/* Colour tags: small dots after an item's name. */
+.tag-dots {
+  margin-left: 6px;
+}
+
+.tag-dot {
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 999px;
+  margin-left: -2px;
+  box-shadow: 0 0 0 1.5px @strata_bg;
+}
+
+/* In Icons view the dots sit on the icon's lower right corner. */
+.icons-card-icon-frame > .tag-dots {
+  margin-left: -14px;
+  margin-bottom: 4px;
+}
+
+.tag-dot:first-child {
+  margin-left: 0;
+}
+
+.tag-dot.tag-red { background: @strata_tag_red; }
+.tag-dot.tag-orange { background: @strata_tag_orange; }
+.tag-dot.tag-yellow { background: @strata_tag_yellow; }
+.tag-dot.tag-green { background: @strata_tag_green; }
+.tag-dot.tag-blue { background: @strata_tag_blue; }
+.tag-dot.tag-purple { background: @strata_tag_purple; }
+.tag-dot.tag-grey { background: @strata_tag_grey; }
