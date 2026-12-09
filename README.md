@@ -6,7 +6,7 @@ SFE is built on [Strata](https://github.com/lgse/strata), the GTK 4 file manager
 
 SFE is early. It runs well enough for daily use on the author's machine. A Debian package is on the [Releases](https://github.com/gourab026/SFE/releases) page; anything else is built from source.
 
-![SFE in columns view, previewing a Markdown file beside the folder it sits in](docs/assets/sfe-columns.png)
+![SFE in columns view, previewing a Markdown file beside the folder it sits in, with drive usage and free space in the sidebar](docs/assets/sfe-columns.png)
 
 ## What it does
 
@@ -20,13 +20,17 @@ SFE is early. It runs well enough for daily use on the author's machine. A Debia
 - **109 themes, and a Theme page to make your own.** The default is SFE Tide: deep navy, a teal accent, amber folders and a monospace face. Edit any theme's colors part by part, try another theme's accent in one click, import and export theme files, or add your own CSS.
 - **Fonts and icons on request.** Add font files for SFE alone, or download free fonts (interface, monospace, pixel and Noto). Swap the interface icons for Tabler, Phosphor or Iconoir. Nothing is fetched until you choose it, and every file is checked against a pinned fingerprint.
 
-![Split view with two folders side by side, each previewing its own file](docs/assets/sfe-split-view.png)
+![Split view: two tabs side by side, each a full browser with its own path and toolbar](docs/assets/sfe-split-view.png)
 
 ![Renaming six files at once, with the new names previewed under the old ones](docs/assets/sfe-bulk-rename.png)
 
 ![SFE in the Nightfox theme with the Tabler icon pack, previewing a Python script with highlighted code](docs/assets/sfe-nightfox-tabler.png)
 
 ![Settings → Theme: the current theme above a searchable library of light and dark themes](docs/assets/sfe-theme-page.png)
+
+![Settings → General: default file manager, language, units, date format and startup](docs/assets/sfe-settings-general.png)
+
+![Settings → Files: copy behaviour, Free up space and Send to phone, each off until you turn it on](docs/assets/sfe-settings-files.png)
 
 ![Send to → Phone (Wi-Fi)… in the file menu](docs/assets/sfe-send-to-phone-menu.png)
 
