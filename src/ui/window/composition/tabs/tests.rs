@@ -1169,6 +1169,7 @@ fn a_new_tab_forgets_its_default_folder_only_once_it_is_proven_gone() {
             let app = application();
             let new_tab = |default: &std::path::Path| {
                 let (window, tabs) = open_in(&app);
+                tabs.preferences.set_start_in_overview(false);
                 tabs.preferences
                     .set_default_directory(Some(default.to_path_buf()));
                 tabs.new_tab();

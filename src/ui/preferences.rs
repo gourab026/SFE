@@ -241,7 +241,7 @@ pub(in crate::ui) struct Preferences {
     sidebar_show_videos: bool,
     #[serde(default = "default_enabled")]
     sidebar_show_overview: bool,
-    #[serde(default)]
+    #[serde(default = "default_enabled")]
     start_in_overview: bool,
     #[serde(default = "default_enabled")]
     sidebar_expanded: bool,

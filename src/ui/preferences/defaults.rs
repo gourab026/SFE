@@ -64,7 +64,7 @@ impl Default for Preferences {
             sidebar_show_pictures: true,
             sidebar_show_videos: true,
             sidebar_show_overview: true,
-            start_in_overview: false,
+            start_in_overview: true,
             sidebar_expanded: true,
             sidebar_pinned_collapsed: false,
             sidebar_devices_collapsed: false,

@@ -169,7 +169,7 @@ fn assert_saved_browsing(manager: &PreferenceManager) {
 }
 
 fn assert_saved_sidebar(manager: &PreferenceManager) {
-    assert!(manager.start_in_overview(), "start in overview");
+    assert!(!manager.start_in_overview(), "start in overview");
     assert_eq!(
         manager.sidebar_order(),
         non_default_preferences().sidebar_order

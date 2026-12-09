@@ -78,7 +78,7 @@ fn all_preference_setters_publish_and_persist_without_duplicate_notifications() 
                 },
                 |m| m.set_sidebar_order(default_sidebar_order()),
                 |m| m.set_sidebar_show_overview(true),
-                |m| m.set_start_in_overview(false),
+                |m| m.set_start_in_overview(true),
                 |m| m.set_sidebar_show_home(true),
                 |m| m.set_sidebar_show_trash(true),
                 |m| m.set_sidebar_show_network(true),
