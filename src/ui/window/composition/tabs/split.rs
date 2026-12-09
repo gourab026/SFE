@@ -14,9 +14,9 @@ use crate::ui::window::keyboard::{SPLIT_INACTIVE, TAB_MOVING};
 const SPLIT_PAGE: &str = "split";
 
 pub(super) struct Split {
-    paned: gtk::Paned,
-    start: u64,
-    end: u64,
+    pub(super) paned: gtk::Paned,
+    pub(super) start: u64,
+    pub(super) end: u64,
     clicks: Vec<(glib::WeakRef<gtk::Widget>, gtk::GestureClick)>,
     hidden_sidebar: Option<HiddenSidebar>,
 }
@@ -146,7 +146,7 @@ impl TabWindow {
         })
     }
 
-    fn join_split(
+    pub(super) fn join_split(
         self: &Rc<Self>,
         first: &Rc<Tab>,
         second: &Rc<Tab>,

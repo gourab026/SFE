@@ -22,6 +22,7 @@ use crate::{
 
 use super::{WindowContent, layout, tenxer_splash};
 
+mod snap;
 mod split;
 mod strip;
 use strip::TabStrip;
@@ -106,6 +107,7 @@ impl TabWindow {
             drag_token: glib::uuid_string_random().to_string(),
         });
         state.strip.install_drop(&state);
+        state.install_snap();
         state.add(None);
         state.install_actions(window);
         state.install_keys(window);

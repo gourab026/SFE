@@ -11,7 +11,7 @@ SFE is early. It runs well enough for daily use on the author's machine. A Debia
 ## What it does
 
 - **Columns, list and icon views.** Folders open to the right, and the arrow keys move between them.
-- **Split view.** F3 opens the current folder beside the one you're in. Shift+F3 stacks the two halves instead. Shift+F5 copies the selection to the other half, Shift+F6 moves it.
+- **Split view.** F3 opens the current folder beside the one you're in. Shift+F3 stacks the two halves instead. With several tabs open, drag one onto the left, right, top or bottom of the window to show it there beside the current tab. Shift+F5 copies the selection to the other half, Shift+F6 moves it.
 - **Previews without opening anything.** Space previews video, audio, images, PDFs, code, Markdown and archives. Two halves of a split view can preview two files at once.
 - **Your own players and editors.** The arrow next to a preview's open button lists the apps installed for that file type. Picking one pauses the preview; in mpv, VLC, Celluloid or MPlayer the video continues from the same second.
 - **Rename many files at once.** Select several items and press F2: find and replace, add numbers, and check every new name in a live preview before anything changes. Names that would clash are refused.

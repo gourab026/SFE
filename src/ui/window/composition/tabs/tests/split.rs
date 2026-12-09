@@ -159,3 +159,36 @@ fn split_view_and_its_direction_return_with_the_saved_tabs() {
         },
     );
 }
+
+#[test]
+fn a_tab_dropped_on_an_edge_joins_the_tab_in_view_on_that_side() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::a_tab_dropped_on_an_edge_joins_the_tab_in_view_on_that_side",
+        || {
+            let (window, tabs) = open();
+            let first = tabs.active.get();
+            tabs.add(None);
+            let second = tabs.active.get();
+            tabs.select(first);
+            tabs.snap(second, super::super::snap::Side::Left);
+            let ends = |tabs: &TabWindow| {
+                tabs.split
+                    .borrow()
+                    .as_ref()
+                    .map(|split| (split.start, split.end, split.paned.orientation()))
+            };
+            assert_eq!(
+                ends(&tabs),
+                Some((second, first, gtk::Orientation::Horizontal))
+            );
+            tabs.select_pane(first);
+            tabs.snap(second, super::super::snap::Side::Bottom);
+            assert_eq!(
+                ends(&tabs),
+                Some((first, second, gtk::Orientation::Vertical)),
+                "dropping again replaces the split"
+            );
+            window.destroy();
+        },
+    );
+}

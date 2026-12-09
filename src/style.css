@@ -8057,3 +8057,11 @@ button.overview-card:focus-visible {
   padding-left: 10px;
   border-left: 2px solid @strata_danger;
 }
+
+/* A tab dragged onto the files: the half it will take. */
+.snap-zone {
+  background: alpha(@strata_accent, 0.14);
+  border: 2px solid @strata_accent;
+  border-radius: 6px;
+  margin: 6px;
+}
