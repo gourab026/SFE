@@ -28,6 +28,10 @@ SFE is early. It runs well enough for daily use on the author's machine. A Debia
 
 ![Settings → Theme: the current theme above a searchable library of light and dark themes](docs/assets/sfe-theme-page.png)
 
+![Send to → Phone (Wi-Fi)… in the file menu](docs/assets/sfe-send-to-phone-menu.png)
+
+![Send to phone: a QR code and link your phone opens on the same Wi-Fi to download the chosen files](docs/assets/sfe-send-to-phone.png)
+
 ![Choosing an interface icon pack: Lucide is built in, Tabler is in use, Phosphor and Iconoir can be downloaded](docs/assets/sfe-icon-packs.png)
 
 SFE keeps its settings in `~/.config/sfe`, so it runs alongside Strata without touching Strata's settings.
