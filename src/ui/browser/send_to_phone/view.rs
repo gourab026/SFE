@@ -7,6 +7,10 @@ use std::{
     cell::{Cell, RefCell},
     path::PathBuf,
     rc::Rc,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
     time::{Duration, Instant},
 };
 
@@ -31,6 +35,8 @@ pub(super) struct SendToPhoneView {
     /// Set once the dialog is gone, so a share that finishes starting
     /// afterwards is ended at once instead of running unseen.
     closed: Cell<bool>,
+    /// Tells a folder still being packed to give up.
+    cancel: Arc<AtomicBool>,
 }
 
 impl SendToPhoneView {
@@ -71,6 +77,7 @@ impl SendToPhoneView {
             share: RefCell::new(None),
             last_sent: RefCell::new(None),
             closed: Cell::new(false),
+            cancel: Arc::new(AtomicBool::new(false)),
         })
     }
 
@@ -87,8 +94,9 @@ impl SendToPhoneView {
     /// Opens the share off the interface thread, then shows its code and link.
     pub(super) fn start(self: &Rc<Self>, paths: Vec<PathBuf>) {
         let weak = Rc::downgrade(self);
+        let cancel = self.cancel.clone();
         glib::spawn_future_local(async move {
-            let started = gio::spawn_blocking(move || Share::start(&paths))
+            let started = gio::spawn_blocking(move || Share::start(&paths, &cancel))
                 .await
                 .unwrap_or_else(|_| Err(ShareError::Network(String::new())));
             let Some(view) = weak.upgrade() else {
@@ -175,6 +183,7 @@ impl SendToPhoneView {
     /// Ends the share at once; its link stops working.
     pub(super) fn stop(&self) {
         self.closed.set(true);
+        self.cancel.store(true, Ordering::Relaxed);
         if let Some(mut share) = self.share.take() {
             share.stop();
         }
@@ -186,7 +195,15 @@ pub(super) fn error_text(error: &ShareError) -> String {
         ShareError::NoNetwork => {
             tr("Connect to Wi-Fi or a wired network first. Your phone must be on the same network.")
         }
-        ShareError::NothingToSend => tr("Choose files to send. Folders cannot be sent."),
+        ShareError::NothingToSend => tr("Choose files or folders to send."),
+        ShareError::FolderTooLarge => tr(
+            "This folder is too big to send as one zip: over 3 GB or 10,000 items. Send a smaller folder, or some of its files.",
+        ),
+        ShareError::NoSpace => tr("There is not enough free space to pack the folder."),
+        ShareError::Cancelled => tr("Sharing stopped."),
+        ShareError::Folder(reason) => {
+            rust_i18n::t!("The folder could not be packed: %{reason}", reason = reason).into_owned()
+        }
         ShareError::Network(reason) => {
             rust_i18n::t!("Sharing could not start: %{reason}", reason = reason).into_owned()
         }

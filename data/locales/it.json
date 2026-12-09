@@ -1800,6 +1800,9 @@
   "Sharing stopped.": "Condivisione interrotta.",
   "The link expired. Send the files again to share them.": "Il link è scaduto. Invia di nuovo i file per condividerli.",
   "Connect to Wi-Fi or a wired network first. Your phone must be on the same network.": "Connettiti prima a una rete Wi-Fi o cablata. Il telefono deve essere sulla stessa rete.",
-  "Choose files to send. Folders cannot be sent.": "Scegli i file da inviare. Le cartelle non si possono inviare.",
-  "Sharing could not start: %{reason}": "Impossibile avviare la condivisione: %{reason}"
+  "Sharing could not start: %{reason}": "Impossibile avviare la condivisione: %{reason}",
+  "Choose files or folders to send.": "Scegli file o cartelle da inviare.",
+  "This folder is too big to send as one zip: over 3 GB or 10,000 items. Send a smaller folder, or some of its files.": "Questa cartella è troppo grande per un solo zip: oltre 3 GB o 10.000 elementi. Invia una cartella più piccola o alcuni dei suoi file.",
+  "There is not enough free space to pack the folder.": "Non c’è abbastanza spazio libero per comprimere la cartella.",
+  "The folder could not be packed: %{reason}": "Impossibile comprimere la cartella: %{reason}"
 }

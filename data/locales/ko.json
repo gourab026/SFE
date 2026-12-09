@@ -1800,6 +1800,9 @@
   "Sharing stopped.": "공유를 중지했습니다.",
   "The link expired. Send the files again to share them.": "링크가 만료되었습니다. 공유하려면 파일을 다시 보내세요.",
   "Connect to Wi-Fi or a wired network first. Your phone must be on the same network.": "먼저 Wi-Fi나 유선 네트워크에 연결하세요. 휴대폰도 같은 네트워크에 있어야 합니다.",
-  "Choose files to send. Folders cannot be sent.": "보낼 파일을 선택하세요. 폴더는 보낼 수 없습니다.",
-  "Sharing could not start: %{reason}": "공유를 시작하지 못했습니다: %{reason}"
+  "Sharing could not start: %{reason}": "공유를 시작하지 못했습니다: %{reason}",
+  "Choose files or folders to send.": "보낼 파일이나 폴더를 선택하세요.",
+  "This folder is too big to send as one zip: over 3 GB or 10,000 items. Send a smaller folder, or some of its files.": "이 폴더는 zip 하나로 보내기에 너무 큽니다(3GB 또는 항목 10,000개 초과). 더 작은 폴더나 일부 파일을 보내세요.",
+  "There is not enough free space to pack the folder.": "폴더를 묶을 여유 공간이 부족합니다.",
+  "The folder could not be packed: %{reason}": "폴더를 묶지 못했습니다: %{reason}"
 }

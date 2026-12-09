@@ -298,12 +298,7 @@ impl ActionMenuSection {
     ) {
         self.clear();
         let sources: Vec<_> = entries.iter().map(|entry| entry.location.clone()).collect();
-        let files: Vec<_> = entries
-            .iter()
-            .filter(|entry| !entry.is_directory())
-            .map(|entry| entry.location.clone())
-            .collect();
-        self.rebuild_send_to((&sources, &files), &choices);
+        self.rebuild_send_to(&sources, &choices);
 
         let (Some(inputs), Some(paths), Some(parent)) =
             (inputs_for_entries(entries), native_paths(entries), parent)
@@ -324,11 +319,7 @@ impl ActionMenuSection {
         );
     }
 
-    fn rebuild_send_to(
-        &self,
-        (sources, files): (&[Location], &[Location]),
-        choices: &SendToChoices,
-    ) {
+    fn rebuild_send_to(&self, sources: &[Location], choices: &SendToChoices) {
         let transfer_index = match sources.len() {
             0 => None,
             1 => Some(0),
@@ -344,7 +335,7 @@ impl ActionMenuSection {
             dispatch: &self.dispatch,
         };
         send_to.append_devices(&devices, choices, sources);
-        send_to.append_phone(&devices, choices, files);
+        send_to.append_phone(&devices, choices, sources);
         self.send_to_transfer_index.set(Some(transfer_index));
         self.set_removable_devices((devices.n_items() > 0).then_some(devices));
         self.sync_send_to_row();

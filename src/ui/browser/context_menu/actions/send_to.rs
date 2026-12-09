@@ -177,18 +177,18 @@ impl SendToActions<'_> {
         }
     }
 
-    /// Phone (Wi-Fi)… for the local files among `files`, when Send to phone
-    /// is turned on. Folders are never offered.
+    /// Phone (Wi-Fi)… for the local items among `sources`, when Send to
+    /// phone is turned on. Folders go to the phone as zips.
     pub(super) fn append_phone(
         &self,
         devices: &gio::Menu,
         choices: &SendToChoices,
-        files: &[Location],
+        sources: &[Location],
     ) {
         let Some(phone) = choices.phone.clone() else {
             return;
         };
-        let local: Vec<Location> = files
+        let local: Vec<Location> = sources
             .iter()
             .filter(|source| source.native_path().is_some())
             .cloned()

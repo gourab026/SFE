@@ -1800,6 +1800,9 @@
   "Sharing stopped.": "Đã dừng chia sẻ.",
   "The link expired. Send the files again to share them.": "Liên kết đã hết hạn. Hãy gửi lại các tệp để chia sẻ.",
   "Connect to Wi-Fi or a wired network first. Your phone must be on the same network.": "Hãy kết nối Wi-Fi hoặc mạng dây trước. Điện thoại phải dùng cùng mạng.",
-  "Choose files to send. Folders cannot be sent.": "Hãy chọn tệp để gửi. Không gửi được thư mục.",
-  "Sharing could not start: %{reason}": "Không thể bắt đầu chia sẻ: %{reason}"
+  "Sharing could not start: %{reason}": "Không thể bắt đầu chia sẻ: %{reason}",
+  "Choose files or folders to send.": "Hãy chọn tệp hoặc thư mục để gửi.",
+  "This folder is too big to send as one zip: over 3 GB or 10,000 items. Send a smaller folder, or some of its files.": "Thư mục này quá lớn để gửi thành một tệp zip: hơn 3 GB hoặc 10.000 mục. Hãy gửi thư mục nhỏ hơn hoặc một số tệp trong đó.",
+  "There is not enough free space to pack the folder.": "Không đủ dung lượng trống để đóng gói thư mục.",
+  "The folder could not be packed: %{reason}": "Không thể đóng gói thư mục: %{reason}"
 }

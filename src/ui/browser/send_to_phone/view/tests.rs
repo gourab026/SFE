@@ -13,7 +13,13 @@ use crate::services::lan_share::{LIFETIME, Share, ShareError};
 #[test]
 fn each_failure_says_what_to_do() {
     assert!(error_text(&ShareError::NoNetwork).contains("same network"));
-    assert!(error_text(&ShareError::NothingToSend).contains("Folders cannot be sent"));
+    assert_eq!(
+        error_text(&ShareError::NothingToSend),
+        "Choose files or folders to send."
+    );
+    assert!(error_text(&ShareError::FolderTooLarge).contains("10,000 items"));
+    assert!(error_text(&ShareError::NoSpace).contains("free space"));
+    assert!(error_text(&ShareError::Folder("denied".into())).ends_with("denied"));
     assert!(error_text(&ShareError::Network("port busy".into())).ends_with("port busy"));
 }
 

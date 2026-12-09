@@ -4,6 +4,7 @@ use std::{
     io::{Read, Write},
     net::{IpAddr, Ipv4Addr, TcpStream},
     path::PathBuf,
+    sync::atomic::AtomicBool,
     time::{Duration, Instant},
 };
 
@@ -236,15 +237,86 @@ fn the_file_shared_is_the_one_chosen_even_if_its_name_is_swapped_later() {
 }
 
 #[test]
-fn folders_are_not_sent_and_a_share_of_nothing_does_not_start() {
+fn a_share_of_nothing_readable_does_not_start_and_a_pipe_does_not_hang_it() {
     let directory = tempfile::tempdir().expect("fixture");
+    let pipe = directory.path().join("pipe");
+    rustix::fs::mkfifoat(
+        rustix::fs::CWD,
+        &pipe,
+        rustix::fs::Mode::RUSR | rustix::fs::Mode::WUSR,
+    )
+    .expect("fifo");
     let started = Share::start_on(
-        &[directory.path().to_path_buf()],
+        &[pipe, directory.path().join("missing")],
         Ipv4Addr::LOCALHOST,
         super::LIFETIME,
         |_| true,
     );
     assert_eq!(started.err(), Some(ShareError::NothingToSend));
+}
+
+#[test]
+fn a_chosen_folder_is_offered_and_downloaded_as_one_zip() {
+    let directory = tempfile::tempdir().expect("fixture");
+    let photos = directory.path().join("Photos");
+    std::fs::create_dir_all(photos.join("2026")).expect("folder");
+    std::fs::write(photos.join("2026/beach.jpg"), b"sand").expect("file");
+    let scratch = tempfile::tempdir().expect("scratch");
+    let share = Share::start_with(
+        std::slice::from_ref(&photos),
+        super::Setup {
+            address: Ipv4Addr::LOCALHOST,
+            lifetime: super::LIFETIME,
+            peer_allowed: |_| true,
+            scratch: scratch.path().to_path_buf(),
+            cancel: &AtomicBool::new(false),
+        },
+    )
+    .expect("share");
+    assert_eq!(share.file_names(), ["Photos.zip"]);
+    assert_eq!(
+        std::fs::read_dir(scratch.path()).expect("scratch").count(),
+        0,
+        "the zip has no name anyone could open"
+    );
+    let response = request(
+        &share,
+        &format!("GET {}0 HTTP/1.1\r\n\r\n", path_of(&share)),
+    );
+    let split = response
+        .windows(4)
+        .position(|window| window == b"\r\n\r\n")
+        .expect("head")
+        + 4;
+    let head = String::from_utf8_lossy(&response[..split]);
+    assert!(head.contains("filename=\"Photos.zip\""), "{head}");
+    let mut archive =
+        zip::ZipArchive::new(std::io::Cursor::new(response[split..].to_vec())).expect("zip");
+    let mut beach = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("Photos/2026/beach.jpg").expect("entry"),
+        &mut beach,
+    )
+    .expect("read");
+    assert_eq!(beach, "sand");
+}
+
+#[test]
+fn stopping_while_a_folder_is_packed_starts_nothing() {
+    let directory = tempfile::tempdir().expect("fixture");
+    std::fs::write(directory.path().join("a.txt"), b"a").expect("file");
+    let scratch = tempfile::tempdir().expect("scratch");
+    let started = Share::start_with(
+        &[directory.path().to_path_buf()],
+        super::Setup {
+            address: Ipv4Addr::LOCALHOST,
+            lifetime: super::LIFETIME,
+            peer_allowed: |_| true,
+            scratch: scratch.path().to_path_buf(),
+            cancel: &AtomicBool::new(true),
+        },
+    );
+    assert_eq!(started.err(), Some(ShareError::Cancelled));
 }
 
 #[test]

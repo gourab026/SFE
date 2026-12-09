@@ -1800,6 +1800,9 @@
   "Sharing stopped.": "共有を停止しました。",
   "The link expired. Send the files again to share them.": "リンクの有効期限が切れました。共有するにはもう一度送信してください。",
   "Connect to Wi-Fi or a wired network first. Your phone must be on the same network.": "先に Wi-Fi または有線ネットワークに接続してください。スマートフォンも同じネットワークに必要です。",
-  "Choose files to send. Folders cannot be sent.": "送信するファイルを選んでください。フォルダーは送信できません。",
-  "Sharing could not start: %{reason}": "共有を開始できませんでした: %{reason}"
+  "Sharing could not start: %{reason}": "共有を開始できませんでした: %{reason}",
+  "Choose files or folders to send.": "送信するファイルまたはフォルダーを選んでください。",
+  "This folder is too big to send as one zip: over 3 GB or 10,000 items. Send a smaller folder, or some of its files.": "このフォルダーは 1 つの zip で送るには大きすぎます (3 GB または 10,000 項目を超えています)。小さいフォルダーか、一部のファイルを送ってください。",
+  "There is not enough free space to pack the folder.": "フォルダーをまとめるための空き容量が足りません。",
+  "The folder could not be packed: %{reason}": "フォルダーをまとめられませんでした: %{reason}"
 }

@@ -28,9 +28,16 @@ window, quit SFE, or after 10 minutes, whichever comes first.
   never used. It does not reach the internet.
 - **Send only.** The phone can download the chosen files. It cannot upload,
   browse folders, or ask for any other file.
-- **Files, not folders.** Folders in the selection are left out.
-- **The file you chose.** Each file is opened when the share starts. Renaming or
-  replacing it afterwards does not change what the phone receives.
+- **Folders arrive as one zip.** A chosen folder is packed, subfolders and
+  all, into `<folder name>.zip` before the code appears. Open it in the
+  phone's Files app. Links, pipes and devices inside the folder are left out,
+  and so are files SFE cannot read. A folder over 3 GB or 10,000 items is
+  refused: send a smaller one, or some of its files. The zip is an unnamed
+  file in `~/.cache/sfe/phone-share`; nothing else can open it, and it is gone
+  when sharing ends. Packing needs that much free space plus 256 MB.
+- **What you chose, as it was.** Each file is opened, and each folder packed,
+  when the share starts. Renaming or replacing things afterwards does not
+  change what the phone receives.
 - **Not encrypted.** The transfer uses plain HTTP. Anyone on the same network
   who learns the link can download the files until the share ends. The dialog
   says this every time.

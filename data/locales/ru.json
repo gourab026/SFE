@@ -1800,6 +1800,9 @@
   "Sharing stopped.": "Доступ остановлен.",
   "The link expired. Send the files again to share them.": "Срок действия ссылки истёк. Отправьте файлы снова.",
   "Connect to Wi-Fi or a wired network first. Your phone must be on the same network.": "Сначала подключитесь к Wi-Fi или проводной сети. Телефон должен быть в той же сети.",
-  "Choose files to send. Folders cannot be sent.": "Выберите файлы. Папки отправить нельзя.",
-  "Sharing could not start: %{reason}": "Не удалось начать: %{reason}"
+  "Sharing could not start: %{reason}": "Не удалось начать: %{reason}",
+  "Choose files or folders to send.": "Выберите файлы или папки для отправки.",
+  "This folder is too big to send as one zip: over 3 GB or 10,000 items. Send a smaller folder, or some of its files.": "Папка слишком велика для одного zip: больше 3 ГБ или 10 000 объектов. Отправьте папку поменьше или часть её файлов.",
+  "There is not enough free space to pack the folder.": "Недостаточно свободного места, чтобы упаковать папку.",
+  "The folder could not be packed: %{reason}": "Не удалось упаковать папку: %{reason}"
 }

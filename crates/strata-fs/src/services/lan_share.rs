@@ -3,9 +3,10 @@
 //! Sends chosen files to a phone on the same network. A share serves a page
 //! at a secret address on this computer's private network address; the
 //! phone opens it from a QR code and downloads the files. The share ends when
-//! stopped, after [`LIFETIME`], or when it is dropped. It never lists folders
-//! and never accepts files.
+//! stopped, after [`LIFETIME`], or when it is dropped. A chosen folder is
+//! sent as one zip; the phone never browses folders and never uploads.
 
+mod folder;
 mod http;
 mod network;
 
@@ -14,7 +15,7 @@ use std::{
     io::Write,
     net::{IpAddr, Ipv4Addr, Shutdown, TcpListener, TcpStream},
     os::unix::fs::FileExt,
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{
         Arc, Mutex,
         atomic::{AtomicBool, AtomicU64, Ordering},
@@ -36,9 +37,35 @@ const CHUNK: usize = 64 * 1024;
 pub enum ShareError {
     /// No Wi-Fi or wired connection on a private network.
     NoNetwork,
-    /// None of the chosen items is a file that can be read.
+    /// None of the chosen items is a file or folder that can be read.
     NothingToSend,
+    /// A chosen folder holds more than [`MAX_FOLDER_BYTES`] or [`MAX_FOLDER_ENTRIES`].
+    FolderTooLarge,
+    /// The cache drive has no room to pack a chosen folder.
+    NoSpace,
+    /// Stopped while a folder was being packed.
+    Cancelled,
+    /// A chosen folder could not be packed.
+    Folder(String),
     Network(String),
+}
+
+pub use folder::{MAX_BYTES as MAX_FOLDER_BYTES, MAX_ENTRIES as MAX_FOLDER_ENTRIES};
+
+/// Where and for how long a share runs, and the flag that abandons packing.
+pub(crate) struct Setup<'a> {
+    pub(crate) address: Ipv4Addr,
+    pub(crate) lifetime: Duration,
+    pub(crate) peer_allowed: fn(IpAddr) -> bool,
+    /// The folder that holds packed folders' unnamed zips.
+    pub(crate) scratch: PathBuf,
+    pub(crate) cancel: &'a AtomicBool,
+}
+
+static NEVER_CANCELLED: AtomicBool = AtomicBool::new(false);
+
+fn scratch_dir() -> PathBuf {
+    glib::user_cache_dir().join("sfe").join("phone-share")
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -80,9 +107,19 @@ pub struct Share {
 
 impl Share {
     /// Shares the readable files among `paths` on this computer's private address.
-    pub fn start(paths: &[PathBuf]) -> Result<Self, ShareError> {
+    /// Setting `cancel` abandons a folder that is still being packed.
+    pub fn start(paths: &[PathBuf], cancel: &AtomicBool) -> Result<Self, ShareError> {
         let address = private_address().ok_or(ShareError::NoNetwork)?;
-        Self::start_at(paths, address, LIFETIME)
+        Self::start_with(
+            paths,
+            Setup {
+                address,
+                lifetime: LIFETIME,
+                peer_allowed: network::is_private_peer,
+                scratch: scratch_dir(),
+                cancel,
+            },
+        )
     }
 
     /// Shares on an address the caller picked, for `lifetime`; only private
@@ -101,7 +138,24 @@ impl Share {
         lifetime: Duration,
         peer_allowed: fn(IpAddr) -> bool,
     ) -> Result<Self, ShareError> {
-        let files = offered(paths);
+        let setup = Setup {
+            address,
+            lifetime,
+            peer_allowed,
+            scratch: scratch_dir(),
+            cancel: &NEVER_CANCELLED,
+        };
+        Self::start_with(paths, setup)
+    }
+
+    pub(crate) fn start_with(paths: &[PathBuf], setup: Setup<'_>) -> Result<Self, ShareError> {
+        let Setup {
+            address,
+            lifetime,
+            peer_allowed,
+            ..
+        } = setup;
+        let files = offered(paths, &setup.scratch, setup.cancel)?;
         if files.is_empty() {
             return Err(ShareError::NothingToSend);
         }
@@ -179,18 +233,50 @@ impl Drop for Share {
     }
 }
 
-fn offered(paths: &[PathBuf]) -> Vec<Offered> {
-    paths
-        .iter()
-        .filter_map(|path| {
-            let file = File::open(path).ok()?;
-            if !file.metadata().ok()?.is_file() {
-                return None;
-            }
-            let name = path.file_name()?.to_string_lossy().into_owned();
-            Some(Offered { name, file })
-        })
-        .collect()
+/// The chosen files, each opened now, and each chosen folder packed as a zip.
+fn offered(
+    paths: &[PathBuf],
+    scratch: &Path,
+    cancel: &AtomicBool,
+) -> Result<Vec<Offered>, ShareError> {
+    let mut offered = Vec::new();
+    for path in paths {
+        let Some(file) = open_chosen(path) else {
+            continue;
+        };
+        let Ok(metadata) = file.metadata() else {
+            continue;
+        };
+        if metadata.is_file() {
+            let Some(name) = path.file_name() else {
+                continue;
+            };
+            let name = name.to_string_lossy().into_owned();
+            offered.push(Offered { name, file });
+        } else if metadata.is_dir() {
+            let file = folder::pack(path, scratch, cancel).map_err(|error| match error {
+                folder::PackError::TooLarge => ShareError::FolderTooLarge,
+                folder::PackError::NoSpace => ShareError::NoSpace,
+                folder::PackError::Cancelled => ShareError::Cancelled,
+                folder::PackError::Io(reason) => ShareError::Folder(reason),
+            })?;
+            offered.push(Offered {
+                name: folder::zip_name(path),
+                file,
+            });
+        }
+    }
+    Ok(offered)
+}
+
+/// Opens what the user chose, following a link they picked, but never
+/// waiting on a pipe or device.
+fn open_chosen(path: &Path) -> Option<File> {
+    use rustix::fs::{Mode, OFlags};
+    let flags = OFlags::RDONLY | OFlags::CLOEXEC | OFlags::NONBLOCK;
+    rustix::fs::open(path, flags, Mode::empty())
+        .ok()
+        .map(File::from)
 }
 
 /// 128 random bits, written as 32 hex digits.

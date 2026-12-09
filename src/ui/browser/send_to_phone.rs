@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! Send to phone: shares the chosen files at a QR code link on the local
+//! Send to phone: shares the chosen files and folders (as zips) at a QR code link on the local
 //! network until the dialog closes, the user stops it, or ten minutes pass.
 
 use std::{path::Path, rc::Rc};
