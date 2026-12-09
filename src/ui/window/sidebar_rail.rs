@@ -77,7 +77,7 @@ impl SidebarState {
             self.notify_rail_changed(rail);
         }
         if let Some(scroller) = self.sidebar_scroller()
-            && let Some(shell) = scroller.parent()
+            && let Some(shell) = self.sidebar_shell()
         {
             apply_rail_to_shell(&scroller, &shell, rail);
         }
@@ -159,10 +159,7 @@ impl SidebarState {
     /// Shows the rail or the full sidebar and moves the divider with it.
     pub(in crate::ui) fn apply_rail(&self, rail: bool) {
         self.set_rail(rail);
-        let Some(shell) = self
-            .sidebar_scroller()
-            .and_then(|scroller| scroller.parent())
-        else {
+        let Some(shell) = self.sidebar_shell() else {
             return;
         };
         let Some(paned) = shell.parent().and_downcast::<gtk::Paned>() else {

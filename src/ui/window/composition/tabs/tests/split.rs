@@ -192,3 +192,32 @@ fn a_tab_dropped_on_an_edge_joins_the_tab_in_view_on_that_side() {
         },
     );
 }
+
+#[test]
+fn compacting_the_sidebar_narrows_it_to_the_icon_rail() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::compacting_the_sidebar_narrows_it_to_the_icon_rail",
+        || {
+            let (window, tabs) = open();
+            window.set_default_size(1200, 800);
+            let pump = || {
+                for _ in 0..200 {
+                    gtk::glib::MainContext::default().iteration(false);
+                    std::thread::sleep(std::time::Duration::from_millis(2));
+                }
+            };
+            pump();
+            let tab = tabs.active_tab();
+            tab.content.sidebar.state.set_compact(true);
+            pump();
+            let shell = tab.content.sidebar.widget.clone();
+            let rail = crate::ui::window::sidebar_width::sidebar_rail_width();
+            assert!(
+                shell.width() <= rail + 2,
+                "the rail is {} wide, expected about {rail}",
+                shell.width()
+            );
+            window.destroy();
+        },
+    );
+}

@@ -151,6 +151,19 @@ impl SidebarState {
             .and_downcast()
     }
 
+    /// The sidebar's outer box, the divider's start child. The scroller is not
+    /// always its direct child: effects wrap it in an overlay.
+    pub(super) fn sidebar_shell(&self) -> Option<gtk::Widget> {
+        let mut widget = self.sidebar_scroller()?.parent();
+        while let Some(current) = widget {
+            if current.has_css_class("sidebar-shell") {
+                return Some(current);
+            }
+            widget = current.parent();
+        }
+        None
+    }
+
     pub(super) fn capture_scroll(&self) {
         // Removing all rows temporarily clamps the adjustment to zero.
         if self.pending_scroll.get().is_some() {
