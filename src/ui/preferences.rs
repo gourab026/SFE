@@ -310,6 +310,8 @@ pub(in crate::ui) struct Preferences {
     verify_copies: bool,
     #[serde(default)]
     free_up_space: bool,
+    #[serde(default)]
+    send_to_phone: bool,
     #[serde(default = "default_enabled")]
     zoxide_folders: bool,
     #[serde(default = "crate::sandbox::browser::default_worker_limit")]

@@ -73,6 +73,7 @@ mod preview;
 mod progress;
 mod properties;
 mod result_selection;
+mod send_to_phone;
 mod tab_location;
 mod tab_stops;
 mod text_recognition;

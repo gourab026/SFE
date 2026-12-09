@@ -189,6 +189,15 @@ fn fitting_prefix(text: &str, room: usize, measure: LengthMeasure) -> &str {
 mod tests;
 
 pub(super) fn copyable_command(command: &str) -> gtk::Overlay {
+    copyable_text(command, "Copy install command", "Install command copied")
+}
+
+/// Read-only text with a copy button that confirms the copy for two seconds.
+pub(super) fn copyable_text(
+    command: &str,
+    copy_label: &'static str,
+    copied_label: &'static str,
+) -> gtk::Overlay {
     let overlay = gtk::Overlay::new();
     overlay.add_css_class("preview-command");
     overlay.set_hexpand(true);
@@ -204,7 +213,7 @@ pub(super) fn copyable_command(command: &str) -> gtk::Overlay {
         .halign(gtk::Align::End)
         .valign(gtk::Align::Center)
         .build();
-    super::accessibility::set_tooltip_and_label(&copy, &crate::i18n::tr("Copy install command"));
+    super::accessibility::set_tooltip_and_label(&copy, &crate::i18n::tr(copy_label));
     copy.add_css_class("preview-command-copy");
     copy.set_has_frame(false);
     copy.set_cursor_from_name(Some("pointer"));
@@ -219,20 +228,14 @@ pub(super) fn copyable_command(command: &str) -> gtk::Overlay {
         let generation = feedback_generation.get().saturating_add(1);
         feedback_generation.set(generation);
         crate::assets::set_primary_icon(&copy_icon, crate::assets::icons::CHECK);
-        super::accessibility::set_tooltip_and_label(
-            button,
-            &crate::i18n::tr("Install command copied"),
-        );
+        super::accessibility::set_tooltip_and_label(button, &crate::i18n::tr(copied_label));
         let button = button.clone();
         let copy_icon = copy_icon.clone();
         let feedback_generation = feedback_generation.clone();
         glib::timeout_add_local_once(Duration::from_secs(2), move || {
             if feedback_generation.get() == generation {
                 crate::assets::set_primary_icon(&copy_icon, crate::assets::icons::COPY);
-                super::accessibility::set_tooltip_and_label(
-                    &button,
-                    &crate::i18n::tr("Copy install command"),
-                );
+                super::accessibility::set_tooltip_and_label(&button, &crate::i18n::tr(copy_label));
             }
         });
     });

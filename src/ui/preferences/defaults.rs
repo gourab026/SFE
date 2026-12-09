@@ -93,6 +93,7 @@ impl Default for Preferences {
             watch_network_folders: true,
             verify_copies: false,
             free_up_space: false,
+            send_to_phone: false,
             zoxide_folders: true,
             thumbnail_workers: crate::sandbox::browser::default_worker_limit(),
             show_thumbnails: true,

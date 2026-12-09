@@ -13,6 +13,7 @@ mod file_source;
 pub mod file_tags;
 mod item_identity;
 pub(crate) mod jobs;
+pub mod lan_share;
 pub mod letter_bookmarks;
 mod listeners;
 pub mod meaning;

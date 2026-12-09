@@ -117,6 +117,16 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    /// Whether Send to offers sending files to a phone on the same network.
+    pub fn send_to_phone(&self) -> bool {
+        self.preferences.borrow().send_to_phone
+    }
+
+    pub fn set_send_to_phone(&self, enabled: bool) {
+        self.preferences.borrow_mut().send_to_phone = enabled;
+        self.save_preferences();
+    }
+
     /// Whether jump to folder also lists the folders zoxide ranks.
     pub fn zoxide_folders(&self) -> bool {
         self.preferences.borrow().zoxide_folders

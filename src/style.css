@@ -8026,3 +8026,22 @@ button.overview-card:focus-visible {
   outline: 2px solid @strata_accent;
   outline-offset: -2px;
 }
+
+/* Send to phone. The QR code itself is drawn black on white so cameras read it. */
+.send-to-phone-code {
+  margin: 4px 0;
+}
+
+.send-to-phone-status {
+  color: @strata_text;
+}
+
+.send-to-phone-files,
+.send-to-phone-warning {
+  color: @strata_dim_text;
+}
+
+.send-to-phone-warning {
+  padding-left: 10px;
+  border-left: 2px solid @strata_danger;
+}

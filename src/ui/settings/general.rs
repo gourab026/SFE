@@ -136,6 +136,17 @@ pub(super) fn files_page(manager: &Rc<PreferenceManager>) -> (gtk::Widget, Vec<g
             write: PreferenceManager::set_free_up_space,
         },
     );
+    let sharing = super::settings_group(&preferences, "SHARING");
+    append_preference_switch(
+        &sharing,
+        &manager,
+        PreferenceSwitch {
+            title: "Send to phone",
+            description: "Add Phone (Wi-Fi)… to Send to. It shows a QR code your phone scans to download the chosen files over your own network. The link works for 10 minutes and the transfer is not encrypted.",
+            read: PreferenceManager::send_to_phone,
+            write: PreferenceManager::set_send_to_phone,
+        },
+    );
 
     let performance = super::settings_group(&preferences, "PERFORMANCE");
     append_preference_switch(

@@ -231,6 +231,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "file transfers check compare integrity corruption checksum copy move paste",
     },
     Target {
+        id: "send-to-phone",
+        page: "files",
+        title: "Send to phone",
+        aliases: "phone mobile android iphone qr code wifi wi-fi lan share transfer send files network",
+    },
+    Target {
         id: "free-up-space",
         page: "files",
         title: "Free up space",

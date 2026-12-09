@@ -104,6 +104,7 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         watch_network_folders: false,
         verify_copies: true,
         free_up_space: true,
+        send_to_phone: true,
         zoxide_folders: false,
         thumbnail_workers: 6,
         show_thumbnails: false,

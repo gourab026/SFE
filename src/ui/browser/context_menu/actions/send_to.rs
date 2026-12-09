@@ -13,6 +13,8 @@ pub(super) struct SendToChoices {
     pub(super) destinations: Vec<crate::ui::RemovableDestination>,
     pub(super) recent_destinations: HashMap<String, Vec<PathBuf>>,
     pub(super) handlers: SendToMenuHandlers,
+    /// Present while Send to phone is turned on in Settings.
+    pub(super) phone: Option<Rc<dyn Fn(Vec<Location>)>>,
 }
 
 impl SendToChoices {
@@ -51,10 +53,21 @@ impl SendToChoices {
                 )
             })
             .collect();
+        let weak_state = Rc::downgrade(state);
+        let phone = crate::ui::preferences::PreferenceManager::shared()
+            .send_to_phone()
+            .then(|| {
+                Rc::new(move |sources: Vec<Location>| {
+                    if let Some(state) = weak_state.upgrade() {
+                        state.show_send_to_phone(sources);
+                    }
+                }) as Rc<dyn Fn(Vec<Location>)>
+            });
         Self {
             destinations,
             recent_destinations,
             handlers,
+            phone,
         }
     }
 }
@@ -162,5 +175,34 @@ impl SendToActions<'_> {
             item.set_attribute_value("x-strata-description", Some(&destination.name.to_variant()));
             devices.append_item(&item);
         }
+    }
+
+    /// Phone (Wi-Fi)… for the local files among `files`, when Send to phone
+    /// is turned on. Folders are never offered.
+    pub(super) fn append_phone(
+        &self,
+        devices: &gio::Menu,
+        choices: &SendToChoices,
+        files: &[Location],
+    ) {
+        let Some(phone) = choices.phone.clone() else {
+            return;
+        };
+        let local: Vec<Location> = files
+            .iter()
+            .filter(|source| source.native_path().is_some())
+            .cloned()
+            .collect();
+        if local.is_empty() {
+            return;
+        }
+        self.register("send-to-phone", Rc::new(move || phone(local.clone())));
+        let item = gio::MenuItem::new(
+            Some(&crate::i18n::tr("Phone (Wi-Fi)…")),
+            Some("custom.send-to-phone"),
+        );
+        item.set_icon(&gio::ThemedIcon::new(icons::NETWORK));
+        item.set_attribute_value("x-strata-send-to-device", Some(&true.to_variant()));
+        devices.append_item(&item);
     }
 }
