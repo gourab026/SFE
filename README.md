@@ -8,6 +8,23 @@ SFE is early. It runs well enough for daily use on the author's machine. A Debia
 
 ![SFE in columns view, previewing a Markdown file beside the folder it sits in, with drive usage and free space in the sidebar](docs/assets/sfe-columns.png)
 
+## What's new
+
+The latest features, all in the current Debian package:
+
+| Feature | What you get |
+|---|---|
+| **Send to phone** | Right-click → Send to → Phone (Wi-Fi)… shows a QR code; your phone downloads the files, or a folder as one zip, over your own Wi-Fi. A secret link, private network only, ends after 10 minutes. Off until you turn it on. |
+| **Overview start page** | SFE opens on a page of your places, drives and tools. |
+| **Drive space at a glance** | Every drive in the sidebar shows a usage bar with "X free of Y" under it, red when nearly full; unmounted drives say so. |
+| **Snap tabs side by side** | Drag a tab onto the left, right, top or bottom of the window to split beside it; F3 or the highlighted split button unsnaps. |
+| **Free up space** | Finds thumbnails, app caches and old downloads; you choose what goes to the Trash. Off until you turn it on. |
+| **Colour tags** | Coloured dots on files and folders, and a sidebar list of everything with each colour. |
+| **Easy Connect to server** | Windows/NAS shares, SSH, FTP, WebDAV/Nextcloud and NFS with simple fields; `~/.ssh/config` hosts in one click, saved servers, and an optional remembered password. |
+| **Default file manager in one click** | Settings → General makes SFE open your folders; the README shows how to put it on Super+E. |
+| **Reorganised Settings** | Grouped pages (Basics, Look, More) with search that finds any option. |
+| **Status bar and effects** | Item counts and free space at the bottom; optional subtle motion effects. |
+
 ## What it does
 
 - **Columns, list and icon views.** Folders open to the right, and the arrow keys move between them.
@@ -44,7 +61,7 @@ SFE keeps its settings in `~/.config/sfe`, so it runs alongside Strata without t
 
 SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash, its GTK 4 interface (through [gtk-rs](https://gtk-rs.org/)), and its previews built on GStreamer, GtkSourceView and Poppler. On top of that:
 
-- **Split view.** F3 opens a second folder beside the first (Shift+F3 stacks them); Shift+F5 and Shift+F6 copy or move to the other half; split tabs come back after a restart.
+- **Split view.** F3 opens a second folder beside the first (Shift+F3 stacks them), or drag a tab onto an edge of the window to snap it beside the current one; Shift+F5 and Shift+F6 copy or move to the other half; split tabs come back after a restart.
 - **Bulk rename** with find and replace, numbering, a live preview and clash checks; one Ctrl+Z undoes the whole batch.
 - **Open With from the preview.** Lists the installed apps for the file; video continues from the same second in mpv, VLC, Celluloid or MPlayer.
 - **Jump to folder knows zoxide.** Ctrl+Shift+K also lists the folders you visit in the terminal with zoxide, and forgives a typo or two.
