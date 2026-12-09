@@ -83,6 +83,36 @@ sudo apt install ./sfe_*_amd64.deb
 
 The package is built on Kali rolling and needs glibc 2.43 or newer (current Kali, Debian testing and similarly recent distributions). On older releases, build from source. `/usr/share/doc/sfe/README.Debian` explains how to make SFE the default file manager and file chooser.
 
+Installing a newer package over an older one replaces it in place; your settings stay. If apt says the same version is already installed, add `--reinstall`. Close SFE first, then reopen it.
+
+### Open SFE with Super+E (Xfce)
+
+Settings → General → **Default file manager** makes SFE open your folders. On Xfce, Super+E starts Xfce's own preferred file manager instead; point it at SFE with:
+
+```bash
+xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>e" -s "sfe"
+```
+
+To restore Xfce's default:
+
+```bash
+xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>e" -s "exo-open --launch FileManager"
+```
+
+### Uninstall
+
+```bash
+sudo apt remove sfe
+```
+
+This removes the program but keeps your settings. To remove them too:
+
+```bash
+rm -rf ~/.config/sfe ~/.local/share/sfe ~/.cache/sfe
+```
+
+If SFE was your default file manager, pick another under your desktop's default applications (on Xfce: Settings → Default Applications → Utilities), and restore Super+E as above.
+
 ## Build from source
 
 You need Rust 1.99.1 (pinned in `mise.toml`), GTK 4.12 or newer and glibc 2.39 or newer.
