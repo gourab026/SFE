@@ -191,25 +191,53 @@ pub(super) fn row_name_label(row: &gtk::Button) -> Option<gtk::Label> {
 /// at `path` is. Network mounts get none, since asking them can block.
 pub(super) fn attach_usage_bar(row: &gtk::Button, path: std::path::PathBuf) {
     use crate::ui::disk_space;
-    let Some(label) = row
-        .child()
-        .and_then(|content| content.last_child())
-        .and_downcast::<gtk::Label>()
-    else {
-        return;
-    };
     if disk_space::is_network_mount(&path) {
         return;
     }
-    let Some(content) = label.parent().and_downcast::<gtk::Box>() else {
+    let Some((bar, text)) = usage_bar(row) else {
         return;
     };
-    let text = gtk::Box::new(gtk::Orientation::Vertical, 3);
-    text.add_css_class(ROW_TEXT_CLASS);
-    text.set_hexpand(true);
-    text.set_valign(gtk::Align::Center);
+    let (weak_bar, weak_text) = (bar.downgrade(), text.downgrade());
+    glib::spawn_future_local(async move {
+        let usage = gio::spawn_blocking(move || disk_space::usage_for_path(&path))
+            .await
+            .ok()
+            .flatten();
+        if let (Some(bar), Some(text), Some((total, available))) =
+            (weak_bar.upgrade(), weak_text.upgrade(), usage)
+        {
+            show_usage(&bar, &text, total, available);
+        }
+    });
+}
+
+/// An empty, outlined bar that says the drive is not mounted.
+pub(super) fn attach_unmounted_bar(row: &gtk::Button) {
+    let Some((bar, text)) = usage_bar(row) else {
+        return;
+    };
+    bar.set_value(0.0);
+    bar.add_css_class("unmounted");
+    let label = crate::i18n::tr("Not mounted");
+    text.set_text(&label);
+    crate::ui::accessibility::set_label(&bar, &label);
+    bar.set_visible(true);
+    text.set_visible(true);
+}
+
+/// Puts a hidden bar, and a line of text under it, beneath the row's name.
+fn usage_bar(row: &gtk::Button) -> Option<(gtk::LevelBar, gtk::Label)> {
+    let label = row
+        .child()
+        .and_then(|content| content.last_child())
+        .and_downcast::<gtk::Label>()?;
+    let content = label.parent().and_downcast::<gtk::Box>()?;
+    let column = gtk::Box::new(gtk::Orientation::Vertical, 3);
+    column.add_css_class(ROW_TEXT_CLASS);
+    column.set_hexpand(true);
+    column.set_valign(gtk::Align::Center);
     content.remove(&label);
-    text.append(&label);
+    column.append(&label);
     let bar = gtk::LevelBar::builder()
         .min_value(0.0)
         .max_value(1.0)
@@ -225,21 +253,22 @@ pub(super) fn attach_usage_bar(row: &gtk::Button, path: std::path::PathBuf) {
         bar.remove_offset_value(Some(name));
     }
     bar.add_css_class("sidebar-usage");
-    text.append(&bar);
-    content.append(&text);
-    let weak = bar.downgrade();
-    glib::spawn_future_local(async move {
-        let usage = gio::spawn_blocking(move || disk_space::usage_for_path(&path))
-            .await
-            .ok()
-            .flatten();
-        if let Some((bar, (total, available))) = weak.upgrade().zip(usage) {
-            show_usage(&bar, total, available);
-        }
-    });
+    let text = gtk::Label::builder()
+        .visible(false)
+        .xalign(0.0)
+        .ellipsize(gtk::pango::EllipsizeMode::End)
+        .valign(gtk::Align::Center)
+        // The bar already carries the same words for screen readers.
+        .accessible_role(gtk::AccessibleRole::Presentation)
+        .build();
+    text.add_css_class("sidebar-usage-text");
+    column.append(&bar);
+    column.append(&text);
+    content.append(&column);
+    Some((bar, text))
 }
 
-fn show_usage(bar: &gtk::LevelBar, total: u64, available: u64) {
+fn show_usage(bar: &gtk::LevelBar, text: &gtk::Label, total: u64, available: u64) {
     if total == 0 {
         return;
     }
@@ -248,15 +277,15 @@ fn show_usage(bar: &gtk::LevelBar, total: u64, available: u64) {
     if used >= crate::ui::disk_space::NEARLY_FULL {
         bar.add_css_class("nearly-full");
     }
-    crate::ui::accessibility::set_label(
-        bar,
-        &rust_i18n::t!(
-            "%{free} free of %{total}",
-            free = crate::i18n::file_size(available),
-            total = crate::i18n::file_size(total)
-        ),
+    let summary = rust_i18n::t!(
+        "%{free} free of %{total}",
+        free = crate::i18n::file_size(available),
+        total = crate::i18n::file_size(total)
     );
+    crate::ui::accessibility::set_label(bar, &summary);
+    text.set_text(&summary);
     bar.set_visible(true);
+    text.set_visible(true);
 }
 
 pub(super) fn customize_sidebar_folder_icon(row: &gtk::Button, location: &Location, icon: &str) {

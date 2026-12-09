@@ -453,6 +453,13 @@ fn local_drives_show_how_full_they_are_and_network_mounts_do_not() {
             let bar = find::<gtk::LevelBar>(&local, |bar| bar.has_css_class("sidebar-usage"));
             wait_until(|| bar.is_visible(), "the drive's usage to be read");
             assert!((0.0..=1.0).contains(&bar.value()));
+            let free =
+                find::<gtk::Label>(&local, |label| label.has_css_class("sidebar-usage-text"));
+            assert!(
+                free.is_visible() && free.label().contains(" free of "),
+                "the free space is written under the bar, got {:?}",
+                free.label()
+            );
             assert!(find_label(local.upcast_ref(), "Disk"), "the name stays");
             let name = super::super::sidebar_rows::row_name_label(&local).expect("name label");
             assert_eq!(
@@ -1009,6 +1016,24 @@ fn pinning_merges_latest_bookmarks_and_persists_aliases_in_selection_order() {
             assert_eq!(saved_pins(), external);
             view.browser().clear_observer();
             sidebar.disconnect();
+        },
+    );
+}
+
+#[test]
+fn an_unmounted_drive_shows_an_empty_bar_that_says_so() {
+    crate::test_support::gtk_test(
+        "ui::window::tests::sidebar::an_unmounted_drive_shows_an_empty_bar_that_says_so",
+        || {
+            let row = sidebar_button(crate::assets::icons::HARD_DRIVE, "1.0 TB Volume");
+            super::super::sidebar_rows::attach_unmounted_bar(&row);
+            let bar = find::<gtk::LevelBar>(&row, |bar| bar.has_css_class("sidebar-usage"));
+            assert!(bar.is_visible() && bar.value() == 0.0, "an empty bar");
+            assert!(bar.has_css_class("unmounted"));
+            let text = find::<gtk::Label>(&row, |label| label.has_css_class("sidebar-usage-text"));
+            assert_eq!(text.label(), "Not mounted");
+            let name = super::super::sidebar_rows::row_name_label(&row).expect("name label");
+            assert_eq!(name.label(), "1.0 TB Volume", "the name stays");
         },
     );
 }

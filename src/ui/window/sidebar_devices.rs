@@ -232,8 +232,9 @@ impl SidebarState {
         if self.append_if_releasing(&row, &ids) {
             return ids;
         }
-        if let Some(location) = mounted_location {
-            self.install_mounted_volume_row(&row, location);
+        match mounted_location {
+            Some(location) => self.install_mounted_volume_row(&row, location),
+            None => super::sidebar_rows::attach_unmounted_bar(&row),
         }
         self.connect_volume_click(&row, &volume);
         let entries = self.volume_menu_entries(volume);
