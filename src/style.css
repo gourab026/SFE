@@ -8065,3 +8065,9 @@ button.overview-card:focus-visible {
   border-radius: 6px;
   margin: 6px;
 }
+
+/* The split button while the view is split: pressed, and it closes the split. */
+button.split-on {
+  background: alpha(@strata_accent, 0.18);
+  color: @strata_accent;
+}

@@ -214,6 +214,9 @@ impl TabWindow {
         if let Some(active) = tabs.iter().find(|tab| tab.id == self.active.get()) {
             self.stack.set_visible_child(&active.content.overlay);
         }
+        for tab in &tabs {
+            sync_split_button(&tab.content.header.split, false);
+        }
         self.share_presence();
     }
 
@@ -253,7 +256,10 @@ impl TabWindow {
         }
     }
 
-    fn show_window_buttons(&self, tab: &Tab, shown: bool) {
+    /// With several tabs only the active tab's buttons show, on the tab row;
+    /// a lone tab keeps its own in the header.
+    pub(super) fn show_window_buttons(&self, tab: &Tab, _shown: bool) {
+        let shown = self.tabs.borrow().len() < 2 || tab.id == self.active.get();
         let header = &tab.content.header;
         header
             .minimize
@@ -267,6 +273,7 @@ impl TabWindow {
     pub(super) fn mark_split_panes(&self) {
         let active = self.active.get();
         for tab in self.tabs.borrow().iter() {
+            sync_split_button(&tab.content.header.split, self.split_contains(tab.id));
             let inactive = self.split_contains(tab.id) && tab.id != active;
             if inactive {
                 tab.content.overlay.add_css_class(SPLIT_INACTIVE);
@@ -334,5 +341,24 @@ impl TabWindow {
                 .shortcuts
                 .show_feedback(&crate::i18n::tr(reason));
         }
+    }
+}
+
+/// While split, the split button reads as pressed and says it closes the split.
+pub(super) fn sync_split_button(button: &gtk::Button, split: bool) {
+    let keys = crate::ui::keys::Keys::One(crate::ui::keys::bindings::SPLIT_VIEW.shown());
+    let (message, label) = if split {
+        ("Close split view (%{keys})", "Close split view")
+    } else {
+        ("Split the view (%{keys})", "Split the view")
+    };
+    button.set_tooltip_text(Some(&crate::ui::shortcut_reference::with_keys(
+        message, keys,
+    )));
+    crate::ui::accessibility::set_label(button, &crate::i18n::tr(label));
+    if split {
+        button.add_css_class("split-on");
+    } else {
+        button.remove_css_class("split-on");
     }
 }

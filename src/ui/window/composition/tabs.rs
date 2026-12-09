@@ -518,15 +518,24 @@ impl TabWindow {
             if let Some(parent) = header.new_tab.parent().and_downcast::<gtk::Box>() {
                 parent.remove(&header.new_tab);
             }
-            if let Some(parent) = header.close.parent().and_downcast::<gtk::Box>() {
-                parent.remove(&header.close);
+            for control in [&header.minimize, &header.maximize, &header.close] {
+                if let Some(parent) = control.parent().and_downcast::<gtk::Box>() {
+                    parent.remove(control);
+                }
             }
-            if multiple && tab.id == self.active.get() {
+            // With tabs, minimize, maximize and close sit together at the end of the tab row.
+            let controls = if multiple && tab.id == self.active.get() {
                 self.strip.actions.append(&header.new_tab);
-                self.strip.end.append(&header.close);
+                &self.strip.end
             } else {
                 header.actions.prepend(&header.new_tab);
-                header.actions.append(&header.close);
+                &header.actions
+            };
+            for control in [&header.minimize, &header.maximize, &header.close] {
+                controls.append(control);
+            }
+            self.show_window_buttons(tab, true);
+            if !(multiple && tab.id == self.active.get()) {
                 header.new_tab.set_visible(!multiple);
                 header
                     .close

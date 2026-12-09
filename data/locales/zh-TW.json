@@ -1804,5 +1804,7 @@
   "Choose files or folders to send.": "請選擇要傳送的檔案或資料夾。",
   "This folder is too big to send as one zip: over 3 GB or 10,000 items. Send a smaller folder, or some of its files.": "此資料夾太大，無法打包成一個 zip 傳送：超過 3 GB 或 10,000 個項目。請傳送較小的資料夾或其中部分檔案。",
   "There is not enough free space to pack the folder.": "沒有足夠的可用空間來打包此資料夾。",
-  "The folder could not be packed: %{reason}": "無法打包資料夾：%{reason}"
+  "The folder could not be packed: %{reason}": "無法打包資料夾：%{reason}",
+  "Close split view": "關閉分割檢視",
+  "Close split view (%{keys})": "關閉分割檢視 (%{keys})"
 }
