@@ -63,6 +63,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "startup launch session reopen tabs",
     },
     Target {
+        id: "start-in-overview",
+        page: "general",
+        title: "Start in Overview",
+        aliases: "startup launch start page home drives storage overview",
+    },
+    Target {
         id: "peeking",
         page: "browsing",
         title: "Folder peeking",
@@ -198,7 +204,7 @@ pub(super) const TARGETS: &[Target] = &[
         id: "sidebar-places",
         page: "browsing",
         title: "Items shown in sidebar",
-        aliases: "sidebar places hide show home trash network recent shares desktop documents downloads music pictures videos folder",
+        aliases: "sidebar places hide show overview home trash network recent shares desktop documents downloads music pictures videos folder",
     },
     Target {
         id: "opening",

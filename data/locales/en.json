@@ -1771,5 +1771,16 @@
   "at least %{size}": "at least %{size}",
   "in use": "in use",
   "Nothing to clean up.": "Nothing to clean up.",
-  "Found %{size} you can move to the Trash.": "Found %{size} you can move to the Trash."
+  "Found %{size} you can move to the Trash.": "Found %{size} you can move to the Trash.",
+  "%{free} free of %{total}": "%{free} free of %{total}",
+  "Overview": "Overview",
+  "Quick access": "Quick access",
+  "Drives": "Drives",
+  "Tools": "Tools",
+  "This computer": "This computer",
+  "Start in Overview": "Start in Overview",
+  "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.": "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.",
+  "Show Overview in sidebar": "Show Overview in sidebar",
+  "Show the Overview page in the sidebar.": "Show the Overview page in the sidebar.",
+  "Home drive": "Home drive"
 }

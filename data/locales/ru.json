@@ -1771,5 +1771,16 @@
   "at least %{size}": "не менее %{size}",
   "in use": "используется",
   "Nothing to clean up.": "Очищать нечего.",
-  "Found %{size} you can move to the Trash.": "Найдено %{size}, которые можно переместить в корзину."
+  "Found %{size} you can move to the Trash.": "Найдено %{size}, которые можно переместить в корзину.",
+  "%{free} free of %{total}": "Свободно %{free} из %{total}",
+  "Overview": "Обзор",
+  "Quick access": "Быстрый доступ",
+  "Drives": "Диски",
+  "Tools": "Инструменты",
+  "This computer": "Этот компьютер",
+  "Start in Overview": "Начинать с обзора",
+  "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.": "Открывать обзор с местами и дисками вместо начальной папки. Восстановленные вкладки открываются в первую очередь.",
+  "Show Overview in sidebar": "Показывать обзор на боковой панели",
+  "Show the Overview page in the sidebar.": "Показывать страницу обзора на боковой панели.",
+  "Home drive": "Диск домашней папки"
 }

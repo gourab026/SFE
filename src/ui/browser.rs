@@ -63,6 +63,7 @@ mod leftovers;
 mod listing_filter;
 mod listing_search;
 mod location;
+mod overview;
 mod pane_header;
 pub(in crate::ui) mod paths;
 mod peek;
@@ -129,6 +130,7 @@ pub(in crate::ui) use crate::ui::browser::listing_filter::{
     results_step_target, scroll_results_to, selected_cursor,
 };
 pub(in crate::ui) use crate::ui::browser::location::ConnectOutcome;
+pub(in crate::ui) use crate::ui::browser::overview::keeps_overview;
 pub(super) use crate::ui::browser::pane_header::{
     attach_back_history, column_sort_direction_toggle, column_sort_menu, empty_trash_button,
     leftovers_button, list_sort_menu, lists_back_history, pane_new_folder_button,
@@ -223,6 +225,7 @@ pub(super) struct ViewState {
     columns_widget: gtk::Box,
     scroller: gtk::ScrolledWindow,
     mode_views: RefCell<ModeViews>,
+    overview: overview::OverviewHost,
     mode: Cell<BrowserMode>,
     columns: RefCell<Vec<ColumnView>>,
     hovered_column: Cell<Option<usize>>,

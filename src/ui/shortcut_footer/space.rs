@@ -35,11 +35,7 @@ impl SpaceQuery {
     }
 }
 
-/// Network folders mounted by GVfs can block a space query for a long time.
-pub(super) fn is_network_mount(path: &Path) -> bool {
-    let gvfs = glib::user_runtime_dir().join("gvfs");
-    path.starts_with(&gvfs) || path.starts_with(glib::home_dir().join(".gvfs"))
-}
+pub(super) use crate::ui::disk_space::is_network_mount;
 
 pub(super) type SharedSpace = Rc<RefCell<SpaceQuery>>;
 

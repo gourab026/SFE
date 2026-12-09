@@ -10,6 +10,7 @@ use crate::{model::Location, ui::preferences::PreferenceManager};
 use super::home_directory;
 
 pub(super) const STANDARD_PLACE_IDS: &[&str] = &[
+    "overview",
     "home",
     "trash",
     "network",

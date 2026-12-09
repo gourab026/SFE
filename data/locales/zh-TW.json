@@ -1771,5 +1771,16 @@
   "at least %{size}": "至少 %{size}",
   "in use": "使用中",
   "Nothing to clean up.": "沒有需要清理的內容。",
-  "Found %{size} you can move to the Trash.": "找到 %{size} 可移到垃圾桶。"
+  "Found %{size} you can move to the Trash.": "找到 %{size} 可移到垃圾桶。",
+  "%{free} free of %{total}": "%{total} 中可用 %{free}",
+  "Overview": "概覽",
+  "Quick access": "快速存取",
+  "Drives": "磁碟機",
+  "Tools": "工具",
+  "This computer": "本機",
+  "Start in Overview": "從概覽開始",
+  "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.": "開啟顯示位置與磁碟機的概覽，而非起始資料夾。還原的分頁仍優先。",
+  "Show Overview in sidebar": "在側邊欄顯示概覽",
+  "Show the Overview page in the sidebar.": "在側邊欄顯示概覽頁面。",
+  "Home drive": "家目錄磁碟機"
 }

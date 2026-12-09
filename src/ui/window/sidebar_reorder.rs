@@ -266,6 +266,7 @@ impl SidebarState {
                 "music" => manager.set_sidebar_show_music(false),
                 "pictures" => manager.set_sidebar_show_pictures(false),
                 "videos" => manager.set_sidebar_show_videos(false),
+                "overview" => manager.set_sidebar_show_overview(false),
                 _ => {}
             }
         });

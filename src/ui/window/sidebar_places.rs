@@ -106,6 +106,21 @@ impl SidebarState {
                 });
                 self.make_place_reorderable(&row, place);
             }
+            "overview" => {
+                if self.local_only || !self.preference_manager.sidebar_show_overview() {
+                    return;
+                }
+                let location = Location::overview();
+                let row = self.append_place(
+                    crate::assets::icons::LIBRARY,
+                    &crate::i18n::tr("Overview"),
+                    location.clone(),
+                );
+                self.attach_place_context_menu(&row, location, |state| {
+                    state.preference_manager.set_sidebar_show_overview(false);
+                });
+                self.make_place_reorderable(&row, place);
+            }
             "recent" => {
                 if should_show_recent_place(
                     self.preference_manager.sidebar_show_recent(),

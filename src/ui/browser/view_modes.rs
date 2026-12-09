@@ -16,12 +16,20 @@ impl BrowserView {
             .borrow()
             .widget()
             .connect_visible_child_name_notify(move |stack| {
+                let state = state.upgrade();
                 let mode = match stack.visible_child_name().as_deref() {
                     Some("icons") => BrowserMode::Icons,
                     Some("list") => BrowserMode::List,
-                    _ => BrowserMode::Columns,
+                    Some("columns") | None => BrowserMode::Columns,
+                    // The Overview stands in for the listing and keeps the chosen mode.
+                    Some(_) => {
+                        if let Some(state) = state {
+                            handler(state.mode.get());
+                        }
+                        return;
+                    }
                 };
-                if let Some(state) = state.upgrade() {
+                if let Some(state) = state {
                     state.enter_mode(mode);
                 }
                 handler(mode);

@@ -42,6 +42,16 @@ pub(super) fn general_page(manager: &Rc<PreferenceManager>) -> gtk::Widget {
             write: PreferenceManager::set_restore_tabs,
         },
     );
+    append_preference_switch(
+        &startup,
+        &manager,
+        PreferenceSwitch {
+            title: "Start in Overview",
+            description: "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.",
+            read: PreferenceManager::start_in_overview,
+            write: PreferenceManager::set_start_in_overview,
+        },
+    );
 
     let window_buttons = super::settings_group(&preferences, "WINDOW BUTTONS");
     for switch in [
@@ -749,6 +759,7 @@ fn append_sidebar_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
     sidebar.append(&row);
     use crate::assets::icons;
     let icons = [
+        icons::LIBRARY,
         icons::HOME,
         icons::TRASH,
         icons::GLOBE,
@@ -761,6 +772,12 @@ fn append_sidebar_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
         icons::VIDEOS,
     ];
     for (switch, icon) in [
+        PreferenceSwitch {
+            title: "Show Overview in sidebar",
+            description: "Show the Overview page in the sidebar.",
+            read: PreferenceManager::sidebar_show_overview,
+            write: PreferenceManager::set_sidebar_show_overview,
+        },
         PreferenceSwitch {
             title: "Show Home in sidebar",
             description: "Show the Home folder in the sidebar.",

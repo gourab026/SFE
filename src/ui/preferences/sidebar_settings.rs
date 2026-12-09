@@ -149,9 +149,29 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
-    pub fn sidebar_places_visibility(&self) -> [bool; 10] {
+    pub fn sidebar_show_overview(&self) -> bool {
+        self.preferences.borrow().sidebar_show_overview
+    }
+
+    pub fn set_sidebar_show_overview(&self, show: bool) {
+        self.preferences.borrow_mut().sidebar_show_overview = show;
+        self.save_preferences();
+    }
+
+    /// Whether a new window without a target opens the Overview instead of a folder.
+    pub fn start_in_overview(&self) -> bool {
+        self.preferences.borrow().start_in_overview
+    }
+
+    pub fn set_start_in_overview(&self, enabled: bool) {
+        self.preferences.borrow_mut().start_in_overview = enabled;
+        self.save_preferences();
+    }
+
+    pub fn sidebar_places_visibility(&self) -> [bool; 11] {
         let preferences = self.preferences.borrow();
         [
+            preferences.sidebar_show_overview,
             preferences.sidebar_show_home,
             preferences.sidebar_show_trash,
             preferences.sidebar_show_network,

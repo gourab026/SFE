@@ -228,10 +228,6 @@ fn with_releases<T>(update: impl FnOnce(&mut Vec<PendingRelease>) -> T) -> T {
     RELEASES.with(|releases| update(&mut releases.borrow_mut()))
 }
 
-pub(super) fn any_pending() -> bool {
-    RELEASES.with(|releases| !releases.borrow().is_empty())
-}
-
 pub(super) fn is_pending(device: &DeviceIds) -> bool {
     RELEASES.with(|releases| {
         releases

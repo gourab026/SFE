@@ -1771,5 +1771,16 @@
   "at least %{size}": "pelo menos %{size}",
   "in use": "em uso",
   "Nothing to clean up.": "Nada para limpar.",
-  "Found %{size} you can move to the Trash.": "Encontrados %{size} que você pode mover para a Lixeira."
+  "Found %{size} you can move to the Trash.": "Encontrados %{size} que você pode mover para a Lixeira.",
+  "%{free} free of %{total}": "%{free} livres de %{total}",
+  "Overview": "Visão geral",
+  "Quick access": "Acesso rápido",
+  "Drives": "Unidades",
+  "Tools": "Ferramentas",
+  "This computer": "Este computador",
+  "Start in Overview": "Iniciar na Visão geral",
+  "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.": "Abre a Visão geral, com seus locais e unidades, em vez da pasta inicial. Abas restauradas têm prioridade.",
+  "Show Overview in sidebar": "Mostrar Visão geral na barra lateral",
+  "Show the Overview page in the sidebar.": "Mostra a página Visão geral na barra lateral.",
+  "Home drive": "Unidade pessoal"
 }

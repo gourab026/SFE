@@ -1771,5 +1771,16 @@
   "at least %{size}": "至少 %{size}",
   "in use": "使用中",
   "Nothing to clean up.": "没有需要清理的内容。",
-  "Found %{size} you can move to the Trash.": "找到 %{size} 可移到回收站。"
+  "Found %{size} you can move to the Trash.": "找到 %{size} 可移到回收站。",
+  "%{free} free of %{total}": "%{total} 中可用 %{free}",
+  "Overview": "概览",
+  "Quick access": "快速访问",
+  "Drives": "驱动器",
+  "Tools": "工具",
+  "This computer": "此电脑",
+  "Start in Overview": "从概览开始",
+  "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.": "打开显示位置和驱动器的概览，而不是起始文件夹。恢复的标签页仍优先。",
+  "Show Overview in sidebar": "在侧边栏中显示概览",
+  "Show the Overview page in the sidebar.": "在侧边栏中显示概览页面。",
+  "Home drive": "主目录驱动器"
 }

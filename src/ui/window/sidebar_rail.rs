@@ -196,6 +196,11 @@ pub(super) fn sync_sidebar_button(button: &gtk::Button, rail: bool) {
             && !label.has_css_class("sidebar-keycap")
         {
             sync_rail_label(button, label, rail);
+        } else if widget.has_css_class(super::sidebar_rows::ROW_TEXT_CLASS) {
+            if let Some(label) = widget.first_child().and_downcast::<gtk::Label>() {
+                sync_rail_label(button, &label, rail);
+            }
+            widget.set_visible(!rail);
         }
     }
     content.set_halign(if rail {

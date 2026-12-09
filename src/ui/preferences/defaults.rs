@@ -63,6 +63,8 @@ impl Default for Preferences {
             sidebar_show_music: true,
             sidebar_show_pictures: true,
             sidebar_show_videos: true,
+            sidebar_show_overview: true,
+            start_in_overview: false,
             sidebar_expanded: true,
             sidebar_pinned_collapsed: false,
             sidebar_devices_collapsed: false,
@@ -180,6 +182,7 @@ pub(super) fn default_double_clicks() -> u8 {
 
 pub(super) fn default_sidebar_order() -> Vec<String> {
     vec![
+        "overview".to_owned(),
         "home".to_owned(),
         "trash".to_owned(),
         "network".to_owned(),

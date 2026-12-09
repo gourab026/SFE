@@ -149,6 +149,9 @@ pub(in crate::ui) fn build_sidebar(
     let recent_setting_handler = connect_recent_setting_changes(&state);
     reveal_empty_pins_during_file_drags(&state, &shell.widget);
     super::sidebar_tags::follow_tag_changes(&state);
+    if !local_only {
+        super::overview_page::install(&state);
+    }
     // Device discovery remains deferred to the window's first-paint callback.
     state.append_static_places();
     state.sync_active_place();

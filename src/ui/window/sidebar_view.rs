@@ -141,6 +141,8 @@ impl SidebarState {
         self.sync_active_place();
         self.schedule_scroll_restore();
         self.sync_rail_rows();
+        // Drives and places changed, and the Overview shows them too.
+        self.view.refresh_overview();
     }
 
     pub(super) fn sidebar_scroller(&self) -> Option<gtk::ScrolledWindow> {

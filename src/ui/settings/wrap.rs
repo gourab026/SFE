@@ -89,13 +89,13 @@ glib::wrapper! {
 }
 
 impl WrapRow {
-    pub(super) fn new(spacing: i32) -> Self {
+    pub(in crate::ui) fn new(spacing: i32) -> Self {
         let row: Self = glib::Object::new();
         row.imp().spacing.set(spacing);
         row
     }
 
-    pub(super) fn append(&self, child: &impl IsA<gtk::Widget>) {
+    pub(in crate::ui) fn append(&self, child: &impl IsA<gtk::Widget>) {
         child.set_parent(self);
     }
 

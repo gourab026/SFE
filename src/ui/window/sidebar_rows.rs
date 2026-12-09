@@ -2,7 +2,7 @@
 
 //! Sidebar row buttons, their keycaps and the active-row highlight.
 
-use gtk::prelude::*;
+use gtk::{gio, glib, prelude::*};
 
 use crate::model::Location;
 
@@ -173,6 +173,90 @@ pub(super) fn sidebar_button(icon: &str, name: &str) -> gtk::Button {
     row.set_cursor_from_name(Some("pointer"));
     row.set_has_frame(false);
     row
+}
+
+/// Holds a row's name with a line under it, such as a drive's usage bar.
+pub(super) const ROW_TEXT_CLASS: &str = "sidebar-row-text";
+
+/// The label with a row's name, beside its icon or above its usage bar.
+pub(super) fn row_name_label(row: &gtk::Button) -> Option<gtk::Label> {
+    let last = row.child()?.last_child()?;
+    if last.has_css_class(ROW_TEXT_CLASS) {
+        return last.first_child().and_downcast();
+    }
+    last.downcast().ok()
+}
+
+/// Adds a thin bar under the row's name showing how full the drive mounted
+/// at `path` is. Network mounts get none, since asking them can block.
+pub(super) fn attach_usage_bar(row: &gtk::Button, path: std::path::PathBuf) {
+    use crate::ui::disk_space;
+    let Some(label) = row
+        .child()
+        .and_then(|content| content.last_child())
+        .and_downcast::<gtk::Label>()
+    else {
+        return;
+    };
+    if disk_space::is_network_mount(&path) {
+        return;
+    }
+    let Some(content) = label.parent().and_downcast::<gtk::Box>() else {
+        return;
+    };
+    let text = gtk::Box::new(gtk::Orientation::Vertical, 3);
+    text.add_css_class(ROW_TEXT_CLASS);
+    text.set_hexpand(true);
+    text.set_valign(gtk::Align::Center);
+    content.remove(&label);
+    text.append(&label);
+    let bar = gtk::LevelBar::builder()
+        .min_value(0.0)
+        .max_value(1.0)
+        .mode(gtk::LevelBarMode::Continuous)
+        .visible(false)
+        .build();
+    // The theme's own fill levels would recolour it; one class says "nearly full".
+    for name in [
+        gtk::LEVEL_BAR_OFFSET_LOW,
+        gtk::LEVEL_BAR_OFFSET_HIGH,
+        gtk::LEVEL_BAR_OFFSET_FULL,
+    ] {
+        bar.remove_offset_value(Some(name));
+    }
+    bar.add_css_class("sidebar-usage");
+    text.append(&bar);
+    content.append(&text);
+    let weak = bar.downgrade();
+    glib::spawn_future_local(async move {
+        let usage = gio::spawn_blocking(move || disk_space::usage_for_path(&path))
+            .await
+            .ok()
+            .flatten();
+        if let Some((bar, (total, available))) = weak.upgrade().zip(usage) {
+            show_usage(&bar, total, available);
+        }
+    });
+}
+
+fn show_usage(bar: &gtk::LevelBar, total: u64, available: u64) {
+    if total == 0 {
+        return;
+    }
+    let used = total.saturating_sub(available) as f64 / total as f64;
+    bar.set_value(used.clamp(0.0, 1.0));
+    if used >= crate::ui::disk_space::NEARLY_FULL {
+        bar.add_css_class("nearly-full");
+    }
+    crate::ui::accessibility::set_label(
+        bar,
+        &rust_i18n::t!(
+            "%{free} free of %{total}",
+            free = crate::i18n::file_size(available),
+            total = crate::i18n::file_size(total)
+        ),
+    );
+    bar.set_visible(true);
 }
 
 pub(super) fn customize_sidebar_folder_icon(row: &gtk::Button, location: &Location, icon: &str) {

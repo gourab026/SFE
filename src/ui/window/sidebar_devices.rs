@@ -37,7 +37,7 @@ use super::{
 
 type DeviceAction = Rc<dyn Fn()>;
 
-enum DeviceRow {
+pub(super) enum DeviceRow {
     Volume(gio::Volume),
     PasswordDrive(gio::Drive),
     Mount(String, Location, gio::Mount),
@@ -49,25 +49,15 @@ impl SidebarState {
         let mounts = self.mounts_without_volumes(&volumes);
         let password_drives =
             orphaned_password_drives(&volumes, &self.volume_monitor.connected_drives());
-        let listed = volumes
-            .iter()
-            .filter(|volume| !self.hides_volume(volume))
-            .count()
-            + mounts.len()
-            + password_drives.len();
-        if listed == 0 && !device_release::any_pending() {
-            return;
-        }
         if self.widget.first_child().is_some() {
             self.append_separator();
         }
         let section = self.append_devices_section();
+        self.append_system_drives();
         let mut shown = Vec::new();
         let groups = self.device_row_groups(volumes, password_drives, mounts);
-        for (index, group) in groups.into_iter().enumerate() {
-            if index > 0 {
-                self.append_drive_separator();
-            }
+        for group in groups {
+            self.append_drive_separator();
             shown.extend(
                 group
                     .into_iter()
@@ -86,7 +76,20 @@ impl SidebarState {
         self.devices_section.replace(Some(section));
     }
 
-    fn device_row_groups(
+    /// The root and home drives, which always show how full they are.
+    fn append_system_drives(&self) {
+        for drive in super::system_drives::system_drives(&super::home_directory()) {
+            let row = self.append_device_place(
+                drive.icon,
+                &drive.name,
+                Location::local(&drive.root),
+                None,
+            );
+            super::sidebar_rows::attach_usage_bar(&row, drive.root);
+        }
+    }
+
+    pub(super) fn device_row_groups(
         &self,
         volumes: Vec<gio::Volume>,
         password_drives: Vec<gio::Drive>,
@@ -177,6 +180,9 @@ impl SidebarState {
         if self.append_if_releasing(&row, &ids) {
             return Some(ids);
         }
+        if let Some(path) = location.native_path() {
+            super::sidebar_rows::attach_usage_bar(&row, path.to_path_buf());
+        }
         self.bind_place_row(&row, location, PlaceNavigation::Validate);
         let entries = self.mount_menu_entries(mount);
         self.append_device_chrome(&row, entries);
@@ -255,6 +261,9 @@ impl SidebarState {
     }
 
     fn install_mounted_volume_row(self: &Rc<Self>, row: &gtk::Button, location: Location) {
+        if let Some(path) = location.native_path() {
+            super::sidebar_rows::attach_usage_bar(row, path.to_path_buf());
+        }
         sidebar::install_open_in_tab(row, &self.view, &location, &self.drop_feedback);
         self.place_rows
             .borrow_mut()

@@ -271,3 +271,22 @@ fn sessions_saved_before_split_view_restore_without_one() {
     assert_eq!(session.tabs, vec![Location::local(&folder)]);
     assert_eq!(session.split, None);
 }
+
+#[test]
+fn the_overview_restores_and_its_lookalikes_do_not() {
+    let (_directory, path) = session_file();
+    let stored = StoredSession {
+        split: None,
+        version: SESSION_VERSION,
+        active: 0,
+        tabs: vec![
+            StoredTab::from(KIND_URI, "overview:///"),
+            StoredTab::from(KIND_URI, "overview:///drives"),
+            StoredTab::from(KIND_URI, "overview://host/"),
+        ],
+    };
+    fs::write(&path, toml::to_string(&stored).expect("session fixture"))
+        .expect("write session fixture");
+    let restored = load_from(&path).expect("restored session");
+    assert_eq!(restored.tabs, [Location::overview()]);
+}

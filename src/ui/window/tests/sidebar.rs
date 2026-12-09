@@ -254,6 +254,101 @@ fn tags_section_lists_colours_in_use_and_opens_their_listing() {
     );
 }
 
+#[test]
+fn the_overview_shows_places_drives_and_tools_until_a_card_opens_a_folder() {
+    gtk_test_with_env(
+        "ui::window::tests::sidebar::the_overview_shows_places_drives_and_tools_until_a_card_opens_a_folder",
+        [("GIO_USE_VFS", "local")],
+        || {
+            let view = browser_for_window();
+            let sidebar = build_sidebar(view.clone(), PreferenceManager::shared(), false);
+            let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            content.append(&sidebar.widget);
+            content.append(&view.widget());
+            let window = gtk::Window::builder().child(&content).build();
+            window.present();
+            sidebar.state.rebuild();
+            let overview = Location::overview();
+            assert!(
+                sidebar
+                    .state
+                    .place_rows
+                    .borrow()
+                    .iter()
+                    .any(|(place, _)| *place == overview),
+                "the sidebar lists the Overview"
+            );
+
+            view.navigate_location(overview.clone());
+            let page = || {
+                descendants(&view.widget())
+                    .into_iter()
+                    .find(|widget| widget.has_css_class("overview-page"))
+            };
+            wait_until(
+                || page().is_some_and(|page| page.is_drawable()),
+                "the Overview page",
+            );
+            let page = page().expect("overview page");
+            for name in ["Home", "This computer", "Connect to server…"] {
+                assert!(find_label(&page, name), "the Overview shows {name}");
+            }
+            let cards = || {
+                descendants(&page)
+                    .into_iter()
+                    .filter_map(|widget| widget.downcast::<gtk::Button>().ok())
+                    .filter(|button| button.has_css_class("overview-card"))
+                    .collect::<Vec<_>>()
+            };
+            assert!(
+                cards().iter().all(|card| card.is_focusable()),
+                "cards take the keyboard"
+            );
+            let computer = cards()
+                .into_iter()
+                .find(|card| find_label(card.upcast_ref(), "This computer"))
+                .expect("This computer card");
+            let bar = find::<gtk::LevelBar>(&computer, |bar| bar.has_css_class("sidebar-usage"));
+            wait_until(|| bar.is_visible(), "the system drive's usage");
+
+            view.set_view_mode(crate::ui::browser_modes::BrowserMode::Icons);
+            assert!(page.is_drawable(), "a view switch keeps the Overview");
+
+            let home = cards()
+                .into_iter()
+                .find(|card| find_label(card.upcast_ref(), "Home"))
+                .expect("Home card");
+            home.emit_clicked();
+            let home = Location::local(gtk::glib::home_dir());
+            wait_until(
+                || view.browser().active_location().as_ref() == Some(&home),
+                "Home to open",
+            );
+            wait_until(
+                || page.parent().is_none(),
+                "the Overview to give way to the listing",
+            );
+            view.navigate_location(overview);
+            wait_until(
+                || {
+                    descendants(&view.widget())
+                        .iter()
+                        .any(|widget| widget.has_css_class("overview-page") && widget.is_drawable())
+                },
+                "the Overview again",
+            );
+            assert_eq!(
+                view.view_mode(),
+                crate::ui::browser_modes::BrowserMode::Icons,
+                "the Overview keeps the chosen view"
+            );
+            view.browser().clear_observer();
+            sidebar.disconnect();
+            window.destroy();
+        },
+    );
+}
+
 fn descendants(widget: &gtk::Widget) -> Vec<gtk::Widget> {
     let mut widgets = vec![widget.clone()];
     let mut child = widget.first_child();
@@ -343,6 +438,46 @@ fn network_row_shows_a_connect_button_that_opens_the_form() {
             connect.emit_clicked();
             assert_eq!(modal_layers(&overlay), 1, "the Connect form opens");
             window.destroy();
+        },
+    );
+}
+
+#[test]
+fn local_drives_show_how_full_they_are_and_network_mounts_do_not() {
+    crate::test_support::gtk_test(
+        "ui::window::tests::sidebar::local_drives_show_how_full_they_are_and_network_mounts_do_not",
+        || {
+            let drive = tempfile::tempdir().expect("drive");
+            let local = sidebar_button(crate::assets::icons::HARD_DRIVE, "Disk");
+            super::super::sidebar_rows::attach_usage_bar(&local, drive.path().to_path_buf());
+            let bar = find::<gtk::LevelBar>(&local, |bar| bar.has_css_class("sidebar-usage"));
+            wait_until(|| bar.is_visible(), "the drive's usage to be read");
+            assert!((0.0..=1.0).contains(&bar.value()));
+            assert!(find_label(local.upcast_ref(), "Disk"), "the name stays");
+            let name = super::super::sidebar_rows::row_name_label(&local).expect("name label");
+            assert_eq!(
+                name.label(),
+                "Disk",
+                "renaming finds the name above the bar"
+            );
+            super::super::sidebar_rail::sync_sidebar_button(&local, true);
+            assert!(
+                !bar.is_drawable() && !name.is_visible(),
+                "the rail shows only the icon"
+            );
+            assert_eq!(local.tooltip_text().as_deref(), Some("Disk"));
+            super::super::sidebar_rail::sync_sidebar_button(&local, false);
+            assert!(name.is_visible() && local.tooltip_text().is_none());
+
+            let share = gtk::glib::user_runtime_dir().join("gvfs/smb-share:server=nas,share=media");
+            let remote = sidebar_button(crate::assets::icons::HARD_DRIVE, "Share");
+            super::super::sidebar_rows::attach_usage_bar(&remote, share);
+            assert!(
+                descendants(remote.upcast_ref())
+                    .iter()
+                    .all(|widget| !widget.is::<gtk::LevelBar>()),
+                "network mounts are never asked"
+            );
         },
     );
 }

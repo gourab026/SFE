@@ -94,3 +94,28 @@ fn a_local_folder_is_validated_on_a_worker_while_the_window_keeps_running()
     assert_eq!(answer.take(), Some(Ok(())));
     Ok(())
 }
+
+#[test]
+fn the_overview_and_colour_listings_open_without_asking_gio() {
+    let _serial = serial();
+    for (location, expected) in [
+        (Location::overview(), true),
+        (Location::tag_view("red").expect("red listing"), true),
+        (Location::uri("tags:///teal"), false),
+    ] {
+        let answer = Rc::new(RefCell::new(None));
+        let slot = answer.clone();
+        let _validation = LocalFileSource.validate_location_async(
+            location.clone(),
+            Rc::new(move |result| {
+                slot.replace(Some(result));
+            }),
+        );
+        drain_until(|| answer.borrow().is_some());
+        assert_eq!(
+            answer.take().is_some_and(|result| result.is_ok()),
+            expected,
+            "{location:?}"
+        );
+    }
+}

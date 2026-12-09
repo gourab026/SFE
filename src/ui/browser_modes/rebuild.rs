@@ -114,6 +114,9 @@ impl ModeViews {
     }
 
     pub fn show_mode(&self, mode: BrowserMode) {
+        if crate::ui::browser::keeps_overview(&self.stack) {
+            return;
+        }
         self.stack.set_visible_child_name(match mode {
             BrowserMode::Columns => "columns",
             BrowserMode::Icons => "icons",

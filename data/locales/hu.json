@@ -1771,5 +1771,16 @@
   "at least %{size}": "legalább %{size}",
   "in use": "használatban",
   "Nothing to clean up.": "Nincs mit kitakarítani.",
-  "Found %{size} you can move to the Trash.": "%{size} található, amit a Kukába helyezhet."
+  "Found %{size} you can move to the Trash.": "%{size} található, amit a Kukába helyezhet.",
+  "%{free} free of %{total}": "%{free} szabad, összesen %{total}",
+  "Overview": "Áttekintés",
+  "Quick access": "Gyors elérés",
+  "Drives": "Meghajtók",
+  "Tools": "Eszközök",
+  "This computer": "Ez a számítógép",
+  "Start in Overview": "Indítás az Áttekintésben",
+  "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.": "A kezdőmappa helyett az Áttekintést nyitja meg a helyekkel és meghajtókkal. A visszaállított lapok elsőbbséget élveznek.",
+  "Show Overview in sidebar": "Áttekintés megjelenítése az oldalsávon",
+  "Show the Overview page in the sidebar.": "Megjeleníti az Áttekintés oldalt az oldalsávon.",
+  "Home drive": "Saját mappa meghajtója"
 }

@@ -1771,5 +1771,16 @@
   "at least %{size}": "almeno %{size}",
   "in use": "in uso",
   "Nothing to clean up.": "Niente da pulire.",
-  "Found %{size} you can move to the Trash.": "Trovati %{size} che puoi spostare nel Cestino."
+  "Found %{size} you can move to the Trash.": "Trovati %{size} che puoi spostare nel Cestino.",
+  "%{free} free of %{total}": "%{free} liberi su %{total}",
+  "Overview": "Panoramica",
+  "Quick access": "Accesso rapido",
+  "Drives": "Unità",
+  "Tools": "Strumenti",
+  "This computer": "Questo computer",
+  "Start in Overview": "Avvia in Panoramica",
+  "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.": "Apre la Panoramica, con luoghi e unità, invece della cartella iniziale. Le schede ripristinate hanno la precedenza.",
+  "Show Overview in sidebar": "Mostra Panoramica nella barra laterale",
+  "Show the Overview page in the sidebar.": "Mostra la pagina Panoramica nella barra laterale.",
+  "Home drive": "Unità Home"
 }

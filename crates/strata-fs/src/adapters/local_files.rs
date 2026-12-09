@@ -458,6 +458,11 @@ impl FileSource for LocalFileSource {
             });
             return LoadHandle::new(move || task.abort());
         }
+        // SFE serves these itself; GIO does not know their schemes.
+        if location.is_overview() || location.tag_view_id().is_some() {
+            let task = glib::MainContext::default().spawn_local(async move { emit(Ok(())) });
+            return LoadHandle::new(move || task.abort());
+        }
         let uri = location.uri_value().unwrap_or_default().to_owned();
         let task = glib::MainContext::default().spawn_local(async move {
             let query = gio::File::for_uri(&uri).query_info_future(
@@ -486,6 +491,10 @@ impl FileSource for LocalFileSource {
         }
         if location.is_recent_root() {
             return enumerate_recent(request, emit, started);
+        }
+        if location.is_overview() {
+            // The Overview page draws its own content; it lists no files.
+            return tag_views::enumerate(request, emit, started, "");
         }
         if location.is_tag_location() {
             let id = location.tag_view_id().unwrap_or_default();
@@ -571,6 +580,7 @@ impl FileSource for LocalFileSource {
             Some(path) => mount_lanes::responsiveness(path),
             None if location.is_recent_root()
                 || location.is_tag_location()
+                || location.is_overview()
                 || location.is_camera_photo_root() =>
             {
                 Responsiveness::Answering

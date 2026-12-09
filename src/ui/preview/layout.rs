@@ -247,10 +247,11 @@ impl PreviewState {
                 })
     }
 
+    /// Folder columns are on screen; the Overview page needs no preview beside it.
     pub(super) fn browsing_columns(&self) -> bool {
-        self.sizing
-            .browser()
-            .is_some_and(|browser| browser.view_mode() == BrowserMode::Columns)
+        self.sizing.browser().is_some_and(|browser| {
+            browser.view_mode() == BrowserMode::Columns && !browser.overview_shown()
+        })
     }
 
     pub(super) fn reserves_column_space(&self) -> bool {

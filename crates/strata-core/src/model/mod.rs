@@ -196,6 +196,8 @@ pub fn administrator_access_available() -> bool {
 }
 
 pub const TAGS_SCHEME: &str = "tags";
+/// The start page with places, drives and tools.
+pub const OVERVIEW_URI: &str = "overview:///";
 
 /// Colour-tag listings: address id and English name, in menu order. The
 /// file-tag service checks this matches its colours.
@@ -301,10 +303,19 @@ impl Location {
             .map(|(id, _)| *id)
     }
 
+    pub fn overview() -> Self {
+        Self::uri(OVERVIEW_URI)
+    }
+
+    /// The Overview start page, which shows places and drives instead of a listing.
+    pub fn is_overview(&self) -> bool {
+        self.uri_value() == Some(OVERVIEW_URI)
+    }
+
     /// A listing of items gathered from other folders (Recent, a colour tag):
     /// nothing can be created, pasted or dropped into it, and it has no parent.
     pub fn is_collection(&self) -> bool {
-        self.is_recent_location() || self.is_tag_location()
+        self.is_recent_location() || self.is_tag_location() || self.is_overview()
     }
 
     /// Directory operations must reject virtual children as well as the root.
@@ -325,7 +336,7 @@ impl Location {
     }
 
     pub fn parent(&self) -> Option<Self> {
-        if self.is_recent_root() || self.is_tag_location() {
+        if self.is_recent_root() || self.is_tag_location() || self.is_overview() {
             return None;
         }
         match &self.kind {
@@ -523,6 +534,9 @@ impl Location {
             let name = TAG_VIEWS.iter().find(|(known, _)| *known == id);
             return name.map_or_else(String::new, |(_, name)| crate::i18n::tr(name));
         }
+        if self.is_overview() {
+            return crate::i18n::tr("Overview");
+        }
         if self.is_camera_photo_root() {
             return crate::i18n::tr("Photos");
         }
@@ -542,7 +556,7 @@ impl Location {
     }
 
     pub fn breadcrumbs(&self) -> Vec<Self> {
-        if self.is_recent_root() || self.is_tag_location() {
+        if self.is_recent_root() || self.is_tag_location() || self.is_overview() {
             return vec![self.clone()];
         }
         if let Some(path) = self.native_path() {

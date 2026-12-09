@@ -375,6 +375,7 @@ fn new_view_state(parts: StateParts) -> Rc<ViewState> {
         scroller,
         mode: Cell::new(mode_views.mode()),
         mode_views: RefCell::new(mode_views),
+        overview: Default::default(),
         columns: RefCell::new(Vec::new()),
         hovered_column: Cell::new(None),
         preview_owns_keys: Cell::new(false),

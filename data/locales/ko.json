@@ -1771,5 +1771,16 @@
   "at least %{size}": "최소 %{size}",
   "in use": "사용 중",
   "Nothing to clean up.": "정리할 항목이 없습니다.",
-  "Found %{size} you can move to the Trash.": "휴지통으로 옮길 수 있는 %{size}를 찾았습니다."
+  "Found %{size} you can move to the Trash.": "휴지통으로 옮길 수 있는 %{size}를 찾았습니다.",
+  "%{free} free of %{total}": "%{total} 중 %{free} 사용 가능",
+  "Overview": "개요",
+  "Quick access": "빠른 액세스",
+  "Drives": "드라이브",
+  "Tools": "도구",
+  "This computer": "이 컴퓨터",
+  "Start in Overview": "개요에서 시작",
+  "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.": "시작 폴더 대신 위치와 드라이브가 있는 개요를 엽니다. 복원된 탭이 우선합니다.",
+  "Show Overview in sidebar": "사이드바에 개요 표시",
+  "Show the Overview page in the sidebar.": "사이드바에 개요 페이지를 표시합니다.",
+  "Home drive": "홈 드라이브"
 }

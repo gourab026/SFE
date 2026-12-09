@@ -246,6 +246,10 @@ pub(super) fn open_checked(
 }
 
 pub(super) fn open_default_folder(browser: &Rc<Browser>, manager: &Rc<PreferenceManager>) {
+    if manager.start_in_overview() {
+        browser.navigate_location(Location::overview(), true);
+        return;
+    }
     let home = Location::local(home_directory());
     let Some(saved) = manager.default_directory() else {
         browser.navigate_location(home, true);

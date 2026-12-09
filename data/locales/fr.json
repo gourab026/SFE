@@ -1771,5 +1771,16 @@
   "at least %{size}": "au moins %{size}",
   "in use": "en cours d’utilisation",
   "Nothing to clean up.": "Rien à nettoyer.",
-  "Found %{size} you can move to the Trash.": "%{size} trouvés que vous pouvez placer dans la Corbeille."
+  "Found %{size} you can move to the Trash.": "%{size} trouvés que vous pouvez placer dans la Corbeille.",
+  "%{free} free of %{total}": "%{free} libres sur %{total}",
+  "Overview": "Vue d’ensemble",
+  "Quick access": "Accès rapide",
+  "Drives": "Lecteurs",
+  "Tools": "Outils",
+  "This computer": "Cet ordinateur",
+  "Start in Overview": "Démarrer sur la vue d’ensemble",
+  "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.": "Ouvre la vue d’ensemble, avec vos emplacements et lecteurs, au lieu du dossier de départ. Les onglets restaurés passent en premier.",
+  "Show Overview in sidebar": "Afficher la vue d’ensemble dans la barre latérale",
+  "Show the Overview page in the sidebar.": "Affiche la page de vue d’ensemble dans la barre latérale.",
+  "Home drive": "Lecteur personnel"
 }

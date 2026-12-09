@@ -21,11 +21,7 @@ pub(super) fn bind_row_label(
 ) {
     bind_display_name(row, preferences, id, system_name, |widget, display_name| {
         let row = widget.downcast_ref::<gtk::Button>().expect("device row");
-        let label_widget = row
-            .child()
-            .and_then(|content| content.last_child())
-            .and_downcast::<gtk::Label>()
-            .expect("device row label");
+        let label_widget = super::sidebar_rows::row_name_label(row).expect("device row label");
         label_widget.set_text(display_name);
         crate::ui::accessibility::set_own_label(row, display_name);
     });

@@ -1771,5 +1771,16 @@
   "at least %{size}": "mindestens %{size}",
   "in use": "in Verwendung",
   "Nothing to clean up.": "Nichts aufzuräumen.",
-  "Found %{size} you can move to the Trash.": "%{size} gefunden, die Sie in den Papierkorb verschieben können."
+  "Found %{size} you can move to the Trash.": "%{size} gefunden, die Sie in den Papierkorb verschieben können.",
+  "%{free} free of %{total}": "%{free} frei von %{total}",
+  "Overview": "Übersicht",
+  "Quick access": "Schnellzugriff",
+  "Drives": "Laufwerke",
+  "Tools": "Werkzeuge",
+  "This computer": "Dieser Computer",
+  "Start in Overview": "In der Übersicht starten",
+  "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.": "Öffnet die Übersicht mit Orten und Laufwerken statt des Startordners. Wiederhergestellte Tabs haben Vorrang.",
+  "Show Overview in sidebar": "Übersicht in der Seitenleiste anzeigen",
+  "Show the Overview page in the sidebar.": "Zeigt die Übersichtsseite in der Seitenleiste.",
+  "Home drive": "Home-Laufwerk"
 }

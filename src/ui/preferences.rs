@@ -240,6 +240,10 @@ pub(in crate::ui) struct Preferences {
     #[serde(default = "default_enabled")]
     sidebar_show_videos: bool,
     #[serde(default = "default_enabled")]
+    sidebar_show_overview: bool,
+    #[serde(default)]
+    start_in_overview: bool,
+    #[serde(default = "default_enabled")]
     sidebar_expanded: bool,
     #[serde(default)]
     sidebar_pinned_collapsed: bool,

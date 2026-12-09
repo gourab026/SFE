@@ -7971,3 +7971,58 @@ menubutton.column-header-action > button:not(:focus-visible),
 .tag-dot.tag-blue { background: @strata_tag_blue; }
 .tag-dot.tag-purple { background: @strata_tag_purple; }
 .tag-dot.tag-grey { background: @strata_tag_grey; }
+
+/* Drive usage under a sidebar drive's name. */
+levelbar.sidebar-usage trough {
+  min-height: 3px;
+  padding: 0;
+  border: none;
+  border-radius: 2px;
+  background: alpha(@strata_text, 0.12);
+}
+
+levelbar.sidebar-usage block.filled {
+  min-height: 3px;
+  border: none;
+  border-radius: 2px;
+  background: @strata_accent;
+}
+
+levelbar.sidebar-usage.nearly-full block.filled {
+  background: @strata_danger;
+}
+
+levelbar.sidebar-usage block.empty {
+  background: transparent;
+  border: none;
+}
+
+/* The Overview start page. */
+.overview-page {
+  margin: 20px 28px 28px;
+}
+
+.overview-heading {
+  margin: 18px 0 10px;
+  font-weight: 600;
+  color: @strata_dim_text;
+}
+
+button.overview-card {
+  min-width: 190px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid @strata_border;
+  background: @strata_surface;
+  color: @strata_text;
+}
+
+button.overview-card:hover {
+  background: @strata_highlight;
+}
+
+button.overview-card:focus-visible {
+  outline: 2px solid @strata_accent;
+  outline-offset: -2px;
+}

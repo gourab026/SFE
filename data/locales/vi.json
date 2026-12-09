@@ -1771,5 +1771,16 @@
   "at least %{size}": "ít nhất %{size}",
   "in use": "đang dùng",
   "Nothing to clean up.": "Không có gì để dọn.",
-  "Found %{size} you can move to the Trash.": "Tìm thấy %{size} có thể chuyển vào Thùng rác."
+  "Found %{size} you can move to the Trash.": "Tìm thấy %{size} có thể chuyển vào Thùng rác.",
+  "%{free} free of %{total}": "Còn trống %{free} trên %{total}",
+  "Overview": "Tổng quan",
+  "Quick access": "Truy cập nhanh",
+  "Drives": "Ổ đĩa",
+  "Tools": "Công cụ",
+  "This computer": "Máy tính này",
+  "Start in Overview": "Bắt đầu ở Tổng quan",
+  "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.": "Mở Tổng quan, với các vị trí và ổ đĩa, thay cho thư mục khởi đầu. Các thẻ được khôi phục vẫn được ưu tiên.",
+  "Show Overview in sidebar": "Hiện Tổng quan trong thanh bên",
+  "Show the Overview page in the sidebar.": "Hiện trang Tổng quan trong thanh bên.",
+  "Home drive": "Ổ thư mục nhà"
 }

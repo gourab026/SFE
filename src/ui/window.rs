@@ -31,6 +31,7 @@ mod launch;
 mod modal_layers;
 mod network_location;
 mod open_argument;
+mod overview_page;
 mod pinned_drop;
 mod places;
 mod sidebar;
@@ -49,6 +50,7 @@ mod sidebar_tags;
 mod sidebar_trash;
 mod sidebar_view;
 mod sidebar_width;
+mod system_drives;
 mod unlock_argument;
 mod volume_password;
 
@@ -130,7 +132,7 @@ pub(super) struct SidebarState {
     mount_monitor: gio_unix::MountMonitor,
     preference_manager: Rc<super::preferences::PreferenceManager>,
     place_order: RefCell<Vec<&'static str>>,
-    places_visibility: RefCell<[bool; 10]>,
+    places_visibility: RefCell<[bool; 11]>,
     pinned_places: Rc<RefCell<Vec<(Location, String)>>>,
     place_rows: RefCell<Vec<(Location, gtk::Button)>>,
     trash_contents: Cell<TrashContents>,

@@ -169,12 +169,14 @@ fn assert_saved_browsing(manager: &PreferenceManager) {
 }
 
 fn assert_saved_sidebar(manager: &PreferenceManager) {
+    assert!(manager.start_in_overview(), "start in overview");
     assert_eq!(
         manager.sidebar_order(),
         non_default_preferences().sidebar_order
     );
     assert_eq!(
         [
+            manager.sidebar_show_overview(),
             manager.sidebar_show_home(),
             manager.sidebar_show_trash(),
             manager.sidebar_show_network(),
@@ -186,8 +188,8 @@ fn assert_saved_sidebar(manager: &PreferenceManager) {
             manager.sidebar_show_pictures(),
             manager.sidebar_show_videos(),
         ],
-        [false; 10],
-        "shown places (home, trash, network, recent, desktop, documents, downloads, \
+        [false; 11],
+        "shown places (overview, home, trash, network, recent, desktop, documents, downloads, \
          music, pictures, videos)"
     );
     assert_eq!(
@@ -201,12 +203,7 @@ fn assert_saved_sidebar(manager: &PreferenceManager) {
         [false, true, true, true, true],
         "(expanded, pinned collapsed, devices collapsed, tags collapsed, compact)"
     );
-    assert_eq!(
-        manager.sidebar_places_visibility(),
-        [
-            false, false, false, false, false, false, false, false, false, false
-        ]
-    );
+    assert_eq!(manager.sidebar_places_visibility(), [false; 11]);
 }
 
 fn assert_saved_views_and_updates(manager: &PreferenceManager) {

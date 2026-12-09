@@ -282,6 +282,7 @@ impl ViewState {
         if let Some(location) = self.displayed_location() {
             self.set_location(&location);
         }
+        self.sync_overview_page();
     }
 
     fn append_ancestor_crumb(self: &Rc<Self>, crumb: Location, label: &str) {

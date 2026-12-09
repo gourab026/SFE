@@ -530,3 +530,13 @@ fn colour_listings_are_named_roots_with_known_ids_only() {
     assert!(Location::uri("recent:///").is_collection());
     assert!(!Location::local("/home").is_collection());
 }
+
+#[test]
+fn the_overview_is_a_named_root_that_takes_no_new_items() {
+    let overview = Location::overview();
+    assert!(overview.is_overview() && overview.is_collection());
+    assert_eq!(overview.display_name(), "Overview");
+    assert_eq!(overview.parent(), None);
+    assert_eq!(overview.breadcrumbs(), std::slice::from_ref(&overview));
+    assert!(!Location::uri("overview:///drives").is_overview());
+}

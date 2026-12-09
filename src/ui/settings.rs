@@ -52,6 +52,7 @@ use about::about_page;
 use bindings::bind_switch;
 use general::{browsing_page, files_page, general_page, search_page};
 use theme::theme_page;
+pub(in crate::ui) use wrap::WrapRow;
 
 pub(crate) use install::{InstallGuard, install_guard};
 use install::{InstallLauncher, default_install_launcher};

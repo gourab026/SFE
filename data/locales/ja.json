@@ -1771,5 +1771,16 @@
   "at least %{size}": "%{size} 以上",
   "in use": "使用中",
   "Nothing to clean up.": "クリーンアップするものはありません。",
-  "Found %{size} you can move to the Trash.": "ゴミ箱に移動できる %{size} が見つかりました。"
+  "Found %{size} you can move to the Trash.": "ゴミ箱に移動できる %{size} が見つかりました。",
+  "%{free} free of %{total}": "%{total} 中 %{free} 空き",
+  "Overview": "概要",
+  "Quick access": "クイックアクセス",
+  "Drives": "ドライブ",
+  "Tools": "ツール",
+  "This computer": "このコンピューター",
+  "Start in Overview": "概要から開始",
+  "Open the Overview, with your places and drives, instead of the start folder. Restored tabs still come first.": "開始フォルダーの代わりに、場所とドライブを表示する概要を開きます。復元されたタブが優先されます。",
+  "Show Overview in sidebar": "サイドバーに概要を表示",
+  "Show the Overview page in the sidebar.": "サイドバーに概要ページを表示します。",
+  "Home drive": "ホームのドライブ"
 }
