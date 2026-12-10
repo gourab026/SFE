@@ -90,21 +90,58 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 
 Strata's own README is kept in [`docs/upstream-strata-readme.md`](docs/upstream-strata-readme.md).
 
-## Install the Debian package
+## Install
 
-Download `sfe_<version>_amd64.deb` from the [Releases](https://github.com/gourab026/SFE/releases) page, then:
+SFE comes as a ready-made package for two families of Linux. Pick the one that matches your system; if you are not sure, open a terminal and run `cat /etc/os-release`.
 
-```bash
-sudo apt install ./sfe_*_amd64.deb
-```
+| Your system | Download from [Releases](https://github.com/gourab026/SFE/releases) | Needs |
+|---|---|---|
+| Kali, Debian testing and other recent Debian-based systems | `sfe_<version>_amd64.deb` | glibc 2.43 or newer |
+| Fedora 44 or newer | `sfe-<version>.x86_64.rpm` | glibc 2.43 or newer |
 
-The package is built on Kali rolling and needs glibc 2.43 or newer (current Kali, Debian testing and similarly recent distributions). On older releases, build from source. `/usr/share/doc/sfe/README.Debian` explains how to make SFE the default file manager and file chooser.
+Both packages hold the same program. On an older system the installer refuses with a message about `GLIBC`; build from source instead.
 
-Installing a newer package over an older one replaces it in place; your settings stay. If apt says the same version is already installed, add `--reinstall`. Close SFE first, then reopen it.
+### Install step by step
 
-### Open SFE with Super+E (Xfce)
+1. Download the file for your system from the Releases page. It lands in your **Downloads** folder.
+2. Open a terminal (search for "Terminal" in your app menu).
+3. Go to Downloads and install it. Type your password when asked; nothing shows while you type, which is normal.
 
-Settings → General → **Default file manager** makes SFE open your folders. On Xfce, Super+E starts Xfce's own preferred file manager instead; point it at SFE with:
+   Debian or Kali:
+
+   ```bash
+   cd ~/Downloads
+   sudo apt install ./sfe_*_amd64.deb
+   ```
+
+   Fedora:
+
+   ```bash
+   cd ~/Downloads
+   sudo dnf install ./sfe-*.x86_64.rpm
+   ```
+
+   The installer also fetches anything SFE needs (GTK 4, GStreamer, Poppler and so on).
+4. Open **SFE** from your app menu, or type `sfe` in the terminal.
+
+### Update to a newer version
+
+Download the new file and run the same install command. It replaces the old version; your settings stay. If it says the same version is already installed, use `sudo apt install --reinstall ./sfe_*_amd64.deb` or `sudo dnf reinstall ./sfe-*.x86_64.rpm`. Close SFE first, then reopen it.
+
+### Set it up
+
+Everything is in **Settings** (the gear at the top right):
+
+- **General → Default file manager** makes SFE open your folders from other apps and the desktop.
+- **General → Start in Overview** chooses whether SFE opens on the Overview page or your home folder.
+- **Theme** picks colours, fonts and icons; **Keyboard** changes any shortcut (F1 lists them all).
+- **Files** turns on extras that start off: Free up space and Send to phone.
+
+Your settings live in `~/.config/sfe`. `/usr/share/doc/sfe/README.Debian` explains how to make SFE the system file chooser too (the steps work on Fedora as well).
+
+### Open SFE with Super+E
+
+On **Xfce**, Super+E starts Xfce's own preferred file manager; point it at SFE with:
 
 ```bash
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>e" -s "sfe"
@@ -116,19 +153,37 @@ To restore Xfce's default:
 xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>e" -s "exo-open --launch FileManager"
 ```
 
+On **GNOME** (Fedora's default desktop), Super+E opens the default file manager, so turning on Settings → General → Default file manager is enough. To do it from a terminal:
+
+```bash
+xdg-mime default app.sfe.Sfe.desktop inode/directory
+```
+
 ### Uninstall
+
+Debian or Kali:
 
 ```bash
 sudo apt remove sfe
 ```
 
-This removes the program but keeps your settings. To remove them too:
+Fedora:
+
+```bash
+sudo dnf remove sfe
+```
+
+This removes the program but keeps your settings, so a later reinstall picks up where you left off.
+
+### Remove leftover files
+
+To also delete SFE's settings, downloaded fonts and icon packs, thumbnails and other cached data:
 
 ```bash
 rm -rf ~/.config/sfe ~/.local/share/sfe ~/.cache/sfe
 ```
 
-If SFE was your default file manager, pick another under your desktop's default applications (on Xfce: Settings → Default Applications → Utilities), and restore Super+E as above.
+If SFE was your default file manager, pick another one under your desktop's default applications (Xfce: Settings → Default Applications → Utilities; GNOME: `xdg-mime default org.gnome.Nautilus.desktop inode/directory`), and restore Super+E on Xfce as above.
 
 ## Build from source
 
