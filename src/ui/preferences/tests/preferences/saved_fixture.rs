@@ -313,6 +313,19 @@ fn assert_saved_devices_and_folders(manager: &PreferenceManager) {
         ),
         "/fixture/folder (color, icon)"
     );
+    assert_eq!(
+        (
+            manager.saved_folder_styles()["Fixture style"]
+                .color
+                .as_deref(),
+            manager
+                .folder_style(Path::new("/fixture/fixture-7"))
+                .icon
+                .as_deref()
+        ),
+        (Some("blue;finish=glass"), Some("emoji:🚀")),
+        "saved style and name rule"
+    );
 }
 
 fn assert_saved_keymap(manager: &PreferenceManager) {

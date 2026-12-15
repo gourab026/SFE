@@ -126,6 +126,20 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
             "/fixture/folder".into(),
             crate::assets::icons::HOME.into(),
         )]),
+        folder_styles: BTreeMap::from([(
+            "Fixture style".into(),
+            ItemStyle {
+                color: Some("blue;finish=glass".into()),
+                icon: None,
+            },
+        )]),
+        folder_rules: BTreeMap::from([(
+            "fixture-*".into(),
+            ItemStyle {
+                color: Some("theme;shape=vault".into()),
+                icon: Some("emoji:🚀".into()),
+            },
+        )]),
         device_labels: HashMap::from([("volume:fixture-kingston".into(), "Research drive".into())]),
         send_to_recent_destinations: HashMap::from([
             (

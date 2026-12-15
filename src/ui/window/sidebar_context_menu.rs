@@ -95,9 +95,11 @@ fn connect_customize(
         if let Some(row) = weak_row.upgrade() {
             crate::ui::browser::show_customize_modal(
                 &row,
-                path.clone(),
-                true,
-                crate::assets::icons::FOLDER,
+                crate::ui::browser::CustomizeTargets {
+                    paths: vec![path.clone()],
+                    folders: true,
+                    fallback_icon: crate::assets::icons::FOLDER,
+                },
             );
         }
     });

@@ -115,7 +115,7 @@ impl PreferenceManager {
     }
 
     /// Operations report items one by one, so saves coalesce on idle.
-    fn finish_item_customization_change(self: &Rc<Self>, roots: &[PathBuf]) {
+    pub(super) fn finish_item_customization_change(self: &Rc<Self>, roots: &[PathBuf]) {
         super::super::thumbnail::refresh_customized_icons_within(roots);
         if self.item_customizations.save_scheduled.replace(true) {
             return;
@@ -127,6 +127,17 @@ impl PreferenceManager {
                 manager.save_preferences();
             }
         });
+    }
+}
+
+impl PreferenceManager {
+    /// The icons of items Put back or undo could still return.
+    pub(super) fn trashed_icons(&self) -> Vec<String> {
+        let trashed = self.item_customizations.trashed.borrow();
+        trashed
+            .values()
+            .flat_map(|values| values.custom_icons.iter().map(|(_, icon)| icon.clone()))
+            .collect()
     }
 }
 

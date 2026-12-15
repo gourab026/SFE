@@ -65,6 +65,10 @@ impl<T> TrashedValues<T> {
         }
     }
 
+    pub(super) fn values(&self) -> impl Iterator<Item = &T> {
+        self.items.iter().map(|item| &item.values)
+    }
+
     /// What was kept for the very item now back at `root`; another item
     /// restored there gets nothing.
     pub(super) fn take_restored(&mut self, root: &Path, identity: ItemIdentity) -> Option<T> {

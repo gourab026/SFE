@@ -13,8 +13,8 @@ use sourceview5::prelude::BufferExt as _;
 use super::super::*;
 use crate::{
     model::{
-        EntryKind, FileEntry, FolderSort, Location, MetadataValue, SortDirection, SortKey,
-        ViewPreferences,
+        EntryKind, FileEntry, FolderColorValue, FolderSort, Location, MetadataValue, SortDirection,
+        SortKey, ViewPreferences,
     },
     services::SearchLimits,
     test_support::gtk_test,
@@ -29,6 +29,7 @@ use crate::{
     },
 };
 
+mod folder_styles;
 mod list_columns;
 mod loading;
 mod recovery;

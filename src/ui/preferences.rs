@@ -2,7 +2,7 @@
 
 use std::{
     cell::{Cell, RefCell},
-    collections::{BTreeSet, HashMap},
+    collections::{BTreeMap, BTreeSet, HashMap},
     fs, io,
     path::{Component, Path, PathBuf},
     rc::Rc,
@@ -13,7 +13,7 @@ use gtk::{glib, prelude::*};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    model::{FolderColorValue, SortDirection, SortKey, ViewPreferences},
+    model::{SortDirection, SortKey, ViewPreferences},
     sandbox::MediaPreviewBackend,
     services::{Channel, CrossVolumeDropStrategy, SearchLimits},
     storage::{
@@ -35,6 +35,7 @@ mod desktop_scale;
 mod file_settings;
 #[cfg(test)]
 pub(in crate::ui) mod fixtures;
+mod folder_styles;
 mod folder_view_settings;
 mod folder_views;
 mod input_settings;
@@ -65,6 +66,7 @@ use desktop_scale::text_scale_factor_from_xft_dpi;
 pub(in crate::ui) use desktop_scale::{
     desktop_text_scale_factor, desktop_text_size, snapped_root_font_px,
 };
+pub use folder_styles::{ItemStyle, StyleEdit};
 pub(crate) use folder_view_settings::flush_pending_folder_views;
 use keymap::KeymapOverrides;
 use list_columns::is_default_list_column_order;
@@ -349,6 +351,12 @@ pub(in crate::ui) struct Preferences {
     folder_colors: HashMap<String, String>,
     #[serde(default, skip_serializing_if = "HashMap::is_empty")]
     custom_icons: HashMap<String, String>,
+    /// Looks the user saved by name in Customize.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    folder_styles: BTreeMap<String, ItemStyle>,
+    /// Looks for every folder whose name matches a pattern.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    folder_rules: BTreeMap<String, ItemStyle>,
     #[serde(default, skip_serializing_if = "HashMap::is_empty")]
     send_to_recent_destinations: HashMap<String, Vec<PathBuf>>,
     #[serde(default, skip_serializing_if = "HashMap::is_empty")]
@@ -395,6 +403,7 @@ pub struct PreferenceManager {
     folder_sorts_revision: Cell<u64>,
     folder_save_notices: save_notice::SaveNotices,
     item_customizations: item_customizations::ItemCustomizationState,
+    style_history: folder_styles::StyleHistory,
     keymap: RefCell<Option<Rc<crate::ui::keys::Keymap>>>,
     keymap_revision: Cell<u64>,
     active_omarchy_theme: RefCell<Option<String>>,
@@ -452,6 +461,7 @@ impl PreferenceManager {
             folder_sorts_revision: Cell::new(0),
             folder_save_notices: save_notice::SaveNotices::for_folder_views(),
             item_customizations: Default::default(),
+            style_history: Default::default(),
             keymap: RefCell::new(None),
             keymap_revision: Cell::new(0),
             active_omarchy_theme: RefCell::new(None),

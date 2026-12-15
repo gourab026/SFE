@@ -4843,7 +4843,7 @@ textview > popover.menu separator {
 }
 
 .customize-dialog {
-  min-width: 360px;
+  min-width: 440px;
 }
 
 .customize-dialog .action-dialog-body {
@@ -4855,8 +4855,8 @@ textview > popover.menu separator {
 }
 
 .customize-preview-icon {
-  min-height: 56px;
-  min-width: 56px;
+  min-height: 88px;
+  min-width: 88px;
 }
 
 .customize-preview-name {
@@ -4879,12 +4879,12 @@ textview > popover.menu separator {
   padding: 2px 0 4px;
 }
 
-.customize-icon-icons {
+.customize-icon-grid {
   background: transparent;
   min-width: 336px;
 }
 
-.customize-icon-icons > flowboxchild {
+.customize-icon-grid > flowboxchild {
   background: transparent;
   padding: 0;
 }
@@ -4913,6 +4913,39 @@ textview > popover.menu separator {
 .customize-icon-button:focus-visible,
 .customize-emoji-button:focus-visible {
   border-color: @strata_accent;
+  outline: 2px solid @strata_accent;
+  outline-offset: 1px;
+}
+
+/* Leaves room for the selected color's ring and the overlay scrollbar. */
+.customize-page {
+  padding: 3px 10px 3px 3px;
+}
+
+.customize-help {
+  color: @strata_dim_text;
+  font-size: 0.88em;
+}
+
+.customize-style-button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  box-shadow: none;
+  color: @strata_text;
+  font-weight: 400;
+  padding: 4px 7px;
+}
+
+.customize-style-button:hover {
+  background: alpha(@strata_accent, 0.14);
+}
+
+.customize-style-button:active {
+  background: alpha(@strata_accent, 0.22);
+}
+
+.customize-style-button:focus-visible {
   outline: 2px solid @strata_accent;
   outline-offset: 1px;
 }

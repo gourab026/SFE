@@ -46,7 +46,7 @@ mod content_drop;
 pub(super) mod context_menu;
 mod customization;
 pub(in crate::ui) mod drag_card;
-pub(super) use customization::show_customize_modal;
+pub(super) use customization::{Targets as CustomizeTargets, show_customize_modal};
 mod desktop;
 mod destination;
 mod dissolve_delete;
