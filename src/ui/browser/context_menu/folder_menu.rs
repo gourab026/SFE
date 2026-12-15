@@ -8,7 +8,7 @@ use crate::assets::icons;
 use crate::model::Location;
 use crate::ui::browser::ViewState;
 use crate::ui::browser::chooser_context;
-use crate::ui::browser::customization::show_customize_modal;
+use crate::ui::browser::customization::{Targets, show_customize_modal};
 use crate::ui::browser::desktop::{can_open_terminal, launch_terminal};
 use crate::ui::browser::paths::is_trash_location;
 use crate::ui::shortcut_reference::ContextHint;
@@ -200,7 +200,14 @@ impl FolderMenu {
             let Some(path) = menu.location.native_path() else {
                 return;
             };
-            show_customize_modal(&state.overlay, path.to_path_buf(), true, icons::FOLDER);
+            show_customize_modal(
+                &state.overlay,
+                Targets {
+                    paths: vec![path.to_path_buf()],
+                    folders: true,
+                    fallback_icon: icons::FOLDER,
+                },
+            );
         });
         self.on_click(&options.properties, |state, menu| {
             state.show_folder_properties(&menu.location);

@@ -1187,5 +1187,7 @@
   "Could not download the models: %{error}": "모델을 다운로드하지 못했습니다: %{error}",
   "Could not remove the models: %{error}": "모델을 제거하지 못했습니다: %{error}",
   "Could not read the picture: %{error}": "그림을 읽지 못했습니다: %{error}",
-  "Could not recognize the text: %{error}": "텍스트를 인식하지 못했습니다: %{error}"
+  "Could not recognize the text: %{error}": "텍스트를 인식하지 못했습니다: %{error}",
+  "Second color: %{color}": "두 번째 색상: %{color}",
+  "Symbol color: %{color}": "기호 색상: %{color}"
 }

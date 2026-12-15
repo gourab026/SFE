@@ -20,7 +20,7 @@ use crate::model::{FileEntry, Location};
 use crate::services::ArchiveFormat;
 use crate::ui::browser::chooser_context;
 use crate::ui::browser::clipboard::{copy_locations, copy_names};
-use crate::ui::browser::customization::show_customize_modal;
+use crate::ui::browser::customization::{Targets, show_customize_modal};
 use crate::ui::browser::desktop::{can_open_terminal, launch_terminal};
 use crate::ui::browser::entry::entry_icon;
 use crate::ui::browser::paths::{
@@ -282,17 +282,9 @@ impl ItemMenu {
         self.on_selection(&options.multiple.compare, |state, entries| {
             state.show_comparison(&entries);
         });
-        self.on_entry(&single.customize, |state, _, entry| {
-            let Some(path) = entry.location.native_path() else {
-                return;
-            };
-            show_customize_modal(
-                &state.overlay,
-                path.to_path_buf(),
-                entry.is_directory(),
-                entry_icon(&entry),
-            );
-        });
+        for button in [&single.customize, &options.multiple.customize] {
+            self.on_selection(button, |state, entries| customize_entries(state, &entries));
+        }
     }
 
     fn connect_creation_rows(&self, creation: &CreationOptions) {
@@ -373,6 +365,21 @@ impl ItemMenu {
             });
         }
     }
+}
+
+fn customize_entries(state: &Rc<ViewState>, entries: &[FileEntry]) {
+    let Some(first) = entries.first() else {
+        return;
+    };
+    let targets = Targets {
+        paths: entries
+            .iter()
+            .filter_map(|entry| entry.location.native_path().map(PathBuf::from))
+            .collect(),
+        folders: entries.iter().all(FileEntry::is_directory),
+        fallback_icon: entry_icon(first),
+    };
+    show_customize_modal(&state.overlay, targets);
 }
 
 fn open_context_entry(
@@ -639,9 +646,14 @@ impl ItemMenuOptions {
                 && target.entries.len() == 1
                 && crate::ui::browser::text_recognition::offers_recognition(entry),
         );
-        self.single.customize.set_visible(
-            !self.in_trash && target.entries.len() == 1 && entry.location.native_path().is_some(),
-        );
+        let customizable = !self.in_trash
+            && target
+                .entries
+                .iter()
+                .all(|entry| entry.location.native_path().is_some());
+        for button in [&self.single.customize, &self.multiple.customize] {
+            button.set_visible(customizable);
+        }
         for row in [&self.single.colour_tag, &self.multiple.colour_tag] {
             super::colour_tags::refresh(row, target.entries, self.in_trash);
         }

@@ -8,6 +8,8 @@
 {"wait":{"dialog":true},"message":"a dialog to appear"}
 {"expect":{"present":{"role":"button","name":"Red","within":{"dialog":true}}},"message":"no Red color button"}
 {"click":{"role":"button","name":"Red","within":{"dialog":true}}}
+{"click":{"role":"toggle button","name":"Symbol","within":{"dialog":true}}}
+{"settle":{"dialog_button":"Code"}}
 {"click":{"dialog_button":"Code"}}
 {"click":{"dialog_button":"Done"}}
 {"wait":{"dialog":null},"message":"the customize dialog to close"}

@@ -73,7 +73,7 @@ pub use density::{BrowserDensity, FrameDensity};
 use drag_drop::{install_folder_peek, install_list_drag_drop};
 pub(crate) use filter::filter_controls;
 use focus::{collection_keeps_cursor, focus_bound_cursor, focus_collection_item};
-pub(super) use icons_controls::disable_scale_long_press_zoom;
+pub(super) use icons_controls::{disable_scale_long_press_zoom, disable_scale_wheel};
 use icons_pane::{DEFAULT_ICONS_THUMBNAIL_SIZE, configure_icons_density};
 use list_columns::{ListColumnLayout, apply_columns_layout, register_list_column_cell};
 use list_pane::assemble_list_row;

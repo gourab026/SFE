@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-//! Fallback icons and the per-path customizations (custom icons, emoji and
-//! folder colors) drawn in place of a thumbnail, kept current as they change.
+//! Fallback icons and the per-path styles (colors, shapes, symbols and pictures) drawn in
+//! place of a thumbnail, kept current as they change.
 
 use std::{
     cell::{Cell, RefCell},
@@ -12,12 +12,17 @@ use std::{
 use gtk::{gdk, glib, prelude::*};
 
 use super::{
-    super::preferences::PreferenceManager, ThumbnailSlot, cancel_thumbnail,
-    clear_displayed_thumbnail, prepare_thumbnail_target, viewport,
+    super::preferences::{ItemStyle, PreferenceManager},
+    ThumbnailSlot, cancel_thumbnail, clear_displayed_thumbnail, pictures, prepare_thumbnail_target,
+    viewport,
 };
 use crate::{
-    assets::{self, IconContext, icons::FOLDER},
-    model::FolderColorValue,
+    assets::{
+        self, IconContext,
+        folder_art::FolderArt,
+        icons::{FOLDER, FOLDER_LOCK},
+    },
+    model::{FolderLook, FolderSymbol, SymbolKind},
 };
 
 thread_local! {
@@ -37,9 +42,16 @@ pub(super) struct TrackedCustomizedIcon {
 
 struct TrackedCustomizedImage {
     image: glib::WeakRef<gtk::Image>,
-    path: PathBuf,
+    subject: ImageSubject,
     default_icon: String,
     kind: ImageIconKind,
+}
+
+#[derive(Clone)]
+enum ImageSubject {
+    Path(PathBuf),
+    /// A style of no item, tracked while its picture may still be loading.
+    Style(ItemStyle),
 }
 
 #[derive(Clone, Copy)]
@@ -70,37 +82,111 @@ impl IconSizing {
     }
 }
 
-/// What the user set for a path: a custom icon or emoji, a folder color, or both.
+/// How an item is drawn: its look and symbol, whether or not it is a folder.
 struct Customization {
-    icon: Option<String>,
-    color: Option<FolderColorValue>,
+    look: FolderLook,
+    symbol: Option<FolderSymbol>,
+    folder: bool,
+    set: bool,
 }
 
 impl Customization {
-    fn of(path: &Path) -> Self {
-        let preference_manager = PreferenceManager::shared();
-        Self {
-            icon: preference_manager.custom_icon(path),
-            color: preference_manager.folder_color(path),
-        }
+    fn of(path: &Path, folder: bool) -> Self {
+        let preferences = PreferenceManager::shared();
+        let style = if folder {
+            preferences.folder_style(path)
+        } else {
+            preferences.item_style(path)
+        };
+        Self::from_style(&style, folder)
     }
 
-    fn is_set(&self) -> bool {
-        self.icon.is_some() || self.color.is_some()
+    fn from_style(style: &ItemStyle, folder: bool) -> Self {
+        let (look, symbol) = (style.look(), style.symbol());
+        Self {
+            set: symbol.is_some() || look.color.is_some() || !look.is_plain(),
+            look,
+            symbol,
+            folder,
+        }
     }
 
     /// The saved color, else `fallback`: the folder color in file views, the
     /// interface color elsewhere.
     fn color_or(&self, fallback: impl FnOnce() -> String) -> String {
-        self.color
+        self.look
+            .color
             .as_ref()
             .map_or_else(fallback, |color| color.hex().to_owned())
     }
 
-    /// A custom icon that is an emoji rather than a named icon.
-    fn emoji(&self) -> Option<&str> {
-        self.icon.as_deref().and_then(assets::icons::custom_emoji)
+    /// A named icon that takes the place of `fallback`.
+    fn icon<'a>(&'a self, fallback: &'a str) -> &'a str {
+        match self.symbol.as_ref().map(|symbol| &symbol.kind) {
+            Some(SymbolKind::Icon(name)) => name,
+            _ => fallback,
+        }
     }
+
+    /// What a single named icon cannot show: a drawn folder, an emoji or a picture.
+    fn artwork(
+        &self,
+        sizing: IconSizing,
+        theme_color: impl FnOnce() -> String,
+    ) -> Option<gdk::Texture> {
+        if self.folder {
+            return self.folder_artwork(sizing, theme_color);
+        }
+        match &self.symbol.as_ref()?.kind {
+            SymbolKind::Emoji(emoji) => assets::emoji_icon_paintable(emoji),
+            SymbolKind::Picture(_) => {
+                let symbol = FolderSymbol {
+                    whole: true,
+                    ..self.symbol.clone()?
+                };
+                self.draw(sizing, Some(&symbol), &theme_color())
+            }
+            SymbolKind::Icon(_) | SymbolKind::Letters(_) => None,
+        }
+    }
+
+    fn folder_artwork(
+        &self,
+        sizing: IconSizing,
+        theme_color: impl FnOnce() -> String,
+    ) -> Option<gdk::Texture> {
+        let symbol = self.symbol.as_ref();
+        if !self.look.is_plain() || symbol.is_some_and(|symbol| !symbol.is_plain()) {
+            return self.draw(sizing, symbol, &theme_color());
+        }
+        assets::sized_folder_decoration_paintable(
+            &symbol?.to_preference_string(),
+            &self.color_or(theme_color),
+            sizing.size,
+            sizing.scale_factor,
+            sizing.context,
+        )
+    }
+
+    fn draw(
+        &self,
+        sizing: IconSizing,
+        symbol: Option<&FolderSymbol>,
+        theme_color: &str,
+    ) -> Option<gdk::Texture> {
+        FolderArt {
+            look: &self.look,
+            symbol,
+            theme_color,
+            logical_px: sizing.size,
+            scale_factor: sizing.scale_factor,
+        }
+        .texture(pictures::decoded)
+    }
+}
+
+fn is_folder_icon(icon: &str) -> bool {
+    icon == FOLDER || icon == FOLDER_LOCK
 }
 
 pub(in crate::ui) fn show_fallback_icon(image: &ThumbnailSlot, icon: &str, size: i32) {
@@ -132,7 +218,6 @@ pub(super) fn set_fallback_icon(
 /// A metadata fill can find that a bound folder needs administrator access; a
 /// folder the user customized keeps its icon, as a fresh bind would.
 pub(in crate::ui) fn show_locked_folder(image: &ThumbnailSlot) {
-    use crate::assets::icons::FOLDER_LOCK;
     if image.fallback_icon().as_deref() != Some(FOLDER) {
         return;
     }
@@ -194,14 +279,19 @@ fn size_image(image: &gtk::Image, size: i32) {
 }
 
 fn show_path_icon_image(image: &gtk::Image, path: &Path, default_icon: &str, kind: ImageIconKind) {
-    apply_path_customization_image(image, path, default_icon, kind);
+    let subject = ImageSubject::Path(path.to_path_buf());
+    draw_image(image, &subject, default_icon, kind);
+    track_image(image, subject, default_icon, kind);
+}
+
+fn track_image(image: &gtk::Image, subject: ImageSubject, default_icon: &str, kind: ImageIconKind) {
     TRACKED_CUSTOMIZED_IMAGES.with_borrow_mut(|images| {
         images.retain(|_, tracked| tracked.image.upgrade().is_some());
         images.insert(
             image.as_ptr() as usize,
             TrackedCustomizedImage {
                 image: image.downgrade(),
-                path: path.to_path_buf(),
+                subject,
                 default_icon: default_icon.to_owned(),
                 kind,
             },
@@ -220,9 +310,9 @@ fn path_icon_texture(
             false,
         );
     };
-    let customization = Customization::of(path);
+    let customization = Customization::of(path, is_folder_icon(fallback_icon));
     let texture = customized_icon_texture(&customization, fallback_icon, sizing);
-    (texture, customization.is_set())
+    (texture, customization.set)
 }
 
 fn customized_icon_texture(
@@ -230,25 +320,14 @@ fn customized_icon_texture(
     fallback_icon: &str,
     sizing: IconSizing,
 ) -> Option<gdk::Texture> {
-    if fallback_icon == FOLDER
-        && let Some(decoration) = customization.icon.as_deref()
-    {
-        return assets::sized_folder_decoration_paintable(
-            decoration,
-            &customization.color_or(|| assets::entry_icon_color(FOLDER)),
-            sizing.size,
-            sizing.scale_factor,
-            sizing.context,
-        );
-    }
-    if let Some(emoji) = customization.emoji() {
-        return assets::emoji_icon_paintable(emoji);
-    }
-    let rendered_icon = customization.icon.as_deref().unwrap_or(fallback_icon);
-    match &customization.color {
-        Some(color) => sizing.paint(rendered_icon, color.hex()),
-        None => sizing.paint(rendered_icon, &assets::entry_icon_color(rendered_icon)),
-    }
+    let theme_color = || assets::entry_icon_color(fallback_icon);
+    customization.artwork(sizing, theme_color).or_else(|| {
+        let icon = customization.icon(fallback_icon);
+        sizing.paint(
+            icon,
+            &customization.color_or(|| assets::entry_icon_color(icon)),
+        )
+    })
 }
 
 fn apply_path_customization(image: &ThumbnailSlot, path: &Path, fallback_icon: &str) -> bool {
@@ -257,38 +336,55 @@ fn apply_path_customization(image: &ThumbnailSlot, path: &Path, fallback_icon: &
     customized
 }
 
-fn apply_path_customization_image(
-    image: &gtk::Image,
-    path: &Path,
-    default_icon: &str,
-    kind: ImageIconKind,
-) -> bool {
-    let customization = Customization::of(path);
-    let folder = matches!(kind, ImageIconKind::Folder) || default_icon == FOLDER;
-    set_customized_image_icon(image, &customization, default_icon, folder);
-    customization.is_set()
+fn draw_image(image: &gtk::Image, subject: &ImageSubject, default_icon: &str, kind: ImageIconKind) {
+    let folder = matches!(kind, ImageIconKind::Folder) || is_folder_icon(default_icon);
+    let customization = match subject {
+        ImageSubject::Path(path) => Customization::of(path, folder),
+        ImageSubject::Style(style) => Customization::from_style(style, folder),
+    };
+    set_customized_image_icon(image, &customization, default_icon);
 }
 
 fn set_customized_image_icon(
     image: &gtk::Image,
     customization: &Customization,
     default_icon: &str,
-    folder: bool,
 ) {
-    if folder && let Some(decoration) = customization.icon.as_deref() {
-        assets::set_folder_decoration_icon(
-            image,
-            decoration,
-            &customization.color_or(assets::primary_icon_color),
-        );
-    } else if let Some(emoji) = customization.emoji() {
-        assets::set_emoji_icon(image, emoji);
+    let sizing = IconSizing {
+        size: image.pixel_size(),
+        scale_factor: image.scale_factor(),
+        context: IconContext::Interface,
+    };
+    if let Some(texture) = customization.artwork(sizing, assets::primary_icon_color) {
+        assets::set_fixed_icon(image, &texture);
+        return;
+    }
+    let icon = customization.icon(default_icon);
+    match &customization.look.color {
+        Some(color) => assets::set_custom_colored_icon(image, icon, color.hex()),
+        None => assets::set_primary_icon(image, icon),
+    }
+}
+
+/// Shows a style that belongs to no item yet, such as a choice in Customize.
+pub(in crate::ui) fn show_style_image(
+    image: &gtk::Image,
+    style: &ItemStyle,
+    default_icon: &str,
+    size: i32,
+) {
+    size_image(image, size);
+    let (subject, kind) = (ImageSubject::Style(style.clone()), ImageIconKind::Default);
+    draw_image(image, &subject, default_icon, kind);
+    let pictured = style
+        .symbol()
+        .is_some_and(|symbol| matches!(symbol.kind, SymbolKind::Picture(_)));
+    if pictured {
+        track_image(image, subject, default_icon, kind);
     } else {
-        let rendered_icon = customization.icon.as_deref().unwrap_or(default_icon);
-        match &customization.color {
-            Some(color) => assets::set_custom_colored_icon(image, rendered_icon, color.hex()),
-            None => assets::set_primary_icon(image, rendered_icon),
-        }
+        TRACKED_CUSTOMIZED_IMAGES.with_borrow_mut(|images| {
+            images.remove(&(image.as_ptr() as usize));
+        });
     }
 }
 
@@ -323,14 +419,12 @@ fn register_tracked_icon(image: &ThumbnailSlot, path: &Path, icon: &str, customi
     });
 }
 
-pub(in crate::ui) fn refresh_customized_icons(paths: &[PathBuf]) {
-    refresh_tracked_icons(|tracked| paths.iter().any(|candidate| candidate == &tracked.path));
-    refresh_tracked_images(|path| paths.iter().any(|candidate| candidate == path));
-}
-
 pub(in crate::ui) fn refresh_customized_icons_within(roots: &[PathBuf]) {
     refresh_tracked_icons(|tracked| roots.iter().any(|root| tracked.path.starts_with(root)));
-    refresh_tracked_images(|path| roots.iter().any(|root| path.starts_with(root)));
+    refresh_tracked_images(|subject| match subject {
+        ImageSubject::Path(path) => roots.iter().any(|root| path.starts_with(root)),
+        ImageSubject::Style(_) => false,
+    });
 }
 
 pub(in crate::ui) fn refresh_all_customized_icons() {
@@ -338,24 +432,24 @@ pub(in crate::ui) fn refresh_all_customized_icons() {
     refresh_tracked_images(|_| true);
 }
 
-fn refresh_tracked_images(matches: impl Fn(&Path) -> bool) {
+fn refresh_tracked_images(matches: impl Fn(&ImageSubject) -> bool) {
     let pending = TRACKED_CUSTOMIZED_IMAGES.with_borrow_mut(|images| {
         images.retain(|_, tracked| tracked.image.upgrade().is_some());
         images
             .values()
-            .filter(|tracked| matches(&tracked.path))
+            .filter(|tracked| matches(&tracked.subject))
             .filter_map(|tracked| {
                 Some((
                     tracked.image.upgrade()?,
-                    tracked.path.clone(),
+                    tracked.subject.clone(),
                     tracked.default_icon.clone(),
                     tracked.kind,
                 ))
             })
             .collect::<Vec<_>>()
     });
-    for (image, path, default_icon, kind) in pending {
-        apply_path_customization_image(&image, &path, &default_icon, kind);
+    for (image, subject, default_icon, kind) in pending {
+        draw_image(&image, &subject, &default_icon, kind);
     }
 }
 

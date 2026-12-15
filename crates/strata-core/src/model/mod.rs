@@ -12,6 +12,7 @@ use gio::prelude::*;
 
 pub mod action;
 mod archive;
+mod folder_look;
 pub mod hidden_names;
 mod load_handle;
 
@@ -22,6 +23,10 @@ pub use action::{
     WorkingDirectory, expand_arguments, interpreter_family, suggest_id, valid_action_id,
 };
 pub use archive::ArchiveFormat;
+pub use folder_look::{
+    BlendDirection, FolderFinish, FolderLook, FolderShape, FolderSymbol, FolderTexture, SymbolKind,
+    folder_rule_matches,
+};
 pub use load_handle::LoadHandle;
 
 /// A browsable destination. Native paths remain byte-safe and URI locations remain explicit.

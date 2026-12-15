@@ -1187,5 +1187,7 @@
   "Could not download the models: %{error}": "Không thể tải các mô hình: %{error}",
   "Could not remove the models: %{error}": "Không thể gỡ các mô hình: %{error}",
   "Could not read the picture: %{error}": "Không thể đọc ảnh: %{error}",
-  "Could not recognize the text: %{error}": "Không thể nhận dạng chữ: %{error}"
+  "Could not recognize the text: %{error}": "Không thể nhận dạng chữ: %{error}",
+  "Second color: %{color}": "Màu thứ hai: %{color}",
+  "Symbol color: %{color}": "Màu ký hiệu: %{color}"
 }

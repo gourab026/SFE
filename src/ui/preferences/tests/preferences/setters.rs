@@ -143,6 +143,8 @@ fn all_preference_setters_publish_and_persist_without_duplicate_notifications() 
                 |m| m.set_open_folder_after_drop(false),
                 |m| m.set_folder_color(Path::new("/fixture/folder"), None),
                 |m| m.set_custom_icon(Path::new("/fixture/folder"), None),
+                |m| m.set_saved_folder_style("Fixture style", None),
+                |m| m.set_folder_rule("fixture-*", None),
                 |m| {
                     m.set_bindings(
                         Map::Default,

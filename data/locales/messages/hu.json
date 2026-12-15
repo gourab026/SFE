@@ -1187,5 +1187,7 @@
   "Could not download the models: %{error}": "A modelleket nem sikerült letölteni: %{error}",
   "Could not remove the models: %{error}": "A modelleket nem sikerült eltávolítani: %{error}",
   "Could not read the picture: %{error}": "A képet nem sikerült beolvasni: %{error}",
-  "Could not recognize the text: %{error}": "A szöveget nem sikerült felismerni: %{error}"
+  "Could not recognize the text: %{error}": "A szöveget nem sikerült felismerni: %{error}",
+  "Second color: %{color}": "Második szín: %{color}",
+  "Symbol color: %{color}": "Szimbólum színe: %{color}"
 }

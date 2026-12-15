@@ -51,21 +51,28 @@ fn on_primary_icons_keep_their_contrast_color() {
 }
 
 #[test]
-fn customization_choices_are_unique_and_whitelisted() {
-    let mut names: Vec<_> = icons::CUSTOMIZATION_CHOICES
-        .iter()
-        .map(|(name, _)| *name)
-        .collect();
-    names.sort_unstable();
-    names.dedup();
+fn folder_symbols_are_unique_and_bundled() {
+    let symbols = super::folder_symbols::FOLDER_SYMBOLS;
+    let names: std::collections::HashSet<_> = symbols.iter().map(|(name, _)| name).collect();
+    let labels: std::collections::HashSet<_> = symbols.iter().map(|(_, label)| label).collect();
 
-    assert_eq!(names.len(), icons::CUSTOMIZATION_CHOICES.len());
-    assert!(
-        icons::CUSTOMIZATION_CHOICES
-            .iter()
-            .all(|(name, label)| icons::is_customization_choice(name) && !label.is_empty())
+    assert_eq!(names.len(), symbols.len(), "an icon is listed twice");
+    assert_eq!(labels.len(), symbols.len(), "two icons share a name");
+    assert!(!super::folder_symbols::is_folder_symbol(
+        "folder-from-system-theme"
+    ));
+
+    crate::test_support::gtk_test(
+        "assets::tests::folder_symbols_are_unique_and_bundled",
+        || {
+            for (name, _) in super::folder_symbols::FOLDER_SYMBOLS {
+                assert!(
+                    folder_decoration_paintable(name, "#d46b31").is_some(),
+                    "{name}"
+                );
+            }
+        },
     );
-    assert!(!icons::is_customization_choice("folder-from-system-theme"));
 }
 
 #[test]

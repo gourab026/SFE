@@ -58,7 +58,7 @@ pub(super) fn show_custom_color_modal(
     };
     popdown_ancestor_popover(parent);
 
-    let copy = custom_color_copy(item.is_folder());
+    let copy = custom_color_copy(item.folder);
     let layout = modal_layout(
         item.preview_icon,
         &crate::i18n::tr(copy.title),

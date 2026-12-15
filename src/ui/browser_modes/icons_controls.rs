@@ -217,16 +217,23 @@ impl SizeActions {
 }
 
 pub(in crate::ui) fn disable_scale_long_press_zoom(scale: &gtk::Scale) {
+    remove_controllers::<gtk::GestureLongPress>(scale);
+}
+
+/// For a scale on a scrolling page, where the wheel should move the page.
+pub(in crate::ui) fn disable_scale_wheel(scale: &gtk::Scale) {
+    remove_controllers::<gtk::EventControllerScroll>(scale);
+}
+
+fn remove_controllers<C>(scale: &gtk::Scale)
+where
+    C: IsA<gtk::EventController> + IsA<gtk::glib::Object>,
+{
     let controllers = scale.observe_controllers();
-    let long_presses: Vec<gtk::GestureLongPress> = (0..controllers.n_items())
-        .filter_map(|index| {
-            controllers
-                .item(index)?
-                .downcast::<gtk::GestureLongPress>()
-                .ok()
-        })
+    let matching: Vec<C> = (0..controllers.n_items())
+        .filter_map(|index| controllers.item(index)?.downcast::<C>().ok())
         .collect();
-    for long_press in long_presses {
-        scale.remove_controller(&long_press);
+    for controller in matching {
+        scale.remove_controller(&controller);
     }
 }

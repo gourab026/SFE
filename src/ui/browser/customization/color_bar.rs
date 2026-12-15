@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use super::custom_color::show_custom_color_modal;
+use super::editor::Targets;
 use crate::model::{FolderColor, FolderColorValue};
 use gtk::gdk;
 use gtk::prelude::*;
@@ -11,12 +12,41 @@ use std::rc::Rc;
 #[derive(Clone, Copy)]
 pub(super) struct ColorBarItem {
     pub(super) preview_icon: &'static str,
-    pub(super) label: &'static str,
+    pub(super) folder: bool,
 }
 
-impl ColorBarItem {
-    pub(super) fn is_folder(self) -> bool {
-        self.label == "folder"
+/// Which of an item's colors a bar picks; a dialog can show several bars.
+#[derive(Clone, Copy)]
+pub(super) enum ColorRole {
+    Main,
+    Second,
+    Symbol,
+}
+
+impl ColorRole {
+    fn unset_label(self) -> String {
+        crate::i18n::tr(match self {
+            Self::Main => "Default (Theme color)",
+            Self::Second => "No second color",
+            Self::Symbol => "Automatic symbol color",
+        })
+    }
+
+    fn unset_icon(self) -> &'static str {
+        match self {
+            Self::Main | Self::Symbol => crate::assets::icons::PALETTE,
+            Self::Second => crate::assets::icons::X,
+        }
+    }
+
+    /// The dot's name, which says the role when another bar has the same colors.
+    fn color_label(self, color: FolderColor) -> String {
+        let color = crate::i18n::tr(color.name());
+        match self {
+            Self::Main => color,
+            Self::Second => rust_i18n::t!("Second color: %{color}", color = color).into_owned(),
+            Self::Symbol => rust_i18n::t!("Symbol color: %{color}", color = color).into_owned(),
+        }
     }
 }
 
@@ -124,22 +154,22 @@ impl CustomDot {
     }
 }
 
-pub(super) fn build_folder_color_bar(
-    initial_color: Option<FolderColorValue>,
-    item: ColorBarItem,
+pub(super) fn build_color_bar(
+    role: ColorRole,
+    targets: &Targets,
     on_color_selected: impl Fn(Option<FolderColorValue>) + 'static,
 ) -> FolderColorBar {
     let container = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     container.add_css_class("folder-color-bar");
 
-    let theme_btn = build_theme_button();
+    let theme_btn = build_unset_button(role);
     container.append(&theme_btn);
-    let color_dots = build_color_dots(&container);
+    let color_dots = build_color_dots(&container, role);
     let custom = build_custom_dot();
     container.append(&custom.button);
 
     let selection = Rc::new(ColorSelection {
-        active_state: RefCell::new(initial_color.clone()),
+        active_state: RefCell::new(None),
         dots: ColorDots {
             theme_btn,
             color_dots,
@@ -148,7 +178,11 @@ pub(super) fn build_folder_color_bar(
         on_select: Box::new(on_color_selected),
     });
 
-    selection.update_active(initial_color);
+    let item = ColorBarItem {
+        preview_icon: targets.fallback_icon,
+        folder: targets.folders,
+    };
+    selection.update_active(None);
     connect_color_clicks(&selection, item);
 
     FolderColorBar {
@@ -158,15 +192,22 @@ pub(super) fn build_folder_color_bar(
 }
 
 fn connect_color_clicks(selection: &Rc<ColorSelection>, item: ColorBarItem) {
+    // The selection owns these buttons; the dialog's editor owns the selection.
     let dots = &selection.dots;
-    let theme_selection = selection.clone();
-    dots.theme_btn
-        .connect_clicked(move |_| theme_selection.select(None));
+    let weak = Rc::downgrade(selection);
+    dots.theme_btn.connect_clicked(move |_| {
+        if let Some(selection) = weak.upgrade() {
+            selection.select(None);
+        }
+    });
 
     for (color, dot, _) in &dots.color_dots {
         let color = *color;
-        let selection = selection.clone();
+        let weak = Rc::downgrade(selection);
         dot.connect_clicked(move |_| {
+            let Some(selection) = weak.upgrade() else {
+                return;
+            };
             let next_color = if selection.is_active_preset(color) {
                 None
             } else {
@@ -176,31 +217,33 @@ fn connect_color_clicks(selection: &Rc<ColorSelection>, item: ColorBarItem) {
         });
     }
 
-    let selection = selection.clone();
+    let weak = Rc::downgrade(selection);
     dots.custom.button.connect_clicked(move |btn| {
+        let Some(selection) = weak.upgrade() else {
+            return;
+        };
         let initial_hex = selection.active_hex();
-        let selection = selection.clone();
         show_custom_color_modal(btn, initial_hex.as_deref(), item, move |value| {
             selection.select(Some(value));
         });
     });
 }
 
-fn build_theme_button() -> gtk::Button {
+fn build_unset_button(role: ColorRole) -> gtk::Button {
     let theme_btn = gtk::Button::new();
     theme_btn.set_has_frame(false);
     theme_btn.add_css_class("folder-color-dot");
     theme_btn.add_css_class("folder-color-theme");
-    crate::ui::accessibility::set_tooltip_and_label(
-        &theme_btn,
-        &crate::i18n::tr("Default (Theme color)"),
-    );
-    let theme_icon = crate::assets::primary_icon(crate::assets::icons::PALETTE, 12);
+    crate::ui::accessibility::set_tooltip_and_label(&theme_btn, &role.unset_label());
+    let theme_icon = crate::assets::primary_icon(role.unset_icon(), 12);
     theme_btn.set_child(Some(&theme_icon));
     theme_btn
 }
 
-fn build_color_dots(container: &gtk::Box) -> Vec<(FolderColor, gtk::Button, gtk::Image)> {
+fn build_color_dots(
+    container: &gtk::Box,
+    role: ColorRole,
+) -> Vec<(FolderColor, gtk::Button, gtk::Image)> {
     let mut color_dots = Vec::new();
     for &color in &FolderColor::ALL {
         let dot = gtk::Button::new();
@@ -208,7 +251,7 @@ fn build_color_dots(container: &gtk::Box) -> Vec<(FolderColor, gtk::Button, gtk:
         dot.add_css_class("folder-color-dot");
         dot.add_css_class(color.css_class());
         dot.set_tooltip_text(Some(&crate::i18n::tr(color.name())));
-        crate::ui::accessibility::set_own_label(&dot, &crate::i18n::tr(color.name()));
+        crate::ui::accessibility::set_own_label(&dot, &role.color_label(color));
         let check = gtk::Image::from_icon_name(crate::assets::icons::CHECK_ON_PRIMARY);
         check.set_pixel_size(10);
         check.set_visible(false);

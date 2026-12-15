@@ -1187,5 +1187,7 @@
   "Could not download the models: %{error}": "Não foi possível baixar os modelos: %{error}",
   "Could not remove the models: %{error}": "Não foi possível remover os modelos: %{error}",
   "Could not read the picture: %{error}": "Não foi possível ler a imagem: %{error}",
-  "Could not recognize the text: %{error}": "Não foi possível reconhecer o texto: %{error}"
+  "Could not recognize the text: %{error}": "Não foi possível reconhecer o texto: %{error}",
+  "Second color: %{color}": "Segunda cor: %{color}",
+  "Symbol color: %{color}": "Cor do símbolo: %{color}"
 }

@@ -12,6 +12,8 @@ use std::{
 
 use gtk::{gdk, gio, glib, prelude::*};
 
+pub(crate) mod folder_art;
+pub(crate) mod folder_symbols;
 mod vector;
 
 pub mod icons {
@@ -127,36 +129,10 @@ pub mod icons {
     pub const WRAP_TEXT: &str = "strata-wrap-text";
     pub const X: &str = "strata-x";
 
-    pub const CUSTOMIZATION_CHOICES: [(&str, &str); 16] = [
-        (DOCUMENTS, "Documents"),
-        (DOWNLOADS, "Downloads"),
-        (FILE_CODE, "Code"),
-        (FILE_ARCHIVE, "Archive"),
-        (PICTURES, "Pictures"),
-        (VIDEOS, "Videos"),
-        (TERMINAL, "Terminal"),
-        (HOME, "Home"),
-        (HARD_DRIVE, "Storage"),
-        (NETWORK, "Network"),
-        (MONITOR, "Computer"),
-        (KEY, "Private"),
-        (PIN, "Pinned"),
-        (PLAY, "Media"),
-        (SETTINGS, "Settings"),
-        (LIST_CHECKS, "Tasks"),
-    ];
-
     pub fn custom_emoji(name: &str) -> Option<&str> {
         let emoji = name.strip_prefix("emoji:")?;
         (!emoji.is_empty() && emoji.len() <= 64 && !emoji.chars().any(char::is_control))
             .then_some(emoji)
-    }
-
-    pub fn is_customization_choice(name: &str) -> bool {
-        CUSTOMIZATION_CHOICES
-            .iter()
-            .any(|(icon_name, _)| *icon_name == name)
-            || custom_emoji(name).is_some()
     }
 }
 
@@ -497,26 +473,10 @@ pub fn set_custom_colored_icon(image: &gtk::Image, name: &str, color: &str) {
     apply_primary_icon(image, name, color);
 }
 
-pub fn set_folder_decoration_icon(image: &gtk::Image, decoration: &str, color: &str) {
+/// Shows a finished texture that does not follow the theme's accent.
+pub fn set_fixed_icon(image: &gtk::Image, texture: &gdk::Texture) {
     remove_primary_icon(image);
-    if let Some(texture) = sized_folder_decoration_paintable(
-        decoration,
-        color,
-        image.pixel_size(),
-        image.scale_factor(),
-        IconContext::Interface,
-    ) {
-        image.set_paintable(Some(&texture));
-    } else {
-        apply_primary_icon(image, icons::FOLDER, color);
-    }
-}
-
-pub fn set_emoji_icon(image: &gtk::Image, emoji: &str) {
-    remove_primary_icon(image);
-    if let Some(texture) = emoji_texture(emoji) {
-        image.set_paintable(Some(&texture));
-    }
+    image.set_paintable(Some(texture));
 }
 
 pub fn emoji_icon_paintable(emoji: &str) -> Option<gdk::Texture> {
@@ -627,6 +587,12 @@ fn texture_px_for_pixel_size(pixel_size: i32) -> i32 {
     }
 }
 
+fn texture_px_for(logical_px: i32, scale_factor: i32) -> i32 {
+    ICON_TEXTURE_PX
+        .max(logical_px.saturating_mul(scale_factor))
+        .clamp(24, 768)
+}
+
 pub(crate) fn sized_icon_paintable(
     name: &str,
     color: &str,
@@ -634,9 +600,7 @@ pub(crate) fn sized_icon_paintable(
     scale_factor: i32,
     context: IconContext,
 ) -> Option<gdk::Texture> {
-    let texture_px = ICON_TEXTURE_PX
-        .max(logical_px.saturating_mul(scale_factor))
-        .clamp(24, 768);
+    let texture_px = texture_px_for(logical_px, scale_factor);
     primary_icon_texture_at(name, color, texture_px, logical_px, context)
 }
 
@@ -842,9 +806,7 @@ pub(crate) fn sized_folder_decoration_paintable(
     scale_factor: i32,
     context: IconContext,
 ) -> Option<gdk::Texture> {
-    let texture_px = ICON_TEXTURE_PX
-        .max(logical_px.saturating_mul(scale_factor))
-        .clamp(24, 768);
+    let texture_px = texture_px_for(logical_px, scale_factor);
     let folder_data = gio::resources_lookup_data(
         "/io/github/lgse/Strata/icons/scalable/actions/strata-folder.svg",
         gio::ResourceLookupFlags::NONE,
@@ -937,7 +899,13 @@ fn render_emoji_texture(
     let scale = f64::from(key.2) / f64::from(ICON_TEXTURE_PX);
     context.scale(scale, scale);
 
-    let (layout, ink) = fitted_emoji_layout(&context, emoji, preferred_size, bounds.0, bounds.1);
+    let fit = GlyphFit {
+        font: "emoji",
+        size: preferred_size,
+        width: bounds.0,
+        height: bounds.1,
+    };
+    let (layout, ink) = fitted_layout(&context, emoji, &fit);
     context.set_source_rgb(1.0, 1.0, 1.0);
     context.move_to(
         center.0 - f64::from(ink.x() + ink.width() / 2),
@@ -948,25 +916,31 @@ fn render_emoji_texture(
     Some(cache_icon_texture(key, texture_from_surface(&surface)?))
 }
 
-fn fitted_emoji_layout(
+/// Text in `font`, shrunk from `size` until it fits `width` and `height`.
+struct GlyphFit {
+    font: &'static str,
+    size: f64,
+    width: f64,
+    height: f64,
+}
+
+fn fitted_layout(
     context: &cairo::Context,
-    emoji: &str,
-    preferred_size: f64,
-    max_width: f64,
-    max_height: f64,
+    text: &str,
+    fit: &GlyphFit,
 ) -> (gtk::pango::Layout, gtk::pango::Rectangle) {
     let layout = pangocairo::functions::create_layout(context);
-    let mut font = gtk::pango::FontDescription::from_string("emoji");
-    font.set_absolute_size(preferred_size * f64::from(gtk::pango::SCALE));
+    let mut font = gtk::pango::FontDescription::from_string(fit.font);
+    font.set_absolute_size(fit.size * f64::from(gtk::pango::SCALE));
     layout.set_font_description(Some(&font));
-    layout.set_text(emoji);
+    layout.set_text(text);
 
     let (mut ink, _) = layout.pixel_extents();
     let width = f64::from(ink.width().max(1));
     let height = f64::from(ink.height().max(1));
-    let scale = (max_width / width).min(max_height / height).min(1.0);
+    let scale = (fit.width / width).min(fit.height / height).min(1.0);
     if scale < 1.0 {
-        font.set_absolute_size(preferred_size * scale * f64::from(gtk::pango::SCALE));
+        font.set_absolute_size(fit.size * scale * f64::from(gtk::pango::SCALE));
         layout.set_font_description(Some(&font));
         ink = layout.pixel_extents().0;
     }

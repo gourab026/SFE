@@ -22,6 +22,7 @@ mod icons;
 mod jobs;
 mod kind;
 mod persist;
+pub(super) mod pictures;
 mod slot;
 #[cfg(test)]
 mod tests;
@@ -32,9 +33,9 @@ use cache::{CacheHit, THUMBNAIL_CACHE};
 pub(super) use cache::{cached_thumbnail, preserve_renamed_thumbnail};
 use icons::{TRACKED_CUSTOMIZED_ICONS, set_fallback_icon};
 pub(super) use icons::{
-    refresh_all_customized_icons, refresh_customized_icons, refresh_customized_icons_within,
-    refresh_slot_icon, show_customized_folder_image, show_customized_icon,
-    show_customized_icon_image, show_fallback_icon, show_locked_folder,
+    refresh_all_customized_icons, refresh_customized_icons_within, refresh_slot_icon,
+    show_customized_folder_image, show_customized_icon, show_customized_icon_image,
+    show_fallback_icon, show_locked_folder, show_style_image,
 };
 pub(super) use jobs::set_worker_limit;
 #[cfg(test)]

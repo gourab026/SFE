@@ -1187,5 +1187,7 @@
   "Could not download the models: %{error}": "無法下載模型：%{error}",
   "Could not remove the models: %{error}": "無法移除模型：%{error}",
   "Could not read the picture: %{error}": "無法讀取圖片：%{error}",
-  "Could not recognize the text: %{error}": "無法辨識文字：%{error}"
+  "Could not recognize the text: %{error}": "無法辨識文字：%{error}",
+  "Second color: %{color}": "第二種色彩：%{color}",
+  "Symbol color: %{color}": "符號色彩：%{color}"
 }

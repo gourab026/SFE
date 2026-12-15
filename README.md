@@ -14,6 +14,7 @@ The latest features, all in the current Debian package:
 
 | Feature | What you get |
 |---|---|
+| **Folder styles** | Right-click → Customize… gives folders two-color blends, glass, metal and wood looks, 16 shapes, about 100 icons, emoji, letters or your own picture. Style many at once, save your favourites, or set a style by folder name. |
 | **Send to phone** | Right-click → Send to → Phone (Wi-Fi)… shows a QR code; your phone downloads the files, or a folder as one zip, over your own Wi-Fi. A secret link, private network only, ends after 10 minutes. Off until you turn it on. |
 | **Overview start page** | SFE opens on a page of your places, drives and tools. |
 | **Drive space at a glance** | Every drive in the sidebar shows a usage bar with "X free of Y" under it, red when nearly full; unmounted drives say so. |
@@ -36,6 +37,10 @@ The latest features, all in the current Debian package:
 - **Every command has a key.** F1 lists them all, and Settings → Keyboard rebinds them.
 - **109 themes, and a Theme page to make your own.** The default is SFE Tide: deep navy, a teal accent, amber folders and a monospace face. Edit any theme's colors part by part, try another theme's accent in one click, import and export theme files, or add your own CSS.
 - **Fonts and icons on request.** Add font files for SFE alone, or download free fonts (interface, monospace, pixel and Noto). Swap the interface icons for Tabler, Phosphor or Iconoir. Nothing is fetched until you choose it, and every file is checked against a pinned fingerprint.
+
+![Folders with their own colors, shapes and symbols: a book, a safe, a record, an envelope and more](docs/assets/sfe-folder-styles.png)
+
+![Customize Folder: ready-made styles, your own saved styles, and styles by folder name](docs/assets/sfe-customize-folder.png)
 
 ![Split view: two tabs side by side, each a full browser with its own path and toolbar](docs/assets/sfe-split-view.png)
 
@@ -69,6 +74,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **Free up space** (off by default): finds thumbnails, app caches and old downloads in your home folder; you pick what goes to the Trash; see [`docs/free-up-space.md`](docs/free-up-space.md).
 - **Storage overview**: the sidebar's Devices section always lists This computer (`/`), plus Home drive when your home folder is on its own partition, and each local drive shows a bar for how full it is (red above 90%) with its free space underneath; a drive that is not mounted says so. The **Overview** page lists your places, drives and tools, and SFE opens on it; turn off Settings → General → Start in Overview to open your default folder instead. A breakdown of what fills a drive is not included yet.
 - **Send to phone** (off by default): Send to → Phone (Wi-Fi)… shows a QR code; your phone downloads the chosen files (folders as a zip) over your own network for 10 minutes; see [`docs/send-to-phone.md`](docs/send-to-phone.md).
+- **Folder styles**: right-click → Customize… changes a folder's colors, finish, texture, shape and symbol, for one folder or many; see [`docs/folder-styles.md`](docs/folder-styles.md).
 - **Colour tags**: right-click → Colour tag puts a coloured dot on items, and the sidebar's Tags section lists every item of a colour; see [`docs/file-tags.md`](docs/file-tags.md#colour-tags).
 - **Find duplicates** from a folder's menu: identical files grouped by content, the biggest wins first, and you choose which copies go to the Trash; see [`docs/duplicates.md`](docs/duplicates.md).
 - **Git status badges**: an opt-in integration in Settings → Integrations marks conflicted, modified, staged and untracked files; see [`integrations/git/README.md`](integrations/git/README.md).
