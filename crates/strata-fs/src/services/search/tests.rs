@@ -859,7 +859,17 @@ fn wait_for_results(receiver: &std::sync::mpsc::Receiver<SearchEvent>) -> Option
     for _ in 0..40 {
         match receiver.recv_timeout(Duration::from_millis(100)) {
             Ok(event) => latest = Some(event),
-            Err(_) if latest.is_some() => break,
+            Err(_)
+                if matches!(
+                    latest,
+                    Some(SearchEvent::Results {
+                        indexing: false,
+                        ..
+                    })
+                ) =>
+            {
+                break;
+            }
             Err(_) => continue,
         }
     }
