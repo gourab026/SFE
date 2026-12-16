@@ -454,6 +454,10 @@ fn omarchy_update_without_a_terminal_reports_and_reenables_the_action() {
 
 #[test]
 fn aur_helpers_are_found_off_the_ui_thread_and_the_update_actions_use_that_answer() {
+    // The .deb always updates itself, whatever installed it.
+    if option_env!("STRATA_UPDATER") == Some("deb") {
+        return;
+    }
     let bin = tempfile::tempdir().expect("isolated PATH");
     gtk_test_with_env(
         "ui::settings::tests::update_dialog::aur_helpers_are_found_off_the_ui_thread_and_the_update_actions_use_that_answer",
