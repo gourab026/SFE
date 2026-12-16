@@ -228,6 +228,26 @@ their newer glibc.
 sudo apt install ./target/package/sfe_*.deb
 ```
 
+### Released packages
+
+`.github/workflows/build.yml` runs on every push to `main`: formatting, Clippy, and the
+whole test suite on Debian testing, then the package on Debian 13, which it installs and
+opens on Debian 13, Debian testing, Ubuntu 26.04 and Kali. It has no secrets and cannot
+publish. `scripts/build-container.sh` and `scripts/test-deb-install.sh` run the same steps
+locally with Docker.
+
+To release, set the version in `Cargo.toml` and `Cargo.lock`, push `main`, and wait for
+the workflow to pass. Then take the package it built for that commit, sign it on the
+machine that holds the key, and upload all three files:
+
+```bash
+gh run download <run id> --name sfe-deb --dir release
+scripts/sign_deb_update.py --key <private key> release/sfe_*.deb
+gh release create v<version> --target <commit> release/*
+```
+
+### In-app updates
+
 `STRATA_UPDATER=deb` adds **Settings → Updates**: the installed package finds newer
 releases on GitHub and installs their `.deb` through `pkexec` after asking. A release
 is offered only when it carries the signed manifest, so after building, sign the
@@ -241,7 +261,11 @@ scripts/sign_deb_update.py --key <private key> target/package/sfe_*.deb
 `SFE_UPDATER=disabled` builds without it; `scripts/package-rpm.sh` does that, because
 the updater only installs `.deb` files.
 
-The package installs `/usr/bin/sfe` and the `app.sfe.Sfe` desktop entry and icon.
+The package installs `/usr/bin/sfe`, the `app.sfe.Sfe` desktop entry and icon, and
+`/usr/share/xfce4/helpers/app.sfe.Sfe.desktop`, which lets XFCE list SFE as a
+preferred file manager without selecting it. Settings → General → Default file
+manager selects it, and writes the user's own FileManager1 service, only when the
+user presses the button; this also applies to `STRATA_INTEGRATIONS=package` builds.
 The file chooser backend (`strata.portal` and its D-Bus service, `Exec=/usr/bin/sfe
 --portal`), the FileManager1 service and an example `portals.conf` go under
 `/usr/share/sfe` as inactive templates, per [Desktop metadata](#desktop-metadata):
