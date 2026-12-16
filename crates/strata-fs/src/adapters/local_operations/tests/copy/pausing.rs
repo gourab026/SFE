@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 use super::*;
+use crate::adapters::local_operations::copy_engine::SharedProgress;
+use strata_core::model::PauseGate;
 
 const SIZE: usize = 8 * 1024 * 1024;
 

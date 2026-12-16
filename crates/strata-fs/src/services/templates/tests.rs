@@ -20,7 +20,11 @@ fn only_visible_files_are_templates_in_name_order() {
     let names: Vec<_> = found
         .files
         .iter()
-        .map(|path| path.file_name().unwrap().to_str().unwrap())
+        .map(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .expect("name")
+        })
         .collect();
     assert_eq!(names, ["Budget.ods", "letter.odt", "linked.ods"]);
     assert_eq!(found.folder.as_deref(), Some(folder));

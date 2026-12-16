@@ -45,7 +45,11 @@ fn from_template(folder: &Path, template: &Path) -> OperationEvent {
     let request = CreateFileRequest {
         id: OperationRequestId(1),
         parent: Location::local(folder),
-        name: template.file_name().unwrap().to_str().unwrap().to_owned(),
+        name: template
+            .file_name()
+            .expect("name")
+            .to_string_lossy()
+            .into_owned(),
         unique_name: true,
         template: Some(template.to_path_buf()),
     };

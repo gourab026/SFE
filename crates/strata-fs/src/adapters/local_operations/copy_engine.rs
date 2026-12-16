@@ -129,7 +129,7 @@ impl SharedProgress {
         }
     }
 
-    fn add_bytes(&self, bytes: u64) {
+    pub(super) fn add_bytes(&self, bytes: u64) {
         self.wait_while_paused();
         self.bytes.fetch_add(bytes, Ordering::Relaxed);
     }

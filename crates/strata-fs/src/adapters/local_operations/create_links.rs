@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+use gio::prelude::CancellableExt;
 use std::{
     ffi::{OsStr, OsString},
     io,

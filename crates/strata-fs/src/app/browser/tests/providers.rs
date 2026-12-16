@@ -155,8 +155,8 @@ impl OperationProvider for ImmediateOperationProvider {
                 .targets
                 .iter()
                 .map(|target| {
-                    let name = format!("Link to {}", target.file_name().unwrap().display());
-                    request.parent.child(OsStr::new(&name)).unwrap()
+                    let name = format!("Link to {}", target.file_name().expect("name").display());
+                    request.parent.child(OsStr::new(&name)).expect("child")
                 })
                 .collect(),
             failure: None,
