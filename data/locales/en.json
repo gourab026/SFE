@@ -1735,6 +1735,8 @@
   "Folders open in another app.": "Folders open in another app.",
   "Install the SFE package to make it your default.": "Install the SFE package to make it your default.",
   "Make SFE the default": "Make SFE the default",
+  "Some shortcuts and apps still open folders in another file manager.": "Some shortcuts and apps still open folders in another file manager.",
+  "SFE is the default. Desktop folders and “Show in folder” still open in %{app} while it runs in the background.": "SFE is the default. Desktop folders and “Show in folder” still open in %{app} while it runs in the background.",
   "Browsing": "Browsing",
   "Files": "Files",
   "Theme": "Theme",

@@ -7,6 +7,10 @@ yet may still pick SFE, because its menu entry says it opens folders.
 
 Open folders in SFE
 
+Settings → General → Default file manager sets this, XFCE's preferred file
+manager and "Show in folder" together, and its Undo button gives them back. For
+folders alone:
+
     xdg-mime default app.sfe.Sfe.desktop inode/directory
 
 File chooser (other applications' Open and Save dialogs)
@@ -46,4 +50,6 @@ and device_config you already have, then restart udiskie:
       - is_luks: true
         automount: false
 
-Updates come from new versions of this package; SFE has no in-app updater here.
+Updates: Settings → Updates downloads a new version's package, checks its
+signature and installs it after asking for your password. Nothing is installed
+unless you press Install update.

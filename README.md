@@ -24,7 +24,7 @@ The latest features, all in the current Debian package:
 | **Free up space** | Finds thumbnails, app caches and old downloads; you choose what goes to the Trash. Off until you turn it on. |
 | **Colour tags** | Coloured dots on files and folders, and a sidebar list of everything with each colour. |
 | **Easy Connect to server** | Windows/NAS shares, SSH, FTP, WebDAV/Nextcloud and NFS with simple fields; `~/.ssh/config` hosts in one click, saved servers, and an optional remembered password. |
-| **Default file manager in one click** | Settings → General makes SFE open your folders; the README shows how to put it on Super+E. |
+| **Default file manager in one click** | Settings → General makes SFE open your folders, including Super+E on Xfce. |
 | **Reorganised Settings** | Grouped pages (Basics, Look, More) with search that finds any option. |
 | **Status bar and effects** | Item counts and free space at the bottom; optional subtle motion effects. |
 
@@ -142,7 +142,7 @@ Both packages hold the same program. On an older system the installer refuses wi
 
 Everything is in **Settings** (the gear at the top right):
 
-- **General → Default file manager** makes SFE open your folders from other apps and the desktop.
+- **General → Default file manager** makes SFE open your folders from other apps, Super+E and “Show in folder”. **Undo** gives them back.
 - **General → Start in Overview** chooses whether SFE opens on the Overview page or your home folder.
 - **Theme** picks colours, fonts and icons; **Keyboard** changes any shortcut (F1 lists them all).
 - **Files** turns on extras that start off: Free up space and Send to phone.
@@ -151,17 +151,9 @@ Your settings live in `~/.config/sfe`. `/usr/share/doc/sfe/README.Debian` explai
 
 ### Open SFE with Super+E
 
-On **Xfce**, Super+E starts Xfce's own preferred file manager; point it at SFE with:
+On **Xfce**, Settings → General → Default file manager is enough: Super+E starts Xfce's preferred file manager, which that button changes. SFE is also listed in Xfce's own Settings → Default Applications → Utilities.
 
-```bash
-xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>e" -s "sfe"
-```
-
-To restore Xfce's default:
-
-```bash
-xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/<Super>e" -s "exo-open --launch FileManager"
-```
+Xfce starts Thunar in the background when you log in. While it runs, folders on the desktop and “Show in folder” in other apps still open in Thunar. To stop that, open Xfce's Settings → Session and Startup → Current Session, set the Restart Style of **Thunar** to **Never**, press **Quit Program** (finish any Thunar copies first), then **Save Session**.
 
 On **GNOME** (Fedora's default desktop), Super+E opens the default file manager, so turning on Settings → General → Default file manager is enough. To do it from a terminal:
 
@@ -193,7 +185,7 @@ To also delete SFE's settings, downloaded fonts and icon packs, thumbnails and o
 rm -rf ~/.config/sfe ~/.local/share/sfe ~/.cache/sfe
 ```
 
-If SFE was your default file manager, pick another one under your desktop's default applications (Xfce: Settings → Default Applications → Utilities; GNOME: `xdg-mime default org.gnome.Nautilus.desktop inode/directory`), and restore Super+E on Xfce as above.
+If SFE was your default file manager, press **Undo** in Settings → General → Default file manager before removing it. If it is already gone, pick another one under your desktop's default applications (Xfce: Settings → Default Applications → Utilities; GNOME: `xdg-mime default org.gnome.Nautilus.desktop inode/directory`) and delete `~/.local/share/dbus-1/services/io.github.lgse.Strata.FileManager1.service`.
 
 ## Build from source
 

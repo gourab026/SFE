@@ -1735,6 +1735,8 @@
   "Folders open in another app.": "폴더가 다른 앱에서 열립니다.",
   "Install the SFE package to make it your default.": "기본값으로 설정하려면 SFE 패키지를 설치하세요.",
   "Make SFE the default": "SFE를 기본값으로 설정",
+  "Some shortcuts and apps still open folders in another file manager.": "일부 단축키와 앱은 아직 다른 파일 관리자에서 폴더를 엽니다.",
+  "SFE is the default. Desktop folders and “Show in folder” still open in %{app} while it runs in the background.": "SFE가 기본값입니다. 백그라운드에서 실행 중인 동안에는 바탕 화면 폴더와 “폴더에서 보기”가 계속 %{app}에서 열립니다.",
   "Browsing": "탐색",
   "Files": "파일",
   "Theme": "테마",

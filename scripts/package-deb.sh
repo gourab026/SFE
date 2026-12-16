@@ -41,6 +41,9 @@ strip --strip-unneeded "$stage/usr/bin/sfe"
 install -Dm644 data/app.sfe.Sfe.desktop "$stage/usr/share/applications/app.sfe.Sfe.desktop"
 install -Dm644 data/icons/scalable/apps/app.sfe.Sfe.svg \
     "$stage/usr/share/icons/hicolor/scalable/apps/app.sfe.Sfe.svg"
+# Lets XFCE list SFE as a preferred file manager; it selects nothing by itself.
+install -Dm644 data/xfce4/helpers/app.sfe.Sfe.desktop \
+    "$stage/usr/share/xfce4/helpers/app.sfe.Sfe.desktop"
 # Inactive templates that users copy to opt in: installing SFE must not claim
 # org.freedesktop.FileManager1, and xdg-desktop-portal may fall back to any
 # installed file chooser backend.

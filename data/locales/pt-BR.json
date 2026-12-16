@@ -1735,6 +1735,8 @@
   "Folders open in another app.": "As pastas abrem em outro aplicativo.",
   "Install the SFE package to make it your default.": "Instale o pacote do SFE para torná-lo o padrão.",
   "Make SFE the default": "Tornar o SFE o padrão",
+  "Some shortcuts and apps still open folders in another file manager.": "Alguns atalhos e aplicativos ainda abrem pastas em outro gerenciador de arquivos.",
+  "SFE is the default. Desktop folders and “Show in folder” still open in %{app} while it runs in the background.": "O SFE é o padrão. As pastas da área de trabalho e “Mostrar na pasta” ainda abrem no %{app} enquanto ele estiver em execução em segundo plano.",
   "Browsing": "Navegação",
   "Files": "Arquivos",
   "Theme": "Tema",

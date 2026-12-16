@@ -1735,6 +1735,8 @@
   "Folders open in another app.": "Le cartelle si aprono in un’altra app.",
   "Install the SFE package to make it your default.": "Installa il pacchetto SFE per renderlo predefinito.",
   "Make SFE the default": "Rendi SFE predefinito",
+  "Some shortcuts and apps still open folders in another file manager.": "Alcune scorciatoie e app aprono ancora le cartelle in un altro file manager.",
+  "SFE is the default. Desktop folders and “Show in folder” still open in %{app} while it runs in the background.": "SFE è il predefinito. Le cartelle sulla scrivania e “Mostra nella cartella” si aprono ancora in %{app} finché resta in esecuzione in background.",
   "Browsing": "Navigazione",
   "Files": "File",
   "Theme": "Tema",

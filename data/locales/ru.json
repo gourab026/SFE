@@ -1735,6 +1735,8 @@
   "Folders open in another app.": "Папки открываются в другом приложении.",
   "Install the SFE package to make it your default.": "Установите пакет SFE, чтобы сделать его приложением по умолчанию.",
   "Make SFE the default": "Сделать SFE приложением по умолчанию",
+  "Some shortcuts and apps still open folders in another file manager.": "Некоторые сочетания клавиш и приложения всё ещё открывают папки в другом файловом менеджере.",
+  "SFE is the default. Desktop folders and “Show in folder” still open in %{app} while it runs in the background.": "SFE используется по умолчанию. Папки рабочего стола и «Показать в папке» всё ещё открываются в %{app}, пока он работает в фоне.",
   "Browsing": "Просмотр",
   "Files": "Файлы",
   "Theme": "Тема",

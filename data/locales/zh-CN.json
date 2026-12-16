@@ -1735,6 +1735,8 @@
   "Folders open in another app.": "文件夹在其他应用中打开。",
   "Install the SFE package to make it your default.": "安装 SFE 软件包后才能将其设为默认。",
   "Make SFE the default": "将 SFE 设为默认",
+  "Some shortcuts and apps still open folders in another file manager.": "部分快捷键和应用仍在其他文件管理器中打开文件夹。",
+  "SFE is the default. Desktop folders and “Show in folder” still open in %{app} while it runs in the background.": "SFE 已是默认文件管理器。%{app} 在后台运行期间，桌面文件夹和“在文件夹中显示”仍会在其中打开。",
   "Browsing": "浏览",
   "Files": "文件",
   "Theme": "主题",

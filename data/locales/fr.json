@@ -1735,6 +1735,8 @@
   "Folders open in another app.": "Les dossiers s’ouvrent dans une autre application.",
   "Install the SFE package to make it your default.": "Installez le paquet SFE pour en faire votre application par défaut.",
   "Make SFE the default": "Définir SFE par défaut",
+  "Some shortcuts and apps still open folders in another file manager.": "Certains raccourcis et applications ouvrent encore les dossiers dans un autre gestionnaire de fichiers.",
+  "SFE is the default. Desktop folders and “Show in folder” still open in %{app} while it runs in the background.": "SFE est l’application par défaut. Les dossiers du bureau et « Afficher dans le dossier » s’ouvrent encore dans %{app} tant qu’il tourne en arrière-plan.",
   "Browsing": "Navigation",
   "Files": "Fichiers",
   "Theme": "Thème",

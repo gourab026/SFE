@@ -1735,6 +1735,8 @@
   "Folders open in another app.": "A mappák egy másik alkalmazásban nyílnak meg.",
   "Install the SFE package to make it your default.": "Telepítse az SFE csomagot, hogy alapértelmezetté tehesse.",
   "Make SFE the default": "Legyen az SFE az alapértelmezett",
+  "Some shortcuts and apps still open folders in another file manager.": "Néhány gyorsbillentyű és alkalmazás még egy másik fájlkezelőben nyitja meg a mappákat.",
+  "SFE is the default. Desktop folders and “Show in folder” still open in %{app} while it runs in the background.": "Az SFE az alapértelmezett. Az asztali mappák és a „Megjelenítés mappában” még itt nyílnak meg, amíg a háttérben fut: %{app}.",
   "Browsing": "Böngészés",
   "Files": "Fájlok",
   "Theme": "Téma",

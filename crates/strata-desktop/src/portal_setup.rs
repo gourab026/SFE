@@ -3,6 +3,7 @@
 #[cfg(test)]
 mod tests;
 
+pub mod folder_routes;
 mod omarchy;
 pub mod udiskie;
 
@@ -146,6 +147,26 @@ fn install_file_manager_at(
     executable: &Path,
     previous: Option<&str>,
 ) -> Result<(), String> {
+    let service = file_manager_service(context, executable)?;
+    let target = context
+        .data_home
+        .join("dbus-1/services")
+        .join(FILE_MANAGER_SERVICE);
+    let state_directory = context.data_home.join(FILE_MANAGER_STATE_DIRECTORY);
+    if read_file_manager_state(&state_directory)?.is_none() {
+        let state = FileManagerInstallState {
+            previous_default: previous.map(str::to_owned),
+        };
+        write_file_manager_state(&state_directory, &state)?;
+    }
+    write_public(&target, service.as_bytes())?;
+
+    Ok(())
+}
+
+/// The per-user service that starts `executable` for FileManager1, for a folder
+/// that exists and holds no other provider of that name.
+fn file_manager_service(context: &SetupContext, executable: &Path) -> Result<String, String> {
     let executable = secure_executable(executable)?;
     let executable = executable
         .to_str()
@@ -163,7 +184,6 @@ fn install_file_manager_at(
     fs::create_dir_all(&service_directory)
         .map_err(|error| path_error("create", &service_directory, error))?;
 
-    let target = service_directory.join(FILE_MANAGER_SERVICE);
     let conflict = find_file_manager_conflict(&service_directory)?;
     if let Some(conflict) = conflict {
         return Err(rust_i18n::t!(
@@ -173,18 +193,10 @@ fn install_file_manager_at(
         .into_owned());
     }
 
-    let service = include_str!("../../../data/io.github.lgse.Strata.FileManager1.service")
-        .replace("/usr/bin/sfe", executable);
-    let state_directory = context.data_home.join(FILE_MANAGER_STATE_DIRECTORY);
-    if read_file_manager_state(&state_directory)?.is_none() {
-        let state = FileManagerInstallState {
-            previous_default: previous.map(str::to_owned),
-        };
-        write_file_manager_state(&state_directory, &state)?;
-    }
-    write_public(&target, service.as_bytes())?;
-
-    Ok(())
+    Ok(
+        include_str!("../../../data/io.github.lgse.Strata.FileManager1.service")
+            .replace("/usr/bin/sfe", executable),
+    )
 }
 
 #[cfg(test)]
