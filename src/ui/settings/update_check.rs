@@ -259,7 +259,7 @@ pub(super) fn is_superseded(generation: u64) -> bool {
 pub(super) fn effective_update_channel(selected: Channel, update_method: UpdateMethod) -> Channel {
     match update_method {
         UpdateMethod::InPlace | UpdateMethod::Aur => selected,
-        UpdateMethod::Omarchy | UpdateMethod::Pacman => Channel::Stable,
+        UpdateMethod::Omarchy | UpdateMethod::Pacman | UpdateMethod::Deb => Channel::Stable,
     }
 }
 

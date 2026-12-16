@@ -54,6 +54,7 @@ enum LaunchMode {
     UdiskieHook,
     InstallUdiskie,
     UninstallUdiskie,
+    InstallUpdate,
     #[cfg(feature = "qa")]
     Qa,
     Application,
@@ -74,6 +75,7 @@ fn launch_mode(arguments: &[OsString]) -> LaunchMode {
         Some("--udiskie-hook") => LaunchMode::UdiskieHook,
         Some("--install-udiskie-unlock") => LaunchMode::InstallUdiskie,
         Some("--uninstall-udiskie-unlock") => LaunchMode::UninstallUdiskie,
+        Some(services::INSTALL_ARGUMENT) => LaunchMode::InstallUpdate,
         #[cfg(feature = "qa")]
         Some("--qa") => LaunchMode::Qa,
         _ => LaunchMode::Application,
@@ -209,6 +211,22 @@ fn run_udiskie_hook(arguments: &[OsString]) -> gtk::glib::ExitCode {
     gtk::glib::ExitCode::FAILURE
 }
 
+/// The half of an update that `pkexec` runs as root.
+fn install_update_as_root(arguments: &[OsString]) -> gtk::glib::ExitCode {
+    let [tag, directory] = arguments else {
+        return gtk::glib::ExitCode::FAILURE;
+    };
+    rust_i18n::set_locale(i18n::detected_locale());
+    let result = services::install_as_root(&tag.to_string_lossy(), std::path::Path::new(directory));
+    match result {
+        Ok(()) => gtk::glib::ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("{error}");
+            gtk::glib::ExitCode::FAILURE
+        }
+    }
+}
+
 fn main() -> gtk::glib::ExitCode {
     let arguments: Vec<OsString> = std::env::args_os().collect();
     let mode = launch_mode(&arguments);
@@ -271,6 +289,7 @@ fn main() -> gtk::glib::ExitCode {
                 portal_setup::udiskie::uninstall().map(portal_setup::udiskie::UdiskieChange::report)
             });
         }
+        LaunchMode::InstallUpdate => return install_update_as_root(&arguments[2..]),
         #[cfg(feature = "qa")]
         LaunchMode::Qa => {}
         LaunchMode::Application => {}

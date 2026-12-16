@@ -28,6 +28,7 @@ pub use update_check::{
     ReleaseChoice, ReleaseMetadata, ReleaseNotes, UpdateCheck, check_for_updates,
     fetch_release_notes, fetch_releases, resolve_release_commit,
 };
+pub use update_install::deb::{INSTALL_ARGUMENT, install_as_root};
 pub use update_install::{
     InstallCancel, InstallRequest, UpdateInstall, UpdateMethod, install_update, rollback_path,
     update_method,

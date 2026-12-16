@@ -153,7 +153,7 @@ impl View {
                     UpdateMethod::Aur => aur_update_action_label(),
                     UpdateMethod::Omarchy => "Open Omarchy Update",
                     UpdateMethod::Pacman => "Check again",
-                    UpdateMethod::InPlace => unreachable!(),
+                    UpdateMethod::InPlace | UpdateMethod::Deb => unreachable!(),
                 }));
             } else {
                 self.pending.replace(Some(PendingInstall {

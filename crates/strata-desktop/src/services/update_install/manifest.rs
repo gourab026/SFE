@@ -47,12 +47,38 @@ struct Signature {
     signature: String,
 }
 
+/// One signed file, as SFE's package manifest lists it.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct SignedFile {
+    pub(super) name: String,
+    size: u64,
+    sha256: String,
+}
+
 pub(super) struct VerifiedRelease {
     artifact: Artifact,
     source_commit: String,
 }
 
 impl VerifiedRelease {
+    pub(super) fn of_file(file: SignedFile) -> Result<Self, String> {
+        if file.size == 0 || file.size > MAX_UPDATE_ARCHIVE_BYTES || !lower_hex(&file.sha256, 64) {
+            return Err(crate::i18n::tr(
+                "The signed manifest contains invalid or duplicate artifacts",
+            ));
+        }
+        Ok(Self {
+            artifact: Artifact {
+                name: file.name,
+                target: String::new(),
+                size: file.size,
+                sha256: file.sha256,
+            },
+            source_commit: String::new(),
+        })
+    }
+
     pub(super) fn archive_size(&self) -> u64 {
         self.artifact.size
     }
@@ -128,6 +154,17 @@ fn authenticate_with_keys(
     keys: &[&str],
 ) -> Result<VerifiedRelease, String> {
     super::verified_download_url(request)?;
+    verify_signatures(DOMAIN, bytes, signatures, keys)?;
+    release_for(bytes, request)
+}
+
+/// Whether one of `keys` signed exactly `bytes` under `domain`.
+pub(super) fn verify_signatures(
+    domain: &[u8],
+    bytes: &[u8],
+    signatures: &[u8],
+    keys: &[impl AsRef<str>],
+) -> Result<(), String> {
     if bytes.len() as u64 > MAX_MANIFEST_BYTES || signatures.len() as u64 > MAX_SIGNATURES_BYTES {
         return Err(crate::i18n::tr("The signed update metadata is too large"));
     }
@@ -138,9 +175,9 @@ fn authenticate_with_keys(
     {
         return Err(crate::i18n::tr("Unsupported update signature format"));
     }
-    let message = [DOMAIN, bytes].concat();
+    let message = [domain, bytes].concat();
     let verified = keys.iter().any(|key| {
-        let Ok(public_key) = hex::decode(key.trim()) else {
+        let Ok(public_key) = hex::decode(key.as_ref().trim()) else {
             return false;
         };
         if public_key.len() != 32 {
@@ -164,6 +201,10 @@ fn authenticate_with_keys(
             "No trusted release key signed this update manifest",
         ));
     }
+    Ok(())
+}
+
+fn release_for(bytes: &[u8], request: &InstallRequest) -> Result<VerifiedRelease, String> {
     // Verify the original bytes, not a reserialized JSON representation.
     let manifest: Manifest = serde_json::from_slice(bytes).map_err(|error| {
         rust_i18n::t!("Invalid signed update manifest: %{error}", error = error).into_owned()

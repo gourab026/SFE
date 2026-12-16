@@ -337,6 +337,45 @@ fn a_check_started_in_one_row_keeps_other_rows_offers_until_its_result() {
 }
 
 #[test]
+fn the_debian_package_offers_its_own_install_whatever_the_channel() {
+    gtk_test(
+        "ui::settings::tests::updates::the_debian_package_offers_its_own_install_whatever_the_channel",
+        || {
+            let manager = PreferenceManager::shared();
+            manager.set_checks_for_updates(true);
+            manager.set_release_channel(Channel::Nightly);
+            clear_cached_update_notice();
+            let generation = next_check_generation();
+            complete_due_update_check(
+                &Rc::downgrade(&manager),
+                Channel::Nightly,
+                UpdateCheck::Available {
+                    release: super::update_dialog::release(),
+                    install: offered_request(),
+                },
+                UpdateMethod::Deb,
+                generation,
+            );
+            let installer = FakeInstaller::default();
+            let row = update_check_row_with(
+                manager,
+                release_notes_card(ReleaseNotesKind::Available, "Available release", ""),
+                install_guard(),
+                UpdateMethod::Deb,
+                installer.launcher(),
+            );
+            let button = row.responsive_action.1.clone();
+            assert_eq!(button.label().as_deref(), Some("Install update"));
+            assert!(installer.requests().is_empty(), "nothing starts unasked");
+            button.emit_clicked();
+            assert_eq!(installer.requests(), [offered_request()]);
+            install_guard().set(false);
+            clear_cached_update_notice();
+        },
+    );
+}
+
+#[test]
 fn startup_offers_keep_package_managed_actions_and_reject_obsolete_channels() {
     gtk_test(
         "ui::settings::tests::updates::startup_offers_keep_package_managed_actions_and_reject_obsolete_channels",
@@ -380,7 +419,7 @@ fn startup_offers_keep_package_managed_actions_and_reject_obsolete_channels() {
                         UpdateMethod::Aur => aur_update_action_label(),
                         UpdateMethod::Omarchy => "Open Omarchy Update",
                         UpdateMethod::Pacman => "Check again",
-                        UpdateMethod::InPlace => unreachable!(),
+                        UpdateMethod::InPlace | UpdateMethod::Deb => unreachable!(),
                     })
                 );
                 let generation = next_check_generation();

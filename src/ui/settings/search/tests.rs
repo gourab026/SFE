@@ -360,6 +360,7 @@ fn late_page_filter_uses_the_current_query_and_recovers_its_sections() {
             for (method, channel_available) in [
                 (crate::services::UpdateMethod::InPlace, true),
                 (crate::services::UpdateMethod::Pacman, false),
+                (crate::services::UpdateMethod::Deb, false),
             ] {
                 let state = Rc::new(RefCell::new(Some(find_matches("nightly"))));
                 let (page, _) = super::super::updates_page(

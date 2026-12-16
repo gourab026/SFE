@@ -48,6 +48,7 @@ fn package_update_requires_the_release_matching_the_repository_version() {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn package_update_accepts_the_stable_release_in_the_repository() {
     let asset = matching_asset_json("0.8.1");
     let response = release_response(&format!(
@@ -61,6 +62,7 @@ fn package_update_accepts_the_stable_release_in_the_repository() {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn package_update_accepts_the_prerelease_a_prerelease_package_ships() {
     let asset = matching_asset_json("0.10.0-rc.2");
     let response = release_response(&format!(
@@ -93,6 +95,47 @@ fn package_check_stays_quiet_when_the_repository_has_no_newer_version() {
     assert_eq!(result, UpdateCheck::UpToDate);
 }
 
+#[cfg(strata_updater_deb)]
+#[test]
+fn a_newer_sfe_release_is_offered_only_with_its_package_and_signed_manifest() {
+    const PACKAGE: &str = "sfe_0.4.0_amd64.deb";
+    const MANIFEST: &str = "sfe-update-manifest.json";
+    const SIGNATURES: &str = "sfe-update-manifest.signatures.json";
+    let root = "https://github.com/gourab026/SFE/releases/download/v0.4.0";
+    let check = |installed: &str, assets: &[&str]| {
+        let assets: Vec<_> = assets
+            .iter()
+            .map(|name| format!(r#"{{"name":"{name}","browser_download_url":"{root}/{name}"}}"#))
+            .collect();
+        let response = release_response(&format!(
+            r#"{{"tag_name":"v0.4.0","assets":[{}]}}"#,
+            assets.join(",")
+        ));
+        let releases: Vec<_> = to_release_summary(&response).into_iter().collect();
+        select_update(Channel::Stable, &version(installed), &releases)
+    };
+    let all = [PACKAGE, MANIFEST, SIGNATURES];
+
+    let UpdateCheck::Available { release, install } = check("0.3.0", &all) else {
+        panic!("a newer signed release is offered");
+    };
+    assert_eq!(
+        release.url,
+        "https://github.com/gourab026/SFE/releases/tag/v0.4.0"
+    );
+    assert_eq!(
+        (install.tag.as_str(), install.asset_name.as_str()),
+        ("v0.4.0", PACKAGE)
+    );
+    assert_eq!(install.advertised_url, format!("{root}/{PACKAGE}"));
+
+    assert_eq!(check("0.4.0", &all), UpdateCheck::UpToDate);
+    for missing in all {
+        let assets: Vec<_> = all.into_iter().filter(|name| *name != missing).collect();
+        assert_eq!(check("0.3.0", &assets), UpdateCheck::UpToDate, "{missing}");
+    }
+}
+
 // --- ReleaseResponse -> ReleaseSummary conversion ------------------------
 
 #[test]
@@ -114,6 +157,7 @@ fn non_matching_arch_asset_yields_no_download_url() {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn matching_arch_asset_resolves_download_url() {
     let name = archive_name("0.5.0-rc.1");
     let response = release_response(&format!(
@@ -138,6 +182,7 @@ fn release_metadata_tolerates_missing_publication_fields() {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn release_metadata_carries_channel_identity_fields() {
     let asset = matching_asset_json("0.5.0-rc.1");
     let response = release_response(&format!(
@@ -272,6 +317,7 @@ fn other_api_failures_include_the_status() {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn release_page_url_uses_the_exact_published_tag() {
     assert_eq!(
         release_page_url("v1.2.3"),
@@ -289,6 +335,7 @@ fn release_page_url_uses_the_exact_published_tag() {
 /// architecture, and one valid newer release. Only the valid release may
 /// ever be offered.
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn preview_feed_skips_drafts_unparsable_tags_and_assetless_releases() {
     let draft_asset = matching_asset_json("0.7.0");
     let valid_asset = matching_asset_json("0.5.0");
@@ -317,6 +364,7 @@ fn preview_feed_skips_drafts_unparsable_tags_and_assetless_releases() {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn release_choices_list_only_signed_releases_with_their_install_requests() {
     let signed = |version: &str, prerelease: bool| {
         let archive = matching_asset_json(version);
@@ -404,6 +452,7 @@ fn release_pages_stop_at_unsigned_history_short_pages_errors_or_the_page_cap() {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn preview_offers_final_release_over_an_installed_release_candidate() {
     let final_asset = matching_asset_json("0.5.0");
     let rc_asset = matching_asset_json("0.5.0-rc.2");
@@ -428,6 +477,7 @@ fn preview_offers_final_release_over_an_installed_release_candidate() {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn selecting_stable_on_a_prerelease_offers_the_latest_final_as_the_channel_transition() {
     let stable_asset = matching_asset_json("0.4.0");
     let response = release_response(&format!(

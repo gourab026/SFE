@@ -213,7 +213,7 @@ COPR API tokens expire after 180 days. Renew the token on the same page and repl
 ## Debian and Ubuntu
 
 `scripts/package-deb.sh` builds `target/package/sfe_<version>_<arch>.deb` from the
-checkout. It compiles a release `sfe` with `STRATA_UPDATER=disabled` and
+checkout. It compiles a release `sfe` with `STRATA_UPDATER=deb` and
 `STRATA_INTEGRATIONS=package` set explicitly, strips it, and lets `dpkg-shlibdeps`
 work out the library dependencies; the preview, thumbnail and network helpers that
 Diagnostics checks for are `Recommends`. It needs `dpkg-dev` and `binutils`, and runs
@@ -227,6 +227,19 @@ their newer glibc.
 ./scripts/package-deb.sh
 sudo apt install ./target/package/sfe_*.deb
 ```
+
+`STRATA_UPDATER=deb` adds **Settings → Updates**: the installed package finds newer
+releases on GitHub and installs their `.deb` through `pkexec` after asking. A release
+is offered only when it carries the signed manifest, so after building, sign the
+package and upload all three files to a release that is not marked as a pre-release
+(GitHub's "latest release" skips those). See [Signed updates](signed-updates.md#sfes-debian-package).
+
+```bash
+scripts/sign_deb_update.py --key <private key> target/package/sfe_*.deb
+```
+
+`SFE_UPDATER=disabled` builds without it; `scripts/package-rpm.sh` does that, because
+the updater only installs `.deb` files.
 
 The package installs `/usr/bin/sfe` and the `app.sfe.Sfe` desktop entry and icon.
 The file chooser backend (`strata.portal` and its D-Bus service, `Exec=/usr/bin/sfe
@@ -250,7 +263,7 @@ A distribution whose own packages deliver SFE updates builds with the updater co
 STRATA_UPDATER=disabled cargo build --locked --release
 ```
 
-Such a build never checks for, downloads, or installs a release. Settings has no Updates page and its search finds no update settings, the update notice never appears, and `services::install_update` refuses to run. Diagnostics reports the installation as having in-app updates disabled, which tells a downstream build apart in bug reports. `STRATA_UPDATER` accepts only `enabled` (the default) and `disabled`; any other value fails the build, so a typo cannot ship an updater. It combines with `--no-default-features` for builds without RAR support.
+Such a build never checks for, downloads, or installs a release. Settings has no Updates page and its search finds no update settings, the update notice never appears, and `services::install_update` refuses to run. Diagnostics reports the installation as having in-app updates disabled, which tells a downstream build apart in bug reports. `STRATA_UPDATER` accepts only `disabled` (the default), `deb` (SFE's own package) and `enabled` (upstream's updater); any other value fails the build, so a typo cannot ship an updater. It combines with `--no-default-features` for builds without RAR support.
 
 ### Building with package-provided integrations
 

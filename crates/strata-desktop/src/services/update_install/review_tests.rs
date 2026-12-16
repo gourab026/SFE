@@ -68,6 +68,7 @@ fn download_rejects_self_consistent_but_wrong_assets_and_dot_segments() {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn authenticated_package_must_match_the_selected_asset() {
     let request = InstallRequest {
         tag: "v0.11.2".to_owned(),

@@ -3,7 +3,9 @@
 # Builds a Debian package of SFE from this checkout:
 #   target/package/sfe_<version>_<arch>.deb
 # SFE_BINARY=<path> packages an existing release binary instead, which must be built
-# the same way: without the updater and with package-provided integrations.
+# the same way: with the .deb updater and package-provided integrations.
+# SFE_UPDATER=disabled leaves out the in-app updater, for other package formats.
+# SFE_PACKAGE_DIR=<dir> writes the package somewhere other than target/package.
 # SFE_MAINTAINER="Name <email>" sets the package's Maintainer field.
 set -euo pipefail
 
@@ -23,13 +25,13 @@ arch=$(dpkg-architecture -qDEB_HOST_ARCH)
 
 binary=${SFE_BINARY:-}
 if [ -z "$binary" ]; then
-    # Never inherit an updater or runtime installers from the caller's environment.
-    STRATA_UPDATER=disabled STRATA_INTEGRATIONS=package cargo build --release --locked --bin sfe
+    # Never inherit upstream's updater or runtime installers from the caller's environment.
+    STRATA_UPDATER=${SFE_UPDATER:-deb} STRATA_INTEGRATIONS=package cargo build --release --locked --bin sfe
     binary=target/release/sfe
 fi
 [ -x "$binary" ] || { echo "package-deb: $binary is not an executable" >&2; exit 1; }
 
-out=target/package
+out=${SFE_PACKAGE_DIR:-target/package}
 stage=$out/deb
 rm -rf "$stage"
 mkdir -p "$stage/DEBIAN"
@@ -50,6 +52,10 @@ sed 's|@STRATA_EXECUTABLE@|/usr/bin/sfe|' \
 install -Dm644 data/io.github.lgse.Strata.FileManager1.service \
     "$templates/io.github.lgse.Strata.FileManager1.service"
 install -Dm644 data/portal/portals.conf "$templates/portals.conf"
+if [ "${SFE_UPDATER:-deb}" = deb ]; then
+    install -Dm644 packaging/deb/app.sfe.Sfe.policy \
+        "$stage/usr/share/polkit-1/actions/app.sfe.Sfe.policy"
+fi
 install -Dm644 packaging/deb/README.Debian "$stage/usr/share/doc/sfe/README.Debian"
 cat LICENSE THIRD_PARTY_LICENSES.md | install -Dm644 /dev/stdin "$stage/usr/share/doc/sfe/copyright"
 for license in data/licenses/*.txt; do
@@ -78,7 +84,7 @@ Architecture: $arch
 Maintainer: ${SFE_MAINTAINER:-SFE developers <noreply@localhost>}
 Installed-Size: $installed_size
 Depends: $depends
-Recommends: bubblewrap, ffmpeg, ffmpegthumbnailer, gstreamer1.0-libav,
+Recommends: bubblewrap, pkexec, ffmpeg, ffmpegthumbnailer, gstreamer1.0-libav,
  gstreamer1.0-plugins-good, gvfs-backends, xdg-desktop-portal
 Section: utils
 Priority: optional

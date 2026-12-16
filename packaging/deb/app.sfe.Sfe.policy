@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>SFE</vendor>
+  <vendor_url>https://github.com/gourab026/SFE</vendor_url>
+  <icon_name>app.sfe.Sfe</icon_name>
+  <action id="app.sfe.Sfe.install-update">
+    <description>Install an SFE update</description>
+    <message>Administrator permission is needed to install the SFE update</message>
+    <message xml:lang="fr">L’autorisation d’un administrateur est nécessaire pour installer la mise à jour de SFE</message>
+    <message xml:lang="hu">Az SFE frissítésének telepítéséhez rendszergazdai engedély szükséges</message>
+    <message xml:lang="de">Für die Installation des SFE-Updates ist die Erlaubnis eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita permiso de administrador para instalar la actualización de SFE</message>
+    <message xml:lang="ja">SFE の更新をインストールするには管理者の許可が必要です</message>
+    <message xml:lang="pt_BR">É necessária permissão de administrador para instalar a atualização do SFE</message>
+    <message xml:lang="ko">SFE 업데이트를 설치하려면 관리자 권한이 필요합니다</message>
+    <message xml:lang="vi">Cần có quyền quản trị viên để cài đặt bản cập nhật SFE</message>
+    <message xml:lang="it">Per installare l’aggiornamento di SFE è necessaria l’autorizzazione di un amministratore</message>
+    <message xml:lang="ru">Для установки обновления SFE требуется разрешение администратора</message>
+    <message xml:lang="zh_CN">安装 SFE 更新需要管理员权限</message>
+    <message xml:lang="zh_TW">安裝 SFE 更新需要管理員權限</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/sfe</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">--install-update</annotate>
+  </action>
+</policyconfig>

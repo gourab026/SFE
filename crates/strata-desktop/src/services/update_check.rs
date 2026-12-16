@@ -10,7 +10,7 @@ use std::{
 use serde::{Deserialize, Serialize};
 
 use super::update_install::{
-    InstallRequest, UPDATE_MANIFEST_ASSETS, UpdateMethod, aur_repository_version,
+    InstallRequest, UPDATE_MANIFEST_ASSETS, UpdateMethod, aur_repository_version, deb,
     omarchy_repository_version, package_repository_version,
 };
 use super::{
@@ -23,9 +23,21 @@ use super::{
     },
 };
 
-const API_ROOT: &str = "https://api.github.com/repos/lgse/strata/releases";
-const COMMITS_ROOT: &str = "https://api.github.com/repos/lgse/strata/commits";
-const RELEASES_URL: &str = "https://github.com/lgse/strata/releases";
+const API_ROOT: &str = if cfg!(strata_updater_deb) {
+    deb::API_ROOT
+} else {
+    "https://api.github.com/repos/lgse/strata/releases"
+};
+const COMMITS_ROOT: &str = if cfg!(strata_updater_deb) {
+    deb::COMMITS_ROOT
+} else {
+    "https://api.github.com/repos/lgse/strata/commits"
+};
+const RELEASES_URL: &str = if cfg!(strata_updater_deb) {
+    deb::RELEASES_URL
+} else {
+    "https://github.com/lgse/strata/releases"
+};
 /// GitHub does not count requests to this endpoint against the API rate limit.
 const CONNECTION_TEST_URL: &str = "https://api.github.com/rate_limit";
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
@@ -126,6 +138,9 @@ struct ReleaseAsset {
 
 /// The asset naming convention published by `.github/workflows/release.yml`.
 pub(super) fn archive_name(version: &str) -> String {
+    if cfg!(strata_updater_deb) {
+        return deb::package_name(version);
+    }
     format!(
         "strata-{version}-{}-unknown-linux-gnu.tar.gz",
         std::env::consts::ARCH
@@ -179,6 +194,7 @@ fn to_release_summary(release: &ReleaseResponse) -> Option<ReleaseSummary> {
         .assets
         .iter()
         .find(|asset| asset.name == archive)
+        .filter(|_| !cfg!(strata_updater_deb) || has_assets(release, &deb::MANIFEST_ASSETS))
         .map(|asset| asset.browser_download_url.clone());
     Some(ReleaseSummary {
         tag: release.tag_name.clone(),
@@ -431,7 +447,11 @@ fn install_request(release: &ReleaseSummary) -> Option<InstallRequest> {
 }
 
 fn has_update_manifest(release: &ReleaseResponse) -> bool {
-    UPDATE_MANIFEST_ASSETS
+    has_assets(release, &UPDATE_MANIFEST_ASSETS)
+}
+
+fn has_assets(release: &ReleaseResponse, names: &[&str]) -> bool {
+    names
         .iter()
         .all(|name| release.assets.iter().any(|asset| asset.name == *name))
 }
@@ -787,6 +807,7 @@ pub fn check_for_updates(
         .spawn(move || {
             let result = match update_method {
                 UpdateMethod::InPlace => fetch_update(channel, &installed, force),
+                UpdateMethod::Deb => fetch_update(Channel::Stable, &installed, force),
                 UpdateMethod::Aur => fetch_package_update(&installed, aur_repository_version),
                 UpdateMethod::Omarchy => {
                     fetch_package_update(&installed, omarchy_repository_version)

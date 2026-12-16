@@ -14,6 +14,8 @@ The latest features, all in the current Debian package:
 
 | Feature | What you get |
 |---|---|
+| **Updates from Settings** | Settings → Updates tells you about a new version, then downloads, checks and installs it when you say yes and enter your password. For the Debian package. |
+| **LocalSend from Flatpak and Snap** | Send to → LocalSend now finds Flatpak and Snap copies too, and Settings says what is missing when there is none. |
 | **Folder styles** | Right-click → Customize… gives folders two-color blends, glass, metal and wood looks, 16 shapes, about 100 icons, emoji, letters or your own picture. Style many at once, save your favourites, or set a style by folder name. |
 | **Send to phone** | Right-click → Send to → Phone (Wi-Fi)… shows a QR code; your phone downloads the files, or a folder as one zip, over your own Wi-Fi. A secret link, private network only, ends after 10 minutes. Off until you turn it on. |
 | **Overview start page** | SFE opens on a page of your places, drives and tools. |
@@ -132,7 +134,9 @@ Both packages hold the same program. On an older system the installer refuses wi
 
 ### Update to a newer version
 
-Download the new file and run the same install command. It replaces the old version; your settings stay. If it says the same version is already installed, use `sudo apt install --reinstall ./sfe_*_amd64.deb` or `sudo dnf reinstall ./sfe-*.x86_64.rpm`. Close SFE first, then reopen it.
+**Debian package, from 0.3.0:** open **Settings → Updates**. When there is a new version, click **Install update** and enter your password; SFE checks the download's signature, installs it and restarts. Turn off **Check for updates automatically** there if you don't want SFE to look by itself.
+
+**Fedora, or from an older version:** download the new file and run the same install command. It replaces the old version; your settings stay. If it says the same version is already installed, use `sudo apt install --reinstall ./sfe_*_amd64.deb` or `sudo dnf reinstall ./sfe-*.x86_64.rpm`. Close SFE first, then reopen it.
 
 ### Set it up
 

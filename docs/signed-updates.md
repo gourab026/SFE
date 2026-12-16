@@ -65,6 +65,38 @@ replacing the installed binary. GitHub's build-provenance attestations and
 `.sha256` files remain published for independent verification and packaging, but
 are not prerequisites or fallbacks for this client protocol.
 
+## SFE's Debian package
+
+SFE ships one self-updating build, its `.deb` (`STRATA_UPDATER=deb`). It uses the
+signature scheme above with its own names, so nothing signed for Strata is valid
+for SFE or the other way round:
+
+- `data/sfe-update-keys.json` holds the trusted public keys.
+- A release carries `sfe_<version>_<arch>.deb`, `sfe-update-manifest.json` and
+  `sfe-update-manifest.signatures.json`, written by `scripts/sign_deb_update.py`.
+- The signed message starts with `sfe-update-manifest-v1` and a NUL byte. The
+  manifest has `schema`, `repository` (`gourab026/SFE`), `tag` and `packages`, each
+  with `name`, `size` and `sha256`.
+
+SFE downloads and checks the package as the user, then runs
+`pkexec /usr/bin/sfe --install-update <tag> <directory>`. That process trusts
+nothing in the directory. As root it copies the three files to a private directory,
+refusing links and special files, checks the signature, size and hash of the copy
+again, refuses a version that is not newer than the installed one, and only then
+runs `apt-get --no-remove install` on the copy. `app.sfe.Sfe.policy` gives the
+password prompt its text; it always asks for an administrator. Only
+`/usr/bin/sfe` owned by the `sfe` package may start this.
+
+`scripts/test-headless.py` does not pass `STRATA_UPDATER` on. Test this configuration with:
+
+```bash
+./scripts/test-headless.py --config 'env.STRATA_UPDATER="deb"' -- update_check update_install
+```
+
+Keep the private key outside the repository with an offline backup. Without it,
+installed copies cannot be updated from Settings, and a new key reaches them only
+through a package installed by hand. Rotation follows the steps below.
+
 ## Installer
 
 `install.sh` authenticates a first installation the same way. It pins the raw

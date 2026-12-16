@@ -247,7 +247,7 @@ fn notice_handler(sidebar: &SidebarView, available: AvailableUpdate) -> UpdateNo
 
 fn update_tooltip(release: &ReleaseMetadata, method: UpdateMethod) -> String {
     match method {
-        UpdateMethod::InPlace => {
+        UpdateMethod::InPlace | UpdateMethod::Deb => {
             rust_i18n::t!("Install Strata v%{value1}", value1 = release.version).into_owned()
         }
         UpdateMethod::Aur => rust_i18n::t!(

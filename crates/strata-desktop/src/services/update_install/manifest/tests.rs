@@ -35,6 +35,7 @@ fn checked(bytes: &[u8], signatures: &[u8]) -> Result<VerifiedRelease, String> {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn openssl_signed_manifest_is_verified_natively() {
     let release = checked(FIXTURE, SIGNATURES).expect("OpenSSL interoperability");
     assert_eq!(release.archive_size(), CONTENT.len() as u64);
@@ -76,6 +77,7 @@ fn modified_bytes_and_wrong_keys_or_signatures_fail_closed() {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn rotation_accepts_either_pinned_key_but_never_trusts_an_unsigned_key() {
     let new_key = signature::Ed25519KeyPair::from_seed_unchecked(&[8; 32]).expect("new test key");
     let new_public = hex::encode(new_key.public_key());
@@ -162,6 +164,7 @@ fn duplicate_json_fields_and_unsigned_format_extensions_are_rejected() {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn hash_size_source_mismatches_and_cancellation_preserve_the_fixture() {
     let release = checked(FIXTURE, SIGNATURES).expect("signed manifest");
     let directory = tempfile::tempdir().expect("directory");
@@ -234,6 +237,7 @@ fn packaged_release(directory: &Path, source: &str) -> (std::path::PathBuf, Veri
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn signed_package_is_verified_extracted_and_staged_before_replacement() {
     let directory = tempfile::tempdir().expect("directory");
     let (archive, release) = packaged_release(directory.path(), &"a".repeat(40));
@@ -257,6 +261,7 @@ fn signed_package_is_verified_extracted_and_staged_before_replacement() {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn damaged_download_is_rejected_before_extraction_or_replacement() {
     use std::io::Write;
     let directory = tempfile::tempdir().expect("directory");
@@ -281,6 +286,7 @@ fn damaged_download_is_rejected_before_extraction_or_replacement() {
 }
 
 #[test]
+#[cfg_attr(strata_updater_deb, ignore = "uses Strata's release files")]
 fn signed_archive_with_wrong_packaged_source_never_stages_an_executable() {
     let directory = tempfile::tempdir().expect("directory");
     let (archive, release) = packaged_release(directory.path(), &"b".repeat(40));

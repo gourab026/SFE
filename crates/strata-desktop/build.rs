@@ -13,6 +13,7 @@ fn main() {
     write_integration_bundle();
 
     println!("cargo::rustc-check-cfg=cfg(strata_updater_disabled)");
+    println!("cargo::rustc-check-cfg=cfg(strata_updater_deb)");
     println!("cargo::rerun-if-env-changed=STRATA_UPDATER");
     configure_updater();
 
@@ -83,14 +84,16 @@ fn application_version() -> String {
 }
 
 /// SFE never ships upstream's updater, which trusts Strata's release key and channel:
-/// only an explicit `STRATA_UPDATER=enabled` compiles it in. Any other value is rejected
+/// only an explicit `STRATA_UPDATER=enabled` compiles it in. SFE's own `.deb` is built with
+/// `STRATA_UPDATER=deb`, which trusts only SFE's key and releases. Any other value is rejected
 /// rather than shipping an updater by accident.
 fn configure_updater() {
     let value = env::var_os("STRATA_UPDATER").unwrap_or_default();
     match value.to_str().map(str::trim) {
         Some("enabled") => {}
+        Some("deb") => println!("cargo::rustc-cfg=strata_updater_deb"),
         Some("" | "disabled") => println!("cargo::rustc-cfg=strata_updater_disabled"),
-        _ => panic!("STRATA_UPDATER must be \"enabled\" or \"disabled\", not {value:?}"),
+        _ => panic!("STRATA_UPDATER must be \"deb\", \"enabled\" or \"disabled\", not {value:?}"),
     }
 }
 

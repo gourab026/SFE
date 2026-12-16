@@ -23,6 +23,7 @@ use super::release_channel::Version;
 
 mod archive;
 mod command;
+pub(super) mod deb;
 pub(super) mod download;
 mod manifest;
 
@@ -50,11 +51,13 @@ pub enum UpdateMethod {
     Aur,
     Omarchy,
     Pacman,
+    /// SFE's own `.deb`, which SFE downloads and installs after asking for permission.
+    Deb,
 }
 
 impl UpdateMethod {
     pub fn is_package_managed(self) -> bool {
-        self != Self::InPlace
+        !matches!(self, Self::InPlace | Self::Deb)
     }
 }
 
@@ -171,6 +174,9 @@ fn is_release_token(value: &str) -> bool {
 /// Determines whether the running executable may be updated in place or is
 /// owned by pacman and must be updated through the operating system.
 pub fn update_method() -> UpdateMethod {
+    if cfg!(strata_updater_deb) {
+        return UpdateMethod::Deb;
+    }
     if InstallSource::detect().is_managed() {
         return UpdateMethod::Aur;
     }
@@ -515,6 +521,7 @@ fn perform_install(
     ensure_self_managed(InstallSource::detect())?;
     match update_method() {
         UpdateMethod::InPlace => {}
+        UpdateMethod::Deb => return deb::install(request, cancel, progress),
         UpdateMethod::Aur => {
             return Err(InstallStop::Failed(crate::i18n::tr(
                 "This installation is managed by its package manager.",

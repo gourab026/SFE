@@ -50,7 +50,7 @@ def openssl(*arguments):
     return result.stdout
 
 
-def sign_manifest(manifest, private_keys, trusted_keys):
+def sign_manifest(manifest, private_keys, trusted_keys, domain=DOMAIN):
     if not 1 <= len(private_keys) <= 2:
         raise ValueError("Supply one signing key, or two during rotation")
     if not trusted_keys or any(not re.fullmatch(r"[0-9a-f]{64}", key) for key in trusted_keys):
@@ -59,7 +59,7 @@ def sign_manifest(manifest, private_keys, trusted_keys):
     with tempfile.TemporaryDirectory(prefix="strata-sign-") as staging:
         staging = Path(staging)
         message = staging / "message"
-        message.write_bytes(DOMAIN + manifest)
+        message.write_bytes(domain + manifest)
         for private_key in private_keys:
             public = openssl("pkey", "-in", private_key, "-pubout", "-outform", "DER")
             if len(public) != 44 or not public.startswith(PUBLIC_KEY_PREFIX):

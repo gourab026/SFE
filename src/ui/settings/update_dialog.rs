@@ -289,8 +289,10 @@ fn dialog_layout(
         &title,
         &subtitle,
         &crate::i18n::tr(match (update_method, offer) {
-            (UpdateMethod::InPlace, UpdateOffer::Available) => "Download update",
-            (UpdateMethod::InPlace, UpdateOffer::Chosen) => "Install release",
+            (UpdateMethod::InPlace | UpdateMethod::Deb, UpdateOffer::Available) => {
+                "Download update"
+            }
+            (UpdateMethod::InPlace | UpdateMethod::Deb, UpdateOffer::Chosen) => "Install release",
             (UpdateMethod::Aur, _) => aur_action,
             (UpdateMethod::Omarchy, _) => "Open Omarchy Update",
             (UpdateMethod::Pacman, _) => "Close",
@@ -373,6 +375,9 @@ fn release_notes_scroller(release: &ReleaseMetadata) -> gtk::ScrolledWindow {
 
 fn initial_status_message(update_method: UpdateMethod, offer: UpdateOffer) -> String {
     match update_method {
+        UpdateMethod::Deb => crate::i18n::tr(
+            "SFE downloads the update and checks it, then asks for an administrator password to install it.",
+        ),
         UpdateMethod::InPlace => crate::i18n::tr(match offer {
             UpdateOffer::Available => "Review the release notes before downloading the update.",
             UpdateOffer::Chosen => "Review the release notes before installing this release.",

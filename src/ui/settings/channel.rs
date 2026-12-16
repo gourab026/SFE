@@ -20,7 +20,9 @@ pub(super) fn automatic_updates_option(
     let (row, toggle) = settings_option(
         "Check for updates automatically",
         match method {
-            UpdateMethod::InPlace => "Look for a new release on GitHub when Strata starts.",
+            UpdateMethod::InPlace | UpdateMethod::Deb => {
+                "Look for a new release on GitHub when Strata starts."
+            }
             UpdateMethod::Aur => "Check the AUR for a newer packaged release when Strata starts.",
             UpdateMethod::Omarchy => {
                 "Check the Omarchy package repository for a newer release when Strata starts."
@@ -182,7 +184,7 @@ pub(super) fn append_channel_option(
     );
     search::set_available(
         &channel_row,
-        managed.is_some() || !update_method.is_package_managed(),
+        managed.is_some() || update_method == UpdateMethod::InPlace,
     );
     preferences.append(&channel_row);
 }

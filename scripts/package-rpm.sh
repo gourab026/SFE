@@ -16,8 +16,10 @@ library_requirements() {
 }
 
 version=$(sed -n '/^name = "strata"$/{n;s/^version = "\(.*\)"$/\1/p;q}' Cargo.toml)
-deb=target/package/sfe_${version}_amd64.deb
-[ -f "$deb" ] || bash scripts/package-deb.sh
+# The in-app updater installs .deb files, so this package's binary is built without it.
+source=target/package/rpm-source
+deb=$source/sfe_${version}_amd64.deb
+[ -f "$deb" ] || SFE_UPDATER=disabled SFE_PACKAGE_DIR=$source bash scripts/package-deb.sh
 stage=target/package/rpm-root
 rm -rf "$stage"
 dpkg-deb -x "$deb" "$stage"
