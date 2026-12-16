@@ -693,6 +693,7 @@
   "Replaced items can't be moved to Trash here and will be deleted.": "置き換えられる項目はここではゴミ箱へ移動できず、削除されます。",
   "Reported %{value1} created.": "%{value1}の作成が報告されました。",
   "Requirements for %{name}": "%{name} の必要条件",
+  "%{name} was not found. Install it as a system package, Flatpak or Snap, then select Refresh. AppImage copies are not detected.": "%{name} が見つかりません。システムパッケージ、Flatpak、または Snap としてインストールしてから「更新」を選択してください。AppImage 版は検出されません。",
   "Requires: %{value1}": "必要: %{value1}",
   "Reset thumbnail size": "サムネイルサイズをリセット",
   "Restore %{value1}": "%{value1}を復元",

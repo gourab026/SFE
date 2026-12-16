@@ -11,3 +11,5 @@ entry = "provider.py"
 [[requirements]]
 command = "localsend"
 alternatives = ["localsend_app"]
+flatpak = "org.localsend.localsend_app"
+snap = "localsend"

@@ -673,6 +673,7 @@
   "Replaced items can't be moved to Trash here and will be deleted.": "取代的項目無法在此移至垃圾桶，將被刪除。",
   "Reported %{value1} created.": "已建立回報 %{value1}。",
   "Requirements for %{name}": "%{name} 的相依項目",
+  "%{name} was not found. Install it as a system package, Flatpak or Snap, then select Refresh. AppImage copies are not detected.": "找不到 %{name}。請以系統套件、Flatpak 或 Snap 的形式安裝，然後選擇「重新整理」。無法偵測 AppImage 版本。",
   "Requires: %{value1}": "需要：%{value1}",
   "Restore %{value1}": "還原 %{value1}",
   "Restore %{value1}?": "還原 %{value1}？",

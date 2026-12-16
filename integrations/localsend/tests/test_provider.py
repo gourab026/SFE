@@ -10,24 +10,25 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from provider import ACTION, MESSAGES, LocalSend, Provider, Unavailable, resolve, tr
+from provider import (ACTION, FLATPAK_ID, MESSAGES, App, LocalSend, Provider, Unavailable,
+                      find_app, flatpak_roots, resolve, snap_can_read, tr)
 
 PROVIDER = Path(__file__).resolve().parents[1]
 
 
 class FakeLauncher:
     def __init__(self):
-        self.path = "/usr/bin/localsend"
+        self.found = App("/usr/bin/localsend")
         self.opened = []
         self.failure = None
 
-    def executable(self):
-        return self.path
+    def app(self):
+        return self.found
 
-    def open(self, executable, paths):
+    def open(self, app, paths):
         if self.failure:
             raise self.failure
-        self.opened.append((executable, paths))
+        self.opened.append((app, paths))
 
     def reap(self):
         pass
@@ -72,15 +73,15 @@ class ProviderTests(unittest.TestCase):
         reply = self.activate(actions[0], paths)
         self.assertEqual(reply["outcome"], {"status": "accepted", "accepted": 2, "total": 2})
         self.assertEqual(reply["feedback"], "none")
-        self.assertEqual(self.launcher.opened, [("/usr/bin/localsend", paths)])
+        self.assertEqual(self.launcher.opened, [(App("/usr/bin/localsend"), paths)])
 
     def test_missing_app_hides_action_and_rejects_open_menu(self):
         leaf = self.menu()[0]
-        self.launcher.path = None
+        self.launcher.found = None
         self.assertEqual(self.menu(), [])
         reply = self.activate(leaf)
         self.assertEqual(reply["outcome"]["status"], "rejected")
-        self.assertEqual(reply["message"], "LocalSend is not installed in a system directory.")
+        self.assertEqual(reply["message"], "LocalSend was not found. Install it as a system package, Flatpak or Snap.")
         self.assertEqual(self.launcher.opened, [])
 
     def test_symlinks_missing_paths_and_background_hide_action(self):
@@ -200,15 +201,15 @@ class LaunchTests(unittest.TestCase):
     def test_handover_runs_in_its_own_session_with_exact_arguments(self):
         write_program(self.program, f"json.dump({{'argv': sys.argv[1:], 'sid': os.getsid(0)}}, open({str(self.record)!r}, 'w'))")
         paths = ["/tmp/a b\n.txt", "/tmp/--hidden"]
-        LocalSend(lambda: str(self.program)).open(str(self.program), paths)
+        LocalSend().open(App(str(self.program)), paths)
         record = json.loads(self.record.read_text())
         self.assertEqual(record["argv"], paths)
         self.assertNotEqual(record["sid"], os.getsid(0))
 
     def test_first_instance_keeps_running_and_is_reaped_later(self):
         write_program(self.program, "time.sleep(float(sys.argv[1]))")
-        launcher = LocalSend(lambda: str(self.program), startup=0.1)
-        launcher.open(str(self.program), ["0.4"])
+        launcher = LocalSend(startup=0.1)
+        launcher.open(App(str(self.program)), ["0.4"])
         self.assertEqual(len(launcher.children), 1)
         self.addCleanup(lambda: [c.kill() for c in launcher.children])
         launcher.children[0].wait(5)
@@ -218,9 +219,83 @@ class LaunchTests(unittest.TestCase):
     def test_failed_start_is_unavailable(self):
         write_program(self.program, "sys.exit(3)")
         with self.assertRaises(Unavailable):
-            LocalSend(lambda: str(self.program)).open(str(self.program), ["/tmp/x"])
+            LocalSend().open(App(str(self.program)), ["/tmp/x"])
         with self.assertRaises(Unavailable):
-            LocalSend(lambda: None).open(str(self.root / "missing"), ["/tmp/x"])
+            LocalSend().open(App(str(self.root / "missing")), ["/tmp/x"])
+
+    def test_flatpak_receives_the_selection_through_file_forwarding(self):
+        write_program(self.program, f"json.dump(sys.argv[1:], open({str(self.record)!r}, 'w'))")
+        LocalSend().open(App(str(self.program), "flatpak"), ["/tmp/a b", "/tmp/c"])
+        self.assertEqual(json.loads(self.record.read_text()),
+                         ["run", "--file-forwarding", FLATPAK_ID, "@@", "/tmp/a b", "/tmp/c", "@@"])
+
+    def test_snap_is_started_under_its_own_name(self):
+        with patch("provider.subprocess.Popen") as popen, patch("provider.snap_can_read", return_value=True):
+            popen.return_value.wait.return_value = 0
+            LocalSend().open(App("/usr/lib/snapd/snapd", "snap"), ["/home/me/a"])
+        self.assertEqual(popen.call_args.args[0], ["snap", "run", "localsend", "/home/me/a"])
+        self.assertEqual(popen.call_args.kwargs["executable"], "/usr/lib/snapd/snapd")
+
+    def test_snap_refuses_items_it_cannot_read_before_starting(self):
+        write_program(self.program, f"open({str(self.record)!r}, 'w')")
+        with self.assertRaisesRegex(Unavailable, "Snap version"):
+            LocalSend().open(App(str(self.program), "snap"), ["/etc/hosts"])
+        self.assertFalse(self.record.exists())
+
+    def test_failed_flatpak_folder_names_the_folder_limit(self):
+        write_program(self.program, "sys.exit(1)")
+        file = self.root / "file"
+        file.write_text("x")
+        for path, expected in ((self.root, "could not open a folder"), (file, "closed before")):
+            with self.subTest(path=path), self.assertRaisesRegex(Unavailable, expected):
+                LocalSend().open(App(str(self.program), "flatpak"), [str(path)])
+
+
+class FindAppTests(unittest.TestCase):
+    def setUp(self):
+        scratch = tempfile.TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name)
+        self.programs = {}
+
+    def find(self):
+        return find_app(lambda names=("localsend",): self.programs.get(names[0]),
+                        lambda: (str(self.root / "flatpak"),), (str(self.root / "snap"),))
+
+    def test_copies_are_found_by_packaging_in_order(self):
+        self.programs = {"flatpak": "/usr/bin/flatpak", "snap": "/usr/bin/snap"}
+        self.assertIsNone(self.find(), "the tools alone are not LocalSend")
+        meta = self.root / "snap/localsend/current/meta"
+        meta.mkdir(parents=True)
+        self.assertIsNone(self.find(), "an unmounted snap has no metadata")
+        (meta / "snap.yaml").write_text("name: localsend")
+        self.assertEqual(self.find(), App("/usr/bin/snap", "snap"))
+        (self.root / "flatpak/app" / FLATPAK_ID / "current/active").mkdir(parents=True)
+        self.assertEqual(self.find(), App("/usr/bin/flatpak", "flatpak"))
+        del self.programs["flatpak"]
+        self.assertEqual(self.find(), App("/usr/bin/snap", "snap"), "a copy without its tool is skipped")
+        self.programs["localsend"] = "/usr/bin/localsend"
+        self.assertEqual(self.find(), App("/usr/bin/localsend"))
+
+    def test_user_flatpaks_follow_the_data_directory(self):
+        for data, expected in (("/data", "/data/flatpak"), ("", "/home/me/.local/share/flatpak"),
+                               ("relative", "/home/me/.local/share/flatpak")):
+            with self.subTest(data=data), patch.dict(os.environ, {"XDG_DATA_HOME": data, "HOME": "/home/me"}):
+                self.assertEqual(flatpak_roots(), (expected, "/var/lib/flatpak"))
+
+    def test_snap_reads_home_and_external_drives_only(self):
+        home = self.root / "home"
+        (home / "Documents/.git").mkdir(parents=True)
+        (home / "link").symlink_to("/etc")
+        with patch.dict(os.environ, {"HOME": str(home)}):
+            for path, expected in (
+                (home / "Documents", True), (home / "Documents/.git", True), (home / "snapshots", True),
+                (home, False), (home / ".config/x", False), (home / "snap/x", False),
+                (home / "link/hosts", False), ("/media/me/usb/a", True), ("/run/media/me/usb/a", True),
+                ("/mnt/disk/a", True), ("/tmp/a", False), ("/mediator/a", False),
+            ):
+                with self.subTest(path=path):
+                    self.assertEqual(snap_can_read(str(path)), expected)
 
 
 class ResolveTests(unittest.TestCase):
@@ -274,8 +349,8 @@ class WireTests(unittest.TestCase):
             write_program(program, "print('noise'); print('noise', file=sys.stderr)")
             process = subprocess.Popen(
                 [sys.executable, "-c",
-                 "import sys; from provider import LocalSend, main; "
-                 f"main(LocalSend(lambda: {str(program)!r}))"],
+                 "import sys; from provider import App, LocalSend, main; "
+                 f"main(LocalSend(lambda: App({str(program)!r})))"],
                 cwd=PROVIDER, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             )
             self.addCleanup(lambda: process.poll() is None and process.kill())

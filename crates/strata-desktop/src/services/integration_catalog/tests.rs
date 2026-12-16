@@ -344,22 +344,17 @@ fn requirement_checks_cover_the_runtime_commands_and_modules() {
     let mut entry = example();
     entry.runtime = "python3".into();
     entry.requirements.push(Requirement {
-        command: None,
-        alternatives: Vec::new(),
         module: Some("no_such_module_xyz".into()),
-        packages: BTreeMap::new(),
+        ..Requirement::default()
     });
     entry.requirements.push(Requirement {
-        command: None,
-        alternatives: Vec::new(),
         module: Some("json".into()),
-        packages: BTreeMap::new(),
+        ..Requirement::default()
     });
     entry.requirements.push(Requirement {
         command: Some("strata-missing-command".into()),
         alternatives: vec!["strata-also-missing".into(), "sh".into()],
-        module: None,
-        packages: BTreeMap::new(),
+        ..Requirement::default()
     });
     let results = check_requirements(&entry);
     let satisfied: Vec<(&str, bool)> = results

@@ -693,6 +693,7 @@
   "Replaced items can't be moved to Trash here and will be deleted.": "Заменяемые элементы здесь нельзя переместить в корзину, они будут удалены.",
   "Reported %{value1} created.": "Создано: %{value1}.",
   "Requirements for %{name}": "Требования %{name}",
+  "%{name} was not found. Install it as a system package, Flatpak or Snap, then select Refresh. AppImage copies are not detected.": "%{name} не найден. Установите его как системный пакет, Flatpak или Snap, затем нажмите «Обновить». Копии AppImage не обнаруживаются.",
   "Requires: %{value1}": "Требуется: %{value1}",
   "Reset thumbnail size": "Сбросить размер миниатюр",
   "Restore %{value1}": "Восстановить %{value1}",

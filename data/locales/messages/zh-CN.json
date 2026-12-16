@@ -693,6 +693,7 @@
   "Replaced items can't be moved to Trash here and will be deleted.": "此处无法将被替换的项目移到回收站，它们将被删除。",
   "Reported %{value1} created.": "据操作报告，已创建 %{value1}。",
   "Requirements for %{name}": "%{name} 的依赖项",
+  "%{name} was not found. Install it as a system package, Flatpak or Snap, then select Refresh. AppImage copies are not detected.": "未找到 %{name}。请以系统软件包、Flatpak 或 Snap 的形式安装，然后选择“刷新”。无法检测 AppImage 版本。",
   "Requires: %{value1}": "依赖：%{value1}",
   "Reset thumbnail size": "重置缩略图大小",
   "Restore %{value1}": "还原 %{value1}",

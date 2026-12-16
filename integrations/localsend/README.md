@@ -21,17 +21,32 @@ desktop app and a system Python 3.9 or later; it uses only the standard library.
 No official distribution repository packages LocalSend, so the page shows the
 check without an install command. Install it from the AUR (`localsend` or
 `localsend-bin`), the upstream `.deb` from the
-[releases page](https://github.com/localsend/localsend/releases), or your
-distribution's own repository where it has one, such as Omarchy's.
+[releases page](https://github.com/localsend/localsend/releases), Flathub
+(`org.localsend.localsend_app`), the Snap Store (`localsend`), or your
+distribution's own repository where it has one, such as Omarchy's. AppImage
+copies are not detected, because they can be anywhere.
 
 The program is looked up as `localsend`, then `localsend_app` (the upstream
 `.deb`), in Strata's trusted system directories, as Strata checks every
 integration requirement: `/usr/bin/localsend` may point into `/opt` or
 `/usr/lib` only when root owns the target and every directory above it, none
 writable by group or others. The provider then runs that target directly, never
-the link. Flatpak, Snap and AppImage installs are not found: their launchers
-live outside those directories, and a Flatpak would also need the paths
-forwarded through the document portal.
+the link.
+
+Without such a copy, a Flatpak (system-wide or for your user) and then a Snap
+are used. They are recognized by their installed files, never by asking
+`flatpak` or `snap`, which can wait on a service. The tools themselves must be
+in a trusted system directory:
+
+- **Flatpak** runs `flatpak run --file-forwarding`, because the sandbox sees
+  only Downloads. This gives LocalSend read and write access to the selected
+  items. Folders need Flatpak 1.18 or later; an older version refuses them and
+  Strata says so.
+- **Snap** runs `snap run localsend`. It can open items in your home folder,
+  except top-level hidden folders and `~/snap`; Strata refuses a selection
+  outside those places. Items on external drives also need
+  `sudo snap connect localsend:removable-media` once. Without it LocalSend
+  cannot read them, and Strata cannot tell.
 
 Installing copies the program and message catalogs into
 `${XDG_CONFIG_HOME:-$HOME/.config}/strata/providers/localsend/` and takes effect
@@ -59,7 +74,7 @@ cannot open the selection twice.
 
 LocalSend runs in a new session with no access to the provider's protocol
 socket, so stopping or restarting Strata never closes it. The provider waits
-up to 1.5 seconds: an exit with status 0 means a running instance took over the
+up to 1.5 seconds, or 3 for a Flatpak or Snap: an exit with status 0 means a running instance took over the
 paths, and a process still running is the new instance, which loads them as it
 starts. Either outcome is reported as accepted. A launch error or another exit
 status is rejected. LocalSend adds the paths to anything already selected in
@@ -80,7 +95,7 @@ cd integrations/localsend
 
 Unit tests cover menu eligibility, literal path arguments, stale files, tokens
 and selections, missing and failing launches, the new session, executable
-lookup and ownership checks, locale interpolation and framed subprocess I/O.
+lookup and ownership checks, Flatpak and Snap lookup and commands, locale interpolation and framed subprocess I/O.
 They launch small stand-in programs, never LocalSend. The `Integrations`
 workflow runs them whenever files under `integrations/` change. Strata's
 **Send to…** menu routing itself is covered by the file provider QA scenarios.

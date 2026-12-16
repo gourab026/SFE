@@ -24,6 +24,8 @@ entry = "provider.sh"
 
 [[requirements]]
 command = "example-daemon"
+flatpak = "org.example.Daemon"
+snap = "example-daemon"
 "#
     );
     let files = [
@@ -165,6 +167,14 @@ fn the_page_installs_updates_and_removes_catalog_entries() {
                 has_class(&page, "integration-example-requirements", "missing")
             });
             assert!(!has_class(&page, "integration-example-requirements", "met"));
+            let missing_app = |page: &gtk::Widget, name: &str| {
+                named(page, name)
+                    .map_or_else(Vec::new, |row| texts(&row, "integration-missing-app"))
+            };
+            let explained = [
+                "Example Cloud was not found. Install it as a system package, Flatpak or Snap, then select Refresh. AppImage copies are not detected.",
+            ];
+            assert_eq!(missing_app(&page, "integration-example-card"), explained);
             let chips: Vec<(bool, bool)> = descendants(&page)
                 .iter()
                 .filter(|widget| widget.has_css_class("integration-requirement"))
@@ -200,6 +210,11 @@ fn the_page_installs_updates_and_removes_catalog_entries() {
                 named(&page, "integration-example").is_some()
             });
             assert!(root.join("example/provider.json").exists());
+            assert_eq!(
+                missing_app(&page, "integration-example"),
+                explained,
+                "the installed row explains why its menu entry is absent"
+            );
             assert_eq!(reloads.get(), 1, "a change reloads the running providers");
             assert!(named(&page, "integration-example-install").is_none());
             assert!(has_class(

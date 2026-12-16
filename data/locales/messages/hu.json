@@ -693,6 +693,7 @@
   "Replaced items can't be moved to Trash here and will be deleted.": "A cserélt elemek nem helyezhetők a kukába ezen a helyen, és törölve lesznek.",
   "Reported %{value1} created.": "Jelentett %{value1} létrehozva.",
   "Requirements for %{name}": "A(z) %{name} követelményei",
+  "%{name} was not found. Install it as a system package, Flatpak or Snap, then select Refresh. AppImage copies are not detected.": "%{name} nem található. Telepítse rendszercsomagként, Flatpakként vagy Snapként, majd válassza a Frissítés lehetőséget. Az AppImage-példányokat a program nem ismeri fel.",
   "Requires: %{value1}": "Követelmény: %{value1}",
   "Reset thumbnail size": "Bélyegképek méretének visszaállítása",
   "Restore %{value1}": "%{value1} helyreállítása",

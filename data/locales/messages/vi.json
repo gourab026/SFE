@@ -693,6 +693,7 @@
   "Replaced items can't be moved to Trash here and will be deleted.": "Không thể chuyển các mục bị thay thế vào Thùng rác tại đây và chúng sẽ bị xóa.",
   "Reported %{value1} created.": "Theo báo cáo, đã tạo %{value1}.",
   "Requirements for %{name}": "Yêu cầu của %{name}",
+  "%{name} was not found. Install it as a system package, Flatpak or Snap, then select Refresh. AppImage copies are not detected.": "Không tìm thấy %{name}. Hãy cài đặt dưới dạng gói hệ thống, Flatpak hoặc Snap, rồi chọn Làm mới. Các bản AppImage không được phát hiện.",
   "Requires: %{value1}": "Yêu cầu: %{value1}",
   "Reset thumbnail size": "Đặt lại kích thước ảnh thu nhỏ",
   "Restore %{value1}": "Khôi phục %{value1}",

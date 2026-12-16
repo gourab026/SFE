@@ -693,6 +693,7 @@
   "Replaced items can't be moved to Trash here and will be deleted.": "Replaced items can't be moved to Trash here and will be deleted.",
   "Reported %{value1} created.": "Reported %{value1} created.",
   "Requirements for %{name}": "Requirements for %{name}",
+  "%{name} was not found. Install it as a system package, Flatpak or Snap, then select Refresh. AppImage copies are not detected.": "%{name} was not found. Install it as a system package, Flatpak or Snap, then select Refresh. AppImage copies are not detected.",
   "Requires: %{value1}": "Requires: %{value1}",
   "Reset thumbnail size": "Reset thumbnail size",
   "Restore %{value1}": "Restore %{value1}",

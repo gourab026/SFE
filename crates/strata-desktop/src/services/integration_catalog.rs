@@ -26,6 +26,7 @@ mod bundle {
     include!(concat!(env!("OUT_DIR"), "/integrations.rs"));
 }
 
+mod sandboxed;
 #[cfg(test)]
 mod tests;
 
@@ -74,7 +75,7 @@ impl Category {
     }
 }
 
-#[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Requirement {
     /// Executable expected in a trusted system directory.
@@ -84,6 +85,12 @@ pub struct Requirement {
     /// that install the same program under different names.
     #[serde(default)]
     pub alternatives: Vec<String>,
+    /// Flatpak application id that also satisfies a command requirement.
+    #[serde(default)]
+    pub flatpak: Option<String>,
+    /// Snap name that also satisfies a command requirement.
+    #[serde(default)]
+    pub snap: Option<String>,
     /// Module importable with the provider's interpreter.
     #[serde(default)]
     pub module: Option<String>,
@@ -103,6 +110,11 @@ impl Requirement {
     pub fn install_command(&self, manager: Option<PackageManager>) -> Option<String> {
         let manager = manager?;
         manager.install_command(&[self.packages.get(manager.id())?])
+    }
+
+    /// Whether the provider also accepts Flatpak and Snap copies of the program.
+    pub fn accepts_sandboxed(&self) -> bool {
+        self.flatpak.is_some() && self.snap.is_some()
     }
 
     fn validate(&self) -> Result<(), String> {
@@ -130,6 +142,7 @@ impl Requirement {
                 "at most {ALTERNATIVE_LIMIT} alternatives, each an executable basename"
             ));
         }
+        sandboxed::validate(self)?;
         for (manager, package) in &self.packages {
             if !["pacman", "apt", "dnf", "zypper"].contains(&manager.as_str()) {
                 return Err(format!("unknown package manager {manager:?}"));
@@ -198,9 +211,7 @@ impl Entry {
                 0,
                 Requirement {
                     command: Some(self.runtime.clone()),
-                    alternatives: Vec::new(),
-                    module: None,
-                    packages: BTreeMap::new(),
+                    ..Requirement::default()
                 },
             );
         }
@@ -677,9 +688,12 @@ pub fn check_requirements(entry: &Entry) -> Vec<RequirementResult> {
         .into_iter()
         .map(|requirement| {
             let satisfied = match (&requirement.command, &requirement.module) {
-                (Some(command), _) => std::iter::once(command)
-                    .chain(&requirement.alternatives)
-                    .any(|name| crate::trusted_command::resolve_installed(name).is_ok()),
+                (Some(command), _) => {
+                    std::iter::once(command)
+                        .chain(&requirement.alternatives)
+                        .any(|name| crate::trusted_command::resolve_installed(name).is_ok())
+                        || sandboxed::available(&requirement)
+                }
                 (None, Some(module)) => interpreter
                     .as_ref()
                     .is_some_and(|interpreter| module_available(interpreter, module)),

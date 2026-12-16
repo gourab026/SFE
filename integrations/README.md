@@ -55,6 +55,8 @@ packages = { pacman = "python-gobject", apt = "python3-gi", dnf = "python3-gobje
 [[requirements]]
 command = "localsend"
 alternatives = ["localsend_app"]  # up to four other names for the same program
+flatpak = "org.localsend.localsend_app"  # optional; an installed Flatpak also counts
+snap = "localsend"                # optional; an installed Snap also counts
 ```
 
 A command is found when one of its names sits in a trusted system directory
@@ -64,6 +66,10 @@ every directory above it, none writable by group or others, as with programs
 that packages install under `/opt` or `/usr/lib` and link into `/usr/bin`. A
 provider that runs the command should resolve it the same way; the LocalSend
 provider shows how.
+
+Declare `flatpak` or `snap` only when the provider can start that copy itself.
+With both, a missing program is explained on the Settings page as installable in
+any of these forms.
 
 `name` and `description` are Strata interface text: add them to every catalog
 under `data/locales/` in all thirteen languages (see

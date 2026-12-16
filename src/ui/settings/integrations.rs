@@ -531,7 +531,7 @@ impl Page {
             );
         }
         let details = gtk::Revealer::builder()
-            .child(&self.requirements_details(results.as_deref()))
+            .child(&self.requirements_details(name, results.as_deref()))
             .transition_duration(0)
             .reveal_child(expanded)
             .build();
@@ -574,7 +574,7 @@ impl Page {
         section
     }
 
-    fn requirements_details(&self, results: Option<&[RequirementResult]>) -> gtk::Box {
+    fn requirements_details(&self, name: &str, results: Option<&[RequirementResult]>) -> gtk::Box {
         let container = gtk::Box::new(gtk::Orientation::Vertical, 10);
         container.add_css_class("integration-requirements");
         let chips = WrapRow::new(6);
@@ -641,6 +641,9 @@ impl Page {
             ));
             container.append(&commands);
         }
+        if let Some(missing) = missing_app_note(name, results) {
+            container.append(&missing);
+        }
         container
     }
 
@@ -661,6 +664,11 @@ impl Page {
             },
         );
         context.toggle(row.enabled);
+        if let Some(results) = self.requirements.borrow().get(&entry.id)
+            && let Some(missing) = missing_app_note(name, results)
+        {
+            widget.append(&missing);
+        }
         if update {
             let button = context.button(
                 "Update",
@@ -1042,6 +1050,22 @@ fn counted_heading(text: &str) -> (gtk::Box, gtk::Label) {
     count.set_valign(gtk::Align::Center);
     heading.append(&count);
     (heading, count)
+}
+
+/// Says which packages of a missing app are recognized, where a package exists
+/// in more forms than the distribution's own.
+fn missing_app_note(name: &str, results: &[RequirementResult]) -> Option<gtk::Label> {
+    results
+        .iter()
+        .any(|result| !result.satisfied && result.requirement.accepts_sandboxed())
+        .then(|| {
+            let missing = note(&rust_i18n::t!(
+                "%{name} was not found. Install it as a system package, Flatpak or Snap, then select Refresh. AppImage copies are not detected.",
+                name = name
+            ));
+            missing.add_css_class("integration-missing-app");
+            missing
+        })
 }
 
 fn note(text: &str) -> gtk::Label {

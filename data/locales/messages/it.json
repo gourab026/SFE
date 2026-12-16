@@ -693,6 +693,7 @@
   "Replaced items can't be moved to Trash here and will be deleted.": "Gli elementi sostituiti non possono essere spostati nel cestino qui e verranno eliminati.",
   "Reported %{value1} created.": "L’azione ha segnalato la creazione di %{value1}.",
   "Requirements for %{name}": "Requisiti di %{name}",
+  "%{name} was not found. Install it as a system package, Flatpak or Snap, then select Refresh. AppImage copies are not detected.": "%{name} non trovato. Installalo come pacchetto di sistema, Flatpak o Snap, poi seleziona Aggiorna. Le copie AppImage non vengono rilevate.",
   "Requires: %{value1}": "Richiede: %{value1}",
   "Reset thumbnail size": "Reimposta la dimensione delle miniature",
   "Restore %{value1}": "Ripristina %{value1}",
