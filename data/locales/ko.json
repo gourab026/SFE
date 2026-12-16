@@ -1960,5 +1960,16 @@
   "Customize Items": "항목 사용자 지정",
   "Color": "색상",
   "Symbol": "기호",
-  "Styles": "스타일"
+  "Styles": "스타일",
+  "Create Link": "링크 만들기",
+  "Paste as Link": "링크로 붙여넣기",
+  "New from Template": "템플릿으로 새로 만들기",
+  "Open Templates Folder": "템플릿 폴더 열기",
+  "The template is no longer there": "템플릿이 더 이상 없습니다",
+  "Copy one at a time": "한 번에 하나씩 복사",
+  "A new copy waits until the ones before it finish. You can still start it early from its card.": "새 복사는 이전 복사가 끝날 때까지 기다립니다. 카드에서 먼저 시작할 수도 있습니다.",
+  "Waiting for another copy…": "다른 복사를 기다리는 중…",
+  "Pause copying": "복사 일시 중지",
+  "Resume copying": "복사 계속",
+  "Start now": "지금 시작"
 }

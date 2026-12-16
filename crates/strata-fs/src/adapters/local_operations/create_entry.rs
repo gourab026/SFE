@@ -3,7 +3,7 @@
 use super::{
     await_cancellable, cancelled_event,
     mount_profile::folder_name_limit,
-    names::numbered_name,
+    names::with_number,
     operation_handle,
     release::{self, ActiveOperation},
     run_blocking, typed_names, validated_child, was_cancelled,
@@ -14,16 +14,38 @@ use crate::{
     services::{LoadHandle, OperationEvent, OperationRequestId},
 };
 use gio::prelude::*;
-use std::{collections::HashSet, ffi::OsStr, rc::Rc};
+use std::{
+    collections::HashSet,
+    ffi::OsStr,
+    os::unix::fs::PermissionsExt,
+    path::{Path, PathBuf},
+    rc::Rc,
+};
 
-pub(super) fn start(
-    id: OperationRequestId,
-    parent: Location,
-    name: String,
-    unique_name: bool,
-    is_directory: bool,
-    emit: Rc<dyn Fn(OperationEvent)>,
-) -> LoadHandle {
+/// What a new entry starts as.
+pub(super) enum Content {
+    Directory,
+    Empty,
+    CopyOf(PathBuf),
+}
+
+pub(super) struct NewEntry {
+    pub(super) id: OperationRequestId,
+    pub(super) parent: Location,
+    pub(super) name: String,
+    pub(super) unique_name: bool,
+    pub(super) content: Content,
+}
+
+pub(super) fn start(entry: NewEntry, emit: Rc<dyn Fn(OperationEvent)>) -> LoadHandle {
+    let NewEntry {
+        id,
+        parent,
+        name,
+        unique_name,
+        content,
+    } = entry;
+    let is_directory = matches!(content, Content::Directory);
     let cancellable = gio::Cancellable::new();
     let operation_cancellable = cancellable.clone();
     let _task = glib::MainContext::default().spawn_local(async move {
@@ -35,14 +57,9 @@ pub(super) fn start(
             let candidate = if suffix == 0 {
                 name.clone()
             } else {
-                let numbered = numbered_name(
-                    OsStr::new(&name),
-                    suffix,
-                    OsStr::new(""),
-                    limit,
-                    is_directory,
-                );
-                numbered.to_string_lossy().into_owned()
+                with_number(OsStr::new(&name), suffix, is_directory, limit)
+                    .to_string_lossy()
+                    .into_owned()
             };
             let file = match validated_child(&directory, &candidate) {
                 Ok(file) => file,
@@ -86,21 +103,12 @@ pub(super) fn start(
                 ));
                 return;
             }
-            let result = if is_directory {
-                await_cancellable(
-                    &file,
-                    &operation_cancellable,
-                    |file, cancellable, result| {
-                        file.make_directory_async(
-                            glib::Priority::DEFAULT,
-                            Some(cancellable),
-                            move |output| result.resolve(output),
-                        );
-                    },
-                )
-                .await
-            } else {
-                create_empty_file(&file, &operation_cancellable).await
+            let result = match &content {
+                Content::Directory => make_directory(&file, &operation_cancellable).await,
+                Content::Empty => create_empty_file(&file, &operation_cancellable).await,
+                Content::CopyOf(template) => {
+                    create_from_template(&file, template, &operation_cancellable).await
+                }
             };
             match result {
                 Ok(()) => {
@@ -150,6 +158,63 @@ pub(super) fn start(
         }
     });
     operation_handle(cancellable)
+}
+
+async fn make_directory(
+    file: &gio::File,
+    cancellable: &gio::Cancellable,
+) -> Result<(), glib::Error> {
+    await_cancellable(file, cancellable, |file, cancellable, result| {
+        file.make_directory_async(glib::Priority::DEFAULT, Some(cancellable), move |output| {
+            result.resolve(output)
+        });
+    })
+    .await
+}
+
+async fn create_from_template(
+    file: &gio::File,
+    template: &Path,
+    cancellable: &gio::Cancellable,
+) -> Result<(), glib::Error> {
+    let (file, template, cancellable) = (file.clone(), template.to_path_buf(), cancellable.clone());
+    run_blocking(move || {
+        // Opening a pipe or a device would wait for, or read, something endless.
+        if !std::fs::metadata(&template).is_ok_and(|found| found.is_file()) {
+            return Err(glib::Error::new(
+                gio::IOErrorEnum::NotRegularFile,
+                &crate::i18n::tr("The template is no longer there"),
+            ));
+        }
+        let source = gio::File::for_path(&template).read(Some(&cancellable))?;
+        let copy = file.create(gio::FileCreateFlags::NONE, Some(&cancellable))?;
+        let flags =
+            gio::OutputStreamSpliceFlags::CLOSE_SOURCE | gio::OutputStreamSpliceFlags::CLOSE_TARGET;
+        if let Err(error) = copy.splice(&source, flags, Some(&cancellable)) {
+            let _ = file.delete(gio::Cancellable::NONE);
+            return Err(error);
+        }
+        keep_executable(&template, &file);
+        Ok(())
+    })
+    .await
+}
+
+/// A script made from a template runs like the template does.
+fn keep_executable(template: &Path, file: &gio::File) {
+    let mode = |path: &Path| std::fs::metadata(path).map(|found| found.permissions().mode());
+    let Some(path) = file.path() else {
+        return;
+    };
+    let (Ok(from), Ok(to)) = (mode(template), mode(&path)) else {
+        return;
+    };
+    if from & 0o100 != 0 {
+        let runnable = std::fs::Permissions::from_mode(to | ((to & 0o444) >> 2));
+        if let Err(error) = std::fs::set_permissions(&path, runnable) {
+            tracing::debug!(%error, "new file could not be made executable");
+        }
+    }
 }
 
 /// Finish closing the empty file before publishing it for rename.

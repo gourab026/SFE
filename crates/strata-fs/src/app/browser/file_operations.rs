@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: MIT
 
-use std::{collections::HashSet, rc::Rc};
+use std::{collections::HashSet, path::PathBuf, rc::Rc};
 
 use crate::{
+    app::copy_turns::CopyControl,
     model::{FileEntry, Location},
     services::{
-        ArchiveFormat, CompressRequest, CreateDirectoryRequest, CreateFileRequest, DeleteRequest,
-        ExtractRequest, MoveRecord, OperationEvent, OperationProvider, OperationRequestId,
-        PasteItem, PasteRequest, PlaceEntryRequest, RenameRecord, RenameRequest, RestoreRequest,
-        RestoreSource, RestoreTrashItem, TransferConflict, TransferReport, TypedPath,
-        validate_basename,
+        ArchiveFormat, CompressRequest, CreateDirectoryRequest, CreateFileRequest,
+        CreateLinksRequest, DeleteRequest, ExtractRequest, MoveRecord, OperationEvent,
+        OperationProvider, OperationRequestId, PasteItem, PasteRequest, PlaceEntryRequest,
+        RenameRecord, RenameRequest, RestoreRequest, RestoreSource, RestoreTrashItem,
+        TransferConflict, TransferReport, TypedPath, validate_basename,
     },
 };
 
@@ -258,6 +259,44 @@ impl Browser {
         self.create_entry(NewEntry::new(parent, name, unique_name, true));
     }
 
+    /// Copies `template` into `parent` under its own name, or the next free one.
+    pub fn create_file_from_template(self: &Rc<Self>, parent: Location, template: PathBuf) {
+        let Some(name) = template.file_name().and_then(|name| name.to_str()) else {
+            return;
+        };
+        let mut entry = NewEntry::new(parent, name.to_owned(), true, false);
+        entry.template = Some(template);
+        self.create_entry(entry);
+    }
+
+    /// Puts links to the local items among `targets` in `parent`.
+    pub fn create_links(self: &Rc<Self>, parent: Location, targets: &[Location]) {
+        let targets: Vec<PathBuf> = targets
+            .iter()
+            .filter_map(|target| target.native_path().map(PathBuf::from))
+            .collect();
+        if targets.is_empty() || parent.native_path().is_none() {
+            return;
+        }
+        let Some(provider) = self.available_operation_provider() else {
+            return;
+        };
+        let Some(request_id) = self.try_begin_operation() else {
+            return;
+        };
+        let refresh = HashSet::from([parent.clone()]);
+        self.transfer_destination.replace(Some(parent.clone()));
+        let load = provider.create_links(
+            CreateLinksRequest {
+                id: request_id,
+                parent,
+                targets,
+            },
+            self.operation_callback(request_id, false, refresh),
+        );
+        self.install_operation_load(request_id, load);
+    }
+
     pub fn create_exact_entry(self: &Rc<Self>, parent: Location, name: String, directory: bool) {
         if directory {
             self.create_directory_with_naming(parent, name, false);
@@ -299,6 +338,7 @@ impl Browser {
             name,
             unique_name,
             directory,
+            template,
         } = entry;
         let emit = self.operation_callback(request_id, false, refresh);
         let load = if directory {
@@ -315,6 +355,7 @@ impl Browser {
                 parent,
                 name,
                 unique_name,
+                template,
             };
             provider.create_file(request, emit)
         };
@@ -360,6 +401,8 @@ impl Browser {
             return;
         };
         self.transfer_operation.set(Some(move_sources));
+        let copy = (!move_sources).then(CopyControl::new);
+        self.copy_control.replace(copy.clone());
         self.operation_backgroundable.set(!move_sources);
         self.operation_description.replace(
             items
@@ -396,6 +439,9 @@ impl Browser {
             },
             self.operation_callback(request_id, false, refresh_locations),
         );
+        if let Some(copy) = copy {
+            copy.attach(load.pause_gate());
+        }
         self.install_operation_load(request_id, load);
     }
 
@@ -614,6 +660,7 @@ struct NewEntry {
     name: String,
     unique_name: bool,
     directory: bool,
+    template: Option<PathBuf>,
 }
 
 impl NewEntry {
@@ -623,6 +670,7 @@ impl NewEntry {
             name,
             unique_name,
             directory,
+            template: None,
         }
     }
 }

@@ -1190,5 +1190,8 @@
   "Could not read the picture: %{error}": "Không thể đọc ảnh: %{error}",
   "Could not recognize the text: %{error}": "Không thể nhận dạng chữ: %{error}",
   "Second color: %{color}": "Màu thứ hai: %{color}",
-  "Symbol color: %{color}": "Màu ký hiệu: %{color}"
+  "Symbol color: %{color}": "Màu ký hiệu: %{color}",
+  "Link to %{name}": "Liên kết đến %{name}",
+  "Could not create a link to “%{name}”: %{error}": "Không thể tạo liên kết đến “%{name}”: %{error}",
+  "Could not create a link to “%{name}”: this drive can’t store links": "Không thể tạo liên kết đến “%{name}”: ổ đĩa này không lưu được liên kết"
 }

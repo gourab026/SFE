@@ -16,7 +16,7 @@ use crate::{
     },
 };
 
-use super::{FileProgressView, TransferProgressSnapshot};
+use super::{FileProgressView, TransferProgressSnapshot, hold::CopyHold, rate::TransferRate};
 
 type DismissWaiters = Rc<RefCell<Vec<Box<dyn FnOnce()>>>>;
 
@@ -34,13 +34,14 @@ pub(in crate::ui::browser) struct FileProgressState {
     pub(in crate::ui::browser) transfer_progress: Cell<Option<TransferProgressSnapshot>>,
     pub(super) transfer_render_source: RefCell<Option<glib::SourceId>>,
     pub(in crate::ui::browser) transfer_current_file: RefCell<Option<String>>,
-    pub(in crate::ui::browser) transfer_rate_sample: Cell<Option<(std::time::Instant, u64)>>,
-    pub(in crate::ui::browser) transfer_rate_bytes_per_second: Cell<Option<f64>>,
+    pub(in crate::ui::browser) transfer_current_file_bytes: Cell<Option<u64>>,
+    pub(super) transfer_rate: RefCell<TransferRate>,
     pub(in crate::ui::browser) flushing_to_device: Cell<bool>,
     pub(in crate::ui::browser) transfer_cancel_requested: Cell<bool>,
     pub(in crate::ui::browser) transfer_cancel_timed_out: Cell<bool>,
     pub(in crate::ui::browser) transfer_cancel_timeout: RefCell<Option<glib::SourceId>>,
     pub(super) dock_only: Cell<bool>,
+    pub(super) hold: CopyHold,
     pub(super) task_description: RefCell<String>,
     pub(super) destination_description: RefCell<String>,
     pub(super) destination_label: RefCell<String>,
@@ -62,13 +63,14 @@ impl FileProgressState {
             transfer_progress: Cell::new(None),
             transfer_render_source: RefCell::new(None),
             transfer_current_file: RefCell::new(None),
-            transfer_rate_sample: Cell::new(None),
-            transfer_rate_bytes_per_second: Cell::new(None),
+            transfer_current_file_bytes: Cell::new(None),
+            transfer_rate: RefCell::default(),
             flushing_to_device: Cell::new(false),
             transfer_cancel_requested: Cell::new(false),
             transfer_cancel_timed_out: Cell::new(false),
             transfer_cancel_timeout: RefCell::new(None),
             dock_only: Cell::new(false),
+            hold: CopyHold::default(),
             task_description: RefCell::new(String::new()),
             destination_description: RefCell::new(String::new()),
             destination_label: RefCell::new(String::new()),
@@ -189,6 +191,7 @@ impl ViewState {
         progress
             .task_description
             .replace(self.browser.operation_description());
+        progress.follow_copy(self.browser.copy_control());
         progress
     }
 
@@ -287,10 +290,14 @@ impl ViewState {
                 completed_files,
                 total_files,
                 current_file,
+                current_file_bytes,
                 transferred_bytes,
                 total_bytes,
             } => {
                 progress.transfer_current_file.replace(current_file.clone());
+                progress
+                    .transfer_current_file_bytes
+                    .set(*current_file_bytes);
                 progress.update_transfer_progress(
                     *completed_items,
                     *completed_files,

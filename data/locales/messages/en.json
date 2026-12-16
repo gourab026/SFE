@@ -1190,5 +1190,8 @@
   "Could not read the picture: %{error}": "Could not read the picture: %{error}",
   "Could not recognize the text: %{error}": "Could not recognize the text: %{error}",
   "Second color: %{color}": "Second color: %{color}",
-  "Symbol color: %{color}": "Symbol color: %{color}"
+  "Symbol color: %{color}": "Symbol color: %{color}",
+  "Link to %{name}": "Link to %{name}",
+  "Could not create a link to “%{name}”: %{error}": "Could not create a link to “%{name}”: %{error}",
+  "Could not create a link to “%{name}”: this drive can’t store links": "Could not create a link to “%{name}”: this drive can’t store links"
 }

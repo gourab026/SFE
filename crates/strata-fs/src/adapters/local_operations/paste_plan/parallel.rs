@@ -155,7 +155,13 @@ impl ParallelCopy<'_> {
             next: 0,
             written_paths: Vec::new(),
         };
-        while outcome.next < plans.len() && !self.transferring.cancellable.is_cancelled() {
+        while outcome.next < plans.len() {
+            if let Some(progress) = &self.transferring.copying.progress {
+                progress.gate.opened().await;
+            }
+            if self.transferring.cancellable.is_cancelled() {
+                break;
+            }
             let start = outcome.next;
             let end = self.chunk_end(start);
             let chunk = &plans[start..end];

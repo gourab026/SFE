@@ -316,6 +316,7 @@ pub(super) fn attempt_move(progress: Option<Rc<TransferProgressTracker>>) -> Mov
                     .unwrap_or_default()
                     .to_string_lossy()
                     .into_owned(),
+                None,
                 true,
             )
         });

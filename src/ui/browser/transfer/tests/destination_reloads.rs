@@ -412,6 +412,7 @@ impl WatchedTransfer {
                 completed_files: 1,
                 total_files: Some(1),
                 current_file: None,
+                current_file_bytes: None,
                 transferred_bytes: 8,
                 total_bytes: Some(8),
                 created_location: (!moving).then(|| Location::local(&self.target)),

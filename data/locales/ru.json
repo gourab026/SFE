@@ -1960,5 +1960,16 @@
   "Customize Items": "Настроить элементы",
   "Color": "Цвет",
   "Symbol": "Символ",
-  "Styles": "Стили"
+  "Styles": "Стили",
+  "Create Link": "Создать ссылку",
+  "Paste as Link": "Вставить как ссылку",
+  "New from Template": "Создать из шаблона",
+  "Open Templates Folder": "Открыть папку шаблонов",
+  "The template is no longer there": "Шаблон больше не существует",
+  "Copy one at a time": "Копировать по очереди",
+  "A new copy waits until the ones before it finish. You can still start it early from its card.": "Новое копирование ждёт завершения предыдущих. Его можно запустить раньше с его карточки.",
+  "Waiting for another copy…": "Ожидание другого копирования…",
+  "Pause copying": "Приостановить копирование",
+  "Resume copying": "Продолжить копирование",
+  "Start now": "Начать сейчас"
 }

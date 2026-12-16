@@ -1190,5 +1190,8 @@
   "Could not read the picture: %{error}": "Не удалось прочитать изображение: %{error}",
   "Could not recognize the text: %{error}": "Не удалось распознать текст: %{error}",
   "Second color: %{color}": "Второй цвет: %{color}",
-  "Symbol color: %{color}": "Цвет символа: %{color}"
+  "Symbol color: %{color}": "Цвет символа: %{color}",
+  "Link to %{name}": "Ссылка на %{name}",
+  "Could not create a link to “%{name}”: %{error}": "Не удалось создать ссылку на «%{name}»: %{error}",
+  "Could not create a link to “%{name}”: this drive can’t store links": "Не удалось создать ссылку на «%{name}»: этот диск не поддерживает ссылки"
 }

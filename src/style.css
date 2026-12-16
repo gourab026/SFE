@@ -1532,6 +1532,10 @@ flowbox.server-suggestions > flowboxchild {
   font-size: 0.82em;
 }
 
+.transfer-speed-graph {
+  color: @strata_accent;
+}
+
 .file-operation-dock,
 .file-operation-dock > viewport {
   background: transparent;

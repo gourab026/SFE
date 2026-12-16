@@ -26,6 +26,7 @@ mod path_match;
 pub mod picture_text;
 mod remote_download;
 mod search;
+pub mod templates;
 mod transfer_action;
 pub mod zoxide;
 
@@ -65,13 +66,13 @@ pub(crate) use native_fs::{
 pub use navigation_history::NavigationHistory;
 pub use operations::{
     ArchiveFormat, CancelledOperation, CompressRequest, CreateDirectoryRequest, CreateFileRequest,
-    DeleteBlocker, DeleteRequest, ExtractRequest, Holder, KeptCause, KeptItem, LeftoverInside,
-    MoveRecord, NameMode, OperationEvent, OperationProvider, OperationRequestId, PasswordFailure,
-    PasteItem, PasteRequest, PlaceEntryRequest, PlacedSnapshot, RecoverRequest, RenameCause,
-    RenameRecord, RenameRequest, RenamedItem, ReplacedOriginal, RestoreRequest, RestoreSource,
-    RestoreTrashItem, ReviewedLeftover, ShownName, SkippedItem, SpecialKind, TransferConflict,
-    TransferReport, TypedPath, UndoCopyRequest, UndoMergeRequest, UndoMoveItem, UndoMoveRequest,
-    UndoRenameRequest, validate_basename,
+    CreateLinksRequest, DeleteBlocker, DeleteRequest, ExtractRequest, Holder, KeptCause, KeptItem,
+    LeftoverInside, MoveRecord, NameMode, OperationEvent, OperationProvider, OperationRequestId,
+    PasswordFailure, PasteItem, PasteRequest, PlaceEntryRequest, PlacedSnapshot, RecoverRequest,
+    RenameCause, RenameRecord, RenameRequest, RenamedItem, ReplacedOriginal, RestoreRequest,
+    RestoreSource, RestoreTrashItem, ReviewedLeftover, ShownName, SkippedItem, SpecialKind,
+    TransferConflict, TransferReport, TypedPath, UndoCopyRequest, UndoMergeRequest, UndoMoveItem,
+    UndoMoveRequest, UndoRenameRequest, validate_basename,
 };
 pub use path_match::{PathMatcher, PathQuery};
 pub use remote_download::{

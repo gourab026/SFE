@@ -37,6 +37,7 @@ fn create(
                         parent: Location::local(parent),
                         name: name.to_owned(),
                         unique_name,
+                        template: None,
                     },
                     emit,
                 )

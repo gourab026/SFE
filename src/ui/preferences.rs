@@ -311,6 +311,8 @@ pub(in crate::ui) struct Preferences {
     #[serde(default)]
     verify_copies: bool,
     #[serde(default)]
+    copy_one_at_a_time: bool,
+    #[serde(default)]
     free_up_space: bool,
     #[serde(default)]
     send_to_phone: bool,

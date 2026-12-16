@@ -1960,5 +1960,16 @@
   "Customize Items": "項目をカスタマイズ",
   "Color": "色",
   "Symbol": "シンボル",
-  "Styles": "スタイル"
+  "Styles": "スタイル",
+  "Create Link": "リンクを作成",
+  "Paste as Link": "リンクとして貼り付け",
+  "New from Template": "テンプレートから新規作成",
+  "Open Templates Folder": "テンプレートフォルダーを開く",
+  "The template is no longer there": "テンプレートが見つかりません",
+  "Copy one at a time": "1 件ずつコピー",
+  "A new copy waits until the ones before it finish. You can still start it early from its card.": "新しいコピーは、前のコピーが終わるまで待機します。カードから先に開始することもできます。",
+  "Waiting for another copy…": "別のコピーを待機中…",
+  "Pause copying": "コピーを一時停止",
+  "Resume copying": "コピーを再開",
+  "Start now": "今すぐ開始"
 }

@@ -92,6 +92,7 @@ impl Default for Preferences {
             preview_video_start: 0,
             watch_network_folders: true,
             verify_copies: false,
+            copy_one_at_a_time: false,
             free_up_space: false,
             send_to_phone: false,
             zoxide_folders: true,

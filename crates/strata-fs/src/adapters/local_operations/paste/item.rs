@@ -47,6 +47,7 @@ impl<'a> Sequential<'a> {
     pub(super) async fn run(mut self) {
         let plan = self.plan;
         for index in 0..plan.request.items.len() {
+            plan.progress.gate.opened().await;
             if plan.cancellable.is_cancelled() || self.state.settling.failure().is_some() {
                 self.stop_before(index).await;
                 return;

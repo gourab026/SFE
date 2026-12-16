@@ -4,10 +4,11 @@ use super::{
     FileProgressState, FileProgressView, PROGRESS_THROTTLE_INTERVAL, STALLED_CANCEL_DELAY,
     TransferProgressSnapshot, transfer_progress_status, transfer_rate_status,
 };
+use crate::ui::browser::entry::format_file_size;
 use gtk::glib;
 use gtk::prelude::*;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 impl TransferProgressSnapshot {
     fn is_terminal(&self, total_items: usize) -> bool {
@@ -42,13 +43,19 @@ impl FileProgressState {
             total_bytes,
         };
         self.transfer_progress.set(Some(snapshot));
-        if transferred_bytes > 0 {
-            self.sample_transfer_rate(transferred_bytes);
-        }
+        let measured = transferred_bytes > 0
+            && !self.hold.is_held()
+            && self
+                .transfer_rate
+                .borrow_mut()
+                .sample(Instant::now(), &snapshot);
         let progress_view = self.file_progress_view.borrow();
         let Some(view) = progress_view.as_ref() else {
             return;
         };
+        if measured {
+            view.speed_graph.queue_draw();
+        }
         let total_items = self.file_operation_progress.get().1;
         let is_initial = snapshot.is_initial();
         let now = Instant::now();
@@ -70,29 +77,14 @@ impl FileProgressState {
         self.sync_after_transfer_update();
     }
 
-    /// Smooths the measured rate so the time-left estimate does not jump between samples.
-    fn sample_transfer_rate(&self, transferred_bytes: u64) {
-        let now = Instant::now();
-        match self.transfer_rate_sample.get() {
-            Some((last, last_bytes))
-                if transferred_bytes > last_bytes
-                    && now.duration_since(last) >= Duration::from_millis(250) =>
-            {
-                let measured = (transferred_bytes - last_bytes) as f64
-                    / now.duration_since(last).as_secs_f64();
-                let rate = self
-                    .transfer_rate_bytes_per_second
-                    .get()
-                    .map_or(measured, |previous| previous * 0.6 + measured * 0.4);
-                self.transfer_rate_bytes_per_second.set(Some(rate));
-                self.transfer_rate_sample
-                    .set(Some((now, transferred_bytes)));
-            }
-            None => self
-                .transfer_rate_sample
-                .set(Some((now, transferred_bytes))),
-            _ => {}
-        }
+    /// The name of the file being copied, with its size once known.
+    pub(super) fn current_file_label(&self) -> Option<String> {
+        let file = self.transfer_current_file.borrow();
+        let name = file.as_deref().filter(|name| !name.is_empty())?;
+        Some(match self.transfer_current_file_bytes.get() {
+            Some(bytes) => format!("{name} ({})", format_file_size(bytes)),
+            None => name.to_owned(),
+        })
     }
 
     fn schedule_throttled_render(self: &Rc<Self>) {
@@ -124,7 +116,7 @@ impl FileProgressState {
         snapshot: &TransferProgressSnapshot,
         total_items: usize,
     ) {
-        let current_file = self.transfer_current_file.borrow();
+        let current_file = self.current_file_label();
         let (status, bytes, items, fraction) = transfer_progress_status(
             snapshot.completed_items,
             total_items,
@@ -140,10 +132,11 @@ impl FileProgressState {
         view.transfer_percent.set_text(&status);
         view.transfer_bytes.set_text(&bytes);
         view.transfer_items.set_text(&items);
+        view.speed_graph.set_visible(true);
+        let rate = self.transfer_rate.borrow();
         view.transfer_rate.set_text(&transfer_rate_status(
-            self.transfer_rate_bytes_per_second.get(),
-            snapshot.transferred_bytes,
-            snapshot.total_bytes,
+            rate.bytes_per_second(),
+            rate.seconds_left(snapshot),
         ));
         if let Some(layer) = view.layer.borrow().as_ref() {
             layer.add_css_class("transfer-progress-dialog");

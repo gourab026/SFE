@@ -78,6 +78,7 @@ pub mod icons {
     pub const HOME: &str = "strata-house";
     pub const LIBRARY: &str = "strata-library";
     pub const LIST: &str = "strata-list";
+    pub const LINK: &str = "strata-link";
     pub const LIST_CHECKS: &str = "strata-list-checks";
     pub const LOCK: &str = "strata-lock";
     pub const LOCK_OPEN: &str = "strata-lock-open";

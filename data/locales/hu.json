@@ -1960,5 +1960,16 @@
   "Customize Items": "Elemek testreszabása",
   "Color": "Szín",
   "Symbol": "Szimbólum",
-  "Styles": "Stílusok"
+  "Styles": "Stílusok",
+  "Create Link": "Hivatkozás létrehozása",
+  "Paste as Link": "Beillesztés hivatkozásként",
+  "New from Template": "Új sablonból",
+  "Open Templates Folder": "Sablonok mappa megnyitása",
+  "The template is no longer there": "A sablon már nem létezik",
+  "Copy one at a time": "Másolás egyenként",
+  "A new copy waits until the ones before it finish. You can still start it early from its card.": "Az új másolás megvárja, amíg a korábbiak befejeződnek. A kártyájáról hamarabb is elindítható.",
+  "Waiting for another copy…": "Várakozás egy másik másolásra…",
+  "Pause copying": "Másolás szüneteltetése",
+  "Resume copying": "Másolás folytatása",
+  "Start now": "Indítás most"
 }

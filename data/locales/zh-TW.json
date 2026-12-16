@@ -1960,5 +1960,16 @@
   "Customize Items": "自訂項目",
   "Color": "色彩",
   "Symbol": "符號",
-  "Styles": "樣式"
+  "Styles": "樣式",
+  "Create Link": "建立連結",
+  "Paste as Link": "貼上為連結",
+  "New from Template": "從範本新增",
+  "Open Templates Folder": "開啟範本資料夾",
+  "The template is no longer there": "範本已不存在",
+  "Copy one at a time": "逐一複製",
+  "A new copy waits until the ones before it finish. You can still start it early from its card.": "新的複製會等待先前的複製完成。您仍可從其卡片提前開始。",
+  "Waiting for another copy…": "正在等待其他複製…",
+  "Pause copying": "暫停複製",
+  "Resume copying": "繼續複製",
+  "Start now": "立即開始"
 }

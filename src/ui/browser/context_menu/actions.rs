@@ -15,10 +15,12 @@ mod tests;
 
 mod presentation;
 mod send_to;
+mod templates;
 #[cfg(test)]
 use presentation::collect_presentations;
 pub(super) use presentation::refresh_presentation;
 use send_to::{SendToActions, SendToChoices};
+use templates::TemplateRow;
 
 use crate::{
     assets::icons,
@@ -47,6 +49,7 @@ pub(super) struct ActionMenuSection {
     actions: gio::SimpleActionGroup,
     dispatch: super::commands::MenuDispatch,
     _commands: super::commands::CommandMenus,
+    templates: TemplateRow,
     navigation: Rc<super::keyboard::NativeMenuNavigation>,
     removable_watch: RefCell<Option<crate::ui::RemovableWatch>>,
     refresh_pending: Cell<bool>,
@@ -154,6 +157,7 @@ impl ActionMenuSection {
         let pressed_inside = guard_unpaired_release(&popover);
         refresh_presentation(&popover, &navigation);
         let transfer_sections = commands.transfer_sections.clone();
+        let templates = TemplateRow::new(&popover, commands.before.first());
         let menu = Rc::new(Self {
             popover,
             model,
@@ -172,6 +176,7 @@ impl ActionMenuSection {
             actions,
             dispatch,
             _commands: commands,
+            templates,
             navigation,
             removable_watch: RefCell::new(None),
             refresh_pending: Cell::new(false),

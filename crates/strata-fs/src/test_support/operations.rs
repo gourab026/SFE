@@ -46,6 +46,7 @@ type BeforeReturn = Rc<dyn Fn(OperationRequestId)>;
 pub struct HeldOperations {
     callbacks: RefCell<HashMap<OperationRequestId, Callback>>,
     cancelled: Rc<RefCell<HashSet<OperationRequestId>>>,
+    gates: RefCell<HashMap<OperationRequestId, crate::model::PauseGate>>,
     pub before_return: RefCell<Option<BeforeReturn>>,
     /// Every held delete as `(id, permanent, entry count)`, in request order.
     pub delete_requests: RefCell<Vec<(OperationRequestId, bool, usize)>>,
@@ -64,10 +65,16 @@ impl HeldOperations {
     pub fn cancelled(&self, request_id: OperationRequestId) -> bool {
         self.cancelled.borrow().contains(&request_id)
     }
+    /// Whether the operation was told to wait.
+    pub fn paused(&self, request_id: OperationRequestId) -> bool {
+        self.gates.borrow()[&request_id].is_held()
+    }
     fn hold(&self, id: OperationRequestId, callback: Callback) -> LoadHandle {
         self.callbacks.borrow_mut().insert(id, callback);
         let cancelled = self.cancelled.clone();
-        let load = LoadHandle::new(move || {
+        let gate = crate::model::PauseGate::default();
+        self.gates.borrow_mut().insert(id, gate.clone());
+        let load = LoadHandle::pausable(gate, move || {
             cancelled.borrow_mut().insert(id);
         });
         let hook = self.before_return.borrow().clone();
@@ -114,6 +121,7 @@ impl OperationProvider for HeldOperations {
     }
     unsupported!(create_directory, CreateDirectoryRequest);
     unsupported!(create_file, CreateFileRequest);
+    unsupported!(create_links, CreateLinksRequest);
     unsupported!(undo_move, UndoMoveRequest);
     unsupported!(undo_rename, UndoRenameRequest);
     unsupported!(undo_copy, UndoCopyRequest);

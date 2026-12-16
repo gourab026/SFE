@@ -1960,5 +1960,16 @@
   "Customize Items": "自定义项目",
   "Color": "颜色",
   "Symbol": "符号",
-  "Styles": "样式"
+  "Styles": "样式",
+  "Create Link": "创建链接",
+  "Paste as Link": "粘贴为链接",
+  "New from Template": "从模板新建",
+  "Open Templates Folder": "打开模板文件夹",
+  "The template is no longer there": "模板已不存在",
+  "Copy one at a time": "逐个复制",
+  "A new copy waits until the ones before it finish. You can still start it early from its card.": "新的复制会等待之前的复制完成。您仍可从其卡片提前开始。",
+  "Waiting for another copy…": "正在等待其他复制…",
+  "Pause copying": "暂停复制",
+  "Resume copying": "继续复制",
+  "Start now": "立即开始"
 }

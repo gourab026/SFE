@@ -61,12 +61,12 @@ fn transfer_progress_aggregates_file_bytes_without_emitting_per_file() -> Result
     );
 
     tracker.emit();
-    let first = tracker.begin_file("first.iso".to_owned(), false);
+    let first = tracker.begin_file("first.iso".to_owned(), Some(100), false);
     first.finish(Some(100));
     assert_eq!(events.borrow().len(), 1);
     tracker.finish_item(tracker.reported(), Some(100), Some(1), None);
 
-    let second = tracker.begin_file("second.iso".to_owned(), false);
+    let second = tracker.begin_file("second.iso".to_owned(), Some(50), false);
     second.finish(Some(50));
 
     assert!(matches!(
@@ -76,6 +76,7 @@ fn transfer_progress_aggregates_file_bytes_without_emitting_per_file() -> Result
             completed_files: 2,
             total_files: Some(2),
             current_file: Some(name),
+            current_file_bytes: Some(50),
             transferred_bytes: 150,
             total_bytes: Some(150),
             ..
@@ -96,7 +97,7 @@ fn copy_byte_progress_crosses_worker_threads() -> Result<(), Box<dyn Error>> {
         Rc::new(move |event| emitted.borrow_mut().push(event)),
     );
     tracker.emit();
-    let file = tracker.begin_file("large.iso".to_owned(), true);
+    let file = tracker.begin_file("large.iso".to_owned(), Some(100), true);
     let reporter = file.reporter().expect("byte progress reporter");
 
     thread::spawn(move || reporter.record(40, 100))

@@ -103,6 +103,7 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         preview_video_start: 20,
         watch_network_folders: false,
         verify_copies: true,
+        copy_one_at_a_time: true,
         free_up_space: true,
         send_to_phone: true,
         zoxide_folders: false,

@@ -124,6 +124,16 @@ pub(super) fn files_page(manager: &Rc<PreferenceManager>) -> (gtk::Widget, Vec<g
             write: PreferenceManager::set_verify_copies,
         },
     );
+    append_preference_switch(
+        &transfers,
+        &manager,
+        PreferenceSwitch {
+            title: "Copy one at a time",
+            description: "A new copy waits until the ones before it finish. You can still start it early from its card.",
+            read: PreferenceManager::copy_one_at_a_time,
+            write: PreferenceManager::set_copy_one_at_a_time,
+        },
+    );
 
     let clean_up = super::settings_group(&preferences, "CLEAN UP");
     append_preference_switch(

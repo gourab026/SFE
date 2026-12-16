@@ -1960,5 +1960,16 @@
   "Customize Items": "Personnaliser les éléments",
   "Color": "Couleur",
   "Symbol": "Symbole",
-  "Styles": "Styles"
+  "Styles": "Styles",
+  "Create Link": "Créer un lien",
+  "Paste as Link": "Coller comme lien",
+  "New from Template": "Nouveau à partir d’un modèle",
+  "Open Templates Folder": "Ouvrir le dossier des modèles",
+  "The template is no longer there": "Le modèle n’existe plus",
+  "Copy one at a time": "Copier une tâche à la fois",
+  "A new copy waits until the ones before it finish. You can still start it early from its card.": "Une nouvelle copie attend la fin des précédentes. Vous pouvez la lancer plus tôt depuis sa carte.",
+  "Waiting for another copy…": "En attente d’une autre copie…",
+  "Pause copying": "Mettre la copie en pause",
+  "Resume copying": "Reprendre la copie",
+  "Start now": "Démarrer maintenant"
 }

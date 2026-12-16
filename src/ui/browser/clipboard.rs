@@ -1061,6 +1061,22 @@ impl ViewState {
         self.paste_preferring(destination, ConflictFocus::Replace, Rc::new(|| {}));
     }
 
+    /// Leaves a cut waiting: linking to an item does not move it.
+    pub(super) fn paste_links_into(self: &Rc<Self>, destination: Location) {
+        let Some(display) = gtk::gdk::Display::default() else {
+            return;
+        };
+        let weak = Rc::downgrade(self);
+        glib::MainContext::default().spawn_local(async move {
+            let Some(files) = formats::read_files(&display.clipboard()).await else {
+                return;
+            };
+            if let Some(state) = weak.upgrade() {
+                state.browser.create_links(destination, &files.sources);
+            }
+        });
+    }
+
     pub(super) fn paste_preferring(
         self: &Rc<Self>,
         destination: Location,

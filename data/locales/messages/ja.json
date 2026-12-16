@@ -1190,5 +1190,8 @@
   "Could not read the picture: %{error}": "画像を読み込めませんでした: %{error}",
   "Could not recognize the text: %{error}": "文字を認識できませんでした: %{error}",
   "Second color: %{color}": "2番目の色: %{color}",
-  "Symbol color: %{color}": "シンボルの色: %{color}"
+  "Symbol color: %{color}": "シンボルの色: %{color}",
+  "Link to %{name}": "リンク - %{name}",
+  "Could not create a link to “%{name}”: %{error}": "「%{name}」へのリンクを作成できませんでした: %{error}",
+  "Could not create a link to “%{name}”: this drive can’t store links": "「%{name}」へのリンクを作成できませんでした: このドライブにはリンクを保存できません"
 }

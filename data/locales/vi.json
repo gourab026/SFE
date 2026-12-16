@@ -1960,5 +1960,16 @@
   "Customize Items": "Tùy chỉnh các mục",
   "Color": "Màu",
   "Symbol": "Ký hiệu",
-  "Styles": "Kiểu"
+  "Styles": "Kiểu",
+  "Create Link": "Tạo liên kết",
+  "Paste as Link": "Dán dưới dạng liên kết",
+  "New from Template": "Tạo mới từ mẫu",
+  "Open Templates Folder": "Mở thư mục mẫu",
+  "The template is no longer there": "Mẫu không còn tồn tại",
+  "Copy one at a time": "Sao chép lần lượt",
+  "A new copy waits until the ones before it finish. You can still start it early from its card.": "Lượt sao chép mới sẽ chờ các lượt trước hoàn tất. Bạn vẫn có thể bắt đầu sớm từ thẻ của nó.",
+  "Waiting for another copy…": "Đang chờ lượt sao chép khác…",
+  "Pause copying": "Tạm dừng sao chép",
+  "Resume copying": "Tiếp tục sao chép",
+  "Start now": "Bắt đầu ngay"
 }

@@ -177,6 +177,7 @@ async fn copy_file(
                 .unwrap_or_default()
                 .to_string_lossy()
                 .into_owned(),
+            source_size,
             track_bytes,
         )
     });

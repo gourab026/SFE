@@ -10,14 +10,17 @@ use std::{
 
 #[cfg(test)]
 use crate::services::{
-    ArchiveFormat, CreateDirectoryRequest, CreateFileRequest, DeleteRequest, DirectoryRequest,
-    DirectoryStamp, MoveRecord, NameMode, OperationEvent, PasteItem, PasteRequest,
-    PlaceEntryRequest, RenameRecord, RenameRequest, RestoreRequest, RestoreSource,
+    ArchiveFormat, CreateDirectoryRequest, CreateFileRequest, CreateLinksRequest, DeleteRequest,
+    DirectoryRequest, DirectoryStamp, MoveRecord, NameMode, OperationEvent, PasteItem,
+    PasteRequest, PlaceEntryRequest, RenameRecord, RenameRequest, RestoreRequest, RestoreSource,
     RestoreTrashItem, TransferConflict, UndoMergeRequest, UndoMoveItem, UndoRenameRequest,
     validate_basename,
 };
 use crate::{
-    app::navigation::{EntryInsertion, EntrySplice, NavigationState},
+    app::{
+        copy_turns::CopyControl,
+        navigation::{EntryInsertion, EntrySplice, NavigationState},
+    },
     model::{FileEntry, Location, SortDirection, SortKey, ViewPreferences},
     services::{
         DirectoryChange, FileSource, ItemIdentity, LoadHandle, LocationValidationError,
@@ -289,6 +292,7 @@ pub enum BrowserEvent {
         completed_files: usize,
         total_files: Option<usize>,
         current_file: Option<String>,
+        current_file_bytes: Option<u64>,
         transferred_bytes: u64,
         total_bytes: Option<u64>,
     },
@@ -558,6 +562,7 @@ pub struct Browser {
     navigation_cleanup: RefCell<Option<Box<dyn FnOnce()>>>,
     operation_provider: RefCell<Option<Rc<dyn OperationProvider>>>,
     operation_load: RefCell<Option<LoadHandle>>,
+    copy_control: RefCell<Option<Rc<CopyControl>>>,
     background_operations:
         RefCell<HashMap<OperationRequestId, Rc<operation_events::BackgroundOperation>>>,
     operation_backgroundable: Cell<bool>,
@@ -654,6 +659,7 @@ impl Browser {
             navigation_cleanup: RefCell::new(None),
             operation_provider: RefCell::new(None),
             operation_load: RefCell::new(None),
+            copy_control: RefCell::new(None),
             background_operations: RefCell::new(HashMap::new()),
             operation_backgroundable: Cell::new(false),
             operation_cancel_requested: Cell::new(false),

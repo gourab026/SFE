@@ -11,7 +11,10 @@ use std::time::Duration;
 
 mod context;
 mod dismiss;
+mod hold;
 mod presentation;
+mod rate;
+mod speed_graph;
 mod status;
 mod transfer_updates;
 mod view;
@@ -160,7 +163,8 @@ impl FileProgressState {
         let Some(host) = ModalHost::for_widget(&self.overlay) else {
             return;
         };
-        let view = FileProgressView::build(host, heading, self.dock_only.get());
+        let speeds = self.transfer_rate.borrow().history();
+        let view = FileProgressView::build(host, heading, self.dock_only.get(), speeds);
         let cancel = view.cancel.clone();
         self.file_progress_view.replace(Some(view));
 

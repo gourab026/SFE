@@ -14,6 +14,9 @@ pub(super) fn install_progress_keys(layer: &gtk::Box, action: &Rc<dyn Fn()>) {
 impl FileProgressState {
     pub(super) fn attach_dock(self: &Rc<Self>, view: &mut FileProgressView) {
         let compact = Rc::new(CompactProgress::new(&view.overlay, &view.icon_name));
+        compact
+            .root
+            .insert_child_after(&view.speed_graph, Some(&compact.progress));
         let weak = Rc::downgrade(self);
         compact.set_cancel_action(Rc::new(move || {
             if let Some(state) = weak.upgrade()
@@ -29,6 +32,7 @@ impl FileProgressState {
                 }
             }
         }));
+        self.connect_pause(&compact);
         view.compact = Some(compact);
         self.sync_compact(view);
     }
@@ -52,13 +56,11 @@ impl FileProgressState {
                 "Device may still be writing. Do not unplug until the operation stops.",
             ));
         } else if transferring {
-            let file = self.transfer_current_file.borrow();
+            let file = self.current_file_label();
             let description = self.task_description.borrow();
-            compact.info.set_text(
-                file.as_deref()
-                    .filter(|name| !name.is_empty())
-                    .unwrap_or(&description),
-            );
+            compact
+                .info
+                .set_text(file.as_deref().unwrap_or(&description));
         } else {
             compact.info.set_text(&self.task_description.borrow());
         }
@@ -101,6 +103,7 @@ impl FileProgressState {
         let show_meta = transferring
             || meta != crate::i18n::percent((view.progress.fraction() * 100.0) as usize);
         compact.meta.set_text(if show_meta { &meta } else { "" });
+        self.sync_hold(view, compact);
         if !view.indeterminate.get() {
             compact.progress.set_fraction(view.progress.fraction());
         }

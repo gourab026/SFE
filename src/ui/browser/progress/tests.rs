@@ -27,14 +27,11 @@ fn transfer_status_tracks_completed_files_and_live_bytes() {
     assert_eq!(items, "5 of 9 files");
     assert_eq!(fraction, None);
     assert_eq!(
-        transfer_rate_status(Some(1_000.0), 2_000, Some(12_000)),
+        transfer_rate_status(Some(1_000.0), Some(9.4)),
         "1 kB/s · 10s left"
     );
-    assert_eq!(transfer_rate_status(Some(1_000.0), 0, None), "1 kB/s");
-    assert_eq!(
-        transfer_rate_status(None, 0, Some(12_000)),
-        "Calculating speed…"
-    );
+    assert_eq!(transfer_rate_status(Some(1_000.0), None), "1 kB/s");
+    assert_eq!(transfer_rate_status(None, None), "Calculating speed…");
 }
 
 #[test]
@@ -65,8 +62,10 @@ fn live_transfer_updates_the_visible_dialog_and_device_flush() {
                 .transfer_current_file
                 .replace(Some("archive.tar".into()));
             progress_state
-                .transfer_rate_bytes_per_second
-                .set(Some(2_000.0));
+                .transfer_rate
+                .borrow_mut()
+                .set_for_test(2_000.0);
+            progress_state.transfer_current_file_bytes.set(Some(3_000));
             view.state
                 .update_transfer_progress(3, 5, Some(21), 2_000, Some(10_000));
             {
@@ -76,8 +75,9 @@ fn live_transfer_updates_the_visible_dialog_and_device_flush() {
                 assert_eq!(progress.transfer_bytes.text(), "2 kB / 10 kB");
                 assert_eq!(
                     progress.transfer_items.text(),
-                    "5 of 21 files · archive.tar"
+                    "5 of 21 files · archive.tar (3 kB)"
                 );
+                assert!(progress.speed_graph.is_visible());
                 assert_eq!(progress.transfer_rate.text(), "2 kB/s · 4s left");
                 assert!(progress.transfer_header.is_visible());
                 assert!(progress.transfer_footer.is_visible());

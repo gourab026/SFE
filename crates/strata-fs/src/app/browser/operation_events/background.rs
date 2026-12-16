@@ -6,6 +6,7 @@ use std::{
     rc::Rc,
 };
 
+use crate::app::copy_turns::CopyControl;
 use crate::services::{
     LoadHandle, OperationEvent, OperationRequestId, ReplacedOriginal, TransferReport,
 };
@@ -18,6 +19,8 @@ use super::{
 
 pub(crate) struct BackgroundOperation {
     pub(crate) load: RefCell<Option<LoadHandle>>,
+    /// Kept so the copy's turn ends with the operation.
+    _copy: Option<Rc<CopyControl>>,
     pub(crate) cancel_pending: Cell<bool>,
     pub(crate) cancel_requested: Cell<bool>,
     copying: bool,
@@ -53,6 +56,7 @@ impl Browser {
         }
         let job = Rc::new(BackgroundOperation {
             load: RefCell::new(self.operation_load.take()),
+            _copy: self.copy_control.take(),
             cancel_pending: Cell::new(self.transfer_cancel_pending.replace(false)),
             cancel_requested: Cell::new(self.operation_cancel_requested.get()),
             copying: self.transfer_operation.take() == Some(false),
@@ -131,6 +135,7 @@ impl Browser {
                 completed_files,
                 total_files,
                 current_file,
+                current_file_bytes,
                 transferred_bytes,
                 total_bytes,
                 created_location,
@@ -144,6 +149,7 @@ impl Browser {
                     completed_files,
                     total_files,
                     current_file,
+                    current_file_bytes,
                     transferred_bytes,
                     total_bytes,
                 });

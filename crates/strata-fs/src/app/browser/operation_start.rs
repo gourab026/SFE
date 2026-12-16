@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 
+use std::rc::Rc;
+
 use crate::{
+    app::copy_turns::CopyControl,
     model::Location,
     services::{LoadHandle, OperationRequestId},
 };
@@ -59,6 +62,11 @@ impl Browser {
         self.operation_destination_label.replace(label);
     }
 
+    /// The current copy's, while it is in the foreground.
+    pub fn copy_control(&self) -> Option<Rc<CopyControl>> {
+        self.copy_control.borrow().clone()
+    }
+
     pub fn operation_destination_label(&self) -> String {
         self.operation_destination_label.borrow().clone()
     }
@@ -101,6 +109,7 @@ impl Browser {
         let previous_operation = self.current_operation.take();
         let previous_rename = self.rename_operation.take();
         self.operation_load.borrow_mut().take();
+        self.copy_control.take();
         if previous_operation == previous_rename
             && let Some(request_id) = previous_rename
         {

@@ -39,6 +39,7 @@ mod closes;
 mod conflicts;
 mod copy;
 mod create_entry;
+mod create_links;
 mod deletion;
 mod file_copy;
 mod folder_copy;

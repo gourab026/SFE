@@ -2,7 +2,7 @@
 
 use super::{
     INDETERMINATE_PROGRESS_INTERVAL, TRANSFER_ITEM_TEXT_WIDTH_CHARS,
-    TRANSFER_RATE_TEXT_WIDTH_CHARS, presentation,
+    TRANSFER_RATE_TEXT_WIDTH_CHARS, presentation, rate::SpeedHistory, speed_graph::speed_graph,
 };
 use crate::ui::blur::BlurBin;
 use crate::ui::controls::{modal_layout, progress_summary};
@@ -50,6 +50,8 @@ pub(in crate::ui::browser) struct FileProgressView {
     pub(super) transfer_bytes: gtk::Label,
     pub(super) transfer_items: gtk::Label,
     pub(super) transfer_rate: gtk::Label,
+    /// In the dialog, or in the dock's card when there is no dialog.
+    pub(super) speed_graph: gtk::DrawingArea,
     pub(super) archive_activity: gtk::Spinner,
     pub(super) indeterminate: Rc<Cell<bool>>,
     pub(super) pulse_source: Rc<RefCell<Option<glib::SourceId>>>,
@@ -65,7 +67,12 @@ struct TransferFooter {
 impl FileProgressView {
     /// Builds the modal content; the layer is only added to the overlay when the
     /// operation is not confined to the dock.
-    pub(super) fn build(host: ModalHost, heading: &ProgressHeading, dock_only: bool) -> Self {
+    pub(super) fn build(
+        host: ModalHost,
+        heading: &ProgressHeading,
+        dock_only: bool,
+        speeds: SpeedHistory,
+    ) -> Self {
         let ModalHost {
             overlay: window_overlay,
             blurred_root,
@@ -92,6 +99,11 @@ impl FileProgressView {
 
         summary.header.set_visible(false);
         layout.body.append(&summary.widget);
+
+        let speed_graph = speed_graph(speeds);
+        if !dock_only {
+            layout.body.append(&speed_graph);
+        }
 
         let footer = build_transfer_footer();
         layout.body.append(&footer.container);
@@ -132,6 +144,7 @@ impl FileProgressView {
             transfer_bytes: summary.amount,
             transfer_items: footer.items,
             transfer_rate: footer.rate,
+            speed_graph,
             archive_activity,
             indeterminate,
             pulse_source,

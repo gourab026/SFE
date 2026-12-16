@@ -286,6 +286,15 @@ pub struct CreateFileRequest {
     pub parent: Location,
     pub name: String,
     pub unique_name: bool,
+    /// A local file whose contents the new file starts with.
+    pub template: Option<PathBuf>,
+}
+
+#[derive(Clone, Debug)]
+pub struct CreateLinksRequest {
+    pub id: OperationRequestId,
+    pub parent: Location,
+    pub targets: Vec<PathBuf>,
 }
 
 #[derive(Clone, Debug)]
@@ -551,6 +560,12 @@ pub enum OperationEvent {
         request_id: OperationRequestId,
         location: Location,
     },
+    /// `failure` says why some of the links could not be made.
+    LinksCreated {
+        request_id: OperationRequestId,
+        links: Vec<Location>,
+        failure: Option<String>,
+    },
     Pasted {
         request_id: OperationRequestId,
         locations: Vec<Location>,
@@ -616,6 +631,7 @@ pub enum OperationEvent {
         completed_files: usize,
         total_files: Option<usize>,
         current_file: Option<String>,
+        current_file_bytes: Option<u64>,
         transferred_bytes: u64,
         total_bytes: Option<u64>,
         created_location: Option<Location>,
@@ -717,6 +733,11 @@ pub trait OperationProvider {
     fn create_file(
         &self,
         request: CreateFileRequest,
+        emit: Rc<dyn Fn(OperationEvent)>,
+    ) -> LoadHandle;
+    fn create_links(
+        &self,
+        request: CreateLinksRequest,
         emit: Rc<dyn Fn(OperationEvent)>,
     ) -> LoadHandle;
     fn paste(&self, request: PasteRequest, emit: Rc<dyn Fn(OperationEvent)>) -> LoadHandle;

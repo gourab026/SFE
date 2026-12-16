@@ -1,0 +1,19 @@
+{"scenario":"new-file-from-template","modes":["columns","icons","list"],"layout":"us","mutation":null,"known_bug":null,"setup":[{"fs":{"path":"$config/user-dirs.dirs","write":"XDG_TEMPLATES_DIR=\"$HOME/Templates\"\n"}},{"fs":{"path":"$home/Templates","mkdir":true}},{"fs":{"path":"$home/Templates/Letter.md","write":"Dear reader,\n"}}],"quality":{"impact":3,"coverage":3,"criticality":2,"diagnostic":4,"score":28,"note":"New from Template copies the template under the typed name in three views; copying and the template list are unit-tested in create_links.rs and services/templates"}}
+{"wait":{"entry":"readme.md","dir":"$root"},"message":"the folder to be listed"}
+{"click":{"background":true},"button":3}
+{"wait":{"present":{"menu_item":"New from Template"}},"message":"the template submenu"}
+{"settle":{"menu_item":"New from Template"}}
+{"click":{"menu_item":"New from Template"}}
+{"wait":{"present":{"menu_item":"Letter.md"}},"message":"the template in the submenu"}
+{"settle":{"menu_item":"Letter.md"}}
+{"click":{"menu_item":"Letter.md"}}
+{"wait":{"menu_items":null},"message":"the menu to close"}
+{"wait":{"field":{}},"message":"the new file's editor to take focus"}
+{"remember":{"field":true},"as":"editor"}
+{"key":"ctrl+a"}
+{"type":"invite.md"}
+{"wait":{"field":{"of":"editor","text":"invite.md"}},"message":"the typed name"}
+{"key":"Return"}
+{"fs":{"path":"invite.md","text":"Dear reader,\n"},"message":"the new file to hold the template's text"}
+{"fs":{"path":"$home/Templates/Letter.md","text":"Dear reader,\n"},"timeout_ms":0}
+{"wait":{"entry":"invite.md","dir":"$root"},"message":"the new file to be listed"}

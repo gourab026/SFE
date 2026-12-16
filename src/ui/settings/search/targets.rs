@@ -231,6 +231,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "file transfers check compare integrity corruption checksum copy move paste",
     },
     Target {
+        id: "copy-one-at-a-time",
+        page: "files",
+        title: "Copy one at a time",
+        aliases: "file transfers queue wait turn pause resume parallel copy paste",
+    },
+    Target {
         id: "send-to-phone",
         page: "files",
         title: "Send to phone",

@@ -209,6 +209,40 @@ fn verifying_copies_applies_before_settings_and_follows_changes_across_windows()
 }
 
 #[test]
+fn copying_one_at_a_time_applies_before_settings_and_follows_changes() {
+    gtk_test(
+        "ui::window::tests::preferences::browsing_prefs::copying_one_at_a_time_applies_before_settings_and_follows_changes",
+        || {
+            write_settings("copy_one_at_a_time = true\n");
+            let manager = PreferenceManager::shared();
+            let first = OpenWindow::open();
+            let _second = OpenWindow::open();
+            let saved = crate::app::copy_turns::one_at_a_time();
+            let closed_at_startup = settings_closed(&first);
+            first.content.settings_button().emit_clicked();
+            settle();
+            let page = class_in_shown_pane(first.content.overlay().upcast_ref(), "settings-dialog")
+                .into_iter()
+                .next()
+                .expect("Settings page");
+            let switch = switch_named(&page, "Copy one at a time");
+            let shown_on = switch.is_active();
+            switch.set_active(false);
+            let switched_off = (
+                manager.copy_one_at_a_time(),
+                crate::app::copy_turns::one_at_a_time(),
+            );
+            close_settings(&first);
+            manager.set_copy_one_at_a_time(true);
+
+            assert!(saved && closed_at_startup && shown_on);
+            assert_eq!(switched_off, (false, false));
+            assert!(crate::app::copy_turns::one_at_a_time());
+        },
+    );
+}
+
+#[test]
 fn show_thumbnails_saved_and_live_preferences_apply_across_windows_and_views() {
     thumbnail_preferences_across_windows("photo.png", false);
 }

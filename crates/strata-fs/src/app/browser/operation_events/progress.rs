@@ -125,6 +125,7 @@ impl Browser {
             completed_files,
             total_files,
             current_file,
+            current_file_bytes,
             transferred_bytes,
             total_bytes,
             created_location,
@@ -141,6 +142,7 @@ impl Browser {
             completed_files: *completed_files,
             total_files: *total_files,
             current_file: current_file.clone(),
+            current_file_bytes: *current_file_bytes,
             transferred_bytes: *transferred_bytes,
             total_bytes: *total_bytes,
         })

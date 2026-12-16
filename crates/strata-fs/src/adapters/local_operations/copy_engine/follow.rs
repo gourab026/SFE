@@ -83,7 +83,7 @@ pub(super) async fn following<T: Send + 'static>(
             Item::Pinned(_, name) => Some(name.as_os_str()),
         };
         if let Some(name) = name {
-            progress.set_current_file(name.to_string_lossy().into_owned());
+            progress.set_current_file(name.to_string_lossy().into_owned(), None);
         }
         progress.follow(&shared)
     });

@@ -265,6 +265,7 @@ pub(super) struct SingleEditOptions {
     pub(super) cut: gtk::Button,
     pub(super) copy: gtk::Button,
     pub(super) duplicate: gtk::Button,
+    pub(super) create_link: gtk::Button,
     pub(super) rename: gtk::Button,
     pub(super) move_to: gtk::Button,
     pub(super) copy_to: gtk::Button,
@@ -291,6 +292,10 @@ fn duplicate_option() -> gtk::Button {
     item_context_option(icons::COPY_PLUS, "Duplicate", ContextHint::Duplicate)
 }
 
+fn create_link_option() -> gtk::Button {
+    item_context_option(icons::LINK, "Create Link", ContextHint::None)
+}
+
 fn move_to_option() -> gtk::Button {
     item_context_option(icons::FOLDER_INPUT, "Move to…", ContextHint::MoveTo)
 }
@@ -314,6 +319,7 @@ impl SingleEditOptions {
             cut: cut_option(),
             copy: copy_option(),
             duplicate: duplicate_option(),
+            create_link: create_link_option(),
             rename: item_context_option(icons::PENCIL, "Rename", ContextHint::Rename),
             move_to: move_to_option(),
             copy_to: copy_to_option(),
@@ -337,6 +343,7 @@ impl SingleEditOptions {
                 options.cut.upcast_ref(),
                 options.copy.upcast_ref(),
                 options.duplicate.upcast_ref(),
+                options.create_link.upcast_ref(),
                 options.rename.upcast_ref(),
                 separator().upcast_ref(),
                 options.move_to.upcast_ref(),
@@ -405,6 +412,7 @@ pub(super) struct MultipleEditOptions {
     pub(super) cut: gtk::Button,
     pub(super) copy: gtk::Button,
     pub(super) duplicate: gtk::Button,
+    pub(super) create_link: gtk::Button,
     pub(super) rename: gtk::Button,
     pub(super) move_to: gtk::Button,
     pub(super) copy_to: gtk::Button,
@@ -425,6 +433,7 @@ impl MultipleEditOptions {
             cut: cut_option(),
             copy: copy_option(),
             duplicate: duplicate_option(),
+            create_link: create_link_option(),
             rename: item_context_option(icons::PENCIL, "Rename", ContextHint::Rename),
             move_to: move_to_option(),
             copy_to: copy_to_option(),
@@ -443,6 +452,7 @@ impl MultipleEditOptions {
                 options.cut.upcast_ref(),
                 options.copy.upcast_ref(),
                 options.duplicate.upcast_ref(),
+                options.create_link.upcast_ref(),
                 options.rename.upcast_ref(),
                 separator().upcast_ref(),
                 options.move_to.upcast_ref(),

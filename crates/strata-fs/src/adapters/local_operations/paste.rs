@@ -7,16 +7,20 @@ mod item;
 
 pub(super) fn paste(request: PasteRequest, emit: Rc<dyn Fn(OperationEvent)>) -> LoadHandle {
     let cancellable = gio::Cancellable::new();
-    let _task = glib::MainContext::default().spawn_local(run(request, emit, cancellable.clone()));
-    operation_handle(cancellable)
+    let gate = PauseGate::default();
+    let pausing = (cancellable.clone(), gate.clone());
+    let _task = glib::MainContext::default().spawn_local(run(request, emit, pausing));
+    LoadHandle::pausable(gate, move || cancellable.cancel())
 }
 
 async fn run(
     request: PasteRequest,
     emit: Rc<dyn Fn(OperationEvent)>,
-    cancellable: gio::Cancellable,
+    (cancellable, gate): (gio::Cancellable, PauseGate),
 ) {
-    let Some((plan, state)) = prepare(request, emit, cancellable).await else {
+    // A copy waiting its turn has not looked at any file yet.
+    gate.opened().await;
+    let Some((plan, state)) = prepare(request, emit, (cancellable, gate)).await else {
         return;
     };
     let parallel = parallel_copy_plans(PastePlan {
@@ -64,7 +68,7 @@ struct State {
 async fn prepare(
     request: PasteRequest,
     emit: Rc<dyn Fn(OperationEvent)>,
-    cancellable: gio::Cancellable,
+    (cancellable, gate): (gio::Cancellable, PauseGate),
 ) -> Option<(Plan, State)> {
     let destination = gio_file_for_location(&request.destination);
     let request = in_copy_order(request, &destination);
@@ -133,8 +137,12 @@ async fn prepare(
             .enumerate()
             .filter_map(|(index, planned)| Some((index, planned.as_ref()?.target.clone()))),
     );
-    let progress =
-        TransferProgressTracker::new(request.id, sizes.total, sizes.total_files, emit.clone());
+    let progress = TransferProgressTracker::pausable(
+        request.id,
+        (sizes.total, sizes.total_files),
+        emit.clone(),
+        gate,
+    );
     progress.emit();
     let settling = Settling::paste(&request, emit.clone(), progress.clone());
     let copying = Copying {

@@ -1960,5 +1960,16 @@
   "Customize Items": "Customize Items",
   "Color": "Color",
   "Symbol": "Symbol",
-  "Styles": "Styles"
+  "Styles": "Styles",
+  "Create Link": "Create Link",
+  "Paste as Link": "Paste as Link",
+  "New from Template": "New from Template",
+  "Open Templates Folder": "Open Templates Folder",
+  "The template is no longer there": "The template is no longer there",
+  "Copy one at a time": "Copy one at a time",
+  "A new copy waits until the ones before it finish. You can still start it early from its card.": "A new copy waits until the ones before it finish. You can still start it early from its card.",
+  "Waiting for another copy…": "Waiting for another copy…",
+  "Pause copying": "Pause copying",
+  "Resume copying": "Resume copying",
+  "Start now": "Start now"
 }

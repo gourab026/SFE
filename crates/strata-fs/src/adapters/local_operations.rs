@@ -146,6 +146,7 @@ mod moving;
 use moving::*;
 mod copy_engine;
 mod create_entry;
+mod create_links;
 mod deferred_close;
 mod paste;
 mod rename;
@@ -204,7 +205,7 @@ use std::{
     pin::Pin,
     rc::Rc,
     sync::{
-        Arc,
+        Arc, OnceLock,
         atomic::{AtomicBool, Ordering},
     },
     thread,
@@ -224,14 +225,15 @@ use crate::{
         trash_support::{TrashError, TrashFailure, trash_with_cleanup},
         volume::{NameProfile, mount_watch},
     },
-    model::{Location, hidden_names::HiddenName},
+    model::{Location, PauseGate, hidden_names::HiddenName},
     services::{
         CancelledOperation, CompressRequest, CreateDirectoryRequest, CreateFileRequest,
-        DeleteRequest, ExtractRequest, KeptCause, KeptItem, LoadHandle, NameMode, OperationEvent,
-        OperationProvider, OperationRequestId, PasteItem, PasteRequest, PlaceEntryRequest,
-        RecoverRequest, RenameCause, RenameRequest, RenamedItem, ReplacedOriginal, RestoreRequest,
-        RestoreSource, SkippedItem, SpecialKind, TransferConflict, TransferReport, UndoCopyRequest,
-        UndoMergeRequest, UndoMoveRequest, UndoRenameRequest, validate_basename,
+        CreateLinksRequest, DeleteRequest, ExtractRequest, KeptCause, KeptItem, LoadHandle,
+        NameMode, OperationEvent, OperationProvider, OperationRequestId, PasteItem, PasteRequest,
+        PlaceEntryRequest, RecoverRequest, RenameCause, RenameRequest, RenamedItem,
+        ReplacedOriginal, RestoreRequest, RestoreSource, SkippedItem, SpecialKind,
+        TransferConflict, TransferReport, UndoCopyRequest, UndoMergeRequest, UndoMoveRequest,
+        UndoRenameRequest, validate_basename,
     },
 };
 
@@ -338,6 +340,22 @@ where
     results
 }
 
+/// Runs `work` on a thread of the copies' own: a paused copy keeps its thread, and GIO's
+/// shared ones also load folders.
+async fn on_copy_thread<T: Send + 'static>(
+    work: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, Box<dyn std::any::Any + Send>> {
+    static THREADS: OnceLock<Option<glib::ThreadPool>> = OnceLock::new();
+    let threads = THREADS.get_or_init(|| glib::ThreadPool::shared(None).ok());
+    let started = threads
+        .as_ref()
+        .and_then(|threads| threads.push_future(work).ok());
+    match started {
+        Some(finished) => finished.await,
+        None => Err(Box::new("no thread for the copy")),
+    }
+}
+
 async fn run_cancellable<T: Send + 'static>(
     cancellable: &gio::Cancellable,
     work: impl FnOnce(Arc<AtomicBool>) -> T + Send + 'static,
@@ -345,7 +363,7 @@ async fn run_cancellable<T: Send + 'static>(
     let cancelled = Arc::new(AtomicBool::new(cancellable.is_cancelled()));
     let flag = cancelled.clone();
     let handler = cancellable.connect_cancelled(move |_| flag.store(true, Ordering::Release));
-    let result = gio::spawn_blocking(move || work(cancelled)).await;
+    let result = on_copy_thread(move || work(cancelled)).await;
     if let Some(handler) = handler {
         cancellable.disconnect_cancelled(handler);
     }
@@ -537,11 +555,13 @@ impl OperationProvider for LocalOperationProvider {
         emit: Rc<dyn Fn(OperationEvent)>,
     ) -> LoadHandle {
         create_entry::start(
-            request.id,
-            request.parent,
-            request.name,
-            request.unique_name,
-            true,
+            create_entry::NewEntry {
+                id: request.id,
+                parent: request.parent,
+                name: request.name,
+                unique_name: request.unique_name,
+                content: create_entry::Content::Directory,
+            },
             emit,
         )
     }
@@ -552,13 +572,25 @@ impl OperationProvider for LocalOperationProvider {
         emit: Rc<dyn Fn(OperationEvent)>,
     ) -> LoadHandle {
         create_entry::start(
-            request.id,
-            request.parent,
-            request.name,
-            request.unique_name,
-            false,
+            create_entry::NewEntry {
+                id: request.id,
+                parent: request.parent,
+                name: request.name,
+                unique_name: request.unique_name,
+                content: request
+                    .template
+                    .map_or(create_entry::Content::Empty, create_entry::Content::CopyOf),
+            },
             emit,
         )
+    }
+
+    fn create_links(
+        &self,
+        request: CreateLinksRequest,
+        emit: Rc<dyn Fn(OperationEvent)>,
+    ) -> LoadHandle {
+        create_links::start(request, emit)
     }
 
     fn paste(&self, request: PasteRequest, emit: Rc<dyn Fn(OperationEvent)>) -> LoadHandle {

@@ -32,7 +32,7 @@ use std::{
     path::{Path, PathBuf},
     rc::Rc,
     sync::{
-        Arc, Condvar, Mutex, MutexGuard,
+        Arc, Condvar, Mutex, MutexGuard, OnceLock,
         atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
     },
     thread,
@@ -72,7 +72,7 @@ use crate::{
         CoarseTimes, Family, FuseFormat, MountCapabilities, MountKey, MountNames, NameLimit,
         learn_mount_capability, mount_capabilities,
     },
-    model::{Location, hidden_names::HiddenName},
+    model::{Location, PauseGate, hidden_names::HiddenName},
     services::{
         Attributes, IdentityTraits, KeptCause, NameMode, PlacedSnapshot, Proof, RenameCause,
         RenamedItem, SkippedItem, SpecialKind, TransferReport,
@@ -92,11 +92,18 @@ use metadata::Snapshot;
 pub(super) use restrictive::Restrictive;
 pub(super) use tree::{refuses_node, taken};
 
+pub(super) struct CurrentFile {
+    pub(super) name: String,
+    /// `None` until the file is opened.
+    pub(super) bytes: Option<u64>,
+}
+
 #[derive(Default)]
 pub(super) struct SharedProgress {
     bytes: AtomicU64,
     files: AtomicUsize,
-    current: Mutex<Option<String>>,
+    current: Mutex<Option<CurrentFile>>,
+    gate: OnceLock<PauseGate>,
 }
 
 impl SharedProgress {
@@ -107,11 +114,23 @@ impl SharedProgress {
         }
     }
 
-    pub(super) fn take_current(&self) -> Option<String> {
+    pub(super) fn take_current(&self) -> Option<CurrentFile> {
         lock(&self.current).take()
     }
 
+    /// Workers wait on `gate` wherever they report progress.
+    pub(super) fn pause_with(&self, gate: PauseGate) {
+        let _ = self.gate.set(gate);
+    }
+
+    fn wait_while_paused(&self) {
+        if let Some(gate) = self.gate.get() {
+            gate.wait();
+        }
+    }
+
     fn add_bytes(&self, bytes: u64) {
+        self.wait_while_paused();
         self.bytes.fetch_add(bytes, Ordering::Relaxed);
     }
 
@@ -119,8 +138,12 @@ impl SharedProgress {
         self.files.fetch_add(1, Ordering::Relaxed);
     }
 
-    fn start_file(&self, name: &OsStr) {
-        *lock(&self.current) = Some(name.to_string_lossy().into_owned());
+    fn start_file(&self, name: &OsStr, bytes: Option<u64>) {
+        self.wait_while_paused();
+        *lock(&self.current) = Some(CurrentFile {
+            name: name.to_string_lossy().into_owned(),
+            bytes,
+        });
     }
 }
 

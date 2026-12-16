@@ -14,6 +14,7 @@ use crate::adapters::volume::learn_mount_capability;
 mod gvfs;
 mod links;
 mod names;
+mod pausing;
 mod recursive;
 mod refused;
 mod remote;

@@ -39,6 +39,15 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn copy_one_at_a_time(&self) -> bool {
+        self.preferences.borrow().copy_one_at_a_time
+    }
+
+    pub fn set_copy_one_at_a_time(&self, enabled: bool) {
+        self.preferences.borrow_mut().copy_one_at_a_time = enabled;
+        self.save_preferences();
+    }
+
     /// Whether the sidebar's Trash menu offers Free up space.
     pub fn free_up_space(&self) -> bool {
         self.preferences.borrow().free_up_space

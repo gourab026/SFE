@@ -180,3 +180,25 @@ fn renaming_an_item_into_an_existing_folder_undoes_as_a_move() {
         }]))
     );
 }
+
+#[test]
+fn created_links_are_revealed_and_undone_together() {
+    let browser = operating_browser();
+    let events = record_events(&browser);
+    let folder = Location::local("/fixture");
+
+    browser.create_links(
+        folder.clone(),
+        &[Location::local("/data/a.txt"), Location::local("/data/b")],
+    );
+
+    let links = ["Link to a.txt", "Link to b"]
+        .map(|name| folder.child(std::ffi::OsStr::new(name)).expect("link"))
+        .to_vec();
+    assert_eq!(pending_undo_entry(), Some(UndoEntry::Copy(links.clone())));
+    assert!(events.borrow().iter().any(|event| matches!(
+        event,
+        BrowserEvent::TransferReveal { destination, locations }
+            if *destination == folder && *locations == links
+    )));
+}

@@ -134,6 +134,7 @@ impl Fixture {
                 completed_files: 0,
                 total_files: Some(1),
                 current_file: Some(name.into()),
+                current_file_bytes: None,
                 transferred_bytes: bytes,
                 total_bytes: Some(100),
                 created_location: None,
@@ -216,6 +217,7 @@ fn copy_starts_in_the_dock_with_destination_and_continues_while_browsing() {
                     completed_files: 1,
                     total_files: Some(2),
                     current_file: Some("next-file.txt".to_owned()),
+                    current_file_bytes: None,
                     created_location: None,
                     transferred_bytes: 50,
                     total_bytes: Some(100),
@@ -247,6 +249,43 @@ fn copy_starts_in_the_dock_with_destination_and_continues_while_browsing() {
             assert!(!fixture.operations.cancelled(next));
             assert!(fixture.view.browser().has_background_operations());
             fixture.finish(next);
+        },
+    );
+}
+
+#[test]
+fn a_copy_pauses_and_goes_on_from_its_card_and_a_move_offers_no_pause() {
+    crate::test_support::gtk_test(
+        "ui::browser::progress::tests::minimization::a_copy_pauses_and_goes_on_from_its_card_and_a_move_offers_no_pause",
+        || {
+            let fixture = Fixture::new();
+            let id = fixture.transfer("video.mkv", false);
+            let progress = fixture.progress(id);
+            fixture.update(id, "video.mkv", 45);
+            let card = progress_card(&progress);
+
+            card.pause.emit_clicked();
+            assert!(fixture.operations.paused(id));
+            assert_eq!(card.meta.text(), "Paused");
+            assert_eq!(card.status.text(), "45%");
+            fixture.update(id, "video.mkv", 50);
+            assert_eq!(card.meta.text(), "Paused");
+
+            card.pause.emit_clicked();
+            assert!(!fixture.operations.paused(id));
+            assert_ne!(card.meta.text(), "Paused");
+            fixture.update(id, "video.mkv", 75);
+            assert_eq!(card.status.text(), "75%");
+
+            card.pause.emit_clicked();
+            card.cancel.emit_clicked();
+            assert!(fixture.operations.cancelled(id));
+            assert!(!fixture.operations.paused(id));
+            assert!(!card.pause.is_visible());
+            fixture.finish(id);
+
+            fixture.transfer("moved.mkv", true);
+            assert!(fixture.view.browser().copy_control().is_none());
         },
     );
 }

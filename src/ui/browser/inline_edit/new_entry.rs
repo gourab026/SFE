@@ -9,6 +9,7 @@ use crate::ui::collection_edit::Naming;
 use gtk::glib::ControlFlow;
 use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
+use std::path::PathBuf;
 use std::rc::Rc;
 
 pub(in crate::ui::browser) struct PendingEntryRename {
@@ -35,8 +36,14 @@ struct CreatedEntryWatch {
 /// What a new entry is created as and what moves into it.
 struct NewEntry {
     location: Location,
-    is_directory: bool,
+    kind: NewKind,
     move_sources: Vec<Location>,
+}
+
+enum NewKind {
+    Folder,
+    File,
+    FromTemplate(PathBuf),
 }
 
 impl ViewState {
@@ -231,7 +238,7 @@ impl ViewState {
             depth,
             NewEntry {
                 location,
-                is_directory: true,
+                kind: NewKind::Folder,
                 move_sources,
             },
         );
@@ -248,7 +255,28 @@ impl ViewState {
             depth,
             NewEntry {
                 location,
-                is_directory,
+                kind: if is_directory {
+                    NewKind::Folder
+                } else {
+                    NewKind::File
+                },
+                move_sources: Vec::new(),
+            },
+        );
+    }
+
+    /// Copies `template` into `location`, then names the copy in place.
+    pub(in crate::ui::browser) fn begin_new_entry_from(
+        self: &Rc<Self>,
+        depth: usize,
+        location: Location,
+        template: PathBuf,
+    ) {
+        self.begin_new_entry_inner(
+            depth,
+            NewEntry {
+                location,
+                kind: NewKind::FromTemplate(template),
                 move_sources: Vec::new(),
             },
         );
@@ -262,7 +290,7 @@ impl ViewState {
     fn begin_new_entry_inner(self: &Rc<Self>, depth: usize, entry: NewEntry) {
         let NewEntry {
             location,
-            is_directory,
+            kind,
             move_sources,
         } = entry;
         if !self.may_create_in(&location) {
@@ -279,18 +307,21 @@ impl ViewState {
                 depth,
                 parent: location.clone(),
                 reveal_generation: self.rename_reveal_generation.get(),
-                naming: if move_sources.is_empty() {
-                    Naming::NewItem
-                } else {
-                    Naming::Single
+                naming: match kind {
+                    _ if !move_sources.is_empty() => Naming::Single,
+                    // The copy already holds the template's contents.
+                    NewKind::FromTemplate(_) => Naming::Path,
+                    NewKind::Folder | NewKind::File => Naming::NewItem,
                 },
                 move_sources: RefCell::new(move_sources),
                 created: RefCell::new(None),
             })));
-        if is_directory {
-            self.browser.create_new_folder(location);
-        } else {
-            self.browser.create_new_file(location);
+        match kind {
+            NewKind::Folder => self.browser.create_new_folder(location),
+            NewKind::File => self.browser.create_new_file(location),
+            NewKind::FromTemplate(template) => {
+                self.browser.create_file_from_template(location, template);
+            }
         }
     }
 

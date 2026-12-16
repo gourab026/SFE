@@ -364,6 +364,15 @@ impl ItemMenu {
                 state.duplicate_entries(&entries);
             });
         }
+        let depth = self.depth;
+        for button in [&single.create_link, &multiple.create_link] {
+            self.on_selection(button, move |state, entries| {
+                if let Some(folder) = state.browser.location_at(depth) {
+                    let targets: Vec<_> = entries.into_iter().map(|entry| entry.location).collect();
+                    state.browser.create_links(folder, &targets);
+                }
+            });
+        }
     }
 }
 
@@ -487,6 +496,15 @@ impl MenuTarget<'_> {
                 .is_some_and(|location| !is_trash_location(&location) && !location.is_collection())
     }
 
+    fn can_link_in_pane(&self) -> bool {
+        self.can_create_in_pane()
+            && location_path(self.state, self.depth).is_some()
+            && self
+                .entries
+                .iter()
+                .all(|entry| entry.location.native_path().is_some())
+    }
+
     fn groupable(&self, removable: bool) -> bool {
         removable && self.can_create_in_pane()
     }
@@ -603,6 +621,9 @@ impl ItemMenuOptions {
         self.multiple_open.group.set_visible(groupable);
         self.single_open.group_separator.set_visible(groupable);
         self.multiple_open.group_separator.set_visible(groupable);
+        let linkable = target.can_link_in_pane();
+        self.single.create_link.set_visible(linkable);
+        self.multiple.create_link.set_visible(linkable);
         let renameable = !is_trash_location(&target.entry.location);
         self.single.rename.set_visible(renameable);
         self.multiple
@@ -758,6 +779,11 @@ impl ItemMenuTrigger {
             entries: &entries,
         };
         self.options.refresh(&target, &self.lookup);
+        let folder = target
+            .can_create_in_pane()
+            .then(|| state.browser.location_at(depth));
+        self.action_section
+            .offer_templates(&state, depth, folder.flatten());
         // Claim before popup() changes GTK's grab and pointer-focus state.
         if let Some(gesture) = gesture {
             gesture.set_state(gtk::EventSequenceState::Claimed);

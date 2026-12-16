@@ -1190,5 +1190,8 @@
   "Could not read the picture: %{error}": "A képet nem sikerült beolvasni: %{error}",
   "Could not recognize the text: %{error}": "A szöveget nem sikerült felismerni: %{error}",
   "Second color: %{color}": "Második szín: %{color}",
-  "Symbol color: %{color}": "Szimbólum színe: %{color}"
+  "Symbol color: %{color}": "Szimbólum színe: %{color}",
+  "Link to %{name}": "Hivatkozás – %{name}",
+  "Could not create a link to “%{name}”: %{error}": "Nem sikerült hivatkozást létrehozni a következőhöz: „%{name}”: %{error}",
+  "Could not create a link to “%{name}”: this drive can’t store links": "Nem sikerült hivatkozást létrehozni a következőhöz: „%{name}”: ez a meghajtó nem tud hivatkozásokat tárolni"
 }

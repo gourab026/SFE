@@ -21,7 +21,10 @@ impl FileProgressState {
             .file_progress_view
             .borrow_mut()
             .as_mut()
-            .and_then(|view| view.compact.take());
+            .and_then(|view| {
+                view.speed_graph.set_visible(false);
+                view.compact.take()
+            });
         if let Some(compact) = compact {
             let file = self.transfer_current_file.borrow();
             let description = self.task_description.borrow();
@@ -82,8 +85,9 @@ impl FileProgressState {
         self.transfer_cancel_timed_out.set(false);
         self.transfer_progress.set(None);
         self.transfer_current_file.take();
-        self.transfer_rate_sample.set(None);
-        self.transfer_rate_bytes_per_second.set(None);
+        self.transfer_current_file_bytes.set(None);
+        self.transfer_rate.borrow_mut().reset();
+        self.hold.clear();
         self.flushing_to_device.set(false);
     }
 

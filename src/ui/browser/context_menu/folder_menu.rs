@@ -36,6 +36,7 @@ struct FolderMenuOptions {
     open_terminal: gtk::Button,
     find_duplicates: gtk::Button,
     paste: gtk::Button,
+    paste_link: gtk::Button,
     select_all: gtk::Button,
     refresh: gtk::Button,
     toggle_hidden: gtk::Button,
@@ -77,6 +78,7 @@ impl FolderMenuOptions {
                 ContextHint::None,
             ),
             paste: context_menu_option(icons::CLIPBOARD_PASTE, "Paste", ContextHint::Paste),
+            paste_link: context_menu_option(icons::LINK, "Paste as Link", ContextHint::None),
             select_all: context_menu_option(
                 icons::LIST_CHECKS,
                 "Select All",
@@ -107,6 +109,8 @@ impl FolderMenuOptions {
         self.find_duplicates
             .set_visible(directory_actions && location.native_path().is_some());
         self.paste.set_visible(directory_actions);
+        self.paste_link
+            .set_visible(directory_actions && location.native_path().is_some());
         self.properties.set_visible(!location.is_collection());
     }
 
@@ -114,6 +118,7 @@ impl FolderMenuOptions {
         self.content.append(&self.new_folder);
         self.content.append(&self.new_file);
         self.content.append(&self.paste);
+        self.content.append(&self.paste_link);
         self.content
             .append(&gtk::Separator::new(gtk::Orientation::Horizontal));
         self.content.append(&self.open_with);
@@ -138,12 +143,14 @@ impl FolderMenuOptions {
     }
 }
 
-fn clipboard_has_pasteable() -> bool {
-    gtk::gdk::Display::default().is_some_and(|display| {
-        let formats = display.clipboard().formats();
-        formats.contains_type(gtk::gdk::FileList::static_type())
-            || formats.contain_mime_type("image/png")
-    })
+/// Whether the clipboard holds files, and whether it holds anything a folder can take.
+fn clipboard_contents() -> (bool, bool) {
+    let Some(display) = gtk::gdk::Display::default() else {
+        return (false, false);
+    };
+    let formats = display.clipboard().formats();
+    let files = formats.contains_type(gtk::gdk::FileList::static_type());
+    (files, files || formats.contain_mime_type("image/png"))
 }
 
 /// What every folder-menu handler needs: the view, its popover, and the folder.
@@ -185,6 +192,9 @@ impl FolderMenu {
         self.connect_new_entries(&options.new_folder, &options.new_file);
         self.on_click(&options.paste, |state, menu| {
             state.paste_into(menu.location.clone());
+        });
+        self.on_click(&options.paste_link, |state, menu| {
+            state.paste_links_into(menu.location.clone());
         });
         self.on_click(&options.select_all, |state, menu| {
             state.select_all(menu.depth)
@@ -308,7 +318,9 @@ pub(in crate::ui) fn install_folder_context_menu(
     let parent_for_trigger = parent.downgrade();
     let open_with_generation = Rc::new(Cell::new(0_u64));
     let open_at: Rc<dyn Fn(f64, f64)> = Rc::new(move |x: f64, y: f64| {
-        options.paste.set_sensitive(clipboard_has_pasteable());
+        let (files, pasteable) = clipboard_contents();
+        options.paste.set_sensitive(pasteable);
+        options.paste_link.set_sensitive(files);
         options.select_all.set_sensitive(has_entries());
         options
             .open_terminal
@@ -326,6 +338,8 @@ pub(in crate::ui) fn install_folder_context_menu(
         {
             focus_context_column(&state, depth);
             action_section.rebuild_for_folder(&state, &menu.location);
+            let folder = options.directory_actions.then(|| menu.location.clone());
+            action_section.offer_templates(&state, depth, folder);
             action_section.show(&parent, x, y);
         }
     });

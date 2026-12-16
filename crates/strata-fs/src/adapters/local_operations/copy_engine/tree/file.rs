@@ -39,7 +39,7 @@ impl File {
         let fs = copy.fs;
         copy.check_cancelled()?;
         if copy.counted {
-            copy.progress.start_file(&self.name);
+            copy.progress.start_file(&self.name, None);
         }
         let at = Entry::new(&*self.source, &self.name);
         let (opened, stat) = self.open_source(tree, at)?;
@@ -47,6 +47,9 @@ impl File {
         let role = self.role(tree, key, &stat);
         if role == Role::Later {
             return Ok(role);
+        }
+        if copy.counted {
+            copy.progress.start_file(&self.name, Some(stat.size));
         }
         let source = match opened {
             Some(opened) => opened,

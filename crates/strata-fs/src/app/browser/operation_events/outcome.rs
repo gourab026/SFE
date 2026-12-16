@@ -53,6 +53,9 @@ impl Browser {
             OperationEvent::Compressed { .. } | OperationEvent::Extracted { .. } => {
                 self.publish_archive_outcome(outcome, event)
             }
+            OperationEvent::LinksCreated { links, failure, .. } => {
+                self.publish_created_links(outcome, links, failure)
+            }
             OperationEvent::Pasted { .. } => {
                 self.publish_completed_transfer(outcome.context, outcome.completion)
             }
@@ -228,6 +231,44 @@ impl Browser {
         self.refresh_unmonitored_operation_locations(context, None);
     }
 
+    fn publish_created_links(
+        self: &Rc<Self>,
+        mut outcome: Outcome<'_>,
+        links: Vec<Location>,
+        failure: Option<String>,
+    ) {
+        push_pending_undo(UndoEntry::Copy(links.clone()));
+        outcome.completion.reveal_locations = links;
+        let message = failure.map(|message| (message, outcome.take_report()));
+        self.reveal_placed_items(outcome.context, &outcome.completion);
+        if let Some((message, report)) = message {
+            self.emit(BrowserEvent::OperationFailed {
+                message,
+                password_failure: None,
+                report,
+            });
+        }
+    }
+
+    /// Selects what an operation put in its destination, or reloads a folder no monitor watches.
+    fn reveal_placed_items(
+        self: &Rc<Self>,
+        context: &OperationContext,
+        completion: &OperationCompletion,
+    ) {
+        let revealed = completion
+            .destination
+            .clone()
+            .filter(|_| self.can_reveal_completed_transfer(context, completion));
+        self.refresh_unmonitored_operation_locations(context, revealed.as_ref());
+        if let Some(destination) = revealed {
+            self.emit(BrowserEvent::TransferReveal {
+                destination,
+                locations: completion.reveal_locations.clone(),
+            });
+        }
+    }
+
     /// An unmonitored folder shows what a restore put back, or failed to,
     /// only after a reload.
     fn refresh_unmonitored_restore_locations(
@@ -278,17 +319,7 @@ impl Browser {
         context: &OperationContext,
         completion: OperationCompletion,
     ) {
-        let revealed = completion
-            .destination
-            .clone()
-            .filter(|_| self.can_reveal_completed_transfer(context, &completion));
-        self.refresh_unmonitored_operation_locations(context, revealed.as_ref());
-        if let Some(destination) = revealed {
-            self.emit(BrowserEvent::TransferReveal {
-                destination,
-                locations: completion.reveal_locations,
-            });
-        }
+        self.reveal_placed_items(context, &completion);
         self.emit(BrowserEvent::TransferCompleted);
     }
 

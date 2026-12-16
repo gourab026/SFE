@@ -1190,5 +1190,8 @@
   "Could not read the picture: %{error}": "Não foi possível ler a imagem: %{error}",
   "Could not recognize the text: %{error}": "Não foi possível reconhecer o texto: %{error}",
   "Second color: %{color}": "Segunda cor: %{color}",
-  "Symbol color: %{color}": "Cor do símbolo: %{color}"
+  "Symbol color: %{color}": "Cor do símbolo: %{color}",
+  "Link to %{name}": "Link para %{name}",
+  "Could not create a link to “%{name}”: %{error}": "Não foi possível criar um link para “%{name}”: %{error}",
+  "Could not create a link to “%{name}”: this drive can’t store links": "Não foi possível criar um link para “%{name}”: esta unidade não aceita links"
 }

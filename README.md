@@ -86,6 +86,9 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **Easy Connect to server**: pick Windows/NAS share, SSH, FTP, WebDAV/Nextcloud or NFS, type the server's name, and connect; SSH hosts from `~/.ssh/config` are one click, a pasted `\\nas\share` just works, and FTP and WebDAV are encrypted by default; see [`docs/connect-to-server.md`](docs/connect-to-server.md).
 - **Free space in the status bar**: the current folder's drive shows how much room is left next to the selection size.
 - **Optional effects** (Settings → Effects): a brief glitch on the folder name when you open a folder, and soft particles behind the sidebar; both off by default and still while Reduce motion is on.
+- **Copies you can follow and stop:** each copy shows a speed graph and the time left, and its card can pause and resume it. Turn on Settings → Files → Copy one at a time and new copies wait their turn.
+- **Links:** right-click → Create Link puts a link beside the item, and Paste as Link links to what you copied; Ctrl+Z takes it back.
+- **New from Template:** files in your Templates folder are offered in the right-click menu; the new file opens for renaming at once.
 - **Verify copies** (Settings → Files → File transfers): each copy is read back and compared with the original before it is kept.
 - **Thumbnails on network drives** is a setting, off by default, so remote folders stay fast.
 - **A new look:** SFE Tide by default, JetBrains Mono, theme-colored file icons, a folder-and-prompt logo, and a drag card that names what you drag and where it will land.

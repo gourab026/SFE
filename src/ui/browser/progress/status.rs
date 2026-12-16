@@ -96,22 +96,15 @@ fn transfer_fraction_status(
     }
 }
 
-pub(super) fn transfer_rate_status(
-    rate: Option<f64>,
-    transferred: u64,
-    total: Option<u64>,
-) -> String {
-    let Some(rate) = rate.filter(|rate| rate.is_finite() && *rate > 0.0) else {
+pub(super) fn transfer_rate_status(rate: Option<f64>, seconds_left: Option<f64>) -> String {
+    let Some(rate) = rate else {
         return crate::i18n::tr("Calculating speed…");
     };
     let speed = crate::i18n::transfer_rate(rate as u64);
-    let Some(remaining) = total.and_then(|total| total.checked_sub(transferred)) else {
+    let Some(seconds) = seconds_left else {
         return speed;
     };
-    if remaining == 0 {
-        return speed;
-    }
-    let seconds = (remaining as f64 / rate).ceil().max(1.0) as u64;
+    let seconds = seconds.ceil().max(1.0) as u64;
     rust_i18n::t!(
         "%{speed} · %{time} left",
         speed = speed,

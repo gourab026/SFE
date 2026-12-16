@@ -127,12 +127,15 @@ impl ViewState {
                 completed_files,
                 total_files,
                 current_file,
+                current_file_bytes,
                 transferred_bytes,
                 total_bytes,
             } => {
-                self.file_progress()
-                    .transfer_current_file
-                    .replace(current_file.clone());
+                let progress = self.file_progress();
+                progress.transfer_current_file.replace(current_file.clone());
+                progress
+                    .transfer_current_file_bytes
+                    .set(*current_file_bytes);
                 self.update_transfer_progress(
                     *completed_items,
                     *completed_files,

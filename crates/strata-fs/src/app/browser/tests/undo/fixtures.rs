@@ -174,6 +174,7 @@ pub(super) fn transfer_progress(
         completed_files: 1,
         total_files: None,
         current_file: None,
+        current_file_bytes: None,
         transferred_bytes: 0,
         total_bytes: None,
         created_location: Some(created.clone()),

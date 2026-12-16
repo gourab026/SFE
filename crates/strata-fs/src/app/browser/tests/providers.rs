@@ -144,6 +144,26 @@ impl OperationProvider for ImmediateOperationProvider {
         LoadHandle::new(|| {})
     }
 
+    fn create_links(
+        &self,
+        request: CreateLinksRequest,
+        emit: Rc<dyn Fn(OperationEvent)>,
+    ) -> LoadHandle {
+        emit(OperationEvent::LinksCreated {
+            request_id: request.id,
+            links: request
+                .targets
+                .iter()
+                .map(|target| {
+                    let name = format!("Link to {}", target.file_name().unwrap().display());
+                    request.parent.child(OsStr::new(&name)).unwrap()
+                })
+                .collect(),
+            failure: None,
+        });
+        LoadHandle::new(|| {})
+    }
+
     fn paste(&self, request: PasteRequest, emit: Rc<dyn Fn(OperationEvent)>) -> LoadHandle {
         PASTE_VERIFICATIONS.with(|verifications| verifications.borrow_mut().push(request.verify));
         for (index, item) in request.items.iter().enumerate() {
@@ -153,6 +173,7 @@ impl OperationProvider for ImmediateOperationProvider {
                 completed_files: index + 1,
                 total_files: None,
                 current_file: None,
+                current_file_bytes: None,
                 transferred_bytes: 0,
                 total_bytes: None,
                 created_location: (!request.move_sources)
@@ -364,6 +385,14 @@ impl OperationProvider for HeldExtractProvider {
         emit: Rc<dyn Fn(OperationEvent)>,
     ) -> LoadHandle {
         ImmediateOperationProvider.create_file(request, emit)
+    }
+
+    fn create_links(
+        &self,
+        request: CreateLinksRequest,
+        emit: Rc<dyn Fn(OperationEvent)>,
+    ) -> LoadHandle {
+        ImmediateOperationProvider.create_links(request, emit)
     }
 
     fn paste(&self, request: PasteRequest, emit: Rc<dyn Fn(OperationEvent)>) -> LoadHandle {

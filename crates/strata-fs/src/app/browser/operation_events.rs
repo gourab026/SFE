@@ -364,6 +364,8 @@ impl Browser {
         self.publish_finished_removal(&completion, &event);
         let load = self.operation_load.take();
         drop(load);
+        let copy = self.copy_control.take();
+        drop(copy);
         let mut report = self.transfer_report.take();
         let outcome = Outcome {
             context,
@@ -502,6 +504,7 @@ fn operation_event_id(event: &OperationEvent) -> OperationRequestId {
         | OperationEvent::EntryPlaced { request_id, .. }
         | OperationEvent::Created { request_id }
         | OperationEvent::EntryCreated { request_id, .. }
+        | OperationEvent::LinksCreated { request_id, .. }
         | OperationEvent::Pasted { request_id, .. }
         | OperationEvent::ItemMoved { request_id, .. }
         | OperationEvent::ItemTrashed { request_id, .. }

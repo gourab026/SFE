@@ -1190,5 +1190,8 @@
   "Could not read the picture: %{error}": "Impossible de lire l’image : %{error}",
   "Could not recognize the text: %{error}": "Impossible de reconnaître le texte : %{error}",
   "Second color: %{color}": "Seconde couleur : %{color}",
-  "Symbol color: %{color}": "Couleur du symbole : %{color}"
+  "Symbol color: %{color}": "Couleur du symbole : %{color}",
+  "Link to %{name}": "Lien vers %{name}",
+  "Could not create a link to “%{name}”: %{error}": "Impossible de créer un lien vers « %{name} » : %{error}",
+  "Could not create a link to “%{name}”: this drive can’t store links": "Impossible de créer un lien vers « %{name} » : ce lecteur ne prend pas en charge les liens"
 }

@@ -27,6 +27,7 @@ fn complete_copy(operations: &HeldOperations, id: OperationRequestId, created: L
             completed_files: 1,
             total_files: Some(1),
             current_file: Some(created.display_name()),
+            current_file_bytes: None,
             transferred_bytes: 100,
             total_bytes: Some(100),
             created_location: Some(created.clone()),
@@ -649,4 +650,30 @@ fn a_background_merge_undo_removes_merged_items_under_the_names_they_were_saved_
             placed: HashMap::new(),
         })
     );
+}
+
+#[test]
+fn copies_wait_for_their_turn_across_windows_and_go_on_when_it_comes() {
+    crate::app::copy_turns::set_one_at_a_time(true);
+    let [(first_window, first_copies), (second_window, second_copies)] = [(), ()].map(|()| {
+        let browser = Browser::new(Rc::new(FakeFileSource));
+        let operations = Rc::new(HeldOperations::default());
+        browser.set_operation_provider(operations.clone());
+        (browser, operations)
+    });
+    let first = copy(&first_window, "first.txt");
+    assert!(first_window.background_file_operation(first));
+    let waiting = copy(&second_window, "second.txt");
+    let started = (first_copies.paused(first), second_copies.paused(waiting));
+
+    complete_copy(
+        &first_copies,
+        first,
+        Location::local("/fixture/destination/first.txt"),
+    );
+    let after_first = second_copies.paused(waiting);
+    crate::app::copy_turns::set_one_at_a_time(false);
+
+    assert_eq!(started, (false, true));
+    assert!(!after_first);
 }

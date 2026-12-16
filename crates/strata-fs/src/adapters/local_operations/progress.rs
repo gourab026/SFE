@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT
 
-use super::copy_engine::SharedProgress;
+use super::copy_engine::{CurrentFile, SharedProgress};
 use crate::{
-    model::Location,
+    model::{Location, PauseGate},
     services::{OperationEvent, OperationRequestId, TransferReport},
 };
 use gio::prelude::*;
 
-use super::{await_cancellable, translated_io_error};
+use super::{await_cancellable, on_copy_thread, translated_io_error};
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
@@ -42,12 +42,13 @@ pub(super) struct TransferProgressTracker {
     pub(super) completed_items: Cell<usize>,
     pub(super) completed_files: Cell<usize>,
     pub(super) total_files: Option<usize>,
-    pub(super) current_file: RefCell<Option<String>>,
+    pub(super) current_file: RefCell<Option<CurrentFile>>,
     pub(super) transferred_bytes: Cell<u64>,
     pub(super) total_bytes: Option<u64>,
     /// What finished items reported beyond their estimates, as files that grew.
     pub(super) excess: Cell<Reported>,
     pub(super) last_emit: Cell<Option<Instant>>,
+    pub(super) gate: PauseGate,
     pub(super) emit: Rc<dyn Fn(OperationEvent)>,
 }
 
@@ -57,6 +58,20 @@ impl TransferProgressTracker {
         total_bytes: Option<u64>,
         total_files: Option<usize>,
         emit: Rc<dyn Fn(OperationEvent)>,
+    ) -> Rc<Self> {
+        Self::pausable(
+            request_id,
+            (total_bytes, total_files),
+            emit,
+            PauseGate::default(),
+        )
+    }
+
+    pub(super) fn pausable(
+        request_id: OperationRequestId,
+        (total_bytes, total_files): (Option<u64>, Option<usize>),
+        emit: Rc<dyn Fn(OperationEvent)>,
+        gate: PauseGate,
     ) -> Rc<Self> {
         Rc::new(Self {
             request_id,
@@ -68,6 +83,7 @@ impl TransferProgressTracker {
             total_bytes,
             excess: Cell::new(Reported::default()),
             last_emit: Cell::new(None),
+            gate,
             emit,
         })
     }
@@ -112,12 +128,17 @@ impl TransferProgressTracker {
 
     pub(super) fn emit_progress(&self, created_location: Option<Location>) {
         let (total_bytes, total_files) = self.totals();
+        let current = self.current_file.borrow();
+        let current_file = current.as_ref().map(|file| file.name.clone());
+        let current_file_bytes = current.as_ref().and_then(|file| file.bytes);
+        drop(current);
         (self.emit)(OperationEvent::TransferProgress {
             request_id: self.request_id,
             completed_items: self.completed_items.get(),
             completed_files: self.completed_files.get(),
             total_files,
-            current_file: self.current_file.borrow().clone(),
+            current_file,
+            current_file_bytes,
             transferred_bytes: self.transferred_bytes.get(),
             total_bytes,
             created_location,
@@ -142,12 +163,13 @@ impl TransferProgressTracker {
         }
     }
 
-    pub(super) fn set_current_file(&self, name: String) {
-        self.current_file.replace(Some(name));
+    pub(super) fn set_current_file(&self, name: String, bytes: Option<u64>) {
+        self.current_file.replace(Some(CurrentFile { name, bytes }));
         self.emit_if_due();
     }
 
     pub(super) fn follow(self: &Rc<Self>, shared: &Arc<SharedProgress>) -> ProgressFollower {
+        shared.pause_with(self.gate.clone());
         let seen = Rc::new(Cell::new(Reported::default()));
         let (tracker, timer_shared, timer_seen) = (self.clone(), shared.clone(), seen.clone());
         let source = glib::timeout_add_local(TRANSFER_PROGRESS_INTERVAL, move || {
@@ -163,8 +185,8 @@ impl TransferProgressTracker {
     }
 
     pub(super) fn fold(&self, shared: &SharedProgress, seen: &Cell<Reported>) {
-        if let Some(name) = shared.take_current() {
-            self.current_file.replace(Some(name));
+        if let Some(file) = shared.take_current() {
+            self.current_file.replace(Some(file));
         }
         let now = shared.reported();
         let delta = now.since(seen.replace(now));
@@ -194,9 +216,10 @@ impl TransferProgressTracker {
     pub(super) fn begin_file(
         self: &Rc<Self>,
         name: String,
+        bytes: Option<u64>,
         track_bytes: bool,
     ) -> FileTransferProgress {
-        self.set_current_file(name);
+        self.set_current_file(name, bytes);
         let byte_progress = track_bytes.then(|| {
             let reported_bytes = Arc::new(AtomicU64::new(0));
             let reported_total = Arc::new(AtomicU64::new(0));
@@ -305,6 +328,7 @@ impl FileTransferProgress {
             .map(|progress| FileProgressReporter {
                 reported_bytes: progress.reported_bytes.clone(),
                 reported_total: progress.reported_total.clone(),
+                gate: self.tracker.gate.clone(),
             })
     }
 
@@ -354,10 +378,15 @@ impl FileByteProgress {
 pub(super) struct FileProgressReporter {
     pub(super) reported_bytes: Arc<AtomicU64>,
     pub(super) reported_total: Arc<AtomicU64>,
+    pub(super) gate: PauseGate,
 }
 
 impl FileProgressReporter {
     pub(super) fn record(&self, current: i64, total: i64) {
+        // GIO chooses the thread; a pause must never stop the interface.
+        if !glib::MainContext::default().is_owner() {
+            self.gate.wait();
+        }
         self.reported_bytes
             .fetch_max(current.max(0) as u64, Ordering::Relaxed);
         if total >= 0 {
@@ -382,7 +411,7 @@ pub(super) async fn run_file_operation_with_progress(
     operation: impl FnOnce(&mut dyn FnMut(i64, i64)) -> Result<(), glib::Error> + Send + 'static,
     worker_error: &'static str,
 ) -> Result<(), glib::Error> {
-    gio::spawn_blocking(move || {
+    on_copy_thread(move || {
         let mut callback = move |current, total| reporter.record(current, total);
         operation(&mut callback)
     })

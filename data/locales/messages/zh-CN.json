@@ -1190,5 +1190,8 @@
   "Could not read the picture: %{error}": "无法读取图片：%{error}",
   "Could not recognize the text: %{error}": "无法识别文字：%{error}",
   "Second color: %{color}": "第二种颜色：%{color}",
-  "Symbol color: %{color}": "符号颜色：%{color}"
+  "Symbol color: %{color}": "符号颜色：%{color}",
+  "Link to %{name}": "链接 - %{name}",
+  "Could not create a link to “%{name}”: %{error}": "无法创建指向“%{name}”的链接：%{error}",
+  "Could not create a link to “%{name}”: this drive can’t store links": "无法创建指向“%{name}”的链接：此驱动器无法存储链接"
 }

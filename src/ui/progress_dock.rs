@@ -28,6 +28,7 @@ pub(super) struct CompactProgress {
     pub(super) destination: gtk::Label,
     pub(super) meta: gtk::Label,
     pub(super) progress: gtk::ProgressBar,
+    pub(super) pause: gtk::Button,
     pub(super) cancel: gtk::Button,
     pub(super) complete: gtk::Button,
     pub(super) pin: gtk::ToggleButton,
@@ -101,6 +102,12 @@ impl CompactProgress {
         accessibility::set_label(&pin, &crate::i18n::tr("Keep notification"));
         pin.set_visible(false);
         header.append(&pin);
+        let pause = gtk::Button::new();
+        pane_header_action(&pause);
+        pause.add_css_class("progress-card-action");
+        pause.set_child(Some(&assets::primary_icon(assets::icons::PAUSE, 14)));
+        pause.set_visible(false);
+        header.append(&pause);
         let cancel = gtk::Button::new();
         pane_header_action(&cancel);
         cancel.add_css_class("progress-cancel");
@@ -170,6 +177,7 @@ impl CompactProgress {
             destination,
             meta,
             progress,
+            pause,
             cancel,
             complete,
             pin,
@@ -209,6 +217,7 @@ impl CompactProgress {
         self.title.set_text(title);
         self.complete.set_visible(true);
         self.pin.set_visible(true);
+        self.pause.set_visible(false);
         self.cancel.set_visible(true);
         self.cancel.set_sensitive(true);
         self.cancel

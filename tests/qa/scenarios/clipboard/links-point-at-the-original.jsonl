@@ -1,0 +1,21 @@
+{"scenario":"links-point-at-the-original","modes":["columns","icons","list"],"layout":"us","mutation":null,"known_bug":null,"variants":[{"id":"beside","vars":{"action":"Create Link","link":"Link to readme.md"}},{"id":"pasted","vars":{"action":"Paste as Link","link":"archive/Link to readme.md"}}],"quality":{"impact":3,"coverage":3,"criticality":3,"diagnostic":4,"score":33,"note":"Create Link and Paste as Link from the menus in three views; naming and refused drives are unit-tested in create_links.rs"}}
+{"wait":{"entry":"readme.md","dir":"$root"},"message":"the file to be listed"}
+{"select":{"entry":"readme.md","dir":"$root"}}
+{"key":"ctrl+c","variants":["pasted"]}
+{"click":{"entry":"readme.md","dir":"$root"},"button":3,"variants":["beside"]}
+{"select":{"entry":"archive"},"modes":["columns"],"variants":["pasted"]}
+{"click":{"entry":"archive"},"count":2,"modes":["icons","list"],"variants":["pasted"]}
+{"wait":{"directory":"archive"},"message":"the browser to be working in 'archive'","variants":["pasted"]}
+{"settle":{"pane":"archive"},"variants":["pasted"]}
+{"click":{"background":true},"button":3,"variants":["pasted"]}
+{"wait":{"present":{"menu_item":"$action"}},"message":"the link action in the menu"}
+{"settle":{"menu_item":"$action"}}
+{"click":{"menu_item":"$action"}}
+{"wait":{"menu_items":null},"message":"the menu to close"}
+{"fs":{"path":"$link","is":"symlink"},"message":"the link on disk"}
+{"fs":{"path":"$link","copy_of":"readme.md"},"timeout_ms":0,"message":"the link to open the original"}
+{"fs":{"path":"readme.md","is":"file"},"timeout_ms":0}
+{"wait":{"entry":"Link to readme.md"},"message":"the link to be listed"}
+{"key":"ctrl+z"}
+{"fs":{"path":"$link","exists":false},"message":"undo to take the link away"}
+{"fs":{"path":"readme.md","is":"file"},"timeout_ms":0,"message":"undo to leave the original"}

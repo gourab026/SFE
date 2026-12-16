@@ -265,6 +265,13 @@ continues while the jobs run. Cards show the full filename/status and destinatio
 (or the drive being formatted), wrapping long text instead of truncating it.
 Moves, extraction, and undo/redo keep their foreground presentation.
 
+A copy's card also has a Pause button. A paused copy stays where it is, keeps
+what it has copied, and its wait does not count towards the speed or the time
+left. Resume goes on from there. With **Settings → Files → Copy one at a time**,
+a new copy's card says it is waiting, and Start now starts it early. A large file
+on a network address such as `sftp://` may finish before the pause takes hold,
+because another process copies it.
+
 The X cancels only its own copying, compression, or deletion job. Once requested,
 it is disabled while the worker stops; device-writing warnings remain in that
 card, without a separate banner or a Return to browser action. Do not unplug a

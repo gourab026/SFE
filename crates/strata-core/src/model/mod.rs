@@ -15,6 +15,7 @@ mod archive;
 mod folder_look;
 pub mod hidden_names;
 mod load_handle;
+mod pause_gate;
 
 pub use action::{
     ACTION_SCHEMA_VERSION, ActionConditions, ActionDefinition, ActionError, ActionInput,
@@ -28,6 +29,7 @@ pub use folder_look::{
     folder_rule_matches,
 };
 pub use load_handle::LoadHandle;
+pub use pause_gate::PauseGate;
 
 /// A browsable destination. Native paths remain byte-safe and URI locations remain explicit.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]

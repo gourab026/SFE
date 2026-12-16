@@ -80,6 +80,11 @@ impl BrowserView {
         });
         self.bind_view_preference(
             manager,
+            PreferenceManager::copy_one_at_a_time,
+            |_, enabled| crate::app::copy_turns::set_one_at_a_time(enabled),
+        );
+        self.bind_view_preference(
+            manager,
             PreferenceManager::single_click_previews,
             Self::set_single_click_previews,
         );
