@@ -9,7 +9,7 @@ RUN apt-get update \
         python3 python3-gi rustup \
         libfontconfig-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libgtk-4-dev \
         libgtksourceview-5-dev libpoppler-glib-dev \
-        bubblewrap dbus-daemon dbus-x11 ffmpeg ffmpegthumbnailer file fontconfig \
+        at-spi2-core bubblewrap dbus-daemon dbus-x11 ffmpeg ffmpegthumbnailer file fontconfig \
         fonts-cantarell fonts-dejavu-core gir1.2-gtk-4.0 gstreamer1.0-gtk4 gstreamer1.0-libav \
         gstreamer1.0-plugins-base gstreamer1.0-plugins-good imagemagick libglib2.0-bin \
         librsvg2-common openssl procps strace xauth xdg-utils xvfb \
