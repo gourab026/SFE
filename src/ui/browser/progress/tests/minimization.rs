@@ -275,7 +275,7 @@ fn a_copy_pauses_and_goes_on_from_its_card_and_a_move_offers_no_pause() {
             assert!(!fixture.operations.paused(id));
             assert_ne!(card.meta.text(), "Paused");
             fixture.update(id, "video.mkv", 75);
-            assert_eq!(card.status.text(), "75%");
+            pump_until(|| card.status.text() == "75%");
 
             card.pause.emit_clicked();
             card.cancel.emit_clicked();

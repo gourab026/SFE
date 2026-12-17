@@ -153,7 +153,8 @@ impl ViewState {
             .as_ref()
             .is_some_and(|preparation| preparation.is_presented());
         let (icon, title) = super::transfer_heading(moving);
-        self.operation_progress().show_operation_progress(
+        let progress = self.operation_progress();
+        progress.show_operation_progress(
             total,
             at_once || super::should_show_progress_immediately(total),
             icon,
@@ -161,6 +162,7 @@ impl ViewState {
             super::TRANSFER_SUBTITLE,
             on_cancel,
         );
+        progress.follow_copy(self.browser.copy_control());
         if let Some(preparation) = preparation {
             preparation.dismiss_file_operation_progress();
         }
@@ -191,7 +193,6 @@ impl ViewState {
         progress
             .task_description
             .replace(self.browser.operation_description());
-        progress.follow_copy(self.browser.copy_control());
         progress
     }
 

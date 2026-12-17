@@ -174,12 +174,12 @@ fn the_menu_lists_its_channel_s_releases_and_reloads_after_failures_and_channel_
             let installed = crate::build_info::installed_version().to_string();
             releases.answer(Ok(vec![
                 choice(&installed, BuildKind::Stable),
-                choice("0.4.0", BuildKind::Stable),
+                choice("0.3.0", BuildKind::Stable),
             ]));
             wait_until("the release options", || options(&picker).len() == 2);
             assert_eq!(
-                page_text(option(&picker, "0.4.0").upcast_ref()).trim_end(),
-                "v0.4.0\nStable · Sep 20, 2026"
+                page_text(option(&picker, "0.3.0").upcast_ref()).trim_end(),
+                "v0.3.0\nStable · Sep 20, 2026"
             );
             let marked = |version: &str| {
                 descendants(option(&picker, version).upcast_ref())
@@ -187,7 +187,7 @@ fn the_menu_lists_its_channel_s_releases_and_reloads_after_failures_and_channel_
                     .any(|widget| widget.is::<gtk::Image>() && widget.get_visible())
             };
             assert!(marked(&installed), "the installed release is checked");
-            assert!(!marked("0.4.0"));
+            assert!(!marked("0.3.0"));
 
             picker.button.popdown();
             picker.button.popup();
@@ -218,7 +218,7 @@ fn choosing_an_older_release_confirms_it_then_installs_exactly_that_release() {
             let (window, picker) = open_picker(&releases);
             let installed = crate::build_info::installed_version().to_string();
             picker.button.popup();
-            let older = choice("0.4.0", BuildKind::Stable);
+            let older = choice("0.3.0", BuildKind::Stable);
             releases.answer(Ok(vec![
                 choice(&installed, BuildKind::Stable),
                 older.clone(),
@@ -228,14 +228,14 @@ fn choosing_an_older_release_confirms_it_then_installs_exactly_that_release() {
             option(&picker, &installed).emit_clicked();
             assert!(button_labelled(&window, "Install release").is_none());
 
-            option(&picker, "0.4.0").emit_clicked();
+            option(&picker, "0.3.0").emit_clicked();
             wait_until("the confirmation dialog", || {
                 button_labelled(&window, "Install release").is_some()
             });
             let text = page_text(window.upcast_ref());
             for expected in [
-                format!("Install {} v0.4.0", strata_core::product::DISPLAY_NAME),
-                format!("Installed v{installed}  →  Selected v0.4.0"),
+                format!("Install {} v0.3.0", strata_core::product::DISPLAY_NAME),
+                format!("Installed v{installed}  →  Selected v0.3.0"),
                 "0123abcd".to_owned(),
                 "Review the release notes before installing this release.".to_owned(),
             ] {
@@ -268,11 +268,11 @@ fn cancelling_the_chosen_release_returns_focus_to_the_picker() {
             let releases = FakeReleases::default();
             let (window, picker) = open_picker_in_settings(&releases);
             picker.button.popup();
-            releases.answer(Ok(vec![choice("0.4.0", BuildKind::Stable)]));
+            releases.answer(Ok(vec![choice("0.3.0", BuildKind::Stable)]));
             wait_until("the release options", || options(&picker).len() == 1);
             assert!(picker.button.grab_focus());
 
-            option(&picker, "0.4.0").emit_clicked();
+            option(&picker, "0.3.0").emit_clicked();
             wait_until("the confirmation dialog", || {
                 button_labelled(&window, "Install release").is_some()
             });
