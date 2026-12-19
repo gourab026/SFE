@@ -47,6 +47,12 @@ The latest features, all in the current release:
 - **109 themes, and a Theme page to make your own.** The default is SFE Tide: deep navy, a teal accent, amber folders and a monospace face. Edit any theme's colors part by part, try another theme's accent in one click, import and export theme files, or add your own CSS.
 - **Fonts and icons on request.** Add font files for SFE alone, or download free fonts (interface, monospace, pixel and Noto). Swap the interface icons for Tabler, Phosphor or Iconoir. Nothing is fetched until you choose it, and every file is checked against a pinned fingerprint.
 
+![A project page: the folders, files and link that belong to a master's thesis, what opens with it, and its notes](docs/assets/sfe-project-page.png)
+
+![Further down a project page: a checklist, a saved snippet to copy, and the files changed most recently in its folders](docs/assets/sfe-project-checklist.png)
+
+![Ctrl+Shift+P: go to a project by typing part of its name](docs/assets/sfe-project-picker.png)
+
 ![Folders with their own colors, shapes and symbols: a book, a safe, a record, an envelope and more](docs/assets/sfe-folder-styles.png)
 
 ![Customize Folder: ready-made styles, your own saved styles, and styles by folder name](docs/assets/sfe-customize-folder.png)

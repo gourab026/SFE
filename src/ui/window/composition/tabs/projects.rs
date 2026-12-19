@@ -25,6 +25,8 @@ thread_local! {
     static OPEN: RefCell<HashMap<String, glib::WeakRef<gtk::Window>>> = RefCell::default();
 }
 
+type ShortcutAction = fn(&Rc<TabWindow>);
+
 impl TabWindow {
     pub(super) fn install_projects(self: &Rc<Self>, window: &gtk::ApplicationWindow) {
         self.install_project_action(window, "open-project", Self::open_project);
@@ -58,7 +60,7 @@ impl TabWindow {
 
     /// The actions the project keyboard shortcuts run.
     fn install_project_shortcuts(self: &Rc<Self>, window: &gtk::ApplicationWindow) {
-        let shortcuts: [(&str, fn(&Rc<Self>)); 5] = [
+        let shortcuts: [(&str, ShortcutAction); 5] = [
             ("go-to-project", Self::go_to_project),
             ("new-project", Self::new_project),
             ("add-to-project", Self::add_to_project),
