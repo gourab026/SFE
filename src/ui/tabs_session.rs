@@ -14,12 +14,13 @@ use crate::{
 
 const SESSION_VERSION: u32 = 1;
 const SESSION_FILE_NAME: &str = "tabs.toml";
-const MAX_RESTORED_TABS: usize = 32;
+pub(crate) const MAX_RESTORED_TABS: usize = 32;
 const KIND_PATH: &str = "path";
 const KIND_URI: &str = "uri";
 
-const RESTORABLE_URI_SCHEMES: [&str; 11] = [
+const RESTORABLE_URI_SCHEMES: [&str; 12] = [
     "smb", "sftp", "ftp", "ftps", "dav", "davs", "trash", "network", "recent", "tags", "overview",
+    "project",
 ];
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -60,6 +61,7 @@ impl SessionSplit {
     }
 }
 
+#[derive(Debug)]
 pub(crate) struct RestoredSession {
     pub tabs: Vec<Location>,
     pub active: usize,
@@ -95,7 +97,7 @@ pub(crate) fn load_restorable() -> Option<RestoredSession> {
     load_from(&session_path())
 }
 
-fn session_contents(
+pub(crate) fn session_contents(
     tabs: &[Location],
     active: usize,
     split: Option<SessionSplit>,
@@ -131,8 +133,22 @@ fn session_contents(
 }
 
 pub(crate) fn load_from(path: &Path) -> Option<RestoredSession> {
-    let contents = fs::read_to_string(path).ok()?;
-    let stored: StoredSession = toml::from_str(&contents).ok()?;
+    parse(&fs::read_to_string(path).ok()?)
+}
+
+/// The saved `contents` with every tab at or under `old` moved to `new`.
+pub(crate) fn relocate(contents: &str, old: &Location, new: &Location) -> Option<String> {
+    let session = parse(contents)?;
+    let tabs: Vec<_> = session
+        .tabs
+        .into_iter()
+        .map(|tab| tab.rebase(old, new).unwrap_or(tab))
+        .collect();
+    session_contents(&tabs, session.active, session.split).ok()
+}
+
+pub(crate) fn parse(contents: &str) -> Option<RestoredSession> {
+    let stored: StoredSession = toml::from_str(contents).ok()?;
     if stored.version != SESSION_VERSION {
         return None;
     }
@@ -202,6 +218,11 @@ fn restorable_uri(value: &str) -> Option<Location> {
             return Location::uri(value)
                 .tag_view_id()
                 .and_then(Location::tag_view);
+        }
+        "project" => {
+            return Location::uri(value)
+                .project_id()
+                .and_then(Location::project);
         }
         _ => {}
     }

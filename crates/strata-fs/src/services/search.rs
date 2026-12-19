@@ -116,6 +116,8 @@ enum FoundBy {
     Text(String),
     /// Its name or content is about the query.
     Meaning,
+    /// Not a file: the project with this id.
+    Project(String),
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -139,6 +141,23 @@ impl SearchItem {
             path.parent().unwrap_or(Path::new("/")),
             is_directory,
         )
+    }
+
+    /// A project listed among the results, opened through its own address.
+    pub fn for_project(id: &str, name: &str) -> Self {
+        let address = format!("project:///{id}");
+        Self {
+            name: name.to_owned(),
+            found_by: FoundBy::Project(id.to_owned()),
+            ..Self::for_history(address.into())
+        }
+    }
+
+    pub fn project_id(&self) -> Option<&str> {
+        match &self.found_by {
+            FoundBy::Project(id) => Some(id),
+            _ => None,
+        }
     }
 
     pub(super) fn for_history(path: PathBuf) -> Self {
@@ -248,7 +267,7 @@ impl SearchItem {
     pub fn text_match(&self) -> Option<&str> {
         match &self.found_by {
             FoundBy::Text(line) => Some(line),
-            FoundBy::Name | FoundBy::Meaning => None,
+            FoundBy::Name | FoundBy::Meaning | FoundBy::Project(_) => None,
         }
     }
 

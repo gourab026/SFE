@@ -22,6 +22,7 @@ use crate::{
     ui::{
         browser::{BrowserView, PeekBehavior},
         preferences::PreferenceManager,
+        tabs_session::RestoredSession,
     },
 };
 
@@ -78,28 +79,8 @@ pub(in crate::ui) fn present_target(
     auto_navigate: bool,
     restore_tabs: bool,
 ) -> BrowserView {
-    let present_started = std::time::Instant::now();
-    crate::assets::register_icon_theme();
-    let _theme_manager = crate::ui::theme::ThemeManager::shared();
-    let preference_manager = PreferenceManager::shared();
-    crate::ui::actions::shared();
-    tracing::debug!(
-        elapsed_ms = present_started.elapsed().as_millis() as u64,
-        "present theme and styles ready"
-    );
-
-    let window = gtk::ApplicationWindow::builder()
-        .application(application)
-        .title(strata_core::product::DISPLAY_NAME)
-        .default_width(1200)
-        .default_height(760)
-        .build();
-
-    let tabs = composition::TabWindow::new(&window, &preference_manager, restore_tabs);
+    let (tabs, preference_manager) = present_tab_window(application, restore_tabs);
     let browser = tabs.active_browser();
-    window.present();
-    crate::metrics::mark_window_presented();
-    crate::ui::background_readers::start_after_first_window(&preference_manager);
     if auto_navigate {
         let first_folder = FirstFolder {
             restore: restore_tabs && location.is_none(),
@@ -119,6 +100,50 @@ pub(in crate::ui) fn present_target(
         });
     }
     browser
+}
+
+/// Opens a project's tabs in a window of their own, then calls `ready`. Its
+/// tabs are not kept for the next start.
+pub(super) fn present_session(
+    application: &gtk::Application,
+    session: RestoredSession,
+    ready: impl FnOnce(&BrowserView) + 'static,
+) -> BrowserView {
+    let (tabs, _) = present_tab_window(application, false);
+    let browser = tabs.active_browser();
+    glib::idle_add_local_once(move || {
+        tabs.restore_session(session);
+        ready(&tabs.active_browser());
+    });
+    browser
+}
+
+fn present_tab_window(
+    application: &gtk::Application,
+    persist: bool,
+) -> (Rc<composition::TabWindow>, Rc<PreferenceManager>) {
+    let present_started = std::time::Instant::now();
+    crate::assets::register_icon_theme();
+    let _theme_manager = crate::ui::theme::ThemeManager::shared();
+    let preference_manager = PreferenceManager::shared();
+    crate::ui::actions::shared();
+    tracing::debug!(
+        elapsed_ms = present_started.elapsed().as_millis() as u64,
+        "present theme and styles ready"
+    );
+
+    let window = gtk::ApplicationWindow::builder()
+        .application(application)
+        .title(strata_core::product::DISPLAY_NAME)
+        .default_width(1200)
+        .default_height(760)
+        .build();
+
+    let tabs = composition::TabWindow::new(&window, &preference_manager, persist);
+    window.present();
+    crate::metrics::mark_window_presented();
+    crate::ui::background_readers::start_after_first_window(&preference_manager);
+    (tabs, preference_manager)
 }
 
 /// What a newly presented window shows once it is on screen.

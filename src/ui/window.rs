@@ -42,6 +42,7 @@ mod sidebar_file_drop;
 mod sidebar_pins;
 mod sidebar_places;
 mod sidebar_popover;
+mod sidebar_projects;
 mod sidebar_rail;
 mod sidebar_reorder;
 mod sidebar_rows;
@@ -155,6 +156,10 @@ pub(super) struct SidebarState {
     visible_pins: RefCell<Vec<Location>>,
     pinned_section: RefCell<Option<PinnedSection>>,
     devices_section: RefCell<Option<CollapsibleSection>>,
+    projects_section: RefCell<Option<CollapsibleSection>>,
+    /// The names and looks the Projects section was last built with.
+    projects_shown: RefCell<Vec<sidebar_projects::Shown>>,
+    projects_watch: RefCell<Option<crate::ui::projects::Watch>>,
     tags_section: RefCell<Option<CollapsibleSection>>,
     /// The colours the Tags section was last built with.
     tags_shown: Cell<crate::ui::tag_colours::ColourSet>,

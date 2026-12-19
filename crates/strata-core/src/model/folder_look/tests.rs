@@ -41,7 +41,6 @@ fn symbols_survive_saving_and_out_of_range_placement_is_clamped() {
     let picture = format!("picture:{}", "0a".repeat(16));
     for (saved, plain) in [
         ("strata-house".to_owned(), true),
-        ("emoji:🚀".to_owned(), true),
         ("text:AB".to_owned(), false),
         (
             "strata-house;size=120;x=-5;y=4;angle=30;ink=#ffffff".to_owned(),
@@ -61,8 +60,7 @@ fn symbols_survive_saving_and_out_of_range_placement_is_clamped() {
 fn symbols_that_could_escape_their_folder_or_format_are_refused() {
     for value in [
         "",
-        "emoji:",
-        "emoji:\n",
+        "emoji:🚀",
         "text:  ",
         "picture:../../secret",
         "picture:ABCD",

@@ -22,7 +22,6 @@ const PICTURE_SUFFIXES: [&str; 12] = [
 
 pub(super) struct SymbolPage {
     pub(super) widget: gtk::Box,
-    pub(super) emoji_chooser: gtk::EmojiChooser,
 }
 
 pub(super) fn build(editor: &Rc<Editor>) -> SymbolPage {
@@ -32,18 +31,14 @@ pub(super) fn build(editor: &Rc<Editor>) -> SymbolPage {
     search.set_placeholder_text(Some(&crate::i18n::tr("Search icons")));
     section.append(&search);
     section.append(&icon_list(editor, &search));
-    let (sources, emoji_chooser) = other_sources(editor);
-    section.append(&sources);
+    section.append(&other_sources(editor));
     widget.append(&section);
     if editor.targets.folders {
         widget.append(&picture_fit(editor));
         widget.append(&symbol_color(editor));
         widget.append(&placement(editor));
     }
-    SymbolPage {
-        widget,
-        emoji_chooser,
-    }
+    SymbolPage { widget }
 }
 
 /// Puts `kind` in place of the current symbol. A placement made for an icon would rarely
@@ -137,14 +132,12 @@ fn source_button(label: &str) -> gtk::Button {
     button
 }
 
-/// Emoji, pictures and letters, with the button that takes any symbol off.
-fn other_sources(editor: &Rc<Editor>) -> (gtk::Box, gtk::EmojiChooser) {
+/// Pictures and letters, with the button that takes any symbol off.
+fn other_sources(editor: &Rc<Editor>) -> gtk::Box {
     let sources = gtk::Box::new(gtk::Orientation::Vertical, 8);
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     row.set_homogeneous(true);
-    let (emoji, chooser) = emoji_button(editor);
     let error = form_error_label();
-    row.append(&emoji);
     row.append(&picture_button(editor, &error));
     if editor.targets.folders {
         row.append(&cover_button(editor, &error));
@@ -163,43 +156,7 @@ fn other_sources(editor: &Rc<Editor>) -> (gtk::Box, gtk::EmojiChooser) {
     });
     sources.append(&remove);
     editor.observe(move |_, symbol| remove.set_sensitive(symbol.is_some()));
-    (sources, chooser)
-}
-
-fn emoji_button(editor: &Rc<Editor>) -> (gtk::Button, gtk::EmojiChooser) {
-    let button = source_button("Choose Emoji…");
-    button.update_property(&[gtk::accessible::Property::Description(&crate::i18n::tr(
-        "Choose any emoji for this item",
-    ))]);
-    let chooser = gtk::EmojiChooser::new();
-    chooser.add_css_class("customize-emoji-chooser");
-    chooser.set_parent(&button);
-    let opened = chooser.clone();
-    button.connect_clicked(move |_| opened.popup());
-    let attached = chooser.clone();
-    button.connect_destroy(move |_| attached.unparent());
-
-    let weak = Rc::downgrade(editor);
-    chooser.connect_emoji_picked(move |chooser, emoji| {
-        if let Some(editor) = weak.upgrade() {
-            let kind = SymbolKind::Emoji(emoji.to_owned());
-            editor.edit(StyleEdit::Step, |_, symbol| {
-                replace_kind(symbol, kind.clone());
-            });
-        }
-        chooser.popdown();
-    });
-    let shown = button.clone();
-    editor.observe(move |_, symbol| {
-        let label = match symbol.map(|symbol| &symbol.kind) {
-            Some(SymbolKind::Emoji(emoji)) => {
-                rust_i18n::t!("Emoji  %{emoji}", emoji = emoji).into_owned()
-            }
-            _ => crate::i18n::tr("Choose Emoji…"),
-        };
-        shown.set_label(&label);
-    });
-    (button, chooser)
+    sources
 }
 
 fn show_error(label: &gtk::Label, message: Option<&str>) {

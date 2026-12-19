@@ -27,6 +27,8 @@ use super::{
 };
 
 mod format_progress;
+mod recover;
+pub(super) use recover::{Drive, show_recover_dialog};
 
 #[cfg(test)]
 pub(super) mod tests;

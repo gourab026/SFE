@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use std::{
+    borrow::Cow,
     collections::{HashMap, HashSet},
     path::{Path, PathBuf},
     rc::Rc,
@@ -276,7 +277,9 @@ fn restore_scroll(state: &SearchState, scroll_position: f64) {
 }
 
 fn fallback_icon(item: &SearchItem) -> &'static str {
-    if item.is_directory {
+    if let Some(id) = item.project_id() {
+        crate::ui::projects::icon_name_of(id)
+    } else if item.is_directory {
         crate::assets::icons::FOLDER
     } else {
         crate::ui::browser::icon_for_name(&item.name)
@@ -289,13 +292,24 @@ fn result_row(state: &Rc<SearchState>, item: &SearchItem) -> gtk::ListBoxRow {
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     let icon = crate::ui::thumbnail::ThumbnailSlot::new(19);
     icon.add_css_class("search-result-thumbnail");
-    crate::ui::thumbnail::show_customized_icon(&icon, &item.path, fallback_icon(item), 19);
+    if item.project_id().is_some() {
+        crate::ui::thumbnail::show_fallback_icon(&icon, fallback_icon(item), 19);
+    } else {
+        crate::ui::thumbnail::show_customized_icon(&icon, &item.path, fallback_icon(item), 19);
+    }
     content.append(&icon);
     let labels = gtk::Box::new(gtk::Orientation::Vertical, 2);
     labels.set_hexpand(true);
     let name = result_label(&item.name, "search-result-name");
-    let full_path = item.path.to_string_lossy();
-    crate::ui::accessibility::set_label(&row, &full_path);
+    let full_path: Cow<'_, str> = match item.project_id() {
+        Some(_) => crate::i18n::tr("Project").into(),
+        None => item.path.to_string_lossy(),
+    };
+    let described = match item.project_id() {
+        Some(_) => format!("{}. {full_path}", item.name),
+        None => full_path.to_string(),
+    };
+    crate::ui::accessibility::set_label(&row, &described);
     let path = result_label(&full_path, "search-result-path");
     labels.append(&name);
     labels.append(&path);
@@ -314,7 +328,9 @@ fn result_row(state: &Rc<SearchState>, item: &SearchItem) -> gtk::ListBoxRow {
     }
     content.append(&labels);
     row.set_child(Some(&content));
-    install_result_menu(state, &row, item);
+    if item.project_id().is_none() {
+        install_result_menu(state, &row, item);
+    }
     row
 }
 
@@ -445,6 +461,9 @@ fn thumbnail_change(
     visible: bool,
     requested: &mut HashSet<PathBuf>,
 ) -> Option<ThumbnailChange> {
+    if item.project_id().is_some() {
+        return None;
+    }
     let image = row
         .child()
         .and_then(|content| content.first_child())

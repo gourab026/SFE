@@ -45,6 +45,7 @@ pub(crate) mod preferences;
 mod presence;
 mod preview;
 mod progress_dock;
+mod projects;
 mod raw_details;
 mod recent_apps;
 mod resize_feedback;

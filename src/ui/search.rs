@@ -51,6 +51,8 @@ struct SearchState {
     rendered_query: RefCell<String>,
     search: RefCell<Option<SearchHandle>>,
     history: RefCell<Option<Rc<NavigationHistory>>>,
+    /// The project the search is limited to.
+    project: RefCell<Option<String>>,
     generation: Cell<u64>,
     interaction_revision: Cell<u64>,
     navigation_started: Cell<bool>,
@@ -92,6 +94,7 @@ impl SearchDialog {
             rendered_query: RefCell::new(String::new()),
             search: RefCell::new(None),
             history: RefCell::new(None),
+            project: RefCell::new(None),
             generation: Cell::new(0),
             interaction_revision: Cell::new(0),
             navigation_started: Cell::new(false),
@@ -123,7 +126,19 @@ impl SearchDialog {
         self.show(super::window::global_search_roots(), show_hidden, chooser);
     }
 
+    /// Searches only the folders of the project called `name`.
+    pub(super) fn show_project(&self, name: String, roots: Vec<PathBuf>) {
+        let show_hidden = self.state.preferences.sort_preferences().show_hidden;
+        self.state.project.replace(Some(name));
+        self.show_roots(roots, show_hidden, None);
+    }
+
     fn show(&self, roots: Vec<PathBuf>, show_hidden: bool, chooser: Option<Rc<Browser>>) {
+        self.state.project.take();
+        self.show_roots(roots, show_hidden, chooser);
+    }
+
+    fn show_roots(&self, roots: Vec<PathBuf>, show_hidden: bool, chooser: Option<Rc<Browser>>) {
         self.state.generation.set(self.state.generation.get() + 1);
         self.state.search.borrow_mut().take();
         self.state.history.borrow_mut().take();
@@ -231,13 +246,14 @@ fn handle_key(state: &Rc<SearchState>, press: &KeyPress) -> glib::Propagation {
 }
 
 fn reveal_selected(state: &SearchState) {
-    if let Some(item) = state.list.selected_row().and_then(|row| {
+    let selected = state.list.selected_row().and_then(|row| {
         state
             .visible_results
             .borrow()
             .get(row.index() as usize)
             .cloned()
-    }) {
+    });
+    if let Some(item) = selected.filter(|item| item.project_id().is_none()) {
         reveal_result(state, item);
     }
 }
@@ -316,7 +332,11 @@ fn set_field_prompt(field: &gtk::Entry, prompt: &str) {
 }
 
 fn reset_for_search(state: &SearchState, roots: &[PathBuf]) {
-    set_field_prompt(&state.field, &crate::i18n::tr("Search files and folders…"));
+    let prompt = match state.project.borrow().as_ref() {
+        Some(name) => rust_i18n::t!("Search in “%{name}”…", name = name).into_owned(),
+        None => crate::i18n::tr("Search files and folders…"),
+    };
+    set_field_prompt(&state.field, &prompt);
     let locations = roots
         .iter()
         .map(|root| root.display().to_string())
@@ -334,7 +354,8 @@ fn reset_for_search(state: &SearchState, roots: &[PathBuf]) {
     state.results.set_visible_child_name("status");
     state.field.set_text("");
     state.status.set_visible(true);
-    state.status.set_text(&crate::i18n::tr(
+    state.status.set_text(&idle_message(
+        state,
         "Type to search Home and mounted local drives",
     ));
     state.truncated_hint.set_visible(false);
@@ -344,10 +365,22 @@ fn reset_for_search(state: &SearchState, roots: &[PathBuf]) {
     state.field.grab_focus_without_selecting();
 }
 
+fn idle_message(state: &SearchState, everywhere: &str) -> String {
+    crate::i18n::tr(if state.project.borrow().is_some() {
+        "Type to search the folders of this project"
+    } else {
+        everywhere
+    })
+}
+
 fn show_no_locations(state: &SearchState) {
     state
         .status
-        .set_text(&crate::i18n::tr("No local search locations available."));
+        .set_text(&crate::i18n::tr(if state.project.borrow().is_some() {
+            "This project has no folders on this computer to search."
+        } else {
+            "No local search locations available."
+        }));
     show_indexing(state, false);
     state.layer.grab_focus();
 }
@@ -430,11 +463,22 @@ fn apply_search_event(state: &Rc<SearchState>, event: SearchEvent, chooser: Opti
                     }
                 },
             )
-        } else {
+        } else if state.project.borrow().is_some() {
             items
+        } else {
+            with_projects(&query, items)
         };
         render_results(state, items, indexing, coverage);
     }
+}
+
+/// Puts the projects the query names before the files it found.
+fn with_projects(query: &str, items: Vec<SearchItem>) -> Vec<SearchItem> {
+    super::projects::matching(query)
+        .iter()
+        .map(|project| SearchItem::for_project(&project.id, &project.name))
+        .chain(items)
+        .collect()
 }
 
 fn begin_query(state: &Rc<SearchState>, query: &str) {
@@ -452,9 +496,10 @@ fn begin_query(state: &Rc<SearchState>, query: &str) {
     if query.trim().is_empty() {
         clear_results(state);
         state.results.set_visible_child_name("status");
-        state.status.set_text(
-            &crate::i18n::tr("Type to search Home and mounted local drives\nFuzzy matching · try a name or path fragment"),
-        );
+        state.status.set_text(&idle_message(
+            state,
+            "Type to search Home and mounted local drives\nFuzzy matching · try a name or path fragment",
+        ));
     } else if state.visible_results.borrow().is_empty() {
         state.results.set_visible_child_name("status");
         state.status.set_text(&crate::i18n::tr("Searching…"));

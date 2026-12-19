@@ -540,3 +540,18 @@ fn the_overview_is_a_named_root_that_takes_no_new_items() {
     assert_eq!(overview.breadcrumbs(), std::slice::from_ref(&overview));
     assert!(!Location::uri("overview:///drives").is_overview());
 }
+
+#[test]
+fn a_project_page_is_a_named_root_with_a_plain_id() {
+    let page = Location::project("a1b2").expect("project page");
+    assert_eq!(page.project_id(), Some("a1b2"));
+    assert!(page.is_page() && page.is_collection() && page.is_served_by_sfe());
+    assert_eq!(page.display_name(), "Project");
+    set_project_names([("a1b2".to_owned(), "Website".to_owned())].into());
+    assert_eq!(page.display_name(), "Website");
+    assert_eq!(page.parent(), None);
+    assert_eq!(page.breadcrumbs(), std::slice::from_ref(&page));
+    for id in ["", "A1", "a/b", "../x", &"a".repeat(65)] {
+        assert_eq!(Location::project(id), None, "{id:?}");
+    }
+}

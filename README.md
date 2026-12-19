@@ -1,4 +1,9 @@
-# SFE
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/sfe-logo-dark.svg">
+    <img src="docs/assets/sfe-logo-light.svg" alt="SFE" width="320">
+  </picture>
+</h1>
 
 Smart File Explorer: a keyboard-first file manager for Linux, written in Rust with GTK 4.
 
@@ -10,13 +15,15 @@ SFE is early. It runs well enough for daily use on the author's machine. A Debia
 
 ## What's new
 
-The latest features, all in the current Debian package:
+The latest features, all in the current release:
 
 | Feature | What you get |
 |---|---|
+| **Projects** | Keep the folders, files, apps and links of one project together, in its own color, without moving anything. Open project brings back its tabs, split view, apps and terminal in one click. Its page has notes, a checklist, snippets, recent files, Git status, its own actions, and rules that find new files for it. Ctrl+Shift+P jumps to a project and Ctrl+Alt+P starts one. See [docs/projects.md](docs/projects.md). |
+| **Recover deleted files** | Right-click a drive to search it for deleted photos, documents or anything else and save them on another drive. Uses PhotoRec; the drive is only read. Off until you turn it on. |
 | **Updates from Settings** | Settings → Updates tells you about a new version, then downloads, checks and installs it when you say yes and enter your password. For the Debian package. |
 | **LocalSend from Flatpak and Snap** | Send to → LocalSend now finds Flatpak and Snap copies too, and Settings says what is missing when there is none. |
-| **Folder styles** | Right-click → Customize… gives folders two-color blends, glass, metal and wood looks, 16 shapes, about 100 icons, emoji, letters or your own picture. Style many at once, save your favourites, or set a style by folder name. |
+| **Folder styles** | Right-click → Customize… gives folders two-color blends, glass, metal and wood looks, 16 shapes, about 100 icons, letters or your own picture. Style many at once, save your favourites, or set a style by folder name. |
 | **Send to phone** | Right-click → Send to → Phone (Wi-Fi)… shows a QR code; your phone downloads the files, or a folder as one zip, over your own Wi-Fi. A secret link, private network only, ends after 10 minutes. Off until you turn it on. |
 | **Overview start page** | SFE opens on a page of your places, drives and tools. |
 | **Drive space at a glance** | Every drive in the sidebar shows a usage bar with "X free of Y" under it, red when nearly full; unmounted drives say so. |
@@ -75,6 +82,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **File tags** in Properties (Alt+Enter), stored where Dolphin keeps them so both see the same tags; see [`docs/file-tags.md`](docs/file-tags.md).
 - **Free up space** (off by default): finds thumbnails, app caches and old downloads in your home folder; you pick what goes to the Trash; see [`docs/free-up-space.md`](docs/free-up-space.md).
 - **Storage overview**: the sidebar's Devices section always lists This computer (`/`), plus Home drive when your home folder is on its own partition, and each local drive shows a bar for how full it is (red above 90%) with its free space underneath; a drive that is not mounted says so. The **Overview** page lists your places, drives and tools, and SFE opens on it; turn off Settings → General → Start in Overview to open your default folder instead. A breakdown of what fills a drive is not included yet.
+- **Recover deleted files** (off by default): searches a drive for deleted or lost files with PhotoRec and saves them on another drive; the drive is only read, and PhotoRec runs without administrator rights; see [`docs/recover-deleted-files.md`](docs/recover-deleted-files.md).
 - **Send to phone** (off by default): Send to → Phone (Wi-Fi)… shows a QR code; your phone downloads the chosen files (folders as a zip) over your own network for 10 minutes; see [`docs/send-to-phone.md`](docs/send-to-phone.md).
 - **Folder styles**: right-click → Customize… changes a folder's colors, finish, texture, shape and symbol, for one folder or many; see [`docs/folder-styles.md`](docs/folder-styles.md).
 - **Colour tags**: right-click → Colour tag puts a coloured dot on items, and the sidebar's Tags section lists every item of a colour; see [`docs/file-tags.md`](docs/file-tags.md#colour-tags).
@@ -91,7 +99,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **New from Template:** files in your Templates folder are offered in the right-click menu; the new file opens for renaming at once.
 - **Verify copies** (Settings → Files → File transfers): each copy is read back and compared with the original before it is kept.
 - **Thumbnails on network drives** is a setting, off by default, so remote folders stay fast.
-- **A new look:** SFE Tide by default, JetBrains Mono, theme-colored file icons, a folder-and-prompt logo, and a drag card that names what you drag and where it will land.
+- **A new look:** SFE Tide by default, JetBrains Mono, theme-colored file icons, a logo of its own, and a drag card that names what you drag and where it will land.
 - **12 more palettes:** Kanagawa Lotus, Kanso (Zen, Ink, Mist, Pearl), Nightfox, Dayfox, Terafox, Mellow, Mellow Light and Zenbones (dark and light).
 - **A Theme page:** edit a theme's colors part by part with a readability warning, try another theme's accent, import and export theme files, and edit your own CSS.
 - **Fonts and icon packs:** font files for SFE alone, free font downloads, and the Tabler, Phosphor and Iconoir icon packs, each file pinned and checked.
@@ -148,7 +156,7 @@ Everything is in **Settings** (the gear at the top right):
 - **General → Default file manager** makes SFE open your folders from other apps, Super+E and “Show in folder”. **Undo** gives them back.
 - **General → Start in Overview** chooses whether SFE opens on the Overview page or your home folder.
 - **Theme** picks colours, fonts and icons; **Keyboard** changes any shortcut (F1 lists them all).
-- **Files** turns on extras that start off: Free up space and Send to phone.
+- **Files** turns on extras that start off: Free up space, Recover deleted files and Send to phone.
 
 Your settings live in `~/.config/sfe`. `/usr/share/doc/sfe/README.Debian` explains how to make SFE the system file chooser too (the steps work on Fedora as well).
 

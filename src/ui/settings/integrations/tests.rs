@@ -3,7 +3,7 @@
 use std::{
     cell::{Cell, RefCell},
     fs,
-    sync::atomic::{AtomicUsize, Ordering},
+    sync::atomic::{AtomicBool, Ordering},
     time::{Duration, Instant},
 };
 
@@ -26,6 +26,7 @@ entry = "provider.sh"
 command = "example-daemon"
 flatpak = "org.example.Daemon"
 snap = "example-daemon"
+website = "https://example.org/download"
 "#
     );
     let files = [
@@ -108,15 +109,15 @@ fn remap(window: &gtk::Window, page: &gtk::Widget) {
     wait_until("page mapped", || page.is_mapped() && window.is_mapped());
 }
 
-fn checker(checks: &Arc<AtomicUsize>) -> Checker {
-    let checks = checks.clone();
+fn checker(daemon: &Arc<AtomicBool>) -> Checker {
+    let daemon = daemon.clone();
     Arc::new(move |entry| {
-        checks.fetch_add(1, Ordering::SeqCst);
         entry
             .requirements()
             .into_iter()
             .map(|requirement| RequirementResult {
-                satisfied: requirement.command.as_deref() == Some("sh"),
+                satisfied: requirement.command.as_deref() == Some("sh")
+                    || daemon.load(Ordering::SeqCst),
                 requirement,
             })
             .collect()
@@ -142,14 +143,14 @@ fn the_page_installs_updates_and_removes_catalog_entries() {
             let root = config.path().join("strata/providers");
             let catalog = Rc::new(RefCell::new(vec![example(b"#!/bin/sh\ncat\n")]));
             let reloads = Rc::new(Cell::new(0));
-            let checks = Arc::new(AtomicUsize::new(0));
+            let daemon = Arc::new(AtomicBool::new(false));
             let page = integrations_page_with(Source {
                 catalog: Box::new({
                     let catalog = catalog.clone();
                     move || catalog.borrow().clone()
                 }),
                 root: Some(root.clone()),
-                check: checker(&checks),
+                check: checker(&daemon),
                 open_folder: None,
                 reload: Rc::new({
                     let reloads = reloads.clone();
@@ -167,14 +168,20 @@ fn the_page_installs_updates_and_removes_catalog_entries() {
                 has_class(&page, "integration-example-requirements", "missing")
             });
             assert!(!has_class(&page, "integration-example-requirements", "met"));
-            let missing_app = |page: &gtk::Widget, name: &str| {
-                named(page, name)
-                    .map_or_else(Vec::new, |row| texts(&row, "integration-missing-app"))
+            let needs = |page: &gtk::Widget, name: &str| {
+                let text = "Needs example-daemon to work. Not installed on this computer yet.";
+                named(page, name).is_some_and(|widget| {
+                    texts(&widget, "settings-option-description").contains(&text.to_owned())
+                })
             };
-            let explained = [
-                "Example Cloud was not found. Install it as a system package, Flatpak or Snap, then select Refresh. AppImage copies are not detected.",
-            ];
-            assert_eq!(missing_app(&page, "integration-example-card"), explained);
+            assert!(
+                needs(&page, "integration-example-card"),
+                "the card says what is missing before anything is added"
+            );
+            assert!(
+                named(&page, "integration-example-setup").is_some(),
+                "the missing app can be installed or downloaded from the card"
+            );
             let chips: Vec<(bool, bool)> = descendants(&page)
                 .iter()
                 .filter(|widget| widget.has_css_class("integration-requirement"))
@@ -199,21 +206,28 @@ fn the_page_installs_updates_and_removes_catalog_entries() {
             assert!(expanded(&page));
             remap(&window, &page);
             wait_until("rescanned", || shown(&page, "integration-example-card"));
-            assert_eq!(
-                checks.load(Ordering::SeqCst),
-                1,
-                "revisiting the page reuses requirement results"
-            );
 
             click(&page, "integration-example-install");
             wait_until("installed", || {
                 named(&page, "integration-example").is_some()
             });
             assert!(root.join("example/provider.json").exists());
-            assert_eq!(
-                missing_app(&page, "integration-example"),
-                explained,
-                "the installed row explains why its menu entry is absent"
+            assert!(
+                needs(&page, "integration-example"),
+                "the added row explains why its menu entry is absent"
+            );
+            assert!(
+                !needs(&page, "integration-example-card"),
+                "only one place offers the install"
+            );
+            assert!(has_class(
+                &page,
+                "integration-example",
+                "integration-missing-state"
+            ));
+            assert!(
+                named(&page, "integration-example-enabled").is_none(),
+                "nothing claims to be enabled while the app is missing"
             );
             assert_eq!(reloads.get(), 1, "a change reloads the running providers");
             assert!(named(&page, "integration-example-install").is_none());
@@ -229,25 +243,42 @@ fn the_page_installs_updates_and_removes_catalog_entries() {
             assert!(named(&page, "integration-example-update").is_none());
             assert_eq!(
                 origin(&page, "integration-example"),
-                ["Installed via catalog"]
+                ["Added from the catalog"]
             );
+
+            integration_catalog::set_enabled(&root, "example", false).expect("turned off earlier");
+            daemon.store(true, Ordering::SeqCst);
+            remap(&window, &page);
+            wait_until("switch once the app is installed", || {
+                named(&page, "integration-example-enabled").is_some()
+            });
+            assert_eq!(
+                reloads.get(),
+                2,
+                "providers restart once their requirement is there"
+            );
+            assert!(!needs(&page, "integration-example"));
+            assert!(!needs(&page, "integration-example-card"));
 
             let switch = |page: &gtk::Widget| {
                 named(page, "integration-example-enabled")
                     .and_downcast::<gtk::Switch>()
                     .expect("enable switch")
             };
-            assert!(switch(&page).is_active());
-            switch(&page).set_active(false);
-            wait_until("disabled", || {
-                reloads.get() == 2 && !switch(&page).is_active()
-            });
-            assert!(root.join("example/disabled").exists());
+            assert!(
+                !switch(&page).is_active(),
+                "installing the app does not turn the integration back on"
+            );
             switch(&page).set_active(true);
-            wait_until("enabled again", || {
+            wait_until("enabled", || {
                 reloads.get() == 3 && switch(&page).is_active()
             });
             assert!(!root.join("example/disabled").exists());
+            switch(&page).set_active(false);
+            wait_until("disabled", || {
+                reloads.get() == 4 && !switch(&page).is_active()
+            });
+            assert!(root.join("example/disabled").exists());
 
             catalog.replace(vec![example(b"#!/bin/sh\nexec cat\n")]);
             remap(&window, &page);
@@ -293,13 +324,14 @@ fn the_page_installs_updates_and_removes_catalog_entries() {
             )
             .expect("manifest");
             let before = reloads.get();
+            daemon.store(false, Ordering::SeqCst);
             click(&page, "integrations-refresh");
             wait_until("manual row", || {
                 named(&page, "integration-handmade").is_some()
             });
             assert_eq!(reloads.get(), before + 1, "Refresh reloads and rescans");
-            wait_until("requirements checked again", || {
-                checks.load(Ordering::SeqCst) == 2
+            wait_until("every requirement checked again", || {
+                needs(&page, "integration-example-card")
             });
             assert!(
                 descendants(&page)
@@ -308,10 +340,7 @@ fn the_page_installs_updates_and_removes_catalog_entries() {
                     .any(|label| label.text() == "Handmade"),
                 "manual installations show their registered name"
             );
-            assert_eq!(
-                origin(&page, "integration-handmade"),
-                ["Manually installed"]
-            );
+            assert_eq!(origin(&page, "integration-handmade"), ["Added manually"]);
             click(&page, "integration-handmade-remove");
             wait_until("confirmation", || {
                 named(&page, "integration-handmade-confirm").is_some()
@@ -336,7 +365,7 @@ fn the_catalog_filters_by_category() {
         "ui::settings::integrations::tests::the_catalog_filters_by_category",
         || {
             let config = tempfile::tempdir().expect("config");
-            let checks = Arc::new(AtomicUsize::new(0));
+            let daemon = Arc::new(AtomicBool::new(true));
             let page = integrations_page_with(Source {
                 catalog: Box::new(|| {
                     vec![
@@ -345,7 +374,7 @@ fn the_catalog_filters_by_category() {
                     ]
                 }),
                 root: Some(config.path().join("providers")),
-                check: checker(&checks),
+                check: checker(&daemon),
                 open_folder: None,
                 reload: Rc::new(|| {}),
             });

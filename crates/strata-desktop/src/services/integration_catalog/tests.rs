@@ -65,12 +65,18 @@ fn parse_accepts_a_complete_entry_and_hashes_its_files() {
         ["sh", "example-daemon", "gi"],
         "the runtime is an implicit first requirement"
     );
+    let install_command = |manager| {
+        entry.requirements[0].install_command(Installers {
+            manager: Some(manager),
+            ..Installers::default()
+        })
+    };
     assert_eq!(
-        entry.requirements[0].install_command(Some(PackageManager::Apt)),
+        install_command(PackageManager::Apt),
         Some("sudo apt install example-client".to_owned())
     );
     assert_eq!(
-        entry.requirements[0].install_command(Some(PackageManager::Dnf)),
+        install_command(PackageManager::Dnf),
         None,
         "no hint for a manager the entry does not list"
     );

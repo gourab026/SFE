@@ -128,7 +128,7 @@ impl Customization {
         }
     }
 
-    /// What a single named icon cannot show: a drawn folder, an emoji or a picture.
+    /// What a single named icon cannot show: a drawn folder or a picture.
     fn artwork(
         &self,
         sizing: IconSizing,
@@ -138,7 +138,6 @@ impl Customization {
             return self.folder_artwork(sizing, theme_color);
         }
         match &self.symbol.as_ref()?.kind {
-            SymbolKind::Emoji(emoji) => assets::emoji_icon_paintable(emoji),
             SymbolKind::Picture(_) => {
                 let symbol = FolderSymbol {
                     whole: true,

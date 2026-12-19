@@ -2,7 +2,7 @@
 
 use std::{cell::RefCell, rc::Rc};
 
-use gtk::prelude::*;
+use gtk::{gio, prelude::*};
 
 use crate::{
     app::{Browser, BrowserEvent},
@@ -72,6 +72,8 @@ pub(super) fn install(
         move || toggle(),
     );
 
+    install_project_search(window, content, &dialog);
+
     let jump = folder_jump_handler(dialog, content, history, preferences.clone());
     super::add_guarded_window_action(
         window,
@@ -81,6 +83,33 @@ pub(super) fn install(
         Some(own_layer),
         move || jump(),
     );
+}
+
+/// `win.search-project` searches the folders of the project with the given id.
+fn install_project_search(
+    window: &gtk::ApplicationWindow,
+    content: &WindowContent,
+    dialog: &SearchDialog,
+) {
+    let action = gio::SimpleAction::new("search-project", Some(&String::static_variant_type()));
+    let window = window.downgrade();
+    let root = content.blurred_root.downgrade();
+    let dialog = dialog.clone();
+    action.connect_activate(move |_, parameter| {
+        let project = parameter
+            .and_then(|value| value.get::<String>())
+            .and_then(|id| crate::ui::projects::find(&id));
+        let (Some(project), Some(window), Some(root)) = (project, window.upgrade(), root.upgrade())
+        else {
+            return;
+        };
+        if super::super::foreign_modal_visible(&window, None) {
+            return;
+        }
+        root.set_blurred(true);
+        dialog.show_project(project.name.clone(), project.folders());
+    });
+    content.actions.add_action(&action);
 }
 
 #[derive(Default)]
@@ -176,6 +205,11 @@ fn activate_result(
     item: SearchItem,
 ) {
     let controller = browser.browser();
+    if let Some(page) = item.project_id().and_then(Location::project) {
+        preview.clear_target();
+        controller.navigate(page);
+        return;
+    }
     let location = Location::local(item.path.clone());
     if item.is_directory {
         preview.clear_target();

@@ -361,6 +361,10 @@ fn default_sections(mode: BrowserMode) -> Vec<ReferenceSection> {
             rows: DEFAULT_TOOLS.to_vec(),
         },
         ReferenceSection {
+            title: "Projects",
+            rows: PROJECTS.to_vec(),
+        },
+        ReferenceSection {
             title: "Preview media",
             rows: MEDIA.to_vec(),
         },
@@ -419,6 +423,12 @@ fn tenxer_sections(mode: BrowserMode, chooser: Option<ChooserScope>) -> Vec<Refe
             rows: MEDIA.to_vec(),
         },
     ]);
+    if chooser.is_none() {
+        sections.push(ReferenceSection {
+            title: "Projects",
+            rows: PROJECTS.to_vec(),
+        });
+    }
     let mode_rows = tenxer_mode_rows(mode, chooser.is_some(), &sections);
     let mode_index = sections
         .iter()
@@ -1424,6 +1434,17 @@ const TENXER_TABS: &[Shortcut] = &[
     ),
     row(One(SPLIT_COPY.shown()), "Copy to the other pane"),
     row(One(SPLIT_MOVE.shown()), "Move to the other pane"),
+];
+
+const PROJECTS: &[Shortcut] = &[
+    row(One(PROJECT_GO.shown()), "Go to a project"),
+    row(One(PROJECT_NEW.shown()), "New project"),
+    row(One(PROJECT_ADD.shown()), "Add the selection to a project"),
+    row(
+        One(PROJECT_SAVE_TABS.shown()),
+        "Save the open tabs as a project",
+    ),
+    row(One(PROJECT_OPEN.shown()), "Open the current project"),
 ];
 
 const GLOBAL_SEARCH: &[Shortcut] = &[

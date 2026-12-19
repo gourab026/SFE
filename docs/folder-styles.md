@@ -6,11 +6,11 @@ the chosen items, and **Undo** takes back the last change to them. **Clear** rem
 | Tab | What it changes |
 | --- | --- |
 | **Color** | Main color, an optional second color to blend into (downward, sideways, diagonal or from the center), finish (matte, satin, glass, metal) and texture (stripes, dots, grid, checks, waves, wood). With several folders chosen, **A different color for each** spreads a rainbow, similar colors or light to dark over them. |
-| **Symbol** | One of about 100 icons you can search, any emoji, up to three letters, or your own picture. A symbol can be resized, moved, turned and given its own color. **Use Cover Inside** takes a picture named `cover`, `folder`, `poster`, `front`, `album` or `artwork` from each folder. A picture can sit on the folder or replace it. |
+| **Symbol** | One of about 100 icons you can search, up to three letters, or your own picture. A symbol can be resized, moved, turned and given its own color. **Use Cover Inside** takes a picture named `cover`, `folder`, `poster`, `front`, `album` or `artwork` from each folder. A picture can sit on the folder or replace it. |
 | **Shape** | Sixteen shapes, such as a binder, book, safe or record, and whether the folders inside use the style too. |
 | **Styles** | Ready-made styles, styles you saved, and rules by folder name. |
 
-Files can have a color and an icon, emoji or picture; the other options are for folders.
+Files can have a color and an icon or picture; the other options are for folders. Emoji are not offered; a folder that was given one earlier shows without a symbol.
 
 ## Which style a folder gets
 

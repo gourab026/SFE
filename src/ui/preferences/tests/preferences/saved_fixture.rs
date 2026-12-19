@@ -170,6 +170,7 @@ fn assert_saved_browsing(manager: &PreferenceManager) {
 
 fn assert_saved_sidebar(manager: &PreferenceManager) {
     assert!(!manager.start_in_overview(), "start in overview");
+    assert!(manager.recover_deleted_files(), "recover deleted files");
     assert_eq!(
         manager.sidebar_order(),
         non_default_preferences().sidebar_order
@@ -198,10 +199,11 @@ fn assert_saved_sidebar(manager: &PreferenceManager) {
             manager.sidebar_pinned_collapsed(),
             manager.sidebar_devices_collapsed(),
             manager.sidebar_tags_collapsed(),
+            manager.sidebar_projects_collapsed(),
             manager.sidebar_compact(),
         ],
-        [false, true, true, true, true],
-        "(expanded, pinned collapsed, devices collapsed, tags collapsed, compact)"
+        [false, true, true, true, true, true],
+        "(expanded, pinned, devices, tags and projects collapsed, compact)"
     );
     assert_eq!(manager.sidebar_places_visibility(), [false; 11]);
 }
@@ -323,7 +325,7 @@ fn assert_saved_devices_and_folders(manager: &PreferenceManager) {
                 .icon
                 .as_deref()
         ),
-        (Some("blue;finish=glass"), Some("emoji:🚀")),
+        (Some("blue;finish=glass"), Some("strata-star")),
         "saved style and name rule"
     );
 }

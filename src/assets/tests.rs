@@ -117,25 +117,11 @@ fn icon_cache_distinguishes_logical_size_from_display_resolution() {
                 )
                 .expect("render decorated folder")
             };
-            for decoration in [icons::PICTURES, "emoji:🚀"] {
-                let small = render_decoration(decoration, 64, 2);
-                let large = render_decoration(decoration, 128, 1);
-                assert_ne!(small, large);
-                assert_eq!(small, render_decoration(decoration, 64, 2));
-            }
+            let small = render_decoration(icons::PICTURES, 64, 2);
+            let large = render_decoration(icons::PICTURES, 128, 1);
+            assert_ne!(small, large);
+            assert_eq!(small, render_decoration(icons::PICTURES, 64, 2));
         },
-    );
-}
-
-#[test]
-fn custom_emoji_preferences_are_bounded_and_safe_to_render() {
-    assert_eq!(icons::custom_emoji("emoji:🚀"), Some("🚀"));
-    assert_eq!(icons::custom_emoji("emoji:👨‍👩‍👧‍👦"), Some("👨‍👩‍👧‍👦"));
-    assert_eq!(icons::custom_emoji("emoji:"), None);
-    assert_eq!(icons::custom_emoji("emoji:\n"), None);
-    assert_eq!(
-        icons::custom_emoji(&format!("emoji:{}", "x".repeat(65))),
-        None
     );
 }
 
@@ -203,8 +189,6 @@ fn cold_interface_icons_render_when_decoder_workers_cannot_start() {
                 );
             }
             assert!(folder_decoration_paintable(icons::PICTURES, "#d46b31").is_some());
-            assert!(super::emoji_icon_paintable("🚀").is_some());
-            assert!(folder_decoration_paintable("emoji:🚀", "#d46b31").is_some());
         },
     );
 }

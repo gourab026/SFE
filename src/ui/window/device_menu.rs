@@ -4,9 +4,12 @@
 
 use std::rc::Rc;
 
-use gtk::prelude::*;
+use gtk::{gio, prelude::*};
 
-use crate::{adapters::location_for_file, ui::browser::BrowserView};
+use crate::{
+    adapters::location_for_file,
+    ui::{browser::BrowserView, preferences::PreferenceManager},
+};
 
 use super::{
     device_actions::{DeviceRowActions, media_release_label},
@@ -86,6 +89,7 @@ pub(super) fn attach_device_menu(
     {
         menu.append_action(crate::assets::icons::HARD_DRIVE, "Mount", on_mount);
     }
+    let recoverable = volume.clone();
     if drive_ops::is_eligible(volume.as_ref())
         && let Some(volume) = volume
     {
@@ -97,6 +101,11 @@ pub(super) fn attach_device_menu(
                 drive_dialogs::show_format_dialog(parent, &volume);
             },
         );
+    }
+    if entries.actions.encrypted.is_none()
+        && let Some(volume) = recoverable
+    {
+        menu.append_recover(volume);
     }
     let release = entries
         .actions
@@ -163,7 +172,7 @@ impl DeviceMenu {
         label: &str,
         danger: bool,
         show: impl Fn(&gtk::Widget) + 'static,
-    ) {
+    ) -> gtk::Button {
         let option = sidebar_context_option(icon, label, danger);
         self.menu.append(&option);
         let popover = self.popover.downgrade();
@@ -178,6 +187,32 @@ impl DeviceMenu {
             drive_dialogs::open_from_sidebar(&view, popover.upgrade().as_ref(), || {
                 show(parent.upcast_ref())
             });
+        });
+        option
+    }
+
+    /// Follows its setting each time the menu opens.
+    fn append_recover(&self, volume: gio::Volume) {
+        if drive_dialogs::Drive::of(&volume).is_none() {
+            return;
+        }
+        let option = self.append_dialog(
+            crate::assets::icons::HARD_DRIVE,
+            "Recover deleted files…",
+            false,
+            move |parent| {
+                if let Some(drive) = drive_dialogs::Drive::of(&volume) {
+                    drive_dialogs::show_recover_dialog(parent, drive);
+                }
+            },
+        );
+        let enabled = || PreferenceManager::shared().recover_deleted_files();
+        option.set_visible(enabled());
+        let option = option.downgrade();
+        self.popover.connect_show(move |_| {
+            if let Some(option) = option.upgrade() {
+                option.set_visible(enabled());
+            }
         });
     }
 

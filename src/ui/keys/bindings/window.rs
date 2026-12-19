@@ -83,6 +83,11 @@ catalog! {
         SPLIT_DIRECTION: Command "split_direction" = Binding::shift(Key::F3);
         SPLIT_COPY: Command "copy_to_other_pane" = Binding::shift(Key::F5);
         SPLIT_MOVE: Command "move_to_other_pane" = Binding::shift(Key::F6);
+        PROJECT_GO: Command "project_go" = Binding::ctrl_shift(Key::p);
+        PROJECT_NEW: Command "project_new" = Binding::ctrl_alt(Key::p);
+        PROJECT_ADD: Command "project_add" = Binding::ctrl_alt(Key::a);
+        PROJECT_SAVE_TABS: Command "project_save_tabs" = Binding::ctrl_alt(Key::s);
+        PROJECT_OPEN: Command "project_open" = Binding::ctrl_alt(Key::o);
         TAB_NUMBERS: Digits = Digits::new(
             Modifiers::CONTROL_MASK.union(Modifiers::SHIFT_MASK),
             9,

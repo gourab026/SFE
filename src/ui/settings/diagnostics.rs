@@ -375,6 +375,7 @@ fn show(row: &Row, check: &Check, manager: Option<PackageManager>) {
                 &crate::i18n::tr(
                     "The command opened in your terminal. Run diagnostics again when it finishes.",
                 ),
+                || {},
             ));
         }
         Some(InstallHint::Package(package)) => {

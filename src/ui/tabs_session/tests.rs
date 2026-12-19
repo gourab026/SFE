@@ -290,3 +290,36 @@ fn the_overview_restores_and_its_lookalikes_do_not() {
     let restored = load_from(&path).expect("restored session");
     assert_eq!(restored.tabs, [Location::overview()]);
 }
+
+#[test]
+fn project_pages_restore_and_tabs_follow_a_relocated_folder() {
+    let page = Location::project("a1b2").expect("project page");
+    let tabs = [
+        page.clone(),
+        Location::local("/old/site/src"),
+        Location::local("/elsewhere"),
+    ];
+    let split = SessionSplit {
+        start: 1,
+        end: 2,
+        stacked: true,
+    };
+    let saved = session_contents(&tabs, 2, Some(split)).expect("session");
+    let moved = relocate(
+        &saved,
+        &Location::local("/old/site"),
+        &Location::local("/new/site"),
+    )
+    .expect("relocated session");
+    let restored = parse(&moved).expect("restored session");
+    assert_eq!(
+        restored.tabs,
+        [
+            page,
+            Location::local("/new/site/src"),
+            Location::local("/elsewhere")
+        ]
+    );
+    assert_eq!((restored.active, restored.split), (2, Some(split)));
+    assert!(restorable_location(KIND_URI, "project:///../etc").is_none());
+}

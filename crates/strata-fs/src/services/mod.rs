@@ -24,6 +24,8 @@ pub mod network_error;
 mod operations;
 mod path_match;
 pub mod picture_text;
+pub mod projects;
+pub mod recovery;
 mod remote_download;
 mod search;
 pub mod templates;
@@ -35,7 +37,7 @@ pub use strata_preview::services::*;
 
 pub use actions::{
     ActionAvailability, ActionCatalog, ActionHandle, ActionLoadFailure, ActionProgram,
-    ActionRegistry, ActionScript, ActionWriteRequest, MatchedAction,
+    ActionRegistry, ActionScript, ActionStoreError, ActionWriteRequest, MatchedAction,
 };
 pub use dropped_content::{
     DroppedFile, MAX_DROPPED_FILE_BYTES, WebLink, has_link_extension, save_dropped_files,

@@ -340,6 +340,7 @@ pub(in crate::ui) fn install_folder_context_menu(
             action_section.rebuild_for_folder(&state, &menu.location);
             let folder = options.directory_actions.then(|| menu.location.clone());
             action_section.offer_templates(&state, depth, folder);
+            action_section.offer_projects(&state, [(&menu.location, true)], true);
             action_section.show(&parent, x, y);
         }
     });

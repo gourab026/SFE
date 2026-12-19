@@ -111,12 +111,6 @@ fn sidebar_folder_customization_loads_and_updates_across_windows() {
                     assets::folder_decoration_paintable(icons::PICTURES, "#123456")
                         .expect("recolored folder"),
                 );
-                manager.set_custom_icon(path, Some("emoji:🚀"));
-                assert_icons(
-                    location,
-                    assets::folder_decoration_paintable("emoji:🚀", "#123456")
-                        .expect("emoji folder"),
-                );
                 manager.clear_item_customization(path);
                 assert_icons(
                     location,

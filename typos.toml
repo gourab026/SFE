@@ -18,6 +18,7 @@ extend-exclude = [
   "data/locales/**/zh-CN.json",
   "data/locales/**/zh-TW.json",
   # Provider translations; the English messages are checked in provider.py.
+  "integrations/git/messages.json",
   "integrations/kdeconnect/messages.json",
   "integrations/localsend/messages.json",
   # Reproducible upstream MathJax bundle and npm dependency lock.
@@ -28,6 +29,10 @@ extend-exclude = [
 [default]
 extend-ignore-re = [
   "`crypted\\.rar`",
+  # Deliberately misspelled folder in the typo-forgiving history search regression.
+  '"docuemnts"',
+  # An option of setpriv.
+  '"--inh-caps=-all"',
   # Deliberately misspelled input in the Settings closest-match regression.
   '"relase chanel"',
   # French caption exercised by the restart-to-apply regression.
@@ -45,6 +50,10 @@ extend-ignore-re = [
 ]
 
 [default.extend-words]
+# The Unicode category of decimal digits, and the Rust terminal library.
+Nd = "Nd"
+ratatui = "ratatui"
+Ratatui = "Ratatui"
 # RTF control words, spelled as the format defines them.
 pard = "pard"
 headerr = "headerr"

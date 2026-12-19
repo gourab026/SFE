@@ -6754,7 +6754,8 @@ two-column presentation. */
   padding: 18px;
 }
 
-.integration-requirement.missing label {
+.integration-requirement.missing label,
+.integration-missing-state {
   color: @strata_danger;
 }
 
@@ -8074,6 +8075,94 @@ button.overview-card:hover {
 button.overview-card:focus-visible {
   outline: 2px solid @strata_accent;
   outline-offset: -2px;
+}
+
+/* A project's page and dialogs. */
+.project-header {
+  margin-bottom: 12px;
+}
+
+.project-title {
+  font-size: 1.5em;
+  font-weight: 700;
+  color: @strata_text;
+}
+
+.project-row {
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.project-row:hover {
+  background: @strata_highlight;
+}
+
+button.project-row-main {
+  padding: 5px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: @strata_text;
+}
+
+button.project-row-main:focus-visible,
+button.project-choice:focus-visible {
+  outline: 2px solid @strata_accent;
+  outline-offset: -2px;
+}
+
+.project-row-name {
+  color: @strata_text;
+}
+
+.project-row-detail,
+.project-hint {
+  font-size: 0.9em;
+  color: @strata_dim_text;
+}
+
+.project-missing {
+  color: @strata_danger;
+}
+
+.project-text-frame {
+  border: 1px solid @strata_border;
+  border-radius: 8px;
+  background: @strata_surface;
+}
+
+.project-text-frame:focus-within {
+  border-color: @strata_accent;
+}
+
+textview.project-text,
+textview.project-text text {
+  background: transparent;
+  color: @strata_text;
+}
+
+button.project-choice {
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+}
+
+button.project-choice:hover {
+  background: @strata_highlight;
+}
+
+button.project-choice:checked {
+  border-color: @strata_accent;
+  background: @strata_highlight;
+}
+
+button.project-choice .tag-dot {
+  min-width: 16px;
+  min-height: 16px;
+  margin-left: 0;
 }
 
 /* Send to phone. The QR code itself is drawn black on white so cameras read it. */

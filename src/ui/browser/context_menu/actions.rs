@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::{
     cell::{Cell, RefCell},
-    path::PathBuf,
+    path::{Path, PathBuf},
     rc::{Rc, Weak},
 };
 
@@ -14,11 +14,13 @@ use gtk::{gio, prelude::*};
 mod tests;
 
 mod presentation;
+mod projects;
 mod send_to;
 mod templates;
 #[cfg(test)]
 use presentation::collect_presentations;
 pub(super) use presentation::refresh_presentation;
+use projects::ProjectRow;
 use send_to::{SendToActions, SendToChoices};
 use templates::TemplateRow;
 
@@ -50,6 +52,7 @@ pub(super) struct ActionMenuSection {
     dispatch: super::commands::MenuDispatch,
     _commands: super::commands::CommandMenus,
     templates: TemplateRow,
+    projects: ProjectRow,
     navigation: Rc<super::keyboard::NativeMenuNavigation>,
     removable_watch: RefCell<Option<crate::ui::RemovableWatch>>,
     refresh_pending: Cell<bool>,
@@ -131,6 +134,7 @@ impl ActionMenuSection {
             root.append_section(None, section);
         }
         root.append_section(None, &model);
+        let projects = ProjectRow::new(&popover, &root);
         let provider_model = gio::Menu::new();
         let provider_group = gio::SimpleActionGroup::new();
         let provider_epoch = Rc::new(std::cell::Cell::new(0));
@@ -177,6 +181,7 @@ impl ActionMenuSection {
             dispatch,
             _commands: commands,
             templates,
+            projects,
             navigation,
             removable_watch: RefCell::new(None),
             refresh_pending: Cell::new(false),
@@ -315,7 +320,7 @@ impl ActionMenuSection {
         let catalog = crate::ui::actions::shared().catalog();
         self.rebuild_custom_actions(
             state,
-            &catalog.matches(&inputs),
+            &offered_for(catalog.matches(&inputs), &parent, &paths),
             CustomInvocation {
                 paths,
                 parent,
@@ -357,7 +362,7 @@ impl ActionMenuSection {
         let catalog = crate::ui::actions::shared().catalog();
         self.rebuild_custom_actions(
             state,
-            &catalog.matches(std::slice::from_ref(&input)),
+            &offered_for(catalog.matches(std::slice::from_ref(&input)), path, &[]),
             CustomInvocation {
                 paths: vec![path.to_path_buf()],
                 parent: path.to_path_buf(),
@@ -517,6 +522,18 @@ impl ActionMenuSection {
         }
         item
     }
+}
+
+/// Leaves out actions that belong to projects these paths are not part of.
+fn offered_for(
+    matched: Vec<MatchedAction>,
+    folder: &Path,
+    paths: &[PathBuf],
+) -> Vec<MatchedAction> {
+    matched
+        .into_iter()
+        .filter(|matched| crate::ui::projects::offers_action(matched.action.id(), folder, paths))
+        .collect()
 }
 
 /// The paths a custom action runs on and where it was invoked from.

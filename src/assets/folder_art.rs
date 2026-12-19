@@ -109,7 +109,6 @@ impl FolderArt<'_> {
         if let Some(symbol) = self.symbol {
             match &symbol.kind {
                 SymbolKind::Icon(_) => {}
-                SymbolKind::Emoji(emoji) => canvas.write(&surface, emoji, "emoji", symbol, &ink)?,
                 SymbolKind::Letters(letters) => {
                     canvas.write(&surface, letters, LETTERS_FONT, symbol, &ink)?;
                 }

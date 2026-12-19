@@ -58,6 +58,16 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    /// Whether a drive's menu offers Recover deleted files.
+    pub fn recover_deleted_files(&self) -> bool {
+        self.preferences.borrow().recover_deleted_files
+    }
+
+    pub fn set_recover_deleted_files(&self, enabled: bool) {
+        self.preferences.borrow_mut().recover_deleted_files = enabled;
+        self.save_preferences();
+    }
+
     /// Whether Send to offers sending files to a phone on the same network.
     pub fn send_to_phone(&self) -> bool {
         self.preferences.borrow().send_to_phone

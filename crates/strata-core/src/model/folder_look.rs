@@ -9,7 +9,6 @@ use super::FolderColorValue;
 const THEME_COLOR: &str = "theme";
 const SUBFOLDERS: &str = "subfolders";
 const MAX_LETTERS: usize = 3;
-const MAX_EMOJI_BYTES: usize = 64;
 
 macro_rules! look_options {
     ($(#[$meta:meta])* $name:ident {
@@ -213,7 +212,6 @@ impl FolderLook {
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 pub enum SymbolKind {
     Icon(String),
-    Emoji(String),
     Letters(String),
     /// A picture SFE keeps its own copy of, by content hash.
     Picture(String),
@@ -221,8 +219,9 @@ pub enum SymbolKind {
 
 impl SymbolKind {
     fn parse(value: &str) -> Option<Self> {
-        if let Some(emoji) = value.strip_prefix("emoji:") {
-            return valid_emoji(emoji).then(|| Self::Emoji(emoji.to_owned()));
+        // Emoji symbols are no longer offered; a saved one leaves the folder without a symbol.
+        if value.starts_with("emoji:") {
+            return None;
         }
         if let Some(letters) = value.strip_prefix("text:") {
             return Self::letters(letters);
@@ -243,14 +242,6 @@ impl SymbolKind {
             .collect();
         (!text.is_empty()).then_some(Self::Letters(text))
     }
-}
-
-fn valid_emoji(emoji: &str) -> bool {
-    !emoji.is_empty()
-        && emoji.len() <= MAX_EMOJI_BYTES
-        && !emoji
-            .chars()
-            .any(|character| character.is_control() || character == ';')
 }
 
 /// Picture names become file names, so only lowercase hex digits are accepted.
@@ -326,7 +317,6 @@ impl FolderSymbol {
     pub fn to_preference_string(&self) -> String {
         let mut text = match &self.kind {
             SymbolKind::Icon(name) => name.clone(),
-            SymbolKind::Emoji(emoji) => format!("emoji:{emoji}"),
             SymbolKind::Letters(letters) => format!("text:{letters}"),
             SymbolKind::Picture(id) => format!("picture:{id}"),
         };
@@ -357,10 +347,9 @@ impl FolderSymbol {
         }
     }
 
-    /// An icon or emoji at its usual size, spot and color.
+    /// An icon at its usual size, spot and color.
     pub fn is_plain(&self) -> bool {
-        matches!(self.kind, SymbolKind::Icon(_) | SymbolKind::Emoji(_))
-            && *self == Self::new(self.kind.clone())
+        matches!(self.kind, SymbolKind::Icon(_)) && *self == Self::new(self.kind.clone())
     }
 }
 

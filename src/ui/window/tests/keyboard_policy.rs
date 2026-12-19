@@ -198,12 +198,17 @@ fn control_digits_select_each_browser_presentation() {
     assert_eq!(browser_mode_for_digit(&press(Key::_1, NONE)), None);
 }
 
-const WINDOW_SHORTCUTS: [(Key, ModifierType, &str); 5] = [
+const WINDOW_SHORTCUTS: [(Key, ModifierType, &str); 10] = [
     (Key::k, CONTROL, "search"),
     (Key::K, CONTROL.union(SHIFT), "jump-folder"),
     (Key::t, CONTROL.union(ALT), "open-terminal"),
     (Key::F5, NONE, "refresh"),
     (Key::backslash, CONTROL, "toggle-arrow-scope"),
+    (Key::P, CONTROL.union(SHIFT), "go-to-project"),
+    (Key::p, CONTROL.union(ALT), "new-project"),
+    (Key::a, CONTROL.union(ALT), "add-to-project"),
+    (Key::s, CONTROL.union(ALT), "save-tabs-as-project"),
+    (Key::o, CONTROL.union(ALT), "open-current-project"),
 ];
 
 #[test]
@@ -371,7 +376,17 @@ fn assert_window_actions(
     tenxer: bool,
 ) {
     for (key, modifiers, action) in WINDOW_SHORTCUTS {
-        let bound = !tenxer || matches!(action, "search" | "refresh");
+        let bound = !tenxer
+            || matches!(
+                action,
+                "search"
+                    | "refresh"
+                    | "go-to-project"
+                    | "new-project"
+                    | "add-to-project"
+                    | "save-tabs-as-project"
+                    | "open-current-project"
+            );
         assert_eq!(
             dispatch(window, key, modifiers),
             bound,

@@ -57,6 +57,7 @@ command = "localsend"
 alternatives = ["localsend_app"]  # up to four other names for the same program
 flatpak = "org.localsend.localsend_app"  # optional; an installed Flatpak also counts
 snap = "localsend"                # optional; an installed Snap also counts
+website = "https://localsend.org/download"  # optional; offered when no tool below can install it
 ```
 
 A command is found when one of its names sits in a trusted system directory
@@ -68,8 +69,10 @@ provider that runs the command should resolve it the same way; the LocalSend
 provider shows how.
 
 Declare `flatpak` or `snap` only when the provider can start that copy itself.
-With both, a missing program is explained on the Settings page as installable in
-any of these forms.
+The Settings page offers to install a missing program with the first of these
+that applies: the distribution package in `packages`, the Flathub copy named by
+`flatpak` when Flatpak is installed, the Snap when `snap` is installed, and
+otherwise `website`, an https page to download it from.
 
 `name` and `description` are Strata interface text: add them to every catalog
 under `data/locales/` in all thirteen languages (see
@@ -77,10 +80,12 @@ under `data/locales/` in all thirteen languages (see
 itself returns stay with the provider; follow the system locale as the protocol
 documentation describes.
 
-The Settings page shows each requirement with the install command for the
-detected distribution, which the user can copy or run in a terminal, so list
-the packages for all four managers when they exist. The runtime is checked automatically; declare it only to attach
-packages.
+The Settings page shows each requirement with its install command, which the
+user can copy or run in a terminal, so list the packages for all four managers
+when they exist. While a requirement is missing, the integration can be added but
+shows **App not installed** instead of its switch, with an install button. The
+page checks again when the user returns to it. The runtime is checked
+automatically; declare it only to attach packages.
 
 Strata records a content hash of the installed files. When the bundled files
 change in a release, installed copies show **Update available**; the user

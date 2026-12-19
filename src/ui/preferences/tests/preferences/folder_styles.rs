@@ -23,7 +23,7 @@ fn a_folder_uses_its_own_style_then_a_name_rule_then_the_folder_above() {
             let shared = style(Some("red;subfolders"), Some("strata-star"));
             let pattern = style(Some("green"), None);
             let exact = style(Some("blue;shape=vault"), None);
-            let own = style(None, Some("emoji:🚀"));
+            let own = style(None, Some("text:Go"));
             set(&manager, &["/work"], &shared, StyleEdit::Step);
             set(&manager, &["/work/target"], &own, StyleEdit::Step);
             set(

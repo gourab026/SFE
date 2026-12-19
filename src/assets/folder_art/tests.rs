@@ -82,7 +82,6 @@ fn symbols_letters_and_placement_show_and_the_theme_color_is_followed() {
                 "strata-star;x=10;y=-5",
                 "strata-star;angle=45",
                 "strata-star;ink=#ff0000",
-                "emoji:🚀",
                 "text:AB",
             ] {
                 let symbol = FolderSymbol::parse(value).expect(value);

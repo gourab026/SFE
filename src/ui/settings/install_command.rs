@@ -15,8 +15,13 @@ use crate::{
 mod tests;
 
 /// The copyable command, with a play button that runs it in the user's
-/// terminal. `finished` says what to do once the command completes.
-pub(super) fn install_command(command: &str, finished: &str) -> gtk::Box {
+/// terminal and calls `started`. `finished` says what to do once the command
+/// completes.
+pub(super) fn install_command(
+    command: &str,
+    finished: &str,
+    started: impl Fn() + 'static,
+) -> gtk::Box {
     let container = gtk::Box::new(gtk::Orientation::Vertical, 6);
     let field = copyable_command(command);
     field.add_css_class("install-command");
@@ -38,41 +43,63 @@ pub(super) fn install_command(command: &str, finished: &str) -> gtk::Box {
     )));
     accessibility::set_label(&run, &label);
     field.add_overlay(&run);
+    let status = launch_status();
+    container.append(&status);
+    let command = command.to_owned();
+    let finished = finished.to_owned();
+    run.connect_clicked(move |_| {
+        run_in_terminal(&command, &finished, &status);
+        started();
+    });
+    container
+}
+
+/// Stays hidden until `show_launch` reports whether something opened.
+pub(super) fn launch_status() -> gtk::Label {
     let status = gtk::Label::new(None);
     status.set_xalign(0.0);
     status.set_wrap(true);
     status.add_css_class("settings-option-description");
     status.add_css_class("install-command-status");
     status.set_visible(false);
-    container.append(&status);
+    status
+}
+
+pub(super) fn show_launch(status: &gtk::Label, launched: Result<&str, &str>) {
+    match launched {
+        Ok(message) => {
+            status.remove_css_class("error");
+            status.set_text(message);
+        }
+        Err(message) => {
+            status.add_css_class("error");
+            status.set_text(message);
+        }
+    }
+    status.set_visible(true);
+}
+
+/// Opens the command in the user's terminal and reports it in `status`.
+pub(super) fn run_in_terminal(command: &str, finished: &str, status: &gtk::Label) {
     let arguments = terminal_install_arguments(command);
-    let finished = finished.to_owned();
-    run.connect_clicked(move |_| {
-        let arguments = arguments.clone();
-        let (status, finished) = (status.clone(), finished.clone());
-        glib::MainContext::default().spawn_local(async move {
-            let launched = terminal::spawn_reaped(move || {
-                let terminal = Terminal::resolve().ok_or_else(terminal::no_terminal_message)?;
-                terminal
-                    .exec_command(&arguments)
-                    .spawn()
-                    .map_err(|error| terminal.launch_failure(&error))
-            })
-            .await;
-            match launched {
-                Ok(()) => {
-                    status.remove_css_class("error");
-                    status.set_text(&finished);
-                }
-                Err(message) => {
-                    status.add_css_class("error");
-                    status.set_text(&message);
-                }
-            }
-            status.set_visible(true);
-        });
+    let (status, finished) = (status.clone(), finished.to_owned());
+    glib::MainContext::default().spawn_local(async move {
+        let launched = terminal::spawn_reaped(move || {
+            let terminal = Terminal::resolve().ok_or_else(terminal::no_terminal_message)?;
+            terminal
+                .exec_command(&arguments)
+                .spawn()
+                .map_err(|error| terminal.launch_failure(&error))
+        })
+        .await;
+        show_launch(
+            &status,
+            launched
+                .as_ref()
+                .map(|()| finished.as_str())
+                .map_err(String::as_str),
+        );
     });
-    container
 }
 
 /// Keeps the terminal open after the install so its output stays readable. The

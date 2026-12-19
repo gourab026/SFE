@@ -1263,6 +1263,11 @@ const NAMES: &[(Command, &str)] = &[
     (JUMP_VISITED, "Jump to a visited folder"),
     (JUMP_RECENT, "Jump to a recent folder"),
     (TERMINAL, "Open a terminal"),
+    (PROJECT_GO, "Go to a project"),
+    (PROJECT_NEW, "New project"),
+    (PROJECT_ADD, "Add the selection to a project"),
+    (PROJECT_SAVE_TABS, "Save the open tabs as a project"),
+    (PROJECT_OPEN, "Open the current project"),
     (ARROW_SCOPE, "Keep arrows in the file list on or off"),
     (
         OPEN_CONTAINING_FOLDER,

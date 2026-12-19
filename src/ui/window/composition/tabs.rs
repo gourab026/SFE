@@ -22,6 +22,7 @@ use crate::{
 
 use super::{WindowContent, layout, tenxer_splash};
 
+mod projects;
 mod snap;
 mod split;
 mod strip;
@@ -68,6 +69,7 @@ pub(in crate::ui::window) struct TabWindow {
     restoring: Cell<bool>,
     persist: bool,
     split: RefCell<Option<split::Split>>,
+    projects_watch: RefCell<Option<crate::ui::projects::Watch>>,
 }
 
 impl TabWindow {
@@ -104,12 +106,14 @@ impl TabWindow {
             restoring: Cell::new(false),
             persist,
             split: RefCell::new(None),
+            projects_watch: RefCell::new(None),
             drag_token: glib::uuid_string_random().to_string(),
         });
         state.strip.install_drop(&state);
         state.install_snap();
         state.add(None);
         state.install_actions(window);
+        state.install_projects(window);
         state.install_keys(window);
         super::super::install_modal_focus_trap(window);
         keys::install_native_aliases(window);
@@ -165,6 +169,14 @@ impl TabWindow {
                 "open-tab-at",
                 "open-window-at",
                 "sidebar-tab-drag",
+                "open-project",
+                "save-project-tabs",
+                "search-project",
+                "go-to-project",
+                "new-project",
+                "add-to-project",
+                "save-tabs-as-project",
+                "open-current-project",
             ] {
                 window.remove_action(name);
             }
@@ -717,12 +729,23 @@ impl TabWindow {
             tabs_session::remove();
             return;
         }
+        let (locations, active, split) = self.open_locations(|_| true);
+        if !locations.is_empty() {
+            tabs_session::save(&locations, active, split);
+        }
+    }
+
+    /// The folders of the open tabs that `keep` accepts, the active one's place and the split.
+    fn open_locations(
+        &self,
+        keep: impl Fn(&Location) -> bool,
+    ) -> (Vec<Location>, usize, Option<tabs_session::SessionSplit>) {
         let tabs = self.tabs.borrow();
         let mut locations = Vec::with_capacity(tabs.len());
         let mut ids = Vec::with_capacity(tabs.len());
         let mut active = 0;
         for tab in tabs.iter() {
-            let Some(location) = tab.location() else {
+            let Some(location) = tab.location().filter(&keep) else {
                 continue;
             };
             if tab.id == self.active.get() {
@@ -732,10 +755,8 @@ impl TabWindow {
             ids.push(tab.id);
         }
         drop(tabs);
-        if locations.is_empty() {
-            return;
-        }
-        tabs_session::save(&locations, active, self.session_split(&ids));
+        let split = self.session_split(&ids);
+        (locations, active, split)
     }
 
     pub(in crate::ui::window) fn try_restore(self: &Rc<Self>) -> bool {
@@ -752,7 +773,10 @@ impl TabWindow {
         true
     }
 
-    fn restore_session(self: &Rc<Self>, session: tabs_session::RestoredSession) {
+    pub(in crate::ui::window) fn restore_session(
+        self: &Rc<Self>,
+        session: tabs_session::RestoredSession,
+    ) {
         if session.tabs.is_empty() || self.blocked() {
             return;
         }

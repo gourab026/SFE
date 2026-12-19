@@ -27,8 +27,11 @@ mod bundle {
 }
 
 mod sandboxed;
+mod setup;
 #[cfg(test)]
 mod tests;
+
+pub use setup::{Installers, Setup, missing_setup};
 
 pub const CATALOG_FILE: &str = "catalog.toml";
 /// Written beside an installed copy; its absence marks a manual installation.
@@ -97,6 +100,9 @@ pub struct Requirement {
     /// Package providing it, keyed by package manager id.
     #[serde(default)]
     pub packages: BTreeMap<String, String>,
+    /// Page to download it from when no package tool offers it.
+    #[serde(default)]
+    pub website: Option<String>,
 }
 
 impl Requirement {
@@ -105,11 +111,6 @@ impl Requirement {
             .as_deref()
             .or(self.module.as_deref())
             .unwrap_or_default()
-    }
-
-    pub fn install_command(&self, manager: Option<PackageManager>) -> Option<String> {
-        let manager = manager?;
-        manager.install_command(&[self.packages.get(manager.id())?])
     }
 
     /// Whether the provider also accepts Flatpak and Snap copies of the program.
@@ -143,6 +144,7 @@ impl Requirement {
             ));
         }
         sandboxed::validate(self)?;
+        setup::validate(self)?;
         for (manager, package) in &self.packages {
             if !["pacman", "apt", "dnf", "zypper"].contains(&manager.as_str()) {
                 return Err(format!("unknown package manager {manager:?}"));

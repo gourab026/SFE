@@ -13,3 +13,4 @@ command = "localsend"
 alternatives = ["localsend_app"]
 flatpak = "org.localsend.localsend_app"
 snap = "localsend"
+website = "https://localsend.org/download"

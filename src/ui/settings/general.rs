@@ -146,6 +146,16 @@ pub(super) fn files_page(manager: &Rc<PreferenceManager>) -> (gtk::Widget, Vec<g
             write: PreferenceManager::set_free_up_space,
         },
     );
+    append_preference_switch(
+        &clean_up,
+        &manager,
+        PreferenceSwitch {
+            title: "Recover deleted files",
+            description: "Add Recover deleted files… to a drive's menu in the sidebar. It uses PhotoRec, if installed, to search the drive and saves what it finds on another drive.",
+            read: PreferenceManager::recover_deleted_files,
+            write: PreferenceManager::set_recover_deleted_files,
+        },
+    );
     let sharing = super::settings_group(&preferences, "SHARING");
     append_preference_switch(
         &sharing,

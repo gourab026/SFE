@@ -474,7 +474,8 @@ Customize opens with focus on **Done**, so one **Escape** closes it. Closing its
 custom color dialog returns focus to the custom color button.
 
 While a dialog or Settings is open, **Ctrl+K**, **Ctrl+Shift+K**, **F5**,
-**Ctrl+Alt+T** and **Ctrl+\\** do nothing and the dialog keeps focus. **Ctrl+K** and
+**Ctrl+Alt+T**, **Ctrl+\\** and the project shortcuts do nothing and the dialog
+keeps focus. **Ctrl+K** and
 **Ctrl+Shift+K** still close the search palette they opened.
 
 ## Opening and navigating the context menu

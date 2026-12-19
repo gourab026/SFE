@@ -129,12 +129,6 @@ pub mod icons {
     pub const VOLUME_X: &str = "strata-volume-x";
     pub const WRAP_TEXT: &str = "strata-wrap-text";
     pub const X: &str = "strata-x";
-
-    pub fn custom_emoji(name: &str) -> Option<&str> {
-        let emoji = name.strip_prefix("emoji:")?;
-        (!emoji.is_empty() && emoji.len() <= 64 && !emoji.chars().any(char::is_control))
-            .then_some(emoji)
-    }
 }
 
 const FONT_VERSION: &str = "2.304-rh1";
@@ -480,10 +474,6 @@ pub fn set_fixed_icon(image: &gtk::Image, texture: &gdk::Texture) {
     image.set_paintable(Some(texture));
 }
 
-pub fn emoji_icon_paintable(emoji: &str) -> Option<gdk::Texture> {
-    emoji_texture(emoji)
-}
-
 /// Colors for folder and file icons in file views; callers repaint those views after.
 pub fn set_entry_icon_colors(folder: &str, file: &str) {
     ENTRY_ICON_COLORS.with(|colors| colors.replace((folder.to_owned(), file.to_owned())));
@@ -819,17 +809,6 @@ pub(crate) fn sized_folder_decoration_paintable(
         &format!("fill=\"{color}\" fill-opacity=\"0.92\""),
         1,
     );
-    if let Some(emoji) = icons::custom_emoji(decoration) {
-        return folder_emoji_texture(
-            &compensate_icon_strokes(source, logical_px, context),
-            emoji,
-            color,
-            logical_px,
-            texture_px,
-            context,
-        );
-    }
-
     let foreground = contrasting_foreground(color);
     let path = format!("/io/github/lgse/Strata/icons/scalable/actions/{decoration}.svg");
     let data = gio::resources_lookup_data(&path, gio::ResourceLookupFlags::NONE).ok()?;
@@ -849,72 +828,6 @@ pub(crate) fn sized_folder_decoration_paintable(
         texture_px,
         || Some(compensate_icon_strokes(source, logical_px, context)),
     )
-}
-
-fn folder_emoji_texture(
-    folder_source: &str,
-    emoji: &str,
-    color: &str,
-    logical_px: i32,
-    texture_px: i32,
-    context: IconContext,
-) -> Option<gdk::Texture> {
-    let key = (
-        stroke_cache_name(&format!("folder-emoji:{emoji}"), logical_px, context),
-        color.to_owned(),
-        texture_px,
-    );
-    if let Some(texture) = cached_icon_texture(&key) {
-        return Some(texture);
-    }
-    let folder = vector::surface(folder_source, texture_px)?;
-    render_emoji_texture(key, emoji, 52.0, (44.0, 44.0), (48.0, 56.0), Some(&folder))
-}
-
-fn emoji_texture(emoji: &str) -> Option<gdk::Texture> {
-    let key = (
-        format!("emoji:{emoji}"),
-        "native".to_owned(),
-        ICON_TEXTURE_PX,
-    );
-    if let Some(texture) = cached_icon_texture(&key) {
-        return Some(texture);
-    }
-    render_emoji_texture(key, emoji, 78.0, (82.0, 82.0), (48.0, 48.0), None)
-}
-
-fn render_emoji_texture(
-    key: (String, String, i32),
-    emoji: &str,
-    preferred_size: f64,
-    bounds: (f64, f64),
-    center: (f64, f64),
-    background: Option<&cairo::ImageSurface>,
-) -> Option<gdk::Texture> {
-    let surface = cairo::ImageSurface::create(cairo::Format::ARgb32, key.2, key.2).ok()?;
-    let context = cairo::Context::new(&surface).ok()?;
-    if let Some(background) = background {
-        context.set_source_surface(background, 0.0, 0.0).ok()?;
-        context.paint().ok()?;
-    }
-    let scale = f64::from(key.2) / f64::from(ICON_TEXTURE_PX);
-    context.scale(scale, scale);
-
-    let fit = GlyphFit {
-        font: "emoji",
-        size: preferred_size,
-        width: bounds.0,
-        height: bounds.1,
-    };
-    let (layout, ink) = fitted_layout(&context, emoji, &fit);
-    context.set_source_rgb(1.0, 1.0, 1.0);
-    context.move_to(
-        center.0 - f64::from(ink.x() + ink.width() / 2),
-        center.1 - f64::from(ink.y() + ink.height() / 2),
-    );
-    pangocairo::functions::show_layout(&context, &layout);
-
-    Some(cache_icon_texture(key, texture_from_surface(&surface)?))
 }
 
 /// Text in `font`, shrunk from `size` until it fits `width` and `height`.

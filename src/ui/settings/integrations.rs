@@ -16,13 +16,13 @@ use super::{
 };
 use crate::{
     assets::{self, icons},
-    services::{
-        integration_catalog::{self, Category, Entry, Installation, RequirementResult, Status},
-        package_manager::PackageManager,
+    services::integration_catalog::{
+        self, Category, Entry, Installation, Installers, RequirementResult, Status,
     },
     ui::accessibility,
 };
 
+mod setup;
 #[cfg(test)]
 mod tests;
 
@@ -146,7 +146,8 @@ pub(super) fn integrations_page_with(source: Source) -> gtk::Widget {
         filter,
         expanded: RefCell::default(),
         requirements: RefCell::default(),
-        manager: Cell::new(None),
+        installers: Cell::default(),
+        installing: Cell::default(),
         generation: Cell::new(0),
     });
     let refresh = icon_label_button(icons::REFRESH, "Refresh", false);
@@ -155,8 +156,8 @@ pub(super) fn integrations_page_with(source: Source) -> gtk::Widget {
     refresh.connect_clicked(move |_| {
         if let Some(page) = refreshing.upgrade() {
             (page.source.reload)();
-            page.requirements.borrow_mut().clear();
             page.rebuild();
+            page.check((page.source.catalog)());
         }
     });
     actions.append(&refresh);
@@ -168,7 +169,11 @@ pub(super) fn integrations_page_with(source: Source) -> gtk::Widget {
         actions.append(&open);
     }
     // The registry can change outside this page, so every visit rescans it.
-    content.connect_map(move |_| page.rebuild());
+    setup::recheck_on_return(&content, &page);
+    content.connect_map(move |_| {
+        page.recheck_missing();
+        page.rebuild();
+    });
     scrollable_page(&content, None)
 }
 
@@ -200,7 +205,9 @@ struct Page {
     expanded: RefCell<HashSet<String>>,
     /// Requirement results by entry id, filled by a worker after the first build.
     requirements: RefCell<HashMap<String, Vec<RequirementResult>>>,
-    manager: Cell<Option<PackageManager>>,
+    installers: Cell<Installers>,
+    /// Rechecks while an install runs in the terminal.
+    installing: Cell<Option<glib::SourceId>>,
     generation: Cell<u64>,
 }
 
@@ -235,7 +242,7 @@ impl Page {
                     let catalog: Vec<Entry> = rows.iter().map(|row| row.entry.clone()).collect();
                     integration_catalog::manual_installations(root, &catalog)
                 });
-                (rows, manual, PackageManager::detect())
+                (rows, manual, Installers::detect())
             })
             .await;
             let Some(page) = page.upgrade() else {
@@ -244,8 +251,8 @@ impl Page {
             if page.generation.get() != generation {
                 return;
             }
-            if let Ok((rows, manual, manager)) = scanned {
-                page.manager.set(manager);
+            if let Ok((rows, manual, installers)) = scanned {
+                page.installers.set(installers);
                 page.show(rows, manual);
             }
         });
@@ -288,7 +295,7 @@ impl Page {
         installed.sort_by(|a, b| a.0.cmp(&b.0));
         let toolbar = gtk::Box::new(gtk::Orientation::Horizontal, 10);
         toolbar.add_css_class("settings-library-toolbar");
-        let (heading, count) = counted_heading("INSTALLED");
+        let (heading, count) = counted_heading("ADDED");
         count.set_text(&crate::i18n::integer(installed.len() as u64));
         toolbar.append(&heading);
         self.installed.append(&toolbar);
@@ -398,7 +405,6 @@ impl Page {
 
     fn check(self: &Rc<Self>, entries: Vec<Entry>) {
         let page = Rc::downgrade(self);
-        let generation = self.generation.get();
         let check = self.source.check.clone();
         glib::spawn_future_local(async move {
             let results = gio::spawn_blocking(move || {
@@ -415,10 +421,7 @@ impl Page {
                 return;
             };
             if let Ok(results) = results {
-                page.requirements.borrow_mut().extend(results);
-                if page.generation.get() == generation {
-                    page.rebuild();
-                }
+                page.checked(results);
             }
         });
     }
@@ -452,11 +455,26 @@ impl Page {
         message.add_css_class("integration-message");
         message.set_visible(false);
         copy.append(&message);
+        // An added entry shows this in its own row instead.
+        if row.status == Status::NotInstalled
+            && let Some(notice) = self.setup_notice(entry, name)
+        {
+            copy.append(&notice);
+        }
         body.append(&copy);
+        body.append(&self.card_actions(row, name, message));
+        card.append(&body);
+        card.append(&self.requirements_section(entry, name));
+        let bin = CompactBin::new(&card, MIN_COLUMN_WIDTH);
+        bin.set_widget_name(&format!("integration-{}-card", entry.id));
+        bin.upcast()
+    }
+
+    /// The button that adds the entry, or the mark that it already was.
+    fn card_actions(self: &Rc<Self>, row: &Row, name: &str, message: gtk::Label) -> gtk::Box {
+        let entry = &row.entry;
         let actions = gtk::Box::new(gtk::Orientation::Vertical, 6);
         actions.set_valign(gtk::Align::Start);
-        body.append(&actions);
-        card.append(&body);
         if row.status == Status::NotInstalled {
             let context = Rc::new(RowContext {
                 page: Rc::downgrade(self),
@@ -466,8 +484,8 @@ impl Page {
                 confirmation: gtk::Box::new(gtk::Orientation::Vertical, 0),
                 actions: actions.clone(),
             });
-            let install = icon_label_button(icons::DOWNLOADS, "Install", true);
-            accessibility::set_label(&install, &rust_i18n::t!("Install %{name}", name = name));
+            let install = icon_label_button(icons::PLUS, "Add to SFE", true);
+            accessibility::set_label(&install, &rust_i18n::t!("Add %{name} to SFE", name = name));
             install.set_widget_name(&format!("integration-{}-install", entry.id));
             actions.append(&install);
             let entry = entry.clone();
@@ -479,13 +497,10 @@ impl Page {
                 icons::CHECK,
                 crate::assets::STATUS_ICON_PX,
             ));
-            installed.append(&gtk::Label::new(Some(&crate::i18n::tr("Installed"))));
+            installed.append(&gtk::Label::new(Some(&crate::i18n::tr("Added"))));
             actions.append(&installed);
         }
-        card.append(&self.requirements_section(entry, name));
-        let bin = CompactBin::new(&card, MIN_COLUMN_WIDTH);
-        bin.set_widget_name(&format!("integration-{}-card", entry.id));
-        bin.upcast()
+        actions
     }
 
     fn requirements_section(self: &Rc<Self>, entry: &Entry, name: &str) -> gtk::Box {
@@ -574,7 +589,11 @@ impl Page {
         section
     }
 
-    fn requirements_details(&self, name: &str, results: Option<&[RequirementResult]>) -> gtk::Box {
+    fn requirements_details(
+        self: &Rc<Self>,
+        name: &str,
+        results: Option<&[RequirementResult]>,
+    ) -> gtk::Box {
         let container = gtk::Box::new(gtk::Orientation::Vertical, 10);
         container.add_css_class("integration-requirements");
         let chips = WrapRow::new(6);
@@ -622,7 +641,7 @@ impl Page {
             );
             chips.append(&chip);
             if !result.satisfied
-                && let Some(command) = result.requirement.install_command(self.manager.get())
+                && let Some(command) = result.requirement.install_command(self.installers.get())
                 && !hints.contains(&command)
             {
                 hints.push(command);
@@ -635,14 +654,13 @@ impl Page {
             )));
             commands.append(&install_command(
                 &command,
-                &crate::i18n::tr(
-                    "The command opened in your terminal. Select Refresh when it finishes.",
-                ),
+                &crate::i18n::tr(setup::OPENED_IN_TERMINAL),
+                self.install_watcher(),
             ));
             container.append(&commands);
         }
-        if let Some(missing) = missing_app_note(name, results) {
-            container.append(&missing);
+        if let Some(forms) = setup::recognized_forms(name, results) {
+            container.append(&forms);
         }
         container
     }
@@ -653,21 +671,26 @@ impl Page {
             Status::Installed { update, modified } => (update, modified),
             Status::Manual | Status::NotInstalled => (false, false),
         };
+        let manual = row.status == Status::Manual;
         let (widget, context) = self.installed_row(
             &entry.id,
             name,
             logo_tile(entry.icon_bytes(), entry.category),
-            if row.status == Status::Manual {
-                "Manually installed"
+            if manual {
+                "Added manually"
             } else {
-                "Installed via catalog"
+                "Added from the catalog"
             },
         );
-        context.toggle(row.enabled);
-        if let Some(results) = self.requirements.borrow().get(&entry.id)
-            && let Some(missing) = missing_app_note(name, results)
-        {
-            widget.append(&missing);
+        // A hand-made copy may need other programs than the catalog's does.
+        match self.missing(&entry.id).filter(|_| !manual) {
+            Some(results) => {
+                context.state(&setup::state(&results));
+                if let Some(notice) = self.setup_notice(entry, name) {
+                    widget.append(&notice);
+                }
+            }
+            None => context.toggle(row.enabled),
         }
         if update {
             let button = context.button(
@@ -693,7 +716,6 @@ impl Page {
                 }
             });
         }
-        let manual = row.status == Status::Manual;
         let question = if manual {
             Some("This copy was not installed from the catalog. Its folder is deleted.")
         } else if modified {
@@ -710,7 +732,7 @@ impl Page {
             &installation.id,
             &installation.name,
             logo_tile(installation.icon.as_deref(), Category::Other),
-            "Manually installed",
+            "Added manually",
         );
         context.toggle(installation.enabled);
         context.remove_button(Some(
@@ -807,7 +829,7 @@ impl RowContext {
     }
 
     /// A labelled switch that keeps the registration installed but stops it
-    /// loading, separated from the row's buttons.
+    /// loading.
     fn toggle(self: &Rc<Self>, enabled: bool) {
         let group = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         group.add_css_class("integration-toggle");
@@ -828,7 +850,12 @@ impl RowContext {
             glib::Propagation::Proceed
         });
         group.append(&switch);
-        self.actions.append(&group);
+        self.state(&group);
+    }
+
+    /// Shows the row's switch or status, separated from its buttons.
+    fn state(&self, state: &impl IsA<gtk::Widget>) {
+        self.actions.append(state);
         let separator = gtk::Separator::new(gtk::Orientation::Vertical);
         separator.add_css_class("integration-separator");
         self.actions.append(&separator);
@@ -984,6 +1011,11 @@ fn toggle_label(enabled: bool) -> String {
 /// A text button with a leading icon; the accessible name is the label. A primary
 /// button is filled with the accent, so its icon takes the on-accent color.
 fn icon_label_button(icon: &str, label: &str, primary: bool) -> gtk::Button {
+    icon_text_button(icon, &crate::i18n::tr(label), primary)
+}
+
+/// `icon_label_button` for text that is already translated.
+fn icon_text_button(icon: &str, text: &str, primary: bool) -> gtk::Button {
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 6);
     content.set_halign(gtk::Align::Center);
     let image = if primary {
@@ -993,14 +1025,13 @@ fn icon_label_button(icon: &str, label: &str, primary: bool) -> gtk::Button {
     };
     image.set_valign(gtk::Align::Center);
     content.append(&image);
-    let text = crate::i18n::tr(label);
-    content.append(&gtk::Label::new(Some(&text)));
+    content.append(&gtk::Label::new(Some(text)));
     let button = gtk::Button::builder().child(&content).build();
     button.add_css_class("settings-action-button");
     if primary {
         button.add_css_class("primary");
     }
-    accessibility::set_label(&button, &text);
+    accessibility::set_label(&button, text);
     button
 }
 
@@ -1050,22 +1081,6 @@ fn counted_heading(text: &str) -> (gtk::Box, gtk::Label) {
     count.set_valign(gtk::Align::Center);
     heading.append(&count);
     (heading, count)
-}
-
-/// Says which packages of a missing app are recognized, where a package exists
-/// in more forms than the distribution's own.
-fn missing_app_note(name: &str, results: &[RequirementResult]) -> Option<gtk::Label> {
-    results
-        .iter()
-        .any(|result| !result.satisfied && result.requirement.accepts_sandboxed())
-        .then(|| {
-            let missing = note(&rust_i18n::t!(
-                "%{name} was not found. Install it as a system package, Flatpak or Snap, then select Refresh. AppImage copies are not detected.",
-                name = name
-            ));
-            missing.add_css_class("integration-missing-app");
-            missing
-        })
 }
 
 fn note(text: &str) -> gtk::Label {

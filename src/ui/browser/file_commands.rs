@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-use std::{path::PathBuf, rc::Rc};
+use std::{
+    path::{Path, PathBuf},
+    rc::Rc,
+};
 
 use gtk::{glib, prelude::*};
 
@@ -87,6 +90,18 @@ impl TypedEntry {
             .unwrap_or(false);
         exists.then(|| CreateRefusal::Exists(self.name.clone()))
     }
+}
+
+/// Leaves out actions that belong to projects these paths are not part of.
+fn offered(
+    mut actions: Vec<Rc<ActionHandle>>,
+    folder: Option<&Path>,
+    paths: &[PathBuf],
+) -> Vec<Rc<ActionHandle>> {
+    if let Some(folder) = folder {
+        actions.retain(|action| crate::ui::projects::offers_action(action.id(), folder, paths));
+    }
+    actions
 }
 
 impl BrowserView {
@@ -541,6 +556,7 @@ impl BrowserView {
             .map_or_else(Vec::new, |input| {
                 crate::ui::actions::shared().catalog().numbered(&[input])
             });
+        let actions = offered(actions, parent.as_deref(), &[]);
         NumberedActions {
             targets: folder.into_iter().collect(),
             actions,
@@ -571,6 +587,7 @@ impl BrowserView {
         } else {
             choose(&crate::ui::actions::shared().catalog(), &inputs)
         };
+        let actions = offered(actions, parent.as_deref(), &paths);
         NumberedActions {
             targets,
             actions,

@@ -17,7 +17,15 @@ use super::{
     sidebar_places::should_show_recent_place,
     sidebar_rows::{attach_usage_bar, sidebar_button},
 };
-use crate::{assets::icons, i18n::tr, model::Location, ui::settings::WrapRow};
+use crate::{
+    assets::icons,
+    i18n::tr,
+    model::Location,
+    ui::{
+        projects::{self, Start},
+        settings::WrapRow,
+    },
+};
 
 const QUICK_PLACES: [&str; 6] = [
     "desktop",
@@ -28,13 +36,16 @@ const QUICK_PLACES: [&str; 6] = [
     "videos",
 ];
 
-/// Lets the browser view build the Overview page from this sidebar's state.
+/// Lets the browser view build its pages from this sidebar's state.
 pub(super) fn install(state: &Rc<SidebarState>) {
     let weak = Rc::downgrade(state);
     state
         .view
-        .set_overview_builder(move || match weak.upgrade() {
-            Some(state) => state.overview_page(),
+        .set_overview_builder(move |location| match weak.upgrade() {
+            Some(state) => match location.project_id() {
+                Some(id) => projects::build_page(&state.view, id),
+                None => state.overview_page(),
+            },
             None => gtk::Box::new(gtk::Orientation::Vertical, 0).upcast(),
         });
 }
@@ -44,6 +55,7 @@ impl SidebarState {
         let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
         content.add_css_class("overview-page");
         self.append_overview_places(&section(&content, "Quick access"));
+        self.append_overview_projects(&section(&content, "Projects"));
         self.append_overview_drives(&section(&content, "Drives"));
         self.append_overview_tools(&section(&content, "Tools"));
         let scroll = gtk::ScrolledWindow::builder()
@@ -91,6 +103,37 @@ impl SidebarState {
                 browser.navigate_location(location.clone(), true);
             }
         });
+    }
+
+    fn append_overview_projects(&self, row: &WrapRow) {
+        for project in projects::all().iter() {
+            let Some(location) = project.location() else {
+                continue;
+            };
+            let card = card(icons::FOLDER, &project.name);
+            if let Some(image) = card
+                .child()
+                .and_then(|content| content.first_child())
+                .and_downcast::<gtk::Image>()
+            {
+                projects::show_icon(&image, project);
+            }
+            self.navigate_on_click(&card, location);
+            row.append(&card);
+        }
+        for (label, icon, start) in [
+            ("New project…", icons::FOLDER_PLUS, Start::Empty),
+            ("Save tabs as project…", icons::APP_WINDOW, Start::Tabs),
+        ] {
+            let card = card(icon, &tr(label));
+            let view = self.view.downgrade();
+            card.connect_clicked(move |_| {
+                if let Some(view) = view.upgrade() {
+                    projects::show_new(&view, start, Vec::new());
+                }
+            });
+            row.append(&card);
+        }
     }
 
     fn append_overview_drives(self: &Rc<Self>, row: &WrapRow) {

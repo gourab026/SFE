@@ -66,11 +66,11 @@ pub(in crate::ui) fn show_customize_modal(parent: &impl IsA<gtk::Widget>, target
     let layout = build_customize_layout(&targets, &name);
     let editor = Editor::new(targets);
     append_preview(&layout.body, &editor, &name);
-    let emoji_chooser = append_pages(&layout.body, &editor);
+    append_pages(&layout.body, &editor);
     append_edit_buttons(&layout, &editor);
     editor.refresh();
 
-    let layer = present_customize_layer(layout, host, &emoji_chooser);
+    let layer = present_customize_layer(layout, host);
     let owned = RefCell::new(Some(editor));
     layer.connect_destroy(move |_| {
         owned.take();
@@ -127,7 +127,7 @@ fn append_preview(body: &gtk::Box, editor: &Editor, name: &str) {
     body.append(&preview);
 }
 
-fn append_pages(body: &gtk::Box, editor: &Rc<Editor>) -> gtk::EmojiChooser {
+fn append_pages(body: &gtk::Box, editor: &Rc<Editor>) {
     let symbols = symbol_page::build(editor);
     let mut pages = vec![
         ("Color", color_page::build(editor)),
@@ -158,7 +158,6 @@ fn append_pages(body: &gtk::Box, editor: &Rc<Editor>) -> gtk::EmojiChooser {
     }
     body.append(&tabs);
     body.append(&stack);
-    symbols.emoji_chooser
 }
 
 /// Undo and Clear, beside Done.
@@ -198,11 +197,7 @@ fn build_section(label: &str) -> gtk::Box {
     section
 }
 
-fn present_customize_layer(
-    layout: ModalLayout,
-    host: ModalHost,
-    emoji_chooser: &gtk::EmojiChooser,
-) -> gtk::Box {
+fn present_customize_layer(layout: ModalLayout, host: ModalHost) -> gtk::Box {
     let ModalHost {
         overlay: window_overlay,
         blurred_root,
@@ -231,17 +226,11 @@ fn present_customize_layer(
 
     let keys = gtk::EventControllerKey::new();
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
-    let escape_emoji = emoji_chooser.downgrade();
     keys::on_press(&keys, move |_, press| {
         if !press.is(ESCAPE_ANY) {
             return glib::Propagation::Proceed;
         }
-        // The capture phase sees the emoji popover's Escape before the popover does.
-        if let Some(emoji) = escape_emoji.upgrade().filter(|emoji| emoji.is_visible()) {
-            emoji.popdown();
-        } else {
-            escape_dismiss();
-        }
+        escape_dismiss();
         glib::Propagation::Stop
     });
     layer.add_controller(keys);

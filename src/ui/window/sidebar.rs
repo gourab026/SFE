@@ -150,6 +150,7 @@ pub(in crate::ui) fn build_sidebar(
     reveal_empty_pins_during_file_drags(&state, &shell.widget);
     super::sidebar_tags::follow_tag_changes(&state);
     if !local_only {
+        super::sidebar_projects::follow_changes(&state);
         super::overview_page::install(&state);
     }
     // Device discovery remains deferred to the window's first-paint callback.
@@ -358,6 +359,9 @@ impl SidebarState {
             visible_pins: RefCell::new(Vec::new()),
             pinned_section: RefCell::new(None),
             devices_section: RefCell::new(None),
+            projects_section: RefCell::new(None),
+            projects_shown: RefCell::default(),
+            projects_watch: RefCell::new(None),
             tags_section: RefCell::new(None),
             tags_shown: Cell::new(Default::default()),
             empty_pinned_section: RefCell::new(Vec::new()),
@@ -401,6 +405,7 @@ impl SidebarState {
                 (
                     manager.sidebar_pinned_collapsed(),
                     manager.sidebar_devices_collapsed(),
+                    manager.sidebar_projects_collapsed(),
                     manager.sidebar_tags_collapsed(),
                 )
             },

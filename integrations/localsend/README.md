@@ -16,11 +16,14 @@ at once, Strata's provider error dialog says so.
 
 ## Install or remove
 
-Install it from **Settings → Integrations → Devices**. It needs the LocalSend
+Add it in **Settings → Integrations → Devices**. It needs the LocalSend
 desktop app and a system Python 3.9 or later; it uses only the standard library.
-No official distribution repository packages LocalSend, so the page shows the
-check without an install command. Install it from the AUR (`localsend` or
-`localsend-bin`), the upstream `.deb` from the
+While the app is missing, the page shows **App not installed** with an
+**Install LocalSend** button. It runs the Flathub install in your terminal, or
+the Snap one where Flatpak is missing; with neither, it opens LocalSend's
+download page. No official distribution repository packages LocalSend, so the
+page offers no system package. You can also install it yourself from the AUR
+(`localsend` or `localsend-bin`), the upstream `.deb` from the
 [releases page](https://github.com/localsend/localsend/releases), Flathub
 (`org.localsend.localsend_app`), the Snap Store (`localsend`), or your
 distribution's own repository where it has one, such as Omarchy's. AppImage

@@ -231,7 +231,6 @@ impl ThumbnailSlot {
         self.imp().thumbnail_source.replace(source);
     }
 
-    #[cfg(test)]
     pub(crate) fn decoration_description(&self) -> Option<String> {
         self.imp().decoration_description.borrow().clone()
     }

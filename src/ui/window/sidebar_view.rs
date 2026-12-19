@@ -133,10 +133,12 @@ impl SidebarState {
         self.visible_pins.borrow_mut().clear();
         self.pinned_section.replace(None);
         self.devices_section.replace(None);
+        self.projects_section.replace(None);
         self.tags_section.replace(None);
 
         self.append_static_places();
         self.append_devices();
+        self.append_projects();
         self.append_tags();
         self.sync_active_place();
         self.schedule_scroll_restore();

@@ -51,12 +51,17 @@ type KeyResult = Option<Propagation>;
 /// Window actions that run once every other stage yields the key, wherever
 /// the active table binds them. 10xer runs its terminal key only from the file
 /// list and sidebar, so it is left out here in that map.
-const WINDOW_ACTIONS: [(Command, &str); 5] = [
+const WINDOW_ACTIONS: [(Command, &str); 10] = [
     (SEARCH, "search"),
     (JUMP_TO_FOLDER, "jump-folder"),
     (TERMINAL, "open-terminal"),
     (REFRESH, "refresh"),
     (ARROW_SCOPE, "toggle-arrow-scope"),
+    (PROJECT_GO, "go-to-project"),
+    (PROJECT_NEW, "new-project"),
+    (PROJECT_ADD, "add-to-project"),
+    (PROJECT_SAVE_TABS, "save-tabs-as-project"),
+    (PROJECT_OPEN, "open-current-project"),
 ];
 
 pub(super) struct DispatcherParts {

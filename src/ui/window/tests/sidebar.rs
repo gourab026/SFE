@@ -1037,3 +1037,73 @@ fn an_unmounted_drive_shows_an_empty_bar_that_says_so() {
         },
     );
 }
+
+#[test]
+fn projects_are_listed_and_each_row_opens_its_own_page_with_notes_that_save() {
+    gtk_test_with_env(
+        "ui::window::tests::sidebar::projects_are_listed_and_each_row_opens_its_own_page_with_notes_that_save",
+        [("GIO_USE_VFS", "local")],
+        || {
+            let view = browser_for_window();
+            let sidebar = build_sidebar(view.clone(), PreferenceManager::shared(), false);
+            let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            content.append(&sidebar.widget);
+            content.append(&view.widget());
+            let window = gtk::Window::builder().child(&content).build();
+            window.present();
+
+            let [site, taxes] = ["Site", "Taxes"].map(|name| {
+                crate::services::projects::Project::new(
+                    name.to_owned(),
+                    "blue".to_owned(),
+                    String::new(),
+                )
+            });
+            let pages = [&site, &taxes].map(|project| project.location().expect("page"));
+            gtk::glib::spawn_future_local(crate::ui::projects::change(move |projects| {
+                projects.extend([site, taxes]);
+            }));
+            let row = |page: &Location| {
+                sidebar
+                    .state
+                    .place_rows
+                    .borrow()
+                    .iter()
+                    .find(|(candidate, _)| candidate == page)
+                    .map(|(_, row)| row.clone())
+            };
+            wait_until(|| row(&pages[1]).is_some(), "the Projects section");
+
+            let notes = || {
+                descendants(&view.widget())
+                    .into_iter()
+                    .find_map(|widget| widget.downcast::<gtk::TextView>().ok())
+            };
+            row(&pages[0]).expect("Site row").emit_clicked();
+            wait_until(|| notes().is_some(), "the first project's page");
+            assert!(find_label(&view.widget(), "Site"));
+            notes().expect("notes").buffer().set_text("Ship on Friday");
+
+            row(&pages[1]).expect("Taxes row").emit_clicked();
+            wait_until(
+                || view.browser().active_location().as_ref() == Some(&pages[1]),
+                "the second project's page",
+            );
+            wait_until(
+                || notes().is_some_and(|notes| notes.buffer().char_count() == 0),
+                "the page to change with the project",
+            );
+            let id = pages[0].project_id().expect("id").to_owned();
+            wait_until(
+                || {
+                    crate::ui::projects::find(&id)
+                        .is_some_and(|project| project.notes == "Ship on Friday")
+                },
+                "notes to be saved on leaving the page",
+            );
+            view.browser().clear_observer();
+            sidebar.disconnect();
+            window.destroy();
+        },
+    );
+}

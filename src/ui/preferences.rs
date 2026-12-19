@@ -254,6 +254,8 @@ pub(in crate::ui) struct Preferences {
     #[serde(default)]
     sidebar_tags_collapsed: bool,
     #[serde(default)]
+    sidebar_projects_collapsed: bool,
+    #[serde(default)]
     sidebar_compact: bool,
     #[serde(default)]
     show_hidden: bool,
@@ -314,6 +316,8 @@ pub(in crate::ui) struct Preferences {
     copy_one_at_a_time: bool,
     #[serde(default)]
     free_up_space: bool,
+    #[serde(default)]
+    recover_deleted_files: bool,
     #[serde(default)]
     send_to_phone: bool,
     #[serde(default = "default_enabled")]

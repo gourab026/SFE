@@ -492,7 +492,7 @@ They render directly to bounded in-memory pixels with `resvg`, avoiding synchron
 GdkPixbuf/Glycin loader startup on the GTK thread during row binding and live theme
 changes. External and embedded image references are disabled; icon inputs and
 output dimensions are bounded. The icon path does not load system fonts or resolve
-raster images. Emoji icons retain Pango/Cairo rendering
+raster images. Letters on folders retain Pango/Cairo rendering
 but pass raw pixels to GTK instead of encoding and decoding an intermediate PNG.
 
 This in-process icon path is not used for user SVGs, phone photos, or thumbnails

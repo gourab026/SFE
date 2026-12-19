@@ -115,7 +115,11 @@ fn classify(browser: BrowserView, file: gio::File, location: Location) -> Rc<Ope
     let retry_location = location.clone();
     let query_request = request.clone();
     glib::MainContext::default().spawn_local(async move {
-        let outcome = query_kind(&file, Some(&query_request.operation)).await;
+        let outcome = if location.is_served_by_sfe() {
+            Ok(Kind::Directory)
+        } else {
+            query_kind(&file, Some(&query_request.operation)).await
+        };
         let Some(browser) = weak.upgrade() else {
             query_request.abort();
             return;

@@ -249,6 +249,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "clean up cleaner cache caches thumbnails downloads disk space storage trash junk",
     },
     Target {
+        id: "recover-deleted-files",
+        page: "files",
+        title: "Recover deleted files",
+        aliases: "undelete restore lost data recovery photorec testdisk formatted drive",
+    },
+    Target {
         id: "watch-network-folders",
         page: "files",
         title: "Watch network folders",

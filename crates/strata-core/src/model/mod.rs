@@ -2,10 +2,11 @@
 
 use std::{
     cmp::Ordering,
+    collections::BTreeMap,
     ffi::{OsStr, OsString},
     os::unix::ffi::OsStrExt,
     path::{Component, Path, PathBuf},
-    sync::Arc,
+    sync::{Arc, PoisonError, RwLock},
 };
 
 use gio::prelude::*;
@@ -205,6 +206,26 @@ pub fn administrator_access_available() -> bool {
 pub const TAGS_SCHEME: &str = "tags";
 /// The start page with places, drives and tools.
 pub const OVERVIEW_URI: &str = "overview:///";
+const PROJECT_PREFIX: &str = "project:///";
+const MAX_PROJECT_ID_LEN: usize = 64;
+
+/// Project names by id, so a project's page is titled wherever locations are named.
+static PROJECT_NAMES: RwLock<BTreeMap<String, String>> = RwLock::new(BTreeMap::new());
+
+pub fn set_project_names(names: BTreeMap<String, String>) {
+    *PROJECT_NAMES
+        .write()
+        .unwrap_or_else(PoisonError::into_inner) = names;
+}
+
+fn project_name(id: &str) -> String {
+    PROJECT_NAMES
+        .read()
+        .unwrap_or_else(PoisonError::into_inner)
+        .get(id)
+        .cloned()
+        .unwrap_or_else(|| crate::i18n::tr("Project"))
+}
 
 /// Colour-tag listings: address id and English name, in menu order. The
 /// file-tag service checks this matches its colours.
@@ -319,10 +340,35 @@ impl Location {
         self.uri_value() == Some(OVERVIEW_URI)
     }
 
+    /// The page of the project saved under `id`.
+    pub fn project(id: &str) -> Option<Self> {
+        let page = Self::uri(format!("{PROJECT_PREFIX}{id}"));
+        page.project_id().is_some().then_some(page)
+    }
+
+    pub fn project_id(&self) -> Option<&str> {
+        self.uri_value()?.strip_prefix(PROJECT_PREFIX).filter(|id| {
+            (1..=MAX_PROJECT_ID_LEN).contains(&id.len())
+                && id
+                    .bytes()
+                    .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
+        })
+    }
+
+    /// A page SFE draws itself, shown in place of a listing.
+    pub fn is_page(&self) -> bool {
+        self.is_overview() || self.project_id().is_some()
+    }
+
+    /// A location only SFE knows; GIO cannot look it up.
+    pub fn is_served_by_sfe(&self) -> bool {
+        self.is_page() || self.tag_view_id().is_some()
+    }
+
     /// A listing of items gathered from other folders (Recent, a colour tag):
     /// nothing can be created, pasted or dropped into it, and it has no parent.
     pub fn is_collection(&self) -> bool {
-        self.is_recent_location() || self.is_tag_location() || self.is_overview()
+        self.is_recent_location() || self.is_tag_location() || self.is_page()
     }
 
     /// Directory operations must reject virtual children as well as the root.
@@ -343,7 +389,7 @@ impl Location {
     }
 
     pub fn parent(&self) -> Option<Self> {
-        if self.is_recent_root() || self.is_tag_location() || self.is_overview() {
+        if self.is_recent_root() || self.is_tag_location() || self.is_page() {
             return None;
         }
         match &self.kind {
@@ -544,6 +590,9 @@ impl Location {
         if self.is_overview() {
             return crate::i18n::tr("Overview");
         }
+        if let Some(id) = self.project_id() {
+            return project_name(id);
+        }
         if self.is_camera_photo_root() {
             return crate::i18n::tr("Photos");
         }
@@ -563,7 +612,7 @@ impl Location {
     }
 
     pub fn breadcrumbs(&self) -> Vec<Self> {
-        if self.is_recent_root() || self.is_tag_location() || self.is_overview() {
+        if self.is_recent_root() || self.is_tag_location() || self.is_page() {
             return vec![self.clone()];
         }
         if let Some(path) = self.native_path() {

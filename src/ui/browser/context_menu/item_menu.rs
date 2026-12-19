@@ -784,6 +784,10 @@ impl ItemMenuTrigger {
             .then(|| state.browser.location_at(depth));
         self.action_section
             .offer_templates(&state, depth, folder.flatten());
+        let chosen = entries
+            .iter()
+            .map(|entry| (&entry.location, entry.is_directory()));
+        self.action_section.offer_projects(&state, chosen, false);
         // Claim before popup() changes GTK's grab and pointer-focus state.
         if let Some(gesture) = gesture {
             gesture.set_state(gtk::EventSequenceState::Claimed);
