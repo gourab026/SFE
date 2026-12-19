@@ -9,7 +9,7 @@ Smart File Explorer: a keyboard-first file manager for Linux, written in Rust wi
 
 SFE is built on [Strata](https://github.com/lgse/strata), the GTK 4 file manager by LGSE Ltd.: it started as a fork, keeps Strata's engine and adds the features listed under [How SFE differs from Strata](#how-sfe-differs-from-strata).
 
-SFE is early. It runs well enough for daily use on the author's machine. A Debian package is on the [Releases](https://github.com/gourab026/SFE/releases) page; anything else is built from source.
+SFE is early. It runs well enough for daily use on the author's machine. Debian and Fedora packages are on the [Releases](https://github.com/gourab026/SFE/releases) page; anything else is built from source.
 
 ![SFE in columns view, previewing a Markdown file beside the folder it sits in, with drive usage and free space in the sidebar](docs/assets/sfe-columns.png)
 
@@ -121,7 +121,7 @@ SFE comes as a ready-made package for two families of Linux. Pick the one that m
 
 | Your system | Download from [Releases](https://github.com/gourab026/SFE/releases) | Needs |
 |---|---|---|
-| Debian 13 or newer, Kali, Ubuntu 26.04 | `sfe_<version>_amd64.deb` | glibc 2.41 or newer |
+| Debian 13 or newer, Kali, Ubuntu 26.04 | `sfe_<version>_amd64.deb` | glibc 2.39 or newer |
 | Fedora 44 or newer | `sfe-<version>.x86_64.rpm` | glibc 2.43 or newer |
 
 Both packages hold the same program. On an older system the installer refuses with a message about `GLIBC`; build from source instead.
