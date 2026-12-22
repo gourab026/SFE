@@ -67,6 +67,13 @@ impl UnlockDevice {
         }
     }
 
+    fn name(&self) -> String {
+        match self {
+            Self::Volume(volume) => volume.name().to_string(),
+            Self::Drive(drive) => drive.name().to_string(),
+        }
+    }
+
     fn volume(&self) -> Option<&gio::Volume> {
         match self {
             Self::Volume(volume) => Some(volume),
@@ -223,6 +230,7 @@ impl ViewState {
         let waited = device.waited();
         let first_attempt = credentials.is_none() && !attempt.already_waited;
         if first_attempt && !self.begin_unlock_progress(&waited.keys) {
+            self.reopen_unlock_progress(&waited.keys, &device.name());
             return;
         }
         let target = device.mount_target();
