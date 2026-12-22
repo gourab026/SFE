@@ -2109,5 +2109,9 @@
   "Go": "Ugrás",
   "Open a project": "Projekt megnyitása",
   "There are no projects yet": "Még nincsenek projektek",
-  "Select the files or folders to add first": "Előbb jelölje ki a hozzáadandó fájlokat vagy mappákat"
+  "Select the files or folders to add first": "Előbb jelölje ki a hozzáadandó fájlokat vagy mappákat",
+  "Match desktop theme": "Asztali téma követése",
+  "Use the colors of your desktop's GTK theme, and change when it changes.": "Az asztali GTK-téma színeinek használata, és váltás, amikor az megváltozik.",
+  "Using your desktop theme's colors. Pick a theme below to use it instead.": "Az asztali téma színei vannak használatban. Válasszon lent egy témát, ha inkább azt használná.",
+  "settings_keywords.desktop-theme": "gtk rendszer téma színek asztal egyezés adwaita xfce gnome"
 }

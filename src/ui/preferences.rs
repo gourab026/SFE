@@ -477,9 +477,16 @@ impl PreferenceManager {
         manager
     }
 
+    /// No settings file yet, so the theme source is picked on this launch.
+    pub(in crate::ui) fn is_first_launch(&self) -> bool {
+        !settings_path().is_file()
+    }
+
     /// Repairs loaded values whose validity depends on data the preference store
     /// does not own (theme catalog membership and Omarchy availability). The
     /// caller runs this once during startup, before appearance changes apply.
+    /// A first launch follows an available Omarchy theme, and otherwise matches the
+    /// desktop's GTK theme.
     pub(in crate::ui) fn normalize_loaded_theme_selection(
         &self,
         theme_is_known: impl Fn(&str) -> bool,
@@ -491,15 +498,20 @@ impl PreferenceManager {
             preferences.theme = "azure-glow".to_owned();
         }
         let mode_available = match preferences.mode.as_str() {
-            "theme" => true,
+            "theme" | "desktop" => true,
             "system" => system_available,
             "omarchy" => omarchy_available,
             _ => false,
         };
         if !mode_available {
             preferences.mode = "theme".to_owned();
-        } else if !settings_path().is_file() && omarchy_available {
-            preferences.mode = "omarchy".to_owned();
+        } else if !settings_path().is_file() {
+            preferences.mode = if omarchy_available {
+                "omarchy"
+            } else {
+                "desktop"
+            }
+            .to_owned();
         }
         if let Ok(normalized) = toml::Table::try_from(&*preferences) {
             let mut last = self.last_queued.borrow_mut();

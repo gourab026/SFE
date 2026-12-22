@@ -2109,5 +2109,9 @@
   "Go": "前往",
   "Open a project": "開啟專案",
   "There are no projects yet": "尚無專案",
-  "Select the files or folders to add first": "請先選取要加入的檔案或資料夾"
+  "Select the files or folders to add first": "請先選取要加入的檔案或資料夾",
+  "Match desktop theme": "配合桌面主題",
+  "Use the colors of your desktop's GTK theme, and change when it changes.": "使用桌面 GTK 主題的顏色，並在主題變更時跟著變更。",
+  "Using your desktop theme's colors. Pick a theme below to use it instead.": "正在使用桌面主題的顏色。在下方選擇一個主題即可改用該主題。",
+  "settings_keywords.desktop-theme": "gtk 系統 主題 顏色 桌面 配合 adwaita xfce gnome"
 }

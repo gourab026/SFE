@@ -2109,5 +2109,9 @@
   "Go": "Wechseln",
   "Open a project": "Projekt öffnen",
   "There are no projects yet": "Noch keine Projekte",
-  "Select the files or folders to add first": "Wählen Sie zuerst die Dateien oder Ordner aus, die hinzugefügt werden sollen"
+  "Select the files or folders to add first": "Wählen Sie zuerst die Dateien oder Ordner aus, die hinzugefügt werden sollen",
+  "Match desktop theme": "Desktop-Design übernehmen",
+  "Use the colors of your desktop's GTK theme, and change when it changes.": "Die Farben des GTK-Designs Ihres Desktops verwenden und mitwechseln, wenn es sich ändert.",
+  "Using your desktop theme's colors. Pick a theme below to use it instead.": "Die Farben Ihres Desktop-Designs werden verwendet. Wählen Sie unten ein Design, um stattdessen dieses zu verwenden.",
+  "settings_keywords.desktop-theme": "gtk system design thema farben desktop anpassen adwaita xfce gnome"
 }
