@@ -93,14 +93,14 @@ bin_dir="${BIN_DIR:-$HOME/.local/bin}"
 install -d "$data_home/dbus-1/services"
 conflict="$(grep -l '^Name=org\.freedesktop\.FileManager1$' \
   "$data_home"/dbus-1/services/*.service 2>/dev/null | \
-  grep -v '/io.github.lgse.Strata.FileManager1.service$' | head -n 1 || true)"
+  grep -v '/app.sfe.Sfe.FileManager1.service$' | head -n 1 || true)"
 if [[ -n "$conflict" ]]; then
   echo "Refusing to override the per-user FileManager1 provider: $conflict" >&2
   exit 1
 fi
 sed "s|^Exec=/usr/bin/sfe |Exec=$bin_dir/sfe |" \
-  data/io.github.lgse.Strata.FileManager1.service \
-  > "$data_home/dbus-1/services/io.github.lgse.Strata.FileManager1.service"
+  data/app.sfe.Sfe.FileManager1.service \
+  > "$data_home/dbus-1/services/app.sfe.Sfe.FileManager1.service"
 '''
 
 [tasks.uninstall-file-manager]
@@ -109,7 +109,7 @@ run = '''
 #!/usr/bin/env bash
 set -euo pipefail
 data_home="${DATA_HOME:-$HOME/.local/share}"
-rm -f "$data_home/dbus-1/services/io.github.lgse.Strata.FileManager1.service"
+rm -f "$data_home/dbus-1/services/app.sfe.Sfe.FileManager1.service"
 '''
 
 [tasks.uninstall-local]

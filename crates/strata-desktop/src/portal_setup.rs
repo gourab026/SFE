@@ -35,10 +35,12 @@ const STATE_FILE: &str = "state.toml";
 const PORTAL_BACKEND_UNIT: &str = "dbus-:*-org.freedesktop.impl.portal.desktop.strata@*.service";
 /// SFE's launcher, as `data/app.sfe.Sfe.desktop` installs it.
 const DESKTOP_ID: &str = "app.sfe.Sfe.desktop";
-const FILE_MANAGER_SERVICE: &str = "io.github.lgse.Strata.FileManager1.service";
+const FILE_MANAGER_SERVICE: &str = "app.sfe.Sfe.FileManager1.service";
 const FILE_MANAGER_STATE_DIRECTORY: &str = "strata/file-manager-install";
 const FILE_MANAGER_STATE_FILE: &str = "state.toml";
 const INODE_DIRECTORY: &str = "inode/directory";
+
+mod legacy_file_manager;
 
 pub const PACKAGE_PROVIDED: &str = "The package that installed this build provides its desktop integrations. Configure them in your system configuration instead.";
 
@@ -160,6 +162,7 @@ fn install_file_manager_at(
         write_file_manager_state(&state_directory, &state)?;
     }
     write_public(&target, service.as_bytes())?;
+    legacy_file_manager::remove_own(&context.data_home.join("dbus-1/services"))?;
 
     Ok(())
 }
@@ -194,7 +197,7 @@ fn file_manager_service(context: &SetupContext, executable: &Path) -> Result<Str
     }
 
     Ok(
-        include_str!("../../../data/io.github.lgse.Strata.FileManager1.service")
+        include_str!("../../../data/app.sfe.Sfe.FileManager1.service")
             .replace("/usr/bin/sfe", executable),
     )
 }
@@ -217,6 +220,7 @@ fn restore_file_manager_at(
         .join("dbus-1/services")
         .join(FILE_MANAGER_SERVICE);
     remove_if_exists(&service)?;
+    legacy_file_manager::remove_own(&context.data_home.join("dbus-1/services"))?;
 
     remove_file_manager_state(&state_directory)?;
     Ok(restored)
@@ -252,10 +256,8 @@ fn restore_folder_handler(
 }
 
 fn file_manager_status_at(context: &SetupContext) -> Result<FileManagerStatus, String> {
-    let service = context
-        .data_home
-        .join("dbus-1/services")
-        .join(FILE_MANAGER_SERVICE);
+    let service_directory = context.data_home.join("dbus-1/services");
+    let service = legacy_file_manager::installed_service(&service_directory);
     let has_service = if service.exists() {
         let config = KeyFile::new();
         config
@@ -277,8 +279,7 @@ fn file_manager_status_at(context: &SetupContext) -> Result<FileManagerStatus, S
     } else {
         false
     };
-    let has_service = has_service
-        && find_file_manager_conflict(&context.data_home.join("dbus-1/services"))?.is_none();
+    let has_service = has_service && find_file_manager_conflict(&service_directory)?.is_none();
     let has_installation = service.exists()
         || context
             .data_home
@@ -308,6 +309,7 @@ fn find_file_manager_conflict(service_directory: &Path) -> Result<Option<String>
         if path
             .file_name()
             .is_some_and(|name| name == FILE_MANAGER_SERVICE)
+            || legacy_file_manager::is_own(&path)
             || path
                 .extension()
                 .is_none_or(|extension| extension != "service")
