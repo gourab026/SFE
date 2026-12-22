@@ -166,13 +166,16 @@ impl FileProgressState {
         let speeds = self.transfer_rate.borrow().history();
         let view = FileProgressView::build(host, heading, self.dock_only.get(), speeds);
         let cancel = view.cancel.clone();
+        let hide = self
+            .show_hide_button(&view.hide, &cancel)
+            .then(|| view.hide.clone());
         self.file_progress_view.replace(Some(view));
 
         let cancel_action = self.operation_cancel_action(on_cancel);
         let click_action = cancel_action.clone();
         cancel.connect_clicked(move |_| click_action());
         self.install_cancel_action(&cancel_action);
-        cancel.grab_focus();
+        hide.as_ref().unwrap_or(&cancel).grab_focus();
         if let Some(view) = self.file_progress_view.borrow().as_ref() {
             view.ensure_indeterminate_pulse();
         }
@@ -214,8 +217,13 @@ impl FileProgressState {
             if self.dock_only.get() {
                 self.attach_dock(view);
             }
+            // Escape leaves a dialog that can be hidden rather than cancelling its work.
+            let escape = self.hide_action.borrow().clone();
             if let Some(layer) = view.layer.borrow().as_ref() {
-                presentation::install_progress_keys(layer, cancel_action);
+                presentation::install_progress_keys(
+                    layer,
+                    escape.as_ref().unwrap_or(cancel_action),
+                );
             }
         }
     }

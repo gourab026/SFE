@@ -41,6 +41,9 @@ pub(in crate::ui::browser) struct FileProgressState {
     pub(in crate::ui::browser) transfer_cancel_timed_out: Cell<bool>,
     pub(in crate::ui::browser) transfer_cancel_timeout: RefCell<Option<glib::SourceId>>,
     pub(super) dock_only: Cell<bool>,
+    /// Sends the operation from the dialog to the dock; set for operations shown in a
+    /// dialog that can still run in the background.
+    pub(in crate::ui::browser) hide_action: RefCell<Option<Rc<dyn Fn()>>>,
     pub(super) hold: CopyHold,
     pub(super) task_description: RefCell<String>,
     pub(super) destination_description: RefCell<String>,
@@ -70,6 +73,7 @@ impl FileProgressState {
             transfer_cancel_timed_out: Cell::new(false),
             transfer_cancel_timeout: RefCell::new(None),
             dock_only: Cell::new(false),
+            hide_action: RefCell::new(None),
             hold: CopyHold::default(),
             task_description: RefCell::new(String::new()),
             destination_description: RefCell::new(String::new()),
@@ -104,6 +108,7 @@ impl crate::ui::browser::BrowserView {
 
 pub(in crate::ui::browser) struct BackgroundProgress {
     pub(in crate::ui::browser) progress: Rc<FileProgressState>,
+    moving: bool,
     send_to: Option<PendingSendToCompletion>,
     delete_entries: Vec<crate::model::FileEntry>,
     trash_animation: RefCell<Option<crate::ui::browser::fly_to_trash::PreparedFlight>>,
@@ -154,6 +159,16 @@ impl ViewState {
             .is_some_and(|preparation| preparation.is_presented());
         let (icon, title) = super::transfer_heading(moving);
         let progress = self.operation_progress();
+        // A move shows its dialog, since its sources leave the listing, but can be hidden.
+        if moving && let Some(request_id) = self.browser.backgroundable_operation() {
+            progress.dock_only.set(false);
+            let weak = Rc::downgrade(self);
+            progress.hide_action.replace(Some(Rc::new(move || {
+                if let Some(state) = weak.upgrade() {
+                    state.dock_file_operation(request_id);
+                }
+            })));
+        }
         progress.show_operation_progress(
             total,
             at_once || super::should_show_progress_immediately(total),
@@ -181,6 +196,7 @@ impl ViewState {
         progress.archive_progress.set(None);
         progress.archive_compressing.set(false);
         progress.deleting.set(false);
+        progress.hide_action.take();
         progress
             .dock_only
             .set(self.browser.backgroundable_operation().is_some());
@@ -209,6 +225,7 @@ impl ViewState {
             return;
         }
         let deleting = self.file_progress().deleting.get();
+        let moving = self.file_progress().hide_action.borrow().is_some();
         if !self.browser.background_file_operation(request_id) {
             return;
         }
@@ -229,6 +246,7 @@ impl ViewState {
             request_id,
             Rc::new(BackgroundProgress {
                 progress: progress.clone(),
+                moving,
                 send_to: self.pending_send_to_completion.take(),
                 archive_destination,
                 delete_entries: if deleting {
@@ -243,6 +261,7 @@ impl ViewState {
                 }),
             }),
         );
+        progress.move_to_dock();
         if deleting {
             if progress.file_progress_view.borrow().is_some() {
                 self.discard_background_delete_animation(request_id);
@@ -366,7 +385,13 @@ impl ViewState {
                 );
                 true
             }
-            BrowserEvent::TransferFinished { .. } => false,
+            BrowserEvent::TransferFinished { moved_locations } => {
+                if !moved_locations.is_empty() {
+                    self.complete_cut_transfer(moved_locations);
+                }
+                self.prune_stale_search_results();
+                false
+            }
             BrowserEvent::TransferCompleted => {
                 if progress.file_progress_view.borrow().is_none()
                     && let Some(completion) = &background.send_to
@@ -427,7 +452,12 @@ impl ViewState {
             background.trash_animation.take();
             match event {
                 BrowserEvent::TransferCompleted => {
-                    progress.complete_file_operation_progress(&crate::i18n::tr("Copy complete"))
+                    let title = if background.moving {
+                        "Move complete"
+                    } else {
+                        "Copy complete"
+                    };
+                    progress.complete_file_operation_progress(&crate::i18n::tr(title))
                 }
                 BrowserEvent::ArchiveCompleted { .. } => progress
                     .complete_file_operation_progress(&crate::i18n::tr("Compression complete")),

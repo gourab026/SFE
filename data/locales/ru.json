@@ -2113,5 +2113,6 @@
   "Match desktop theme": "Как тема рабочего стола",
   "Use the colors of your desktop's GTK theme, and change when it changes.": "Использовать цвета GTK-темы рабочего стола и менять их вместе с ней.",
   "Using your desktop theme's colors. Pick a theme below to use it instead.": "Используются цвета темы рабочего стола. Выберите тему ниже, чтобы использовать её.",
-  "settings_keywords.desktop-theme": "gtk система тема цвета рабочий стол совпадение adwaita xfce gnome"
+  "settings_keywords.desktop-theme": "gtk система тема цвета рабочий стол совпадение adwaita xfce gnome",
+  "Move complete": "Перемещение завершено"
 }

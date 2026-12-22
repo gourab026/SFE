@@ -2113,5 +2113,6 @@
   "Match desktop theme": "Suivre le thème du bureau",
   "Use the colors of your desktop's GTK theme, and change when it changes.": "Utiliser les couleurs du thème GTK de votre bureau, et changer quand il change.",
   "Using your desktop theme's colors. Pick a theme below to use it instead.": "Les couleurs du thème de votre bureau sont utilisées. Choisissez un thème ci-dessous pour l'utiliser à la place.",
-  "settings_keywords.desktop-theme": "gtk système thème couleurs bureau assortir adwaita xfce gnome"
+  "settings_keywords.desktop-theme": "gtk système thème couleurs bureau assortir adwaita xfce gnome",
+  "Move complete": "Déplacement terminé"
 }

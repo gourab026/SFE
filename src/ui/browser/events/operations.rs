@@ -41,7 +41,9 @@ impl ViewState {
             crate::ui::browser::progress::file_operation_cancel(browser),
         );
         self.update_transfer_progress(0, 0, None, 0, None);
-        self.dock_backgroundable_operation();
+        if !moving {
+            self.dock_backgroundable_operation();
+        }
     }
 
     pub(super) fn on_transfer_finished(self: &Rc<Self>, moved_locations: &[Location]) {

@@ -677,3 +677,64 @@ fn copies_wait_for_their_turn_across_windows_and_go_on_when_it_comes() {
     assert_eq!(started, (false, true));
     assert!(!after_first);
 }
+
+#[test]
+fn a_hidden_move_keeps_every_moved_item_in_undo_and_reports_them() {
+    PENDING_UNDO.with(|pending| *pending.borrow_mut() = UndoState::default());
+    let browser = Browser::new(Rc::new(FakeFileSource));
+    let operations = Rc::new(HeldOperations::default());
+    browser.set_operation_provider(operations.clone());
+    let names = ["before.txt", "after.txt"];
+    let source = |name: &str| Location::local(format!("/fixture/{name}"));
+    let target = |name: &str| Location::local(format!("/fixture/destination/{name}"));
+    browser.transfer(
+        Location::local("/fixture/destination"),
+        names
+            .iter()
+            .map(|name| PasteItem {
+                source: source(name),
+                conflict: TransferConflict::FailIfExists,
+                target_name: None,
+            })
+            .collect(),
+        true,
+        false,
+    );
+    let id = browser.last_started_operation().expect("move started");
+    let moved = |name: &str| OperationEvent::ItemMoved {
+        request_id: id,
+        from: source(name),
+        to: target(name),
+        merged: false,
+    };
+    operations.emit(id, moved(names[0]));
+    assert!(browser.background_file_operation(id));
+    assert!(!browser.has_foreground_operation());
+    let events = Rc::new(RefCell::new(Vec::new()));
+    let observed = events.clone();
+    browser.observe(move |event| observed.borrow_mut().push(event.clone()));
+    operations.emit(id, moved(names[1]));
+    let sources: Vec<_> = names.iter().map(|name| source(name)).collect();
+    operations.emit(
+        id,
+        OperationEvent::Pasted {
+            request_id: id,
+            locations: sources.clone(),
+        },
+    );
+    assert!(events.borrow().iter().any(|event| matches!(
+        event,
+        BrowserEvent::BackgroundOperation { request_id, event }
+            if *request_id == id
+                && matches!(&**event, BrowserEvent::TransferFinished { moved_locations } if *moved_locations == sources)
+    )));
+    let Some(UndoEntry::Move(records)) = pending_undo_entry() else {
+        panic!("a hidden move records move undo");
+    };
+    let landed: HashSet<_> = records
+        .iter()
+        .map(|record| record.current.clone())
+        .collect();
+    let expected: HashSet<_> = names.iter().map(|name| target(name)).collect();
+    assert_eq!(landed, expected);
+}

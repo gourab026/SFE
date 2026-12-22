@@ -42,6 +42,8 @@ pub(in crate::ui::browser) struct FileProgressView {
     pub(super) title: gtk::Label,
     pub(super) subtitle: gtk::Label,
     pub(super) cancel: gtk::Button,
+    /// Shown only for operations that can continue in the dock.
+    pub(super) hide: gtk::Button,
     pub(super) cancel_action: Option<Rc<dyn Fn()>>,
     pub(super) status_row: gtk::Box,
     pub(super) transfer_header: gtk::Box,
@@ -136,6 +138,7 @@ impl FileProgressView {
             title: layout.title,
             subtitle: layout.subtitle,
             cancel: layout.confirm,
+            hide: layout.cancel,
             cancel_action: None,
             status_row,
             transfer_header: summary.header,

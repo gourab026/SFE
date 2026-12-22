@@ -2113,5 +2113,6 @@
   "Match desktop theme": "配合桌面主題",
   "Use the colors of your desktop's GTK theme, and change when it changes.": "使用桌面 GTK 主題的顏色，並在主題變更時跟著變更。",
   "Using your desktop theme's colors. Pick a theme below to use it instead.": "正在使用桌面主題的顏色。在下方選擇一個主題即可改用該主題。",
-  "settings_keywords.desktop-theme": "gtk 系統 主題 顏色 桌面 配合 adwaita xfce gnome"
+  "settings_keywords.desktop-theme": "gtk 系統 主題 顏色 桌面 配合 adwaita xfce gnome",
+  "Move complete": "移動完成"
 }

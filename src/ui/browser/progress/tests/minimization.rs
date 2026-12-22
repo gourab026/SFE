@@ -631,6 +631,39 @@ fn background_failure_preserves_an_exclusive_foreground_move() {
 }
 
 #[test]
+fn hiding_a_move_hands_it_to_the_dock_and_it_keeps_running() {
+    crate::test_support::gtk_test(
+        "ui::browser::progress::tests::minimization::hiding_a_move_hands_it_to_the_dock_and_it_keeps_running",
+        || {
+            let fixture = Fixture::new();
+            let id = fixture.transfer("moving.txt", true);
+            let dialog = fixture.view.state.file_progress();
+            pump_until(|| dialog.file_progress_view.borrow().is_some());
+            let hide = dialog
+                .file_progress_view
+                .borrow()
+                .as_ref()
+                .map(|view| view.hide.clone())
+                .expect("move progress dialog");
+            assert!(hide.is_visible());
+            hide.emit_clicked();
+            assert!(!fixture.view.browser().is_current_operation(id));
+            assert!(!fixture.operations.cancelled(id));
+            let docked = fixture.progress(id);
+            fixture.update(id, "moving.txt", 50);
+            {
+                let view = docked.file_progress_view.borrow();
+                let view = view.as_ref().expect("docked move progress");
+                assert!(view.layer.borrow().is_none());
+                assert!(view.compact.is_some());
+                assert_eq!(view.transfer_percent.text(), "50%");
+            }
+            fixture.finish(id);
+        },
+    );
+}
+
+#[test]
 fn archive_activity_is_retained_before_display_and_while_a_large_member_is_running() {
     crate::test_support::gtk_test(
         "ui::browser::progress::tests::minimization::archive_activity_is_retained_before_display_and_while_a_large_member_is_running",
