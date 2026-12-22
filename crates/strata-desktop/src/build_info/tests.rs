@@ -37,7 +37,7 @@ fn installed_version_agrees_with_version_for_a_default_build() {
 
 #[test]
 fn sfe_updates_itself_only_when_the_build_asks_for_it() {
-    let asked = matches!(option_env!("STRATA_UPDATER"), Some("deb" | "enabled"));
+    let asked = option_env!("STRATA_UPDATER") == Some("deb");
     assert_eq!(updater_enabled(), asked);
 }
 

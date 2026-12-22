@@ -83,17 +83,15 @@ fn application_version() -> String {
         .expect("the root package declares its version")
 }
 
-/// SFE never ships upstream's updater, which trusts Strata's release key and channel:
-/// only an explicit `STRATA_UPDATER=enabled` compiles it in. SFE's own `.deb` is built with
-/// `STRATA_UPDATER=deb`, which trusts only SFE's key and releases. Any other value is rejected
-/// rather than shipping an updater by accident.
+/// SFE's own `.deb` is built with `STRATA_UPDATER=deb`, which trusts only SFE's key and
+/// releases; every other build has no updater. Upstream Strata's updater, which trusted
+/// Strata's key and installed Strata's releases, can no longer be selected.
 fn configure_updater() {
     let value = env::var_os("STRATA_UPDATER").unwrap_or_default();
     match value.to_str().map(str::trim) {
-        Some("enabled") => {}
         Some("deb") => println!("cargo::rustc-cfg=strata_updater_deb"),
         Some("" | "disabled") => println!("cargo::rustc-cfg=strata_updater_disabled"),
-        _ => panic!("STRATA_UPDATER must be \"deb\", \"enabled\" or \"disabled\", not {value:?}"),
+        _ => panic!("STRATA_UPDATER must be \"deb\" or \"disabled\", not {value:?}"),
     }
 }
 

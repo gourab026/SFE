@@ -42,8 +42,7 @@ pub fn build_kind() -> BuildKind {
     }
 }
 
-/// Whether this build updates itself: SFE's `.deb` (`STRATA_UPDATER=deb`), and builds
-/// made with upstream's updater (`STRATA_UPDATER=enabled`), which SFE never ships.
+/// Whether this build updates itself: only SFE's `.deb` (`STRATA_UPDATER=deb`) does.
 pub fn updater_enabled() -> bool {
     #[cfg(any(test, feature = "test-support"))]
     if let Some(enabled) = UPDATER_FOR_TEST.get() {

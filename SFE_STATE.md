@@ -13,7 +13,7 @@ All verified on the host (Kali, GTK 4.24.1, Rust 1.99.1) with `./scripts/test-he
 | Task | Proof |
 |---|---|
 | Identity: `strata_core::product` (app ID `app.sfe.Sfe`, dirs `sfe`, window title, About, QA titles, nav history, providers, paths shown in Settings) | `product::`, `ui::search`, `ui::browser::peek`, `letter_bookmarks`, `ui::window::tests::preferences`, `navigation_history` pass |
-| Updater off unless `STRATA_UPDATER=enabled`; default features `[]` (no UnRAR) | `build_info::` pass |
+| Updater off unless `STRATA_UPDATER=deb`; default features `[]` (no UnRAR) | `build_info::` pass |
 | `sfe-graphite` theme, fresh-profile default | `ui::preferences::`, `ui::theme::` (71) pass |
 | Red Hat Text/Display bundled; interface stack falls back to sans | `font::tests`, `interface_font_applies`, `assets::` pass |
 | Sidebar headings sentence case, caption tracking removed | `ui::window::tests::sidebar` (14), `i18n::` (12) pass |
