@@ -2,9 +2,9 @@
 
 SFE (Smart File Explorer) started as a fork of Strata (MIT). On 2026-12-02 the owner chose a fresh history: github.com/gourab026/SFE `main` is one root commit, "SFE 0.1.0" (a587f7a1). Strata's 1,284-commit history survives only in the local branch `strata-history-backup`. The `upstream` remote and Strata's `.github` workflows, issue templates, FUNDING and dependabot files are gone. Upstream Strata fixes can no longer be merged; copy them by hand. Work happens on feature branches off `main` (now `feat/phase2`). GitHub Actions is off on the repo by the owner's choice.
 
-- Architecture spec: `docs/superpowers/specs/2026-12-02-linux-explorer-design.md`
+- Architecture spec: `docs/design/architecture.md`
 - Visual spec: `docs/sfe-visual/design.md`
-- Current plan: `docs/superpowers/plans/2026-12-02-sfe-phase0-and-look.md`
+- Phase 0 plan (done): removed from the tree; see `git show 9c07c1e2:docs/superpowers/plans/2026-12-02-sfe-phase0-and-look.md`
 
 ## Done (2026-12-02)
 
@@ -76,7 +76,7 @@ Not run: QA container (pinned image unavailable), CodeScene (no token). Host-onl
 
 ## Done (2026-12-07, evening): look and Theme page
 
-Owner's picks are in `docs/superpowers/research/2026-12-07-theme-settings.md` (Owner's choices). Host checks only: format and clippy (`-D warnings`) pass with cargo on the host, because the pinned image is unavailable. Tests are scoped with `-j 1`.
+Owner's picks are in `git show 9c07c1e2:docs/superpowers/research/2026-12-07-theme-settings.md` (Owner's choices). Host checks only: format and clippy (`-D warnings`) pass with cargo on the host, because the pinned image is unavailable. Tests are scoped with `-j 1`.
 
 | Commit | What | Proof |
 |---|---|---|

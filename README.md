@@ -244,7 +244,7 @@ Use the release build for everyday use: debug builds (`target/debug`) play video
 - Flatpak and AppImage packages
 - Retro themes: 8-bit, 1-bit and green phosphor
 
-Design notes live in [`docs/superpowers/`](docs/superpowers/) and [`docs/sfe-visual/design.md`](docs/sfe-visual/design.md).
+Design notes live in [`docs/design/`](docs/design/) and [`docs/sfe-visual/design.md`](docs/sfe-visual/design.md).
 
 ## Credits
 

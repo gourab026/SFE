@@ -8,7 +8,7 @@
 
 **Tech Stack:** Rust 1.99.1, GTK 4 (gtk-rs 0.11), gocryptfs 2.x via `std::process::Command`, `zbus` 5 (already a dependency) for login1 and ScreenSaver signals, `zeroize` and `zxcvbn` (new, MIT/Apache).
 
-**Spec:** `docs/superpowers/specs/2026-12-19-locked-folders-design.md`
+**Spec:** `docs/design/locked-folders.md`
 
 ## Global Constraints
 
