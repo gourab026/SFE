@@ -317,3 +317,26 @@ fn wait_for_theme(mut ready: impl FnMut() -> bool) {
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
 }
+
+#[test]
+fn a_saved_desktop_theme_source_loads_before_settings_opens() {
+    gtk_test(
+        "ui::preferences::tests::preferences::themes::a_saved_desktop_theme_source_loads_before_settings_opens",
+        || {
+            seed_saved_preferences_for_test();
+            let mut preferences = non_default_preferences();
+            preferences.mode = "desktop".into();
+            fs::write(
+                settings_path(),
+                toml::to_string(&preferences).expect("desktop preference fixture"),
+            )
+            .expect("persist desktop mode");
+            let themes = ThemeManager::shared();
+            assert!(themes.follows_desktop_theme());
+            assert_eq!(PreferenceManager::shared().theme_mode(), "desktop");
+            themes.set_follow_desktop_theme(false);
+            assert!(!themes.follows_desktop_theme());
+            assert_eq!(PreferenceManager::shared().theme_mode(), "theme");
+        },
+    );
+}

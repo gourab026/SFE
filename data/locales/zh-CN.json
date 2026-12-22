@@ -2109,5 +2109,10 @@
   "Go": "转到",
   "Open a project": "打开项目",
   "There are no projects yet": "还没有项目",
-  "Select the files or folders to add first": "请先选择要添加的文件或文件夹"
+  "Select the files or folders to add first": "请先选择要添加的文件或文件夹",
+  "Match desktop theme": "匹配桌面主题",
+  "Use the colors of your desktop's GTK theme, and change when it changes.": "使用桌面 GTK 主题的颜色，并在主题更改时随之更改。",
+  "Using your desktop theme's colors. Pick a theme below to use it instead.": "正在使用桌面主题的颜色。在下方选择一个主题即可改用该主题。",
+  "settings_keywords.desktop-theme": "gtk 系统 主题 颜色 桌面 匹配 adwaita xfce gnome",
+  "Move complete": "移动完成"
 }

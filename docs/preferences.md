@@ -14,9 +14,10 @@ It owns the serialized schema, change notifications, and widget bindings for eve
 settings consumer, theme-related or not. `ui::theme::ThemeManager` separately owns
 the theme catalog, shared CSS application, custom themes, system light/dark mode following, and Omarchy following;
 it reads preferences through the `PreferenceManager` and reapplies shared CSS when
-appearance preferences change. Fresh installations select SFE Tide, unless an
-available Omarchy theme is followed automatically. Saved theme choices remain
-unchanged. Folder peeking is off by default when no value is saved; explicitly
+appearance preferences change. Fresh installations match the desktop's GTK
+theme (mode `desktop`), unless an available Omarchy theme is followed
+automatically; SFE Tide stays the selected library theme for when that is
+turned off. Saved theme choices remain unchanged. Folder peeking is off by default when no value is saved; explicitly
 saved choices are preserved. Enable it under **Settings → Browsing**.
 When enabled, automatic folder peeks in Icons and List wait for a 500 ms hover;
 explicit keyboard peeks in those views remain immediate. Miller columns never

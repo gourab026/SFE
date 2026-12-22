@@ -403,7 +403,7 @@ impl Browser {
         self.transfer_operation.set(Some(move_sources));
         let copy = (!move_sources).then(CopyControl::new);
         self.copy_control.replace(copy.clone());
-        self.operation_backgroundable.set(!move_sources);
+        self.operation_backgroundable.set(true);
         self.operation_description.replace(
             items
                 .first()

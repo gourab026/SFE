@@ -20,6 +20,7 @@ use crate::services::LoadHandle;
 mod color;
 mod custom_css;
 pub(crate) use custom_css::run as run_io;
+mod desktop_theme;
 mod document_style;
 mod font;
 mod generated_css;
@@ -40,6 +41,7 @@ mod weak_registry;
 
 use color::{blend, canonical_color};
 pub(crate) use color::{color_to_hex, parse_rgb_channels};
+use desktop_theme::DesktopTheme;
 pub(super) use document_style::{register_document_buffer, register_document_view};
 use document_style::{style_document_buffers, style_document_views};
 use generated_css::{frame_density_css, tokens_css};
@@ -202,6 +204,7 @@ pub struct ThemeManager {
     themes: RefCell<Vec<Theme>>,
     preferences: Rc<PreferenceManager>,
     system_appearance: SystemAppearance,
+    desktop_theme: DesktopTheme,
     omarchy_available: Cell<bool>,
     omarchy_state: RefCell<Option<OmarchyState>>,
     omarchy_monitors: RefCell<Vec<(PathBuf, LoadHandle)>>,
@@ -245,11 +248,13 @@ impl ThemeManager {
         let preferences = PreferenceManager::shared();
         let themes = merge_builtin_and_custom_themes(builtins(), load_custom_themes());
         // Startup blocks on the portal only when its value picks the first palette.
-        let startup = if preferences.theme_mode() == "system" {
-            startup
-        } else {
-            PortalStartup::AsyncOnly
-        };
+        let mode = preferences.theme_mode();
+        let startup =
+            if mode == "system" || mode == desktop_theme::MODE || preferences.is_first_launch() {
+                startup
+            } else {
+                PortalStartup::AsyncOnly
+            };
         let system_appearance = SystemAppearance::read(startup);
         let omarchy = OmarchyRefresh::read();
         if let Some(state) = &omarchy.state {
@@ -292,6 +297,7 @@ impl ThemeManager {
             themes: RefCell::new(themes),
             preferences,
             system_appearance,
+            desktop_theme: DesktopTheme::read(),
             omarchy_available: Cell::new(omarchy_available),
             omarchy_state: RefCell::new(omarchy_state),
             omarchy_monitors: RefCell::new(Vec::new()),
@@ -334,6 +340,7 @@ impl ThemeManager {
         self.apply_selected();
         self.monitor_text_scaling();
         self.monitor_system_appearance();
+        self.monitor_desktop_theme();
         portal_text_scale::follow_if_portals_disabled();
         self.monitor_omarchy(omarchy_directories, omarchy_theme);
         self.monitor_custom_themes(themes_directory().is_dir());
@@ -652,6 +659,11 @@ impl ThemeManager {
     }
 
     pub(in crate::ui) fn current_tokens(&self) -> Option<ThemeTokens> {
+        if self.follows_desktop_theme()
+            && let Some(tokens) = self.desktop_tokens()
+        {
+            return Some(tokens);
+        }
         let id = self.effective_theme_id();
         self.themes
             .borrow()

@@ -14,7 +14,7 @@ use crate::services::{
 use super::super::push_background_undo;
 use super::{
     Browser, BrowserEvent, MergeUndoState, OperationCompletion, OperationContext, UndoEntry,
-    replaced_archive_undo,
+    moved_locations, moved_target, replaced_archive_undo,
 };
 
 pub(crate) struct BackgroundOperation {
@@ -24,6 +24,9 @@ pub(crate) struct BackgroundOperation {
     pub(crate) cancel_pending: Cell<bool>,
     pub(crate) cancel_requested: Cell<bool>,
     copying: bool,
+    moving: bool,
+    /// Where each item moved so far landed, including before the move was hidden.
+    moved_to: RefCell<HashMap<crate::model::Location, crate::model::Location>>,
     deleting: bool,
     deletion_permanent: bool,
     destination: Option<crate::model::Location>,
@@ -33,7 +36,71 @@ pub(crate) struct BackgroundOperation {
     report: RefCell<TransferReport>,
 }
 
+impl BackgroundOperation {
+    fn completion(&self, event: &OperationEvent) -> OperationCompletion {
+        OperationCompletion {
+            moving: if self.moving {
+                Some(true)
+            } else {
+                self.copying.then_some(false)
+            },
+            deleting: self.deleting,
+            deletion_permanent: self.deletion_permanent,
+            restoring: false,
+            recovering: false,
+            archiving: !self.copying && !self.moving && !self.deleting,
+            destination: self.destination.clone(),
+            reveal: self.reveal,
+            undoing: false,
+            reveal_locations: self.reveal_locations(event),
+        }
+    }
+
+    /// A copy reveals what it created; a move reveals where its sources landed.
+    fn reveal_locations(&self, event: &OperationEvent) -> Vec<crate::model::Location> {
+        let OperationEvent::Pasted { locations, .. } = event else {
+            return self.created.borrow().clone();
+        };
+        match (&self.destination, self.moving) {
+            (Some(destination), true) => {
+                let moved_to = self.moved_to.borrow();
+                locations
+                    .iter()
+                    .filter_map(|source| moved_target(source, destination, &moved_to))
+                    .collect()
+            }
+            _ => self.created.borrow().clone(),
+        }
+    }
+}
+
 impl Browser {
+    /// Records the transfer's undo and returns the items it moved.
+    fn finish_background_transfer(
+        self: &Rc<Self>,
+        job: &BackgroundOperation,
+        completion: &OperationCompletion,
+        event: &OperationEvent,
+        trashed: &HashMap<crate::model::Location, crate::services::ItemIdentity>,
+    ) -> Vec<crate::model::Location> {
+        let moved = if job.moving {
+            moved_locations(event)
+        } else {
+            Vec::new()
+        };
+        let kept_out_of_undo = completion.record_transfer_undo(
+            (&moved, &job.moved_to.borrow(), &job.report.borrow()),
+            job.created.take(),
+            (job.merged.take(), trashed),
+            push_background_undo,
+        );
+        job.report.borrow_mut().kept_out_of_undo = kept_out_of_undo;
+        for location in &moved {
+            self.retire_recent_target(location);
+        }
+        moved
+    }
+
     pub fn backgroundable_operation(&self) -> Option<OperationRequestId> {
         self.current_operation.get().filter(|_| {
             self.operation_backgroundable.get()
@@ -54,12 +121,15 @@ impl Browser {
         if self.backgroundable_operation() != Some(request_id) {
             return false;
         }
+        let transfer = self.transfer_operation.take();
         let job = Rc::new(BackgroundOperation {
             load: RefCell::new(self.operation_load.take()),
             _copy: self.copy_control.take(),
             cancel_pending: Cell::new(self.transfer_cancel_pending.replace(false)),
             cancel_requested: Cell::new(self.operation_cancel_requested.get()),
-            copying: self.transfer_operation.take() == Some(false),
+            copying: transfer == Some(false),
+            moving: transfer == Some(true),
+            moved_to: RefCell::new(self.moved_items.take()),
             deleting: self.deletion_operation.replace(false),
             deletion_permanent: self.deletion_permanent.replace(false),
             destination: self.transfer_destination.take(),
@@ -109,7 +179,7 @@ impl Browser {
             .cloned();
         if let Some(job) = job {
             job.cancel_requested.set(true);
-            job.cancel_pending.set(job.copying);
+            job.cancel_pending.set(job.copying || job.moving);
             let load = job.load.take();
             drop(load);
         } else if self.is_current_operation(request_id) {
@@ -179,8 +249,14 @@ impl Browser {
             OperationEvent::FlushingToDevice { .. } => {
                 emit(BrowserEvent::FlushingToDevice);
             }
-            OperationEvent::ItemMoved { .. }
-            | OperationEvent::ItemTrashed { .. }
+            OperationEvent::ItemMoved {
+                from, to, merged, ..
+            } => {
+                if !merged {
+                    job.moved_to.borrow_mut().insert(from, to);
+                }
+            }
+            OperationEvent::ItemTrashed { .. }
             | OperationEvent::ItemRestored { .. }
             | OperationEvent::ItemKept { .. } => {}
             OperationEvent::ArchiveStarted { total, .. } => {
@@ -197,29 +273,14 @@ impl Browser {
                 self.background_operations
                     .borrow_mut()
                     .remove(&context.request_id);
-                let completion = OperationCompletion {
-                    moving: job.copying.then_some(false),
-                    deleting: job.deleting,
-                    deletion_permanent: job.deletion_permanent,
-                    restoring: false,
-                    recovering: false,
-                    archiving: !job.copying && !job.deleting,
-                    destination: job.destination.clone(),
-                    reveal: job.reveal,
-                    undoing: false,
-                    reveal_locations: job.created.borrow().clone(),
-                };
+                let completion = job.completion(&event);
                 let trashed = context.location_changes.trashed.take();
                 completion.record_trash_undo(&event, &trashed, push_background_undo);
-                if job.copying {
-                    completion.record_transfer_undo(
-                        (&[], &HashMap::new(), &TransferReport::default()),
-                        job.created.take(),
-                        (job.merged.take(), &trashed),
-                        push_background_undo,
-                    );
+                if job.copying || job.moving {
+                    let moved =
+                        self.finish_background_transfer(&job, &completion, &event, &trashed);
                     emit(BrowserEvent::TransferFinished {
-                        moved_locations: Vec::new(),
+                        moved_locations: moved,
                     });
                 }
                 let mut report = job.report.take();

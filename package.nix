@@ -115,9 +115,9 @@ rustPlatform.buildRustPackage (finalAttrs: {
       --replace-fail 'Exec=sfe' "Exec=$out/bin/sfe"
     install -Dm644 data/icons/scalable/apps/app.sfe.Sfe.svg \
       "$out/share/icons/hicolor/scalable/apps/app.sfe.Sfe.svg"
-    install -Dm644 data/io.github.lgse.Strata.FileManager1.service \
-      "$out/share/strata/io.github.lgse.Strata.FileManager1.service"
-    substituteInPlace "$out/share/strata/io.github.lgse.Strata.FileManager1.service" \
+    install -Dm644 data/app.sfe.Sfe.FileManager1.service \
+      "$out/share/strata/app.sfe.Sfe.FileManager1.service"
+    substituteInPlace "$out/share/strata/app.sfe.Sfe.FileManager1.service" \
       --replace-fail /usr/bin/sfe "$out/bin/sfe"
     install -Dm644 ${./nix/install-source.toml} "$out/share/strata/install-source.toml"
     install -Dm644 LICENSE "$out/share/licenses/strata/LICENSE"
@@ -140,8 +140,8 @@ rustPlatform.buildRustPackage (finalAttrs: {
     ];
     fileManagerService = integrationFiles "file-manager-service" finalAttrs.finalPackage [
       {
-        source = ./data/io.github.lgse.Strata.FileManager1.service;
-        target = "share/dbus-1/services/io.github.lgse.Strata.FileManager1.service";
+        source = ./data/app.sfe.Sfe.FileManager1.service;
+        target = "share/dbus-1/services/app.sfe.Sfe.FileManager1.service";
       }
     ];
   };

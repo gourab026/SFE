@@ -232,21 +232,27 @@ fn video_starts_past_the_maximum_clamp_on_load_and_set() {
 }
 
 #[test]
-fn fresh_preferences_select_sfe_tide_before_settings_opens() {
+fn fresh_preferences_match_the_desktop_theme_before_settings_opens() {
     gtk_test(
-        "ui::preferences::tests::preferences::loading::fresh_preferences_select_sfe_tide_before_settings_opens",
+        "ui::preferences::tests::preferences::loading::fresh_preferences_match_the_desktop_theme_before_settings_opens",
         || {
             assert!(!settings_path().exists());
             let themes = ThemeManager::shared();
             let manager = PreferenceManager::shared();
+            assert!(themes.follows_desktop_theme());
             assert_eq!(themes.selected_id(), "sfe-tide");
             assert!(manager.filter_include_subfolders());
             assert!(!themes.follows_omarchy());
             assert_eq!(
+                themes.current_tokens().expect("desktop theme").name,
+                "Adwaita"
+            );
+            assert!(!settings_path().exists());
+            themes.set_follow_desktop_theme(false);
+            assert_eq!(
                 themes.current_tokens().expect("selected theme").name,
                 "SFE Tide"
             );
-            assert!(!settings_path().exists());
         },
     );
 }

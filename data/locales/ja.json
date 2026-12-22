@@ -2109,5 +2109,10 @@
   "Go": "移動",
   "Open a project": "プロジェクトを開く",
   "There are no projects yet": "プロジェクトはまだありません",
-  "Select the files or folders to add first": "先に追加するファイルまたはフォルダーを選択してください"
+  "Select the files or folders to add first": "先に追加するファイルまたはフォルダーを選択してください",
+  "Match desktop theme": "デスクトップのテーマに合わせる",
+  "Use the colors of your desktop's GTK theme, and change when it changes.": "デスクトップの GTK テーマの色を使い、テーマが変わると合わせて変わります。",
+  "Using your desktop theme's colors. Pick a theme below to use it instead.": "デスクトップのテーマの色を使用しています。別のテーマを使うには下から選んでください。",
+  "settings_keywords.desktop-theme": "gtk システム テーマ 色 デスクトップ 合わせる adwaita xfce gnome",
+  "Move complete": "移動完了"
 }

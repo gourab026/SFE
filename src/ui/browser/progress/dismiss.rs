@@ -106,7 +106,7 @@ impl FileProgressState {
     }
 
     /// Waiters run once the last dismissing layer has left the overlay.
-    fn dismiss_view_layer(&self, view: &FileProgressView, layer: &gtk::Box) {
+    pub(super) fn dismiss_view_layer(&self, view: &FileProgressView, layer: &gtk::Box) {
         let pending = self.file_progress_dismissing.clone();
         let waiters = self.file_progress_dismiss_waiters.clone();
         pending.set(pending.get() + 1);

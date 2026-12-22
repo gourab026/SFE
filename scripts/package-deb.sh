@@ -52,8 +52,8 @@ install -Dm644 data/portal/strata.portal "$templates/strata.portal"
 sed 's|@STRATA_EXECUTABLE@|/usr/bin/sfe|' \
     data/portal/org.freedesktop.impl.portal.desktop.strata.service.in |
     install -Dm644 /dev/stdin "$templates/org.freedesktop.impl.portal.desktop.strata.service"
-install -Dm644 data/io.github.lgse.Strata.FileManager1.service \
-    "$templates/io.github.lgse.Strata.FileManager1.service"
+install -Dm644 data/app.sfe.Sfe.FileManager1.service \
+    "$templates/app.sfe.Sfe.FileManager1.service"
 install -Dm644 data/portal/portals.conf "$templates/portals.conf"
 if [ "${SFE_UPDATER:-deb}" = deb ]; then
     install -Dm644 packaging/deb/app.sfe.Sfe.policy \

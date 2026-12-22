@@ -102,7 +102,11 @@ impl SystemAppearance {
         self.portal.get() != PortalAvailability::Unavailable || self.settings.is_some()
     }
 
-    fn dark(&self) -> bool {
+    pub(super) fn settings(&self) -> Option<&gio::Settings> {
+        self.settings.as_ref()
+    }
+
+    pub(super) fn dark(&self) -> bool {
         match self.portal_scheme.get() {
             Some(ColorScheme::PreferDark) => true,
             Some(ColorScheme::PreferLight) => false,
@@ -158,9 +162,11 @@ impl ThemeManager {
         self.preferences.theme_mode() == "system"
     }
 
+    /// Matching the desktop falls back to following its light or dark mode when the
+    /// desktop theme's colors cannot be read.
     pub fn effective_theme_id(&self) -> String {
         let selected = self.selected_id();
-        if self.follows_system_appearance() {
+        if self.follows_system_appearance() || self.follows_desktop_theme() {
             system_theme_id(&selected, self.system_appearance.dark()).to_owned()
         } else {
             selected
@@ -276,7 +282,9 @@ impl ThemeManager {
     }
 
     fn reapply_system_appearance_if_changed(&self, before: bool) {
-        if before != self.system_appearance.dark() && self.follows_system_appearance() {
+        if before != self.system_appearance.dark()
+            && (self.follows_system_appearance() || self.follows_desktop_theme())
+        {
             self.apply_selected();
         }
     }

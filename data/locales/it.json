@@ -2109,5 +2109,10 @@
   "Go": "Vai",
   "Open a project": "Apri un progetto",
   "There are no projects yet": "Non ci sono ancora progetti",
-  "Select the files or folders to add first": "Seleziona prima i file o le cartelle da aggiungere"
+  "Select the files or folders to add first": "Seleziona prima i file o le cartelle da aggiungere",
+  "Match desktop theme": "Usa il tema del desktop",
+  "Use the colors of your desktop's GTK theme, and change when it changes.": "Usa i colori del tema GTK del desktop e cambia quando cambia.",
+  "Using your desktop theme's colors. Pick a theme below to use it instead.": "Si usano i colori del tema del desktop. Scegli un tema qui sotto per usarlo al suo posto.",
+  "settings_keywords.desktop-theme": "gtk sistema tema colori desktop abbinare adwaita xfce gnome",
+  "Move complete": "Spostamento completato"
 }

@@ -2109,5 +2109,10 @@
   "Go": "Chuyển",
   "Open a project": "Mở dự án",
   "There are no projects yet": "Chưa có dự án nào",
-  "Select the files or folders to add first": "Hãy chọn tệp hoặc thư mục cần thêm trước"
+  "Select the files or folders to add first": "Hãy chọn tệp hoặc thư mục cần thêm trước",
+  "Match desktop theme": "Theo chủ đề máy tính",
+  "Use the colors of your desktop's GTK theme, and change when it changes.": "Dùng màu của chủ đề GTK trên máy tính và đổi theo khi chủ đề thay đổi.",
+  "Using your desktop theme's colors. Pick a theme below to use it instead.": "Đang dùng màu của chủ đề máy tính. Chọn một chủ đề bên dưới để dùng thay thế.",
+  "settings_keywords.desktop-theme": "gtk hệ thống chủ đề màu máy tính khớp adwaita xfce gnome",
+  "Move complete": "Đã di chuyển xong"
 }

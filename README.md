@@ -202,7 +202,7 @@ To also delete SFE's settings, downloaded fonts and icon packs, thumbnails and o
 rm -rf ~/.config/sfe ~/.local/share/sfe ~/.cache/sfe
 ```
 
-If SFE was your default file manager, press **Undo** in Settings → General → Default file manager before removing it. If it is already gone, pick another one under your desktop's default applications (Xfce: Settings → Default Applications → Utilities; GNOME: `xdg-mime default org.gnome.Nautilus.desktop inode/directory`) and delete `~/.local/share/dbus-1/services/io.github.lgse.Strata.FileManager1.service`.
+If SFE was your default file manager, press **Undo** in Settings → General → Default file manager before removing it. If it is already gone, pick another one under your desktop's default applications (Xfce: Settings → Default Applications → Utilities; GNOME: `xdg-mime default org.gnome.Nautilus.desktop inode/directory`) and delete `~/.local/share/dbus-1/services/app.sfe.Sfe.FileManager1.service`. SFE 0.5 and earlier used `io.github.lgse.Strata.FileManager1.service`; delete that file only if its `Exec=` line runs `sfe`, because Strata installs a file with the same name.
 
 ## Build from source
 
@@ -244,7 +244,7 @@ Use the release build for everyday use: debug builds (`target/debug`) play video
 - Flatpak and AppImage packages
 - Retro themes: 8-bit, 1-bit and green phosphor
 
-Design notes live in [`docs/superpowers/`](docs/superpowers/) and [`docs/sfe-visual/design.md`](docs/sfe-visual/design.md).
+Design notes live in [`docs/design/`](docs/design/) and [`docs/sfe-visual/design.md`](docs/sfe-visual/design.md).
 
 ## Credits
 

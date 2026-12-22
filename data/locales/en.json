@@ -2109,5 +2109,10 @@
   "Go": "Go",
   "Open a project": "Open a project",
   "There are no projects yet": "There are no projects yet",
-  "Select the files or folders to add first": "Select the files or folders to add first"
+  "Select the files or folders to add first": "Select the files or folders to add first",
+  "Match desktop theme": "Match desktop theme",
+  "Use the colors of your desktop's GTK theme, and change when it changes.": "Use the colors of your desktop's GTK theme, and change when it changes.",
+  "Using your desktop theme's colors. Pick a theme below to use it instead.": "Using your desktop theme's colors. Pick a theme below to use it instead.",
+  "settings_keywords.desktop-theme": "gtk system theme colors desktop match adwaita xfce gnome",
+  "Move complete": "Move complete"
 }

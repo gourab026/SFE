@@ -682,6 +682,34 @@ fn file_manager_conflict_is_rejected() {
 }
 
 #[test]
+fn file_manager_install_replaces_only_sfe_files_under_the_strata_name() {
+    let legacy_name = "io.github.lgse.Strata.FileManager1.service";
+    for (program, owned_by_sfe) in [("/usr/bin/sfe", true), ("/usr/bin/strata", false)] {
+        let fixture = fixture();
+        let context = context(fixture.path());
+        let exe = executable(fixture.path());
+        let service_dir = context.data_home.join("dbus-1/services");
+        fs::create_dir_all(&service_dir).expect("service dir");
+        let legacy = service_dir.join(legacy_name);
+        fs::write(
+            &legacy,
+            format!(
+                "[D-BUS Service]\nName=org.freedesktop.FileManager1\nExec={program} --gapplication-service\n"
+            ),
+        )
+        .expect("legacy service");
+        let result = install_file_manager_at(&context, &exe, None);
+        assert_eq!(result.is_ok(), owned_by_sfe, "{program}");
+        assert_eq!(legacy.exists(), !owned_by_sfe, "{program}");
+        assert_eq!(
+            service_dir.join(super::FILE_MANAGER_SERVICE).exists(),
+            owned_by_sfe,
+            "{program}"
+        );
+    }
+}
+
+#[test]
 fn file_manager_uninstall_removes_service_and_state() {
     let fixture = fixture();
     let context = context(fixture.path());

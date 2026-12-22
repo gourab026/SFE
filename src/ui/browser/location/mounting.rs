@@ -529,10 +529,15 @@ impl ViewState {
         if let Some(name) = chrome.name.as_deref() {
             self.schedule_device_mount_chrome(&chrome.keys, name, chrome.encrypted);
         }
+        let activity_label = if chrome.encrypted {
+            "Unlocking volume"
+        } else {
+            "Connecting…"
+        };
         let activity = BrowserView {
             state: self.clone(),
         }
-        .begin_global_activity(crate::i18n::tr("Connecting…"));
+        .begin_global_activity(crate::i18n::tr(activity_label));
         // Keep GTK's native question handler for other schemes and devices.
         let sftp_question = matches!(
             &target,

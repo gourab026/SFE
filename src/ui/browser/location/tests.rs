@@ -1370,3 +1370,33 @@ fn current_hierarchy_item(view: &BrowserView) -> Option<String> {
     popover.popdown();
     current
 }
+
+#[test]
+fn opening_a_volume_whose_unlock_was_hidden_shows_the_unlock_again() {
+    crate::test_support::gtk_test(
+        "ui::browser::location::tests::opening_a_volume_whose_unlock_was_hidden_shows_the_unlock_again",
+        || {
+            let (view, window, _) = hosted_browser();
+            let keys = DeviceKeys::new([Some("hidden-unlock-uuid".to_owned())], []);
+            let shown = || {
+                view.state
+                    .unlock_slots
+                    .borrow()
+                    .iter()
+                    .any(|slot| slot.view.is_some())
+            };
+            assert!(view.state.begin_unlock_progress(&keys));
+            view.state.present_unlock_progress(&keys, "Backup");
+            assert!(shown());
+            view.state.hide_unlock_progress(&keys);
+            assert!(!shown());
+            view.state.reopen_unlock_progress(&keys, "Backup");
+            assert!(shown());
+            view.state.finish_unlock_slot(&keys);
+            view.state.reopen_unlock_progress(&keys, "Backup");
+            assert!(view.state.unlock_slots.borrow().is_empty());
+            window.destroy();
+            view.browser().clear_observer();
+        },
+    );
+}

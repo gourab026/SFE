@@ -168,7 +168,21 @@ impl ViewState {
         }
     }
 
-    fn hide_unlock_progress(&self, keys: &DeviceKeys) {
+    /// Shows a hidden unlock again when its volume is opened while it still runs.
+    pub(super) fn reopen_unlock_progress(self: &Rc<Self>, keys: &DeviceKeys, volume_name: &str) {
+        let hidden = self.with_unlock_slot(keys, |slot| {
+            let hidden = slot.in_flight && slot.dismissed;
+            if hidden {
+                slot.dismissed = false;
+            }
+            hidden
+        });
+        if hidden == Some(true) {
+            self.present_unlock_progress(keys, volume_name);
+        }
+    }
+
+    pub(super) fn hide_unlock_progress(&self, keys: &DeviceKeys) {
         self.with_unlock_slot(keys, |slot| slot.dismissed = true);
         self.dismiss_unlock_progress(keys);
     }

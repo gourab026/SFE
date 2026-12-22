@@ -51,6 +51,7 @@ pub(super) fn theme_page(
     content.add_css_class("theme-page");
 
     let system = super::settings_group(&content, "THEME");
+    let follow_desktop = append_follow_desktop_option(&system, &themes);
     let follow_system = append_follow_system_option(&system, &themes);
     let follow_omarchy = append_follow_omarchy_option(&system, &themes);
     append_omarchy_variant_option(&system, &preferences, &themes);
@@ -124,7 +125,7 @@ pub(super) fn theme_page(
     custom_css::append_custom_css_option(&content, &themes);
 
     let scroller = scrollable_page(&content, None);
-    bind_theme_source_switches(&themes, &follow_system, &follow_omarchy);
+    bind_theme_source_switches(&themes, [&follow_desktop, &follow_system, &follow_omarchy]);
     ThemePage {
         widget: scroller,
         flows: vec![
@@ -222,9 +223,14 @@ fn append_effect_switch(
 
 fn bind_theme_source_switches(
     themes: &Rc<ThemeManager>,
-    follow_system: &gtk::Switch,
-    follow_omarchy: &gtk::Switch,
+    [follow_desktop, follow_system, follow_omarchy]: [&gtk::Switch; 3],
 ) {
+    bind_theme_switch(
+        themes,
+        follow_desktop,
+        ThemeManager::follows_desktop_theme,
+        ThemeManager::set_follow_desktop_theme,
+    );
     bind_theme_switch(
         themes,
         follow_system,
@@ -284,11 +290,23 @@ fn append_current_theme_row(system: &gtk::Box, themes: &Rc<ThemeManager>) {
 fn current_theme_description(themes: &ThemeManager) -> &'static str {
     if themes.follows_omarchy() {
         "Managed by Omarchy. Turn off Follow Omarchy to pick a theme manually."
-    } else if themes.follows_system_appearance() {
+    } else if themes.uses_desktop_colors() {
+        "Using your desktop theme's colors. Pick a theme below to use it instead."
+    } else if themes.follows_system_appearance() || themes.follows_desktop_theme() {
         "Following the system light/dark mode. Choose a theme family from the library below."
     } else {
         "Choose a theme from the library below."
     }
+}
+
+fn append_follow_desktop_option(content: &gtk::Box, themes: &Rc<ThemeManager>) -> gtk::Switch {
+    let (row, follow) = super::settings_option(
+        "Match desktop theme",
+        "Use the colors of your desktop's GTK theme, and change when it changes.",
+        themes.follows_desktop_theme(),
+    );
+    content.append(&row);
+    follow
 }
 
 fn append_follow_system_option(content: &gtk::Box, themes: &Rc<ThemeManager>) -> gtk::Switch {
@@ -1116,7 +1134,7 @@ fn append_theme_card(
     metadata.append(&kind);
     content.append(&metadata);
     let check = crate::assets::primary_icon(icons::CHECK, crate::assets::STATUS_ICON_PX);
-    let selected = !themes.follows_omarchy() && themes.effective_theme_id() == theme.id;
+    let selected = library_theme_selected(themes, &theme.id);
     check.set_visible(selected);
     metadata.append(&check);
     if selected {
@@ -1128,7 +1146,7 @@ fn append_theme_card(
     let check = check.downgrade();
     themes.bind_theme_preference(
         &card,
-        move |themes| !themes.follows_omarchy() && themes.effective_theme_id() == selected_theme,
+        move |themes| library_theme_selected(themes, &selected_theme),
         move |card, selected| {
             if selected {
                 card.add_css_class("selected");
@@ -1246,4 +1264,8 @@ impl RoundedRectangle for gtk::cairo::Context {
         );
         self.close_path();
     }
+}
+
+fn library_theme_selected(themes: &ThemeManager, id: &str) -> bool {
+    !themes.follows_omarchy() && !themes.uses_desktop_colors() && themes.effective_theme_id() == id
 }

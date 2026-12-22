@@ -12,6 +12,43 @@ pub(super) fn install_progress_keys(layer: &gtk::Box, action: &Rc<dyn Fn()>) {
 }
 
 impl FileProgressState {
+    /// Hide, the safe choice, takes the primary place and style from Cancel.
+    pub(super) fn show_hide_button(&self, hide: &gtk::Button, cancel: &gtk::Button) -> bool {
+        let Some(action) = self.hide_action.borrow().clone() else {
+            return false;
+        };
+        hide.set_label(&crate::i18n::tr("Hide"));
+        hide.set_visible(true);
+        hide.connect_clicked(move |_| action());
+        hide.remove_css_class("action-dialog-cancel");
+        hide.add_css_class("action-dialog-confirm");
+        cancel.remove_css_class("action-dialog-confirm");
+        cancel.add_css_class("action-dialog-cancel");
+        if let Some(actions) = hide.parent().and_downcast::<gtk::Box>() {
+            actions.reorder_child_after(hide, Some(cancel));
+        }
+        true
+    }
+
+    /// Moves a dialog's progress into the dock's card; the operation keeps running.
+    pub(in crate::ui::browser) fn move_to_dock(self: &Rc<Self>) {
+        self.dock_only.set(true);
+        self.hide_action.take();
+        let mut view = self.file_progress_view.borrow_mut();
+        let Some(view) = view.as_mut() else {
+            return;
+        };
+        if let Some(layer) = view.layer.take() {
+            self.dismiss_view_layer(view, &layer);
+        }
+        if view.compact.is_none() {
+            if let Some(parent) = view.speed_graph.parent().and_downcast::<gtk::Box>() {
+                parent.remove(&view.speed_graph);
+            }
+            self.attach_dock(view);
+        }
+    }
+
     pub(super) fn attach_dock(self: &Rc<Self>, view: &mut FileProgressView) {
         let compact = Rc::new(CompactProgress::new(&view.overlay, &view.icon_name));
         compact

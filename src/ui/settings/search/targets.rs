@@ -297,6 +297,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "encrypted luks password udiskie automount usb volume desktop integration omarchy",
     },
     Target {
+        id: "desktop-theme",
+        page: "theme",
+        title: "Match desktop theme",
+        aliases: "gtk system theme colors desktop match adwaita xfce gnome",
+    },
+    Target {
         id: "system-light-dark-mode",
         page: "theme",
         title: "Follow system light/dark mode",
