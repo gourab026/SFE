@@ -12,10 +12,11 @@ use crate::{
 };
 
 const INDENT: i32 = 18;
+const OPEN: &str = "open";
 
 pub(super) fn button() -> gtk::Button {
     let button = gtk::Button::builder()
-        .child(&assets::primary_icon(icons::CHEVRON_RIGHT, 12))
+        .child(&assets::blank_icon(12))
         .has_frame(false)
         .focusable(false)
         .visible(false)
@@ -35,15 +36,28 @@ pub(super) fn show(button: &gtk::Button, row: Option<TreeRow>) {
     let folder = row.open.is_some();
     button.set_opacity(if folder { 1.0 } else { 0.0 });
     button.set_can_target(folder);
-    let (icon, label) = match row.open {
-        Some(true) => (icons::CHEVRON_DOWN, "Hide the folder's items"),
-        _ => (icons::CHEVRON_RIGHT, "Show the folder's items here"),
+    if let Some(open) = row.open {
+        point(button, open);
+    }
+}
+
+/// Setting an icon searches all icons of the app, so an arrow that already points
+/// the right way is left alone.
+fn point(button: &gtk::Button, open: bool) {
+    let Some(image) = button.child().and_downcast::<gtk::Image>() else {
+        return;
     };
-    if let Some(image) = button.child().and_downcast::<gtk::Image>() {
-        assets::set_primary_icon(&image, icon);
+    if image.paintable().is_some() && button.has_css_class(OPEN) == open {
+        return;
     }
-    button.update_state(&[State::Expanded(row.open)]);
-    if folder {
-        accessibility::set_tooltip_and_label(button, &tr(label));
-    }
+    let (icon, label) = if open {
+        button.add_css_class(OPEN);
+        (icons::CHEVRON_DOWN, "Hide the folder's items")
+    } else {
+        button.remove_css_class(OPEN);
+        (icons::CHEVRON_RIGHT, "Show the folder's items here")
+    };
+    assets::set_primary_icon(&image, icon);
+    button.update_state(&[State::Expanded(Some(open))]);
+    accessibility::set_tooltip_and_label(button, &tr(label));
 }
