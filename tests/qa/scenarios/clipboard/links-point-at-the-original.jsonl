@@ -8,6 +8,9 @@
 {"wait":{"directory":"archive"},"message":"the browser to be working in 'archive'","variants":["pasted"]}
 {"settle":{"pane":"archive"},"variants":["pasted"]}
 {"click":{"background":true},"button":3,"variants":["pasted"]}
+{"wait":{"present":{"menu_item":"More"}},"message":"the menu item 'More'","variants":["beside"]}
+{"settle":{"menu_item":"More"},"variants":["beside"]}
+{"click":{"menu_item":"More"},"variants":["beside"]}
 {"wait":{"present":{"menu_item":"$action"}},"message":"the link action in the menu"}
 {"settle":{"menu_item":"$action"}}
 {"click":{"menu_item":"$action"}}

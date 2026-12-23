@@ -5,7 +5,7 @@ Open an item's properties (Alt+Enter, or **Properties** in its menu) to tag it. 
 
 ## Colour tags
 
-Right-click an item, or a selection, and choose **Colour tag**: Red, Orange, Yellow, Green, Blue,
+Right-click an item, or a selection, and choose **More → Colour tag**: Red, Orange, Yellow, Green, Blue,
 Purple or Grey. A colour every chosen item already has shows a check and removes it; any other
 colour is added to them all. Coloured items show small dots after their name in every view, in
 shades that suit light and dark themes.

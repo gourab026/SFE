@@ -166,7 +166,7 @@ pane's directory, including when a folder or multiple items are selected. The
 selected items stay in place. These actions are hidden in Trash, Recent, and
 recursive search results.
 
-Item menu → **New Folder with Selection** (or **Ctrl+Alt+N**) creates `new folder`
+Item menu → **More → New Folder with Selection** (or **Ctrl+Alt+N**) creates `new folder`
 in the same directory, moves the selected items into it, and names it in place.
 With nothing selected **Ctrl+Alt+N** falls back to a plain `new folder`. The item
 is hidden in Trash, Recent, and while a recursive search is open.
@@ -224,7 +224,7 @@ limits, and permission errors retain the original item and report an error.
 
 Typing goes to the next item whose name starts with what you type, in the order the
 pane shows. Letters typed within a second of each other add up, a repeated letter walks
-through the names that start with it, and accents and case do not matter. **Space** is
+through the names that start with it, and case does not matter. **Space** is
 part of the name while one is being typed, and the quick preview otherwise. When no name
 starts with the text, the pane filter opens with it, so nothing typed is lost. **/**
 always opens the filter.

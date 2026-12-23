@@ -2117,5 +2117,6 @@
   "Goes to the next name that starts with what you type, or filters the list when no name does.": "前往以輸入內容開頭的下一個名稱；沒有相符的名稱時則篩選清單。",
   "Goes to the file": "前往檔案",
   "Filters the list": "篩選清單",
-  "Does nothing": "不執行任何動作"
+  "Does nothing": "不執行任何動作",
+  "More": "更多"
 }

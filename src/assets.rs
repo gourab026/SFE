@@ -70,6 +70,7 @@ pub mod icons {
     pub const STRATA_LOGO: &str = "strata-logo";
     pub const BOX: &str = "strata-box";
     pub const SCALE: &str = "strata-scale";
+    pub const ELLIPSIS: &str = "strata-ellipsis";
     pub const CORNER_DOWN_RIGHT: &str = "strata-corner-down-right";
     pub const FUNNEL: &str = "strata-funnel";
     pub const COLUMNS: &str = "strata-columns";

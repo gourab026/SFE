@@ -2117,5 +2117,6 @@
   "Goes to the next name that starts with what you type, or filters the list when no name does.": "Va al prossimo nome che inizia con ciò che digiti, oppure filtra l’elenco se nessun nome corrisponde.",
   "Goes to the file": "Va al file",
   "Filters the list": "Filtra l’elenco",
-  "Does nothing": "Non fa nulla"
+  "Does nothing": "Non fa nulla",
+  "More": "Altro"
 }

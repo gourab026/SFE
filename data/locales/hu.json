@@ -2117,5 +2117,6 @@
   "Goes to the next name that starts with what you type, or filters the list when no name does.": "A következő olyan névre ugrik, amely a beírt szöveggel kezdődik, vagy szűri a listát, ha nincs ilyen név.",
   "Goes to the file": "A fájlra ugrik",
   "Filters the list": "Szűri a listát",
-  "Does nothing": "Nem csinál semmit"
+  "Does nothing": "Nem csinál semmit",
+  "More": "Egyebek"
 }

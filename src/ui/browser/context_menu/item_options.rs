@@ -93,6 +93,61 @@ impl ColourTagRow {
     }
 }
 
+/// "More" with the rarer rows, so the menu itself stays short.
+pub(super) struct MoreRow {
+    pub(super) row: gtk::Box,
+    pub(super) group: gtk::Button,
+    pub(super) duplicate: gtk::Button,
+    pub(super) create_link: gtk::Button,
+    pub(super) recognize_text: gtk::Button,
+    pub(super) pin: gtk::Button,
+    pub(super) colour_tag: ColourTagRow,
+    pub(super) customize: gtk::Button,
+    pub(super) copy_name: gtk::Button,
+}
+
+impl MoreRow {
+    fn build(copy_name: &str) -> Self {
+        let header = item_context_option(icons::ELLIPSIS, "More", ContextHint::None);
+        let group = item_context_option(
+            icons::FOLDER_PLUS,
+            "New Folder with Selection",
+            ContextHint::None,
+        );
+        let duplicate = item_context_option(icons::COPY_PLUS, "Duplicate", ContextHint::Duplicate);
+        let create_link = item_context_option(icons::LINK, "Create Link", ContextHint::None);
+        let recognize_text =
+            item_context_option(icons::FILE_TYPE, "Recognize Text…", ContextHint::None);
+        let pin = item_context_option(icons::PIN, "Pin to sidebar", ContextHint::Pin);
+        let colour_tag = ColourTagRow::build();
+        let customize = item_context_option(icons::PALETTE, "Customize…", ContextHint::None);
+        let copy_name = item_context_option(icons::FILE_TYPE, copy_name, ContextHint::None);
+        let divider = separator();
+        let entries: [&gtk::Widget; 9] = [
+            group.upcast_ref(),
+            duplicate.upcast_ref(),
+            create_link.upcast_ref(),
+            copy_name.upcast_ref(),
+            divider.upcast_ref(),
+            pin.upcast_ref(),
+            colour_tag.row.upcast_ref(),
+            customize.upcast_ref(),
+            recognize_text.upcast_ref(),
+        ];
+        Self {
+            row: submenu_row(&header, &entries),
+            group,
+            duplicate,
+            create_link,
+            recognize_text,
+            pin,
+            colour_tag,
+            customize,
+            copy_name,
+        }
+    }
+}
+
 /// The trailing delete rows; in Trash the first one already deletes permanently.
 pub(super) struct DeleteOptions {
     pub(super) trash: gtk::Button,
@@ -168,8 +223,6 @@ impl ItemHeader {
 /// The opening rows shown above the clipboard rows for a single item.
 pub(super) struct SingleOpenOptions {
     pub(super) container: gtk::Box,
-    pub(super) group: gtk::Button,
-    pub(super) group_separator: gtk::Separator,
     pub(super) open: gtk::Button,
     pub(super) open_with: gtk::Button,
     pub(super) preview: gtk::Button,
@@ -181,14 +234,6 @@ pub(super) struct SingleOpenOptions {
     pub(super) remove_from_recent: gtk::Button,
     pub(super) extract: gtk::Button,
     pub(super) extract_to: gtk::Button,
-}
-
-fn group_option() -> gtk::Button {
-    item_context_option(
-        icons::FOLDER_PLUS,
-        "New Folder with Selection",
-        ContextHint::None,
-    )
 }
 
 fn remove_from_recent_option(in_recent: bool) -> gtk::Button {
@@ -211,8 +256,6 @@ impl SingleOpenOptions {
     fn build(in_trash: bool, in_recent: bool) -> Self {
         let options = Self {
             container: gtk::Box::new(gtk::Orientation::Vertical, 0),
-            group: group_option(),
-            group_separator: separator(),
             open: item_context_option(icons::EXTERNAL_LINK, "Open", ContextHint::Open),
             open_with: item_context_option(icons::APP_WINDOW, "Open With…", ContextHint::None),
             preview: item_context_option(icons::EYE, "Quick preview", ContextHint::Preview),
@@ -240,8 +283,6 @@ impl SingleOpenOptions {
         append_all(
             &options.container,
             &[
-                options.group.upcast_ref(),
-                options.group_separator.upcast_ref(),
                 options.open.upcast_ref(),
                 options.open_with.upcast_ref(),
                 options.preview.upcast_ref(),
@@ -264,18 +305,12 @@ pub(super) struct SingleEditOptions {
     pub(super) container: gtk::Box,
     pub(super) cut: gtk::Button,
     pub(super) copy: gtk::Button,
-    pub(super) duplicate: gtk::Button,
-    pub(super) create_link: gtk::Button,
     pub(super) rename: gtk::Button,
     pub(super) move_to: gtk::Button,
     pub(super) copy_to: gtk::Button,
     pub(super) compress: gtk::Button,
-    pub(super) recognize_text: gtk::Button,
-    pub(super) pin: gtk::Button,
-    pub(super) colour_tag: ColourTagRow,
-    pub(super) customize: gtk::Button,
+    pub(super) more: MoreRow,
     pub(super) copy_path: gtk::Button,
-    pub(super) copy_name: gtk::Button,
     pub(super) properties: gtk::Button,
     pub(super) delete: DeleteOptions,
 }
@@ -286,14 +321,6 @@ fn cut_option() -> gtk::Button {
 
 fn copy_option() -> gtk::Button {
     item_context_option(icons::COPY, "Copy", ContextHint::Copy)
-}
-
-fn duplicate_option() -> gtk::Button {
-    item_context_option(icons::COPY_PLUS, "Duplicate", ContextHint::Duplicate)
-}
-
-fn create_link_option() -> gtk::Button {
-    item_context_option(icons::LINK, "Create Link", ContextHint::None)
 }
 
 fn move_to_option() -> gtk::Button {
@@ -318,22 +345,12 @@ impl SingleEditOptions {
             container: gtk::Box::new(gtk::Orientation::Vertical, 0),
             cut: cut_option(),
             copy: copy_option(),
-            duplicate: duplicate_option(),
-            create_link: create_link_option(),
             rename: item_context_option(icons::PENCIL, "Rename", ContextHint::Rename),
             move_to: move_to_option(),
             copy_to: copy_to_option(),
             compress: compress_option(),
-            recognize_text: item_context_option(
-                icons::FILE_TYPE,
-                "Recognize Text…",
-                ContextHint::None,
-            ),
-            pin: item_context_option(icons::PIN, "Pin to sidebar", ContextHint::Pin),
-            colour_tag: ColourTagRow::build(),
-            customize: item_context_option(icons::PALETTE, "Customize…", ContextHint::None),
             copy_path: item_context_option(icons::ROUTE, "Copy path", ContextHint::CopyPath),
-            copy_name: item_context_option(icons::FILE_TYPE, "Copy name", ContextHint::None),
+            more: MoreRow::build("Copy name"),
             properties: properties_option(),
             delete: DeleteOptions::build(in_trash),
         };
@@ -342,22 +359,16 @@ impl SingleEditOptions {
             &[
                 options.cut.upcast_ref(),
                 options.copy.upcast_ref(),
-                options.duplicate.upcast_ref(),
-                options.create_link.upcast_ref(),
                 options.rename.upcast_ref(),
                 separator().upcast_ref(),
                 options.move_to.upcast_ref(),
                 options.copy_to.upcast_ref(),
                 separator().upcast_ref(),
                 options.compress.upcast_ref(),
-                options.recognize_text.upcast_ref(),
                 separator().upcast_ref(),
-                options.pin.upcast_ref(),
-                options.colour_tag.row.upcast_ref(),
-                options.customize.upcast_ref(),
                 options.copy_path.upcast_ref(),
-                options.copy_name.upcast_ref(),
                 options.properties.upcast_ref(),
+                options.more.row.upcast_ref(),
                 separator().upcast_ref(),
             ],
         );
@@ -369,8 +380,6 @@ impl SingleEditOptions {
 /// The opening rows shown above the clipboard rows for several items.
 pub(super) struct MultipleOpenOptions {
     pub(super) container: gtk::Box,
-    pub(super) group: gtk::Button,
-    pub(super) group_separator: gtk::Separator,
     pub(super) open: gtk::Button,
     pub(super) open_with: gtk::Button,
     pub(super) open_in: OpenInRow,
@@ -382,8 +391,6 @@ impl MultipleOpenOptions {
     fn build(in_trash: bool, in_recent: bool) -> Self {
         let options = Self {
             container: gtk::Box::new(gtk::Orientation::Vertical, 0),
-            group: group_option(),
-            group_separator: separator(),
             open: item_context_option(icons::EXTERNAL_LINK, "Open", ContextHint::Open),
             open_with: item_context_option(icons::APP_WINDOW, "Open With…", ContextHint::None),
             open_in: OpenInRow::build(),
@@ -393,8 +400,6 @@ impl MultipleOpenOptions {
         append_all(
             &options.container,
             &[
-                options.group.upcast_ref(),
-                options.group_separator.upcast_ref(),
                 options.open.upcast_ref(),
                 options.open_with.upcast_ref(),
                 options.open_in.row.upcast_ref(),
@@ -411,17 +416,13 @@ pub(super) struct MultipleEditOptions {
     pub(super) container: gtk::Box,
     pub(super) cut: gtk::Button,
     pub(super) copy: gtk::Button,
-    pub(super) duplicate: gtk::Button,
-    pub(super) create_link: gtk::Button,
     pub(super) rename: gtk::Button,
     pub(super) move_to: gtk::Button,
     pub(super) copy_to: gtk::Button,
     pub(super) compress: gtk::Button,
     pub(super) compare: gtk::Button,
-    pub(super) colour_tag: ColourTagRow,
-    pub(super) customize: gtk::Button,
+    pub(super) more: MoreRow,
     pub(super) copy_paths: gtk::Button,
-    pub(super) copy_names: gtk::Button,
     pub(super) properties: gtk::Button,
     pub(super) delete: DeleteOptions,
 }
@@ -432,17 +433,13 @@ impl MultipleEditOptions {
             container: gtk::Box::new(gtk::Orientation::Vertical, 0),
             cut: cut_option(),
             copy: copy_option(),
-            duplicate: duplicate_option(),
-            create_link: create_link_option(),
             rename: item_context_option(icons::PENCIL, "Rename", ContextHint::Rename),
             move_to: move_to_option(),
             copy_to: copy_to_option(),
             compress: compress_option(),
             compare: item_context_option(icons::SCALE, "Compare Files", ContextHint::None),
-            colour_tag: ColourTagRow::build(),
-            customize: item_context_option(icons::PALETTE, "Customize…", ContextHint::None),
             copy_paths: item_context_option(icons::ROUTE, "Copy paths", ContextHint::CopyPaths),
-            copy_names: item_context_option(icons::FILE_TYPE, "Copy names", ContextHint::None),
+            more: MoreRow::build("Copy names"),
             properties: properties_option(),
             delete: DeleteOptions::build(in_trash),
         };
@@ -451,8 +448,6 @@ impl MultipleEditOptions {
             &[
                 options.cut.upcast_ref(),
                 options.copy.upcast_ref(),
-                options.duplicate.upcast_ref(),
-                options.create_link.upcast_ref(),
                 options.rename.upcast_ref(),
                 separator().upcast_ref(),
                 options.move_to.upcast_ref(),
@@ -461,11 +456,9 @@ impl MultipleEditOptions {
                 options.compress.upcast_ref(),
                 options.compare.upcast_ref(),
                 separator().upcast_ref(),
-                options.colour_tag.row.upcast_ref(),
-                options.customize.upcast_ref(),
                 options.copy_paths.upcast_ref(),
-                options.copy_names.upcast_ref(),
                 options.properties.upcast_ref(),
+                options.more.row.upcast_ref(),
                 separator().upcast_ref(),
             ],
         );

@@ -2117,5 +2117,6 @@
   "Goes to the next name that starts with what you type, or filters the list when no name does.": "转到以所键入内容开头的下一个名称；没有匹配的名称时筛选列表。",
   "Goes to the file": "转到文件",
   "Filters the list": "筛选列表",
-  "Does nothing": "不执行任何操作"
+  "Does nothing": "不执行任何操作",
+  "More": "更多"
 }

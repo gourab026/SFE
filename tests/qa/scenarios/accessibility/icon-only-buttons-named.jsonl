@@ -5,6 +5,9 @@
 {"expect":{"present":{"named":"Parent folder (Alt+↑)","within":{"window":true}}},"message":"'Parent folder (Alt+↑)' is unnamed","modes":["icons","list"]}
 {"expect":{"present":{"named":"Columns","within":{"window":true}}},"message":"the List view's 'Columns' menu button is unnamed","modes":["list"]}
 {"click":{"entry":"archive"},"button":3,"modes":["columns"]}
+{"wait":{"present":{"menu_item":"More"}},"message":"the menu item 'More'","modes":["columns"]}
+{"settle":{"menu_item":"More"},"modes":["columns"]}
+{"click":{"menu_item":"More"},"modes":["columns"]}
 {"wait":{"menu_items":{"contains":["Customize…"]}},"message":"the context menu","modes":["columns"]}
 {"settle":{"menu_item":"Customize…"},"modes":["columns"]}
 {"click":{"menu_item":"Customize…"},"modes":["columns"]}

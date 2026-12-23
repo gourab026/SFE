@@ -2117,5 +2117,6 @@
   "Goes to the next name that starts with what you type, or filters the list when no name does.": "Переходит к следующему имени, которое начинается с введённого текста, или фильтрует список, если такого имени нет.",
   "Goes to the file": "Переходит к файлу",
   "Filters the list": "Фильтрует список",
-  "Does nothing": "Ничего не делает"
+  "Does nothing": "Ничего не делает",
+  "More": "Ещё"
 }

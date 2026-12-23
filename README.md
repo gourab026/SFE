@@ -23,7 +23,7 @@ The latest features, all in the current release:
 | **Recover deleted files** | Right-click a drive to search it for deleted photos, documents or anything else and save them on another drive. Uses PhotoRec; the drive is only read. Off until you turn it on. |
 | **Updates from Settings** | Settings → Updates tells you about a new version, then downloads, checks and installs it when you say yes and enter your password. For the Debian package. |
 | **LocalSend from Flatpak and Snap** | Send to → LocalSend now finds Flatpak and Snap copies too, and Settings says what is missing when there is none. |
-| **Folder styles** | Right-click → Customize… gives folders two-color blends, glass, metal and wood looks, 16 shapes, about 100 icons, letters or your own picture. Style many at once, save your favourites, or set a style by folder name. |
+| **Folder styles** | Right-click → More → Customize… gives folders two-color blends, glass, metal and wood looks, 16 shapes, about 100 icons, letters or your own picture. Style many at once, save your favourites, or set a style by folder name. |
 | **Send to phone** | Right-click → Send to → Phone (Wi-Fi)… shows a QR code; your phone downloads the files, or a folder as one zip, over your own Wi-Fi. A secret link, private network only, ends after 10 minutes. Off until you turn it on. |
 | **Overview start page** | SFE opens on a page of your places, drives and tools. |
 | **Drive space at a glance** | Every drive in the sidebar shows a usage bar with "X free of Y" under it, red when nearly full; unmounted drives say so. |
@@ -90,8 +90,8 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **Storage overview**: the sidebar's Devices section always lists This computer (`/`), plus Home drive when your home folder is on its own partition, and each local drive shows a bar for how full it is (red above 90%) with its free space underneath; a drive that is not mounted says so. The **Overview** page lists your places, drives and tools, and SFE opens on it; turn off Settings → General → Start in Overview to open your default folder instead. A breakdown of what fills a drive is not included yet.
 - **Recover deleted files** (off by default): searches a drive for deleted or lost files with PhotoRec and saves them on another drive; the drive is only read, and PhotoRec runs without administrator rights; see [`docs/recover-deleted-files.md`](docs/recover-deleted-files.md).
 - **Send to phone** (off by default): Send to → Phone (Wi-Fi)… shows a QR code; your phone downloads the chosen files (folders as a zip) over your own network for 10 minutes; see [`docs/send-to-phone.md`](docs/send-to-phone.md).
-- **Folder styles**: right-click → Customize… changes a folder's colors, finish, texture, shape and symbol, for one folder or many; see [`docs/folder-styles.md`](docs/folder-styles.md).
-- **Colour tags**: right-click → Colour tag puts a coloured dot on items, and the sidebar's Tags section lists every item of a colour; see [`docs/file-tags.md`](docs/file-tags.md#colour-tags).
+- **Folder styles**: right-click → More → Customize… changes a folder's colors, finish, texture, shape and symbol, for one folder or many; see [`docs/folder-styles.md`](docs/folder-styles.md).
+- **Colour tags**: right-click → More → Colour tag puts a coloured dot on items, and the sidebar's Tags section lists every item of a colour; see [`docs/file-tags.md`](docs/file-tags.md#colour-tags).
 - **Find duplicates** from a folder's menu: identical files grouped by content, the biggest wins first, and you choose which copies go to the Trash; see [`docs/duplicates.md`](docs/duplicates.md).
 - **Git status badges**: an opt-in integration in Settings → Integrations marks conflicted, modified, staged and untracked files; see [`integrations/git/README.md`](integrations/git/README.md).
 - **Text in pictures**: download the optional Ocrs models in Settings and Recognize Text reads, lets you correct, and copies the text in a picture, on this computer; see [`docs/text-recognition.md`](docs/text-recognition.md). Turn the row on and the search window (Ctrl+K) also finds pictures in folders you choose by the words in them; it is off by default and warns first, because the stored text can hold personal documents; see [`docs/picture-text-search/design.md`](docs/picture-text-search/design.md).
@@ -101,7 +101,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **Free space in the status bar**: the current folder's drive shows how much room is left next to the selection size.
 - **Optional effects** (Settings → Effects): a brief glitch on the folder name when you open a folder, and soft particles behind the sidebar; both off by default and still while Reduce motion is on.
 - **Copies you can follow and stop:** each copy shows a speed graph and the time left, and its card can pause and resume it. Turn on Settings → Files → Copy one at a time and new copies wait their turn.
-- **Links:** right-click → Create Link puts a link beside the item, and Paste as Link links to what you copied; Ctrl+Z takes it back.
+- **Links:** right-click → More → Create Link puts a link beside the item, and Paste as Link links to what you copied; Ctrl+Z takes it back.
 - **New from Template:** files in your Templates folder are offered in the right-click menu; the new file opens for renaming at once.
 - **Verify copies** (Settings → Files → File transfers): each copy is read back and compared with the original before it is kept.
 - **Thumbnails on network drives** is a setting, off by default, so remote folders stay fast.

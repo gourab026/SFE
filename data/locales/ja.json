@@ -2117,5 +2117,6 @@
   "Goes to the next name that starts with what you type, or filters the list when no name does.": "入力した文字で始まる次の名前に移動します。該当する名前がない場合は一覧を絞り込みます。",
   "Goes to the file": "ファイルに移動",
   "Filters the list": "一覧を絞り込む",
-  "Does nothing": "何もしない"
+  "Does nothing": "何もしない",
+  "More": "その他"
 }

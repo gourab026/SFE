@@ -311,7 +311,7 @@ fn context_hints_follow_the_active_map() {
                 ("Copy", "y"),
                 ("Move to Trash", "d"),
                 ("Permanently delete", "D"),
-                ("Copy path", "Copy name"),
+                ("Copy path", "Properties"),
                 ("New Folder", "Ctrl+Shift+N"),
             ] {
                 assert_eq!(after(label), Some(hint), "{hints:?}");
@@ -700,6 +700,68 @@ fn a_leftover_row_offers_restore_once_hidden_files_are_shown() {
             let recovered = fixture.path().join(crate::i18n::tr("Recovered item"));
             wait_until(|| recovered.exists());
             assert_eq!(std::fs::read(recovered).expect("recovered"), b"original");
+            view.browser().clear_observer();
+            window.destroy();
+        },
+    );
+}
+
+fn native_submenu(menu: &gtk::Popover, title: &str) -> (gtk::Widget, gtk::PopoverMenu) {
+    descendants(menu.upcast_ref())
+        .into_iter()
+        .find_map(|row| {
+            row.find_property("popover")?;
+            let submenu = row
+                .property::<Option<gtk::Popover>>("popover")
+                .and_downcast::<gtk::PopoverMenu>()?;
+            let titled = row
+                .first_child()
+                .into_iter()
+                .chain(descendants(&row))
+                .take_while(|widget| !widget.is::<gtk::Popover>())
+                .filter_map(|widget| widget.downcast::<gtk::Label>().ok())
+                .any(|label| label.text() == title);
+            titled.then_some((row, submenu))
+        })
+        .unwrap_or_else(|| panic!("no {title} submenu"))
+}
+
+#[test]
+fn left_leaves_a_submenu_of_more_without_closing_more() {
+    crate::test_support::gtk_test(
+        "ui::browser::context_menu::tests::menus::left_leaves_a_submenu_of_more_without_closing_more",
+        || {
+            let fixture = tempfile::tempdir().expect("menu fixture");
+            let view = BrowserView::new(Rc::new(MenuSource), PeekBehavior::default());
+            view.set_operation_provider(Rc::new(crate::adapters::LocalOperationProvider));
+            let window = gtk::Window::builder()
+                .child(&view.widget())
+                .default_width(1000)
+                .default_height(850)
+                .build();
+            window.present();
+            view.browser().navigate(Location::local(fixture.path()));
+            wait_until(|| label(&view.widget(), "notes.txt").is_some());
+            let menu = open_menu(&view, Some("notes.txt"));
+
+            let (more_row, more) = native_submenu(&menu, "More");
+            more_row.activate();
+            wait_until(|| more.is_mapped());
+            wait_until(|| label(more.upcast_ref(), "Duplicate").is_some());
+            assert!(
+                label(more.upcast_ref(), "Pin to sidebar").is_none(),
+                "only folders pin"
+            );
+
+            let (tag_row, tags) = native_submenu(more.upcast_ref(), "Colour tag");
+            tag_row.activate();
+            wait_until(|| tags.is_mapped());
+            tags.emit_by_name::<()>("move-focus", &[&gtk::DirectionType::Left]);
+            wait_until(|| !tags.is_mapped());
+            assert!(more.is_mapped());
+            assert!(tag_row.has_focus());
+
+            menu.popdown();
             view.browser().clear_observer();
             window.destroy();
         },

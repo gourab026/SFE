@@ -97,10 +97,11 @@ fn find_submenu_owner(
 }
 
 // Preserve generated rows: GTK uses them to own submenu selection and grabs.
-fn submenu_owner(root: &gtk::PopoverMenu, submenu: &gtk::PopoverMenu) -> Option<gtk::Widget> {
-    let root_widget = root.upcast_ref::<gtk::Widget>();
-    let submenu = submenu.clone().upcast::<gtk::Popover>();
-    find_submenu_owner(root_widget, root_widget, &submenu)
+fn submenu_owner(submenu: &gtk::PopoverMenu) -> Option<gtk::Widget> {
+    let menu = submenu
+        .parent()?
+        .ancestor(gtk::PopoverMenu::static_type())?;
+    find_submenu_owner(&menu, &menu, submenu.upcast_ref())
 }
 
 fn focus_left_menu(menu: &gtk::PopoverMenu) -> bool {
@@ -142,7 +143,7 @@ fn style_popover_menu(
         return;
     }
     menu.add_css_class("actions-submenu");
-    if let Some(owner) = submenu_owner(root, menu) {
+    if let Some(owner) = submenu_owner(menu) {
         keyboard::install_submenu_return(menu, &owner, navigation);
     }
     if gtk::minor_version() < 22 {

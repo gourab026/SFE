@@ -2117,5 +2117,6 @@
   "Goes to the next name that starts with what you type, or filters the list when no name does.": "Chuyển đến tên tiếp theo bắt đầu bằng nội dung bạn gõ, hoặc lọc danh sách khi không có tên nào khớp.",
   "Goes to the file": "Chuyển đến tệp",
   "Filters the list": "Lọc danh sách",
-  "Does nothing": "Không làm gì"
+  "Does nothing": "Không làm gì",
+  "More": "Thêm"
 }

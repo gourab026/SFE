@@ -1,6 +1,6 @@
 # Folder styles
 
-Right-click a folder, or a selection, and choose **Customize…**. Every change shows at once, on all
+Right-click a folder, or a selection, and choose **More → Customize…**. Every change shows at once, on all
 the chosen items, and **Undo** takes back the last change to them. **Clear** removes the style.
 
 | Tab | What it changes |

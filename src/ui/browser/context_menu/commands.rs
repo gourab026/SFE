@@ -135,7 +135,7 @@ enum Row {
     Button(gtk::Button),
     Submenu {
         header: gtk::Button,
-        entries: Vec<gtk::Button>,
+        entries: Vec<Row>,
     },
 }
 
@@ -154,7 +154,6 @@ fn sections(
     } = context;
     let mut rows = Vec::new();
     collect(source, &mut rows);
-    let mut sections = vec![gio::Menu::new()];
     let mut row_context = RowContext {
         group,
         actions,
@@ -165,33 +164,44 @@ fn sections(
         transfer_buttons,
         transfer_sections: [None, None],
     };
+    let sections = section_models(rows, &mut row_context);
+    (sections, row_context.transfer_sections)
+}
+
+fn section_models(rows: Vec<Row>, context: &mut RowContext<'_>) -> Vec<gio::Menu> {
+    let mut sections = vec![gio::Menu::new()];
     for row in rows {
+        let section = sections.last().expect("initial section");
         match row {
             Row::Separator => {
-                if sections.last().is_some_and(|section| section.n_items() > 0) {
+                if section.n_items() > 0 {
                     sections.push(gio::Menu::new());
                 }
             }
-            Row::Button(button) => {
-                let section = sections.last().expect("initial section");
-                append_row_model(section, &button, None, &mut row_context);
-            }
+            Row::Button(button) => append_row_model(section, &button, None, context),
             Row::Submenu { header, entries } => {
-                let entries_model = gio::Menu::new();
-                for entry in &entries {
-                    append_row_model(&entries_model, entry, None, &mut row_context);
-                }
+                let entries_model = submenu_model(section_models(entries, context));
                 // Alone in a nested section, which adds no separator, the header is
                 // shown and hidden by adding and removing it.
                 let holder = gio::Menu::new();
-                let section = sections.last().expect("initial section");
                 section.append_section(None, &holder);
-                append_row_model(&holder, &header, Some(&entries_model), &mut row_context);
+                append_row_model(&holder, &header, Some(&entries_model), context);
             }
         }
     }
     sections.retain(|section| section.n_items() > 0);
-    (sections, row_context.transfer_sections)
+    sections
+}
+
+fn submenu_model(mut sections: Vec<gio::Menu>) -> gio::Menu {
+    if sections.len() == 1 {
+        return sections.remove(0);
+    }
+    let model = gio::Menu::new();
+    for section in &sections {
+        model.append_section(None, section);
+    }
+    model
 }
 
 fn append_row_model(
@@ -364,13 +374,7 @@ fn submenu_row(widget: &gtk::Widget) -> Option<Row> {
         if let Some(button) = current.downcast_ref::<gtk::Button>() {
             header.get_or_insert_with(|| button.clone());
         } else if current.has_css_class(super::SUBMENU_ENTRIES_CLASS) {
-            let mut entry = current.first_child();
-            while let Some(item) = entry {
-                entry = item.next_sibling();
-                if let Some(button) = item.downcast_ref::<gtk::Button>() {
-                    entries.push(button.clone());
-                }
-            }
+            collect(&current, &mut entries);
         }
     }
     Some(Row::Submenu {
