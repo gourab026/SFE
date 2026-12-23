@@ -8308,6 +8308,29 @@ button.split-on {
   font-size: 0.9em;
 }
 
+.shelf-remove,
+.shelf-summary > button,
+.tree-toggle {
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  box-shadow: none;
+  color: @strata_text;
+}
+
+.shelf-remove:hover,
+.shelf-summary > button:hover,
+.shelf-summary > button:checked,
+.tree-toggle:hover {
+  background: alpha(@strata_accent, 0.15);
+}
+
+.shelf-remove:active,
+.shelf-summary > button:active,
+.tree-toggle:active {
+  background: alpha(@strata_accent, 0.22);
+}
+
 .shelf-remove {
   min-height: 24px;
   min-width: 24px;
