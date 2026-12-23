@@ -2207,5 +2207,10 @@
   "These features start switched off. Turn on what you want.": "Diese Funktionen sind anfangs ausgeschaltet. Schalten Sie ein, was Sie möchten.",
   "Start browsing": "Loslegen",
   "Settings has the rest, and %{keys} lists every shortcut.": "Der Rest steht in den Einstellungen, und %{keys} zeigt alle Tastenkürzel.",
-  "settings_keywords.swipe-navigation": "navigation touchpad geste zwei finger wischen verlauf zurück vorwärts"
+  "settings_keywords.swipe-navigation": "navigation touchpad geste zwei finger wischen verlauf zurück vorwärts",
+  "Open folders in place": "Ordner an Ort und Stelle öffnen",
+  "Show an arrow before folders in List view that lists their items below them.": "Zeigt in der Listenansicht vor Ordnern einen Pfeil, der ihren Inhalt darunter auflistet.",
+  "Show the folder's items here": "Ordnerinhalt hier anzeigen",
+  "Hide the folder's items": "Ordnerinhalt ausblenden",
+  "settings_keywords.expand-folders": "navigation liste baumansicht aufklappen zuklappen verschachtelt unterordner pfeil"
 }

@@ -46,6 +46,9 @@ impl BrowserView {
             PreferenceManager::browser_mode,
             Self::set_view_mode,
         );
+        self.bind_view_preference(manager, PreferenceManager::expand_folders, |view, _| {
+            view.show_tree_toggles()
+        });
         self.bind_view_preference(
             manager,
             PreferenceManager::browser_density,

@@ -2207,5 +2207,10 @@
   "These features start switched off. Turn on what you want.": "これらの機能は最初はオフです。使いたいものをオンにしてください。",
   "Start browsing": "はじめる",
   "Settings has the rest, and %{keys} lists every shortcut.": "その他は設定にあります。%{keys} ですべてのショートカットを表示します。",
-  "settings_keywords.swipe-navigation": "閲覧 タッチパッド ジェスチャー 2 本指 スワイプ 履歴 戻る 進む"
+  "settings_keywords.swipe-navigation": "閲覧 タッチパッド ジェスチャー 2 本指 スワイプ 履歴 戻る 進む",
+  "Open folders in place": "フォルダーをその場で開く",
+  "Show an arrow before folders in List view that lists their items below them.": "リスト表示でフォルダーの前に矢印を表示し、中の項目をその下に一覧表示します。",
+  "Show the folder's items here": "フォルダーの項目をここに表示",
+  "Hide the folder's items": "フォルダーの項目を隠す",
+  "settings_keywords.expand-folders": "閲覧 リスト ツリー表示 展開 折りたたみ 入れ子 サブフォルダー 矢印"
 }

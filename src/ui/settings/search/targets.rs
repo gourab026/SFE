@@ -93,6 +93,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "browsing video playback position seek skip intro offset percent",
     },
     Target {
+        id: "expand-folders",
+        page: "browsing",
+        title: "Open folders in place",
+        aliases: "browsing list tree view expand collapse nested subfolders arrow",
+    },
+    Target {
         id: "swipe-navigation",
         page: "browsing",
         title: "Swipe to go back and forward",

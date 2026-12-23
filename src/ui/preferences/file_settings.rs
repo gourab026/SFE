@@ -84,6 +84,15 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn expand_folders(&self) -> bool {
+        self.preferences.borrow().expand_folders
+    }
+
+    pub fn set_expand_folders(&self, enabled: bool) {
+        self.preferences.borrow_mut().expand_folders = enabled;
+        self.save_preferences();
+    }
+
     pub fn copy_one_at_a_time(&self) -> bool {
         self.preferences.borrow().copy_one_at_a_time
     }

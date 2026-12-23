@@ -2207,5 +2207,10 @@
   "These features start switched off. Turn on what you want.": "这些功能默认关闭。请打开您需要的功能。",
   "Start browsing": "开始浏览",
   "Settings has the rest, and %{keys} lists every shortcut.": "其余功能在设置中，按 %{keys} 可查看所有快捷键。",
-  "settings_keywords.swipe-navigation": "浏览 触控板 手势 两指 轻扫 历史 后退 前进"
+  "settings_keywords.swipe-navigation": "浏览 触控板 手势 两指 轻扫 历史 后退 前进",
+  "Open folders in place": "就地展开文件夹",
+  "Show an arrow before folders in List view that lists their items below them.": "在列表视图中为文件夹显示箭头，点击后在其下方列出内容。",
+  "Show the folder's items here": "在此处显示文件夹内容",
+  "Hide the folder's items": "隐藏文件夹内容",
+  "settings_keywords.expand-folders": "浏览 列表 树状视图 展开 折叠 嵌套 子文件夹 箭头"
 }

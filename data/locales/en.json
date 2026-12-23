@@ -2207,5 +2207,10 @@
   "These features start switched off. Turn on what you want.": "These features start switched off. Turn on what you want.",
   "Start browsing": "Start browsing",
   "Settings has the rest, and %{keys} lists every shortcut.": "Settings has the rest, and %{keys} lists every shortcut.",
-  "settings_keywords.swipe-navigation": "browsing touchpad trackpad gesture two finger swipe history back forward"
+  "settings_keywords.swipe-navigation": "browsing touchpad trackpad gesture two finger swipe history back forward",
+  "Open folders in place": "Open folders in place",
+  "Show an arrow before folders in List view that lists their items below them.": "Show an arrow before folders in List view that lists their items below them.",
+  "Show the folder's items here": "Show the folder's items here",
+  "Hide the folder's items": "Hide the folder's items",
+  "settings_keywords.expand-folders": "browsing list tree view expand collapse nested subfolders arrow"
 }

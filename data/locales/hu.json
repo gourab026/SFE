@@ -2207,5 +2207,10 @@
   "These features start switched off. Turn on what you want.": "Ezek a funkciók kezdetben ki vannak kapcsolva. Kapcsolja be, amelyikre szüksége van.",
   "Start browsing": "Kezdés",
   "Settings has the rest, and %{keys} lists every shortcut.": "A többi a Beállításokban van, a %{keys} pedig minden gyorsbillentyűt felsorol.",
-  "settings_keywords.swipe-navigation": "böngészés érintőpad kézmozdulat két ujj pöccintés előzmények vissza előre"
+  "settings_keywords.swipe-navigation": "böngészés érintőpad kézmozdulat két ujj pöccintés előzmények vissza előre",
+  "Open folders in place": "Mappák megnyitása helyben",
+  "Show an arrow before folders in List view that lists their items below them.": "Nyilat jelenít meg a mappák előtt a Lista nézetben, amely alattuk felsorolja a tartalmukat.",
+  "Show the folder's items here": "A mappa elemeinek megjelenítése itt",
+  "Hide the folder's items": "A mappa elemeinek elrejtése",
+  "settings_keywords.expand-folders": "böngészés lista fanézet kibontás összecsukás beágyazott almappák nyíl"
 }

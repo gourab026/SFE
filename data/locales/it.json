@@ -2207,5 +2207,10 @@
   "These features start switched off. Turn on what you want.": "Queste funzioni sono inizialmente disattivate. Attiva quelle che vuoi.",
   "Start browsing": "Inizia",
   "Settings has the rest, and %{keys} lists every shortcut.": "Il resto è nelle Impostazioni, e %{keys} elenca tutte le scorciatoie.",
-  "settings_keywords.swipe-navigation": "navigazione touchpad gesto due dita scorrere cronologia indietro avanti"
+  "settings_keywords.swipe-navigation": "navigazione touchpad gesto due dita scorrere cronologia indietro avanti",
+  "Open folders in place": "Apri le cartelle sul posto",
+  "Show an arrow before folders in List view that lists their items below them.": "Mostra una freccia davanti alle cartelle nella vista Elenco, che ne elenca gli elementi sotto.",
+  "Show the folder's items here": "Mostra qui gli elementi della cartella",
+  "Hide the folder's items": "Nascondi gli elementi della cartella",
+  "settings_keywords.expand-folders": "navigazione elenco vista ad albero espandi comprimi annidate sottocartelle freccia"
 }

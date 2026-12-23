@@ -2207,5 +2207,10 @@
   "These features start switched off. Turn on what you want.": "Các tính năng này ban đầu đang tắt. Hãy bật những gì bạn muốn.",
   "Start browsing": "Bắt đầu",
   "Settings has the rest, and %{keys} lists every shortcut.": "Phần còn lại nằm trong Cài đặt, và %{keys} liệt kê mọi phím tắt.",
-  "settings_keywords.swipe-navigation": "duyệt bàn di chuột cử chỉ hai ngón vuốt lịch sử quay lại tiếp"
+  "settings_keywords.swipe-navigation": "duyệt bàn di chuột cử chỉ hai ngón vuốt lịch sử quay lại tiếp",
+  "Open folders in place": "Mở thư mục tại chỗ",
+  "Show an arrow before folders in List view that lists their items below them.": "Hiện mũi tên trước thư mục ở chế độ Danh sách để liệt kê các mục ngay bên dưới.",
+  "Show the folder's items here": "Hiện các mục của thư mục tại đây",
+  "Hide the folder's items": "Ẩn các mục của thư mục",
+  "settings_keywords.expand-folders": "duyệt danh sách dạng cây mở rộng thu gọn lồng nhau thư mục con mũi tên"
 }

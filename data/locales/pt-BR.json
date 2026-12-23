@@ -2207,5 +2207,10 @@
   "These features start switched off. Turn on what you want.": "Estes recursos começam desativados. Ative os que quiser.",
   "Start browsing": "Começar",
   "Settings has the rest, and %{keys} lists every shortcut.": "O resto está nas Configurações, e %{keys} lista todos os atalhos.",
-  "settings_keywords.swipe-navigation": "navegação touchpad gesto dois dedos deslizar histórico voltar avançar"
+  "settings_keywords.swipe-navigation": "navegação touchpad gesto dois dedos deslizar histórico voltar avançar",
+  "Open folders in place": "Abrir pastas no lugar",
+  "Show an arrow before folders in List view that lists their items below them.": "Mostra uma seta antes das pastas na visualização em Lista, que exibe os itens logo abaixo.",
+  "Show the folder's items here": "Mostrar os itens da pasta aqui",
+  "Hide the folder's items": "Ocultar os itens da pasta",
+  "settings_keywords.expand-folders": "navegação lista visualização em árvore expandir recolher aninhadas subpastas seta"
 }

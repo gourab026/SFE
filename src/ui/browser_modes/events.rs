@@ -153,6 +153,7 @@ impl ModeViews {
             pane.splice_rows(splices, defer_empty);
             set_selections(pane, &positions);
         });
+        self.refresh_tree(depth);
         let keeps_cursor = restore_cursor && !positions.is_empty();
         if !keeps_cursor || self.rename_is_active() {
             return;
@@ -160,6 +161,14 @@ impl ModeViews {
         if self.cursor_missing(depth) {
             self.suppress_focus_scroll();
             self.focus_visible_pane(depth);
+        }
+    }
+
+    pub(in crate::ui) fn refresh_tree(&self, depth: usize) {
+        if self.mode == BrowserMode::List {
+            self.update_panes(depth, |pane| {
+                super::list_factory::refresh_tree(&self.browser, pane);
+            });
         }
     }
 

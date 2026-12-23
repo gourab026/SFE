@@ -98,6 +98,7 @@ impl Default for Preferences {
             learn_from_moves: true,
             welcomed: false,
             swipe_navigation: true,
+            expand_folders: true,
             watch_folder_rules: true,
             copy_one_at_a_time: false,
             free_up_space: false,

@@ -84,6 +84,7 @@ mod text_recognition;
 mod transfer;
 mod transfer_report;
 mod trash;
+mod tree_view;
 mod type_to_jump;
 mod undo_history;
 mod view_edit;

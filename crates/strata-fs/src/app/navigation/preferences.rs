@@ -155,7 +155,12 @@ impl NavigationState {
         column.preferences = preferences;
         column.metadata_positions = None;
         if preferences.sort_key != SortKey::DeviceOrder {
-            column.entries = sort_entries(std::mem::take(&mut column.entries), preferences);
+            let entries = std::mem::take(&mut column.entries);
+            column.entries = if column.is_tree() {
+                column.arrange(entries)
+            } else {
+                sort_entries(entries, preferences)
+            };
             column.leftovers.take();
             column.selected_locations.forget_positions();
         }

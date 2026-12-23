@@ -432,6 +432,12 @@ fn append_browsing_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) 
     for switch in [
         FOLDER_PEEKING,
         PreferenceSwitch {
+            title: "Open folders in place",
+            description: "Show an arrow before folders in List view that lists their items below them.",
+            read: PreferenceManager::expand_folders,
+            write: PreferenceManager::set_expand_folders,
+        },
+        PreferenceSwitch {
             title: "Swipe to go back and forward",
             description: "Swipe sideways with two fingers on a touchpad. A folder that can still scroll that way scrolls first.",
             read: PreferenceManager::swipe_navigation,

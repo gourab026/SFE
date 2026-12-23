@@ -334,6 +334,8 @@ pub(in crate::ui) struct Preferences {
     #[serde(default = "default_enabled")]
     swipe_navigation: bool,
     #[serde(default = "default_enabled")]
+    expand_folders: bool,
+    #[serde(default = "default_enabled")]
     watch_folder_rules: bool,
     #[serde(default)]
     free_up_space: bool,

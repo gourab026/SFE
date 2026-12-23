@@ -14,5 +14,6 @@ pub use browser::{
 pub use browser::{UndoAction, UndoStep, undo_steps};
 pub use browser::{folder_destination_texts, trash_destination_texts, typed_location_uri};
 pub use navigation::{
-    EntryInsertion, EntrySplice, FolderSortResolver, compare_display_names, compare_type_groups,
+    EntryInsertion, EntrySplice, FolderSortResolver, TreeRow, compare_display_names,
+    compare_type_groups,
 };

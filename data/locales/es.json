@@ -2207,5 +2207,10 @@
   "These features start switched off. Turn on what you want.": "Estas funciones vienen desactivadas. Activa las que quieras.",
   "Start browsing": "Empezar",
   "Settings has the rest, and %{keys} lists every shortcut.": "El resto está en Configuración, y %{keys} muestra todos los atajos.",
-  "settings_keywords.swipe-navigation": "navegación panel táctil gesto dos dedos deslizar historial atrás adelante"
+  "settings_keywords.swipe-navigation": "navegación panel táctil gesto dos dedos deslizar historial atrás adelante",
+  "Open folders in place": "Abrir carpetas en el sitio",
+  "Show an arrow before folders in List view that lists their items below them.": "Muestra una flecha delante de las carpetas en la vista Lista que enseña su contenido debajo.",
+  "Show the folder's items here": "Mostrar aquí el contenido de la carpeta",
+  "Hide the folder's items": "Ocultar el contenido de la carpeta",
+  "settings_keywords.expand-folders": "navegación lista vista de árbol expandir contraer anidadas subcarpetas flecha"
 }

@@ -20,6 +20,7 @@ mod ranges;
 mod reload;
 mod selection;
 mod sorting;
+mod tree;
 mod visual;
 
 const ABC: [&str; 3] = ["alpha", "bravo", "charlie"];

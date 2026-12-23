@@ -57,6 +57,7 @@ mod refresh;
 mod replay;
 mod selection;
 mod sort_settings;
+mod tree;
 mod undo;
 pub use undo::{UndoAction, UndoStep, undo_steps};
 
@@ -525,6 +526,7 @@ struct ColumnMonitor {
     watch: Option<LoadHandle>,
     gap_check: Rc<RefCell<Option<LoadHandle>>>,
     freshness: Rc<RefCell<freshness::ColumnFreshness>>,
+    open_folders: tree::OpenFolders,
 }
 
 pub struct Browser {
@@ -532,6 +534,7 @@ pub struct Browser {
     state: RefCell<NavigationState>,
     loads: RefCell<Vec<LoadHandle>>,
     monitors: RefCell<Vec<ColumnMonitor>>,
+    opens_in_place: Cell<bool>,
     /// The depth-0 folder's identity when it loaded, which finds it after a rename.
     root_identity: RefCell<Option<(Location, ItemIdentity)>>,
     /// The current step of the one departure check that runs at a time.
@@ -633,6 +636,7 @@ impl Browser {
             state: RefCell::new(NavigationState::with_preferences(preferences)),
             loads: RefCell::new(Vec::new()),
             monitors: RefCell::new(Vec::new()),
+            opens_in_place: Cell::new(false),
             root_identity: RefCell::new(None),
             departure_probe: RefCell::new(None),
             freshness: freshness::Freshness::default(),

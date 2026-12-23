@@ -2207,5 +2207,10 @@
   "These features start switched off. Turn on what you want.": "Эти функции изначально выключены. Включите нужные.",
   "Start browsing": "Начать",
   "Settings has the rest, and %{keys} lists every shortcut.": "Остальное — в настройках, а %{keys} покажет все сочетания клавиш.",
-  "settings_keywords.swipe-navigation": "просмотр тачпад жест два пальца смахивание история назад вперёд"
+  "settings_keywords.swipe-navigation": "просмотр тачпад жест два пальца смахивание история назад вперёд",
+  "Open folders in place": "Открывать папки на месте",
+  "Show an arrow before folders in List view that lists their items below them.": "Показывает в виде «Список» стрелку перед папками, которая раскрывает их содержимое ниже.",
+  "Show the folder's items here": "Показать содержимое папки здесь",
+  "Hide the folder's items": "Скрыть содержимое папки",
+  "settings_keywords.expand-folders": "просмотр список дерево развернуть свернуть вложенные подпапки стрелка"
 }

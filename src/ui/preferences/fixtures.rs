@@ -110,6 +110,7 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         learn_from_moves: false,
         welcomed: true,
         swipe_navigation: false,
+        expand_folders: false,
         watch_folder_rules: false,
         free_up_space: true,
         recover_deleted_files: true,

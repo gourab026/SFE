@@ -12,6 +12,7 @@ use super::{
     TransferHandlerSlot, assemble_list_row, install_list_drag_drop,
     install_modified_selection_click, install_preview_click, metadata_fill_position,
     register_bound_mode_item, register_list_column_cell, set_label_if_changed, set_mode_mark_style,
+    tree_toggle,
 };
 use crate::{
     app::Browser,
@@ -54,7 +55,7 @@ impl ListFactory {
         factory
     }
 
-    fn setup(&self, object: &glib::Object) {
+    fn setup(self: &Rc<Self>, object: &glib::Object) {
         let Some(item) = object.downcast_ref::<gtk::ListItem>() else {
             return;
         };
@@ -64,6 +65,7 @@ impl ListFactory {
         };
         row.register_columns(&self.columns);
         self.install_interactions(item, &row);
+        self.connect_toggle(item, &row);
         item.set_child(Some(&row.widget));
         let edit = crate::ui::collection_edit::EditWidgets::new(&row.field, &row.name);
         register_bound_mode_item(&self.bound_items, item, &row.widget, &row.name, edit);
@@ -117,6 +119,19 @@ impl ListFactory {
         );
     }
 
+    fn connect_toggle(self: &Rc<Self>, item: &gtk::ListItem, row: &ListRow) {
+        let context = Rc::downgrade(self);
+        let item = item.downgrade();
+        row.toggle.connect_clicked(move |_| {
+            let binding = context.upgrade().zip(item.upgrade());
+            if let Some(binding) = binding.and_then(|(context, item)| context.binding(&item)) {
+                binding
+                    .browser
+                    .toggle_in_place(binding.depth, binding.position);
+            }
+        });
+    }
+
     fn binding(&self, item: &gtk::ListItem) -> Option<ListBinding> {
         let position = item
             .item()
@@ -157,6 +172,10 @@ impl ListFactory {
             edit.bind(&binding.entry.location);
         }
         row.bind_labels(item, &binding.entry, pending_name.as_deref());
+        tree_toggle::show(
+            &row.toggle,
+            binding.browser.tree_row(self.depth, binding.position),
+        );
         crate::ui::browser::find::highlight_listing_name(
             row.name.upcast_ref(),
             state
@@ -185,6 +204,7 @@ impl ListFactory {
 pub(super) struct ListRow {
     pub(super) widget: gtk::Box,
     pub(super) name_cell: gtk::Widget,
+    toggle: gtk::Button,
     pub(super) icon: thumbnail::ThumbnailSlot,
     pub(super) name: gtk::Label,
     pub(super) field: gtk::Entry,
@@ -209,8 +229,9 @@ impl ListRow {
             }
         }
         let name_cell = name_cell?;
-        let icon = name_cell
-            .first_child()?
+        let toggle = name_cell.first_child()?.downcast::<gtk::Button>().ok()?;
+        let icon = toggle
+            .next_sibling()?
             .downcast::<thumbnail::ThumbnailSlot>()
             .ok()?;
         let name = icon.next_sibling()?.downcast::<gtk::Label>().ok()?;
@@ -219,6 +240,7 @@ impl ListRow {
         Some(Self {
             widget,
             name_cell,
+            toggle,
             icon,
             name,
             field,
@@ -387,6 +409,23 @@ pub(super) fn refresh_list_section(
         row.icon.set_hidden(is_hidden);
         row.icon.set_base_opacity(1.0);
     });
+}
+
+/// The arrows follow the tree, also on rows whose own entry did not change.
+pub(super) fn refresh_tree(browser: &Rc<Browser>, pane: &super::pane::Pane) {
+    for section in pane.item_sections() {
+        for bound in section.bound_items.borrow().iter() {
+            let row = bound.widget.upgrade().and_downcast::<gtk::Box>();
+            let position = bound
+                .item
+                .upgrade()
+                .and_then(|item| item.item())
+                .and_then(|item| pane.source_index.of_item(&item));
+            if let Some((row, position)) = row.and_then(ListRow::from_widget).zip(position) {
+                tree_toggle::show(&row.toggle, browser.tree_row(pane.depth, position));
+            }
+        }
+    }
 }
 
 pub(super) fn request_visible_list_details(browser: &Rc<Browser>, pane: &super::pane::Pane) {

@@ -2207,5 +2207,10 @@
   "These features start switched off. Turn on what you want.": "이 기능들은 처음에 꺼져 있습니다. 원하는 것을 켜세요.",
   "Start browsing": "시작하기",
   "Settings has the rest, and %{keys} lists every shortcut.": "나머지는 설정에 있으며, %{keys} 키로 모든 단축키를 볼 수 있습니다.",
-  "settings_keywords.swipe-navigation": "탐색 터치패드 제스처 두 손가락 밀기 기록 뒤로 앞으로"
+  "settings_keywords.swipe-navigation": "탐색 터치패드 제스처 두 손가락 밀기 기록 뒤로 앞으로",
+  "Open folders in place": "폴더를 제자리에서 열기",
+  "Show an arrow before folders in List view that lists their items below them.": "목록 보기에서 폴더 앞에 화살표를 표시해 항목을 바로 아래에 나열합니다.",
+  "Show the folder's items here": "폴더 항목을 여기에 표시",
+  "Hide the folder's items": "폴더 항목 숨기기",
+  "settings_keywords.expand-folders": "탐색 목록 트리 보기 펼치기 접기 중첩 하위 폴더 화살표"
 }

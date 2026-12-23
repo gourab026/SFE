@@ -118,6 +118,7 @@ fn all_preference_setters_publish_and_persist_without_duplicate_notifications() 
                 |m| m.set_learn_from_moves(true),
                 |m| m.set_welcomed(false),
                 |m| m.set_swipe_navigation(true),
+                |m| m.set_expand_folders(true),
                 |m| m.set_watch_folder_rules(true),
                 |m| m.set_copy_one_at_a_time(false),
                 |m| m.set_free_up_space(false),

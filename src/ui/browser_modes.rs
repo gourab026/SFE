@@ -64,6 +64,7 @@ mod source_index;
 #[cfg(test)]
 mod tests;
 mod thumbnail_size;
+mod tree_toggle;
 mod type_groups;
 
 use clicks::{SlowClickRename, install_modified_selection_click, install_preview_click};

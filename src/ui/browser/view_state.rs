@@ -94,6 +94,7 @@ impl ViewState {
 
     pub(super) fn enter_mode(self: &Rc<Self>, mode: BrowserMode) {
         self.mode.set(mode);
+        self.sync_tree();
         let scope = match mode {
             BrowserMode::Columns => VisibleDepths::All,
             BrowserMode::Icons | BrowserMode::List => VisibleDepths::Active,

@@ -2207,5 +2207,10 @@
   "These features start switched off. Turn on what you want.": "這些功能預設為關閉。請開啟您需要的功能。",
   "Start browsing": "開始瀏覽",
   "Settings has the rest, and %{keys} lists every shortcut.": "其餘功能在設定中，按 %{keys} 可檢視所有快速鍵。",
-  "settings_keywords.swipe-navigation": "瀏覽 觸控板 手勢 兩指 輕掃 歷史 返回 前進"
+  "settings_keywords.swipe-navigation": "瀏覽 觸控板 手勢 兩指 輕掃 歷史 返回 前進",
+  "Open folders in place": "就地展開資料夾",
+  "Show an arrow before folders in List view that lists their items below them.": "在清單檢視中為資料夾顯示箭頭，點按後在其下方列出內容。",
+  "Show the folder's items here": "在此處顯示資料夾內容",
+  "Hide the folder's items": "隱藏資料夾內容",
+  "settings_keywords.expand-folders": "瀏覽 清單 樹狀檢視 展開 收合 巢狀 子資料夾 箭頭"
 }

@@ -152,6 +152,7 @@ impl NavigationState {
         entries: Vec<FileEntry>,
     ) -> Option<usize> {
         let (depth, column) = self.column_for_request_mut(request_id)?;
+        column.close_tree_for_reload();
         column.entries = entries;
         column.invalidate_entry_indexes();
         if let Some(selected_location) = column.selection_target.clone() {

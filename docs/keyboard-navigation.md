@@ -444,8 +444,8 @@ In Icons and List, plain arrows move interface focus rather than changing direct
 
 | Key | Icons | List |
 | --- | --- | --- |
-| Left | Move one tile left; at the left edge, focus the visible sidebar | Focus the visible sidebar |
-| Right | Move one tile right | Stay in the file list |
+| Left | Move one tile left; at the left edge, focus the visible sidebar | Close the open folder, else go to the folder the item is listed under, else focus the visible sidebar |
+| Right | Move one tile right | Open the folder in place, then step into it; on a file, stay in the file list |
 | Up / Down | Move by visual rows | Move through file rows |
 | Enter | Open the current item | Open the current item |
 

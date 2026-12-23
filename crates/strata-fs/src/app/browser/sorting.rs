@@ -167,6 +167,7 @@ impl Browser {
                 truncated: task.plan.completion.truncated,
             });
             self.report_unresolved_location_reveal(task.depth, task.request_id);
+            self.reopen_tree(task.depth);
             self.ensure_sorted_after_load(task.depth);
         } else {
             self.resort_installed_column(task, current);

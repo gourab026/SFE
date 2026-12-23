@@ -54,6 +54,7 @@ impl NavigationState {
             return Err(());
         }
 
+        let before = column.tree_before();
         let selected_location = column
             .selected
             .and_then(|position| column.entries.get(position))
@@ -77,7 +78,8 @@ impl NavigationState {
         });
         column.invalidate_spliced_entry_indexes();
         column.load_state = LoadState::Ready;
-        Ok(Some((
+        let selected = column.selected;
+        let application = Some((
             insertions
                 .into_iter()
                 .map(|insertion| EntrySplice {
@@ -86,8 +88,9 @@ impl NavigationState {
                     entries: insertion.entries,
                 })
                 .collect(),
-            column.selected,
-        )))
+            selected,
+        ));
+        Ok(column.settle_tree(before, application))
     }
 
     pub fn apply_removals_batch(
@@ -105,6 +108,7 @@ impl NavigationState {
             return None;
         }
 
+        let before = column.tree_before();
         let selected_location = column.cursor_location();
         let removed = RemovedEntries::split(
             std::mem::take(&mut column.entries),
@@ -135,7 +139,8 @@ impl NavigationState {
         };
         column.invalidate_spliced_entry_indexes();
         column.settle_listed_state();
-        Some((removed.splices, column.selected))
+        let application = Some((removed.splices, column.selected));
+        column.settle_tree(before, application)
     }
 
     pub fn apply_directory_change(
@@ -157,6 +162,7 @@ impl NavigationState {
         };
         let preserve_fill = self.preserve_fill_on_removal;
         let column = self.columns.get_mut(depth).expect("column checked");
+        let before = column.tree_before();
         let mut monitored = MonitoredChange::new(column, preserve_fill);
         match change {
             DirectoryChange::Upsert(entry) => {
@@ -168,7 +174,8 @@ impl NavigationState {
             DirectoryChange::Move { from, entry } => monitored.relocate(&from, entry),
             DirectoryChange::Rescan => return None,
         }
-        monitored.finish()
+        let application = monitored.finish()?;
+        self.columns[depth].settle_tree(before, Some(application))
     }
 
     pub fn refresh_column(&mut self, depth: usize, request_id: RequestId) -> Option<Location> {
@@ -198,6 +205,7 @@ impl NavigationState {
             .or_else(|| column.selection_target.clone());
         column.pending_selection = column.selected_locations.materialize(&column.entries);
         column.selected_locations = column.pending_selection.clone().into();
+        column.close_tree_for_reload();
         column.entries = Vec::new();
         column.invalidate_entry_indexes();
         // A reload that restarts before the previous one listed anything keeps its cursor.
