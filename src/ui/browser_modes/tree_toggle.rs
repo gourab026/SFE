@@ -36,6 +36,7 @@ pub(super) fn show(button: &gtk::Button, row: Option<TreeRow>) {
     let folder = row.open.is_some();
     button.set_opacity(if folder { 1.0 } else { 0.0 });
     button.set_can_target(folder);
+    button.update_state(&[State::Hidden(!folder)]);
     if let Some(open) = row.open {
         point(button, open);
     }

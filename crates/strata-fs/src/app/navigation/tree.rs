@@ -365,11 +365,9 @@ impl NavigationState {
         });
         let cursor = column.selected.and_then(|cursor| before.get(cursor));
         let cursor = cursor.map(|entry| entry.location.clone());
+        let known: HashSet<_> = before.iter().map(|entry| &entry.location).collect();
         for entry in &entries {
-            if !before
-                .iter()
-                .any(|listed| listed.location == entry.location)
-            {
+            if !known.contains(&entry.location) {
                 column
                     .selected_locations
                     .excludes_new(entry.location.clone());
