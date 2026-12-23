@@ -5,15 +5,17 @@ use std::{
     path::Path,
     sync::{
         Arc,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
         mpsc::{self, Receiver, RecvTimeoutError, Sender},
     },
     time::Duration,
 };
 
 use super::{
-    IndexState, MAX_INDEX_ENTRIES, RESULT_LIMIT, SearchCommand, SearchCoverage, SearchEvent,
-    SearchHandle, SearchItem, SharedIndex, WalkProgress, content, fold_for_search,
+    IndexState, MAX_INDEX_ENTRIES, QueryRequest, RESULT_LIMIT, SearchCommand, SearchCoverage,
+    SearchEvent, SearchHandle, SearchItem, SharedIndex, WalkProgress, content,
+    filtered::FilterPass,
+    fold_for_search,
     scoring::{SearchScorer, insert_match_with_limit, score_index_with_limit},
 };
 
@@ -42,12 +44,19 @@ fn start_session(
     let cancelled = Arc::new(AtomicBool::new(false));
     let subscriber_id = index.subscribe(command_sender.clone());
     let worker_cancelled = cancelled.clone();
+    let newest = Arc::new(AtomicUsize::new(0));
+    let worker_newest = newest.clone();
     let worker_index = index.clone();
     let worker = std::thread::Builder::new()
         .name("strata-search-query".into())
         .spawn(move || {
             let mut worker = QueryWorker::new(&worker_index, &event_sender, &scorer);
             worker.finds_by_content = finds_by_content;
+            let superseded = |number| {
+                worker_cancelled.load(Ordering::Acquire)
+                    || worker_newest.load(Ordering::Acquire) != number
+            };
+            worker.superseded = Some(&superseded);
             run_search_session(worker, &worker_cancelled, &command_receiver);
         });
     if let Err(error) = worker {
@@ -60,6 +69,7 @@ fn start_session(
             commands: command_sender,
             index,
             subscriber_id,
+            newest,
         },
         event_receiver,
     )
@@ -69,12 +79,12 @@ fn start_session(
 fn drain_commands(
     first: SearchCommand,
     commands: &Receiver<SearchCommand>,
-) -> (Option<(String, usize)>, bool) {
+) -> (Option<QueryRequest>, bool) {
     let mut next_query = None;
     let mut index_changed = false;
     for command in std::iter::once(first).chain(commands.try_iter()) {
         match command {
-            SearchCommand::Query(query, limit) => next_query = Some((query, limit)),
+            SearchCommand::Query(request) => next_query = Some(request),
             SearchCommand::IndexChanged => index_changed = true,
         }
     }
@@ -92,6 +102,14 @@ struct QueryWorker<'a> {
     /// Set for the search window's tree search, which also lists files found
     /// by their text or meaning.
     finds_by_content: bool,
+    /// Whether a newer search than the numbered one waits.
+    superseded: Option<&'a (dyn Fn(usize) -> bool + Sync)>,
+}
+
+/// Index items whose names fit the filters, before their metadata is read.
+struct FilterCandidates {
+    items: Vec<(i64, SearchItem)>,
+    replace: bool,
 }
 
 impl<'a> QueryWorker<'a> {
@@ -108,6 +126,7 @@ impl<'a> QueryWorker<'a> {
             indexed_items: 0,
             revision: 0,
             finds_by_content: false,
+            superseded: None,
         }
     }
 
@@ -139,7 +158,46 @@ impl<'a> QueryWorker<'a> {
     }
 
     fn lists(&self) -> bool {
-        !self.progress.normalized_query.is_empty() || self.scorer.lists_without_query()
+        !self.progress.normalized_query.is_empty()
+            || !self.progress.filters.is_empty()
+            || self.scorer.lists_without_query()
+    }
+
+    fn filter_pass(&self) -> FilterPass<'_> {
+        FilterPass {
+            filters: self.progress.filters.resolve(),
+            normalized_query: &self.progress.normalized_query,
+            scorer: self.scorer,
+            limit: self.progress.limit,
+        }
+    }
+
+    fn filter_candidates(&mut self, state: &IndexState, query_changed: bool) -> FilterCandidates {
+        let replace = query_changed || self.revision != state.revision;
+        let unseen = if replace { 0 } else { self.indexed_items };
+        let items = self.filter_pass().candidates(&state.items[unseen..]);
+        self.revision = state.revision;
+        self.indexed_items = state.items.len();
+        FilterCandidates { items, replace }
+    }
+
+    /// Reads the candidates' metadata; false when a newer search made that pointless.
+    fn keep_fitting(&mut self, candidates: FilterCandidates) -> bool {
+        let kept = if candidates.replace {
+            Vec::new()
+        } else {
+            std::mem::take(&mut self.progress.matches)
+        };
+        let number = self.progress.number;
+        let superseded = || self.superseded.is_some_and(|superseded| superseded(number));
+        let Some(matches) = self
+            .filter_pass()
+            .merge(kept, candidates.items, &superseded)
+        else {
+            return false;
+        };
+        self.progress.matches = matches;
+        true
     }
 
     /// Rescores when the query or snapshot changed, otherwise scores only appended items.
@@ -156,23 +214,32 @@ impl<'a> QueryWorker<'a> {
         self.indexed_items = state.items.len();
     }
 
-    fn handle(&mut self, next_query: Option<(String, usize)>, index_changed: bool) {
+    fn handle(&mut self, next_query: Option<QueryRequest>, index_changed: bool) {
         let query_changed = next_query.is_some();
         let index = self.index;
         let state = index
             .state
             .read()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
-        if let Some((query, limit)) = next_query {
-            self.progress.normalized_query = fold_for_search(&query);
-            self.progress.query = query;
-            self.progress.limit = limit;
+        if let Some(request) = next_query {
+            self.progress.normalized_query = fold_for_search(&request.text);
+            self.progress.query = request.text;
+            self.progress.filters = request.filters;
+            self.progress.limit = request.limit;
+            self.progress.number = request.number;
         }
-        self.update_matches(&state, query_changed, index_changed);
+        let candidates = (!self.progress.filters.is_empty())
+            .then(|| self.filter_candidates(&state, query_changed));
+        if candidates.is_none() {
+            self.update_matches(&state, query_changed, index_changed);
+        }
         // Completion must describe the same snapshot that was scored.
         let indexing = state.indexing;
         let coverage = state.coverage;
         drop(state);
+        if candidates.is_some_and(|candidates| !self.keep_fitting(candidates)) {
+            return;
+        }
         if self.finds_by_content && (query_changed || index_changed) {
             self.progress.text_matches = content::picture_text_matches(index, &self.progress);
         }
@@ -221,6 +288,7 @@ fn publish(
     let full_page = limit > 0 && progress.matches.len() == limit;
     let _sent = sender.send(SearchEvent::Results {
         query: progress.query.clone(),
+        filters: progress.filters.clone(),
         items: progress
             .matches
             .iter()

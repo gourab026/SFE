@@ -918,7 +918,6 @@
   "Turn on 10xer mode": "10xer-Modus einschalten",
   "Type a full path here": "Hier einen vollständigen Pfad eingeben",
   "Type a path": "Pfad eingeben",
-  "Type to search Home and mounted local drives\nFuzzy matching · try a name or path fragment": "Tippen, um den persönlichen Ordner und eingehängte lokale Laufwerke zu durchsuchen\nUnscharfe Suche · versuchen Sie einen Namen oder einen Teil des Pfads",
   "Unable to check folder": "Ordner konnte nicht geprüft werden",
   "Unable to determine the selected file type": "Der Typ der ausgewählten Datei kann nicht ermittelt werden",
   "Unable to determine the trash volume because the mount table is unavailable": "Das Papierkorb-Laufwerk kann nicht ermittelt werden, da die Einhängetabelle nicht verfügbar ist",
@@ -1214,5 +1213,8 @@
   "Renamed to “%{name}”: %{items}": "In „%{name}“ umbenannt: %{items}",
   "Renamed: %{items}": "Umbenannt: %{items}",
   "Moved to the new folder “%{name}”: %{items}": "In den neuen Ordner „%{name}“ verschoben: %{items}",
-  "%{items} to %{folder}": "%{items} nach %{folder}"
+  "%{items} to %{folder}": "%{items} nach %{folder}",
+  "Over %{size}": "Über %{size}",
+  "Under %{size}": "Unter %{size}",
+  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "Tippen, um den persönlichen Ordner und eingehängte lokale Laufwerke zu durchsuchen\nZum Beispiel ein Name oder „PDFs von letzter Woche über 10 MB“"
 }

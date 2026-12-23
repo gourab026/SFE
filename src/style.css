@@ -807,6 +807,61 @@ button.appearance-density-snap:focus-visible {
   padding: 0 18px;
 }
 
+.search-filter-bar {
+  border-bottom: 1px solid alpha(@strata_border, 0.55);
+  padding: 8px 14px;
+}
+
+menubutton.search-filter > button,
+button.search-save,
+button.search-saved {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  box-shadow: none;
+  color: @strata_text;
+  font-size: 0.86em;
+  min-height: 24px;
+  padding: 2px 8px;
+}
+
+menubutton.search-filter > button {
+  border-color: alpha(@strata_border, 0.8);
+}
+
+menubutton.search-filter.active-filter > button,
+button.search-save {
+  color: @strata_accent;
+}
+
+menubutton.search-filter.active-filter > button {
+  background: alpha(@strata_accent, 0.14);
+  border-color: alpha(@strata_accent, 0.6);
+}
+
+menubutton.search-filter > button:hover,
+button.search-save:hover,
+button.search-saved:hover {
+  background: alpha(@strata_accent, 0.12);
+}
+
+menubutton.search-filter > button:focus-visible,
+button.search-save:focus-visible,
+button.search-saved:focus-visible {
+  outline: 2px solid @strata_accent;
+  outline-offset: -2px;
+}
+
+.search-saved-list {
+  padding: 0 24px 20px;
+}
+
+.search-saved-heading {
+  color: @strata_dim_text;
+  font-size: 0.8em;
+  padding: 0 8px 4px;
+}
+
 .search-field,
 .search-field:focus,
 .search-field:focus-visible {

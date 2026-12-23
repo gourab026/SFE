@@ -918,7 +918,6 @@
   "Turn on 10xer mode": "Включить режим 10xer",
   "Type a full path here": "Введите здесь полный путь",
   "Type a path": "Введите путь",
-  "Type to search Home and mounted local drives\nFuzzy matching · try a name or path fragment": "Введите текст для поиска в домашней папке и на подключённых локальных дисках\nНечёткое совпадение · попробуйте часть имени или пути",
   "Unable to check folder": "Не удалось проверить папку",
   "Unable to determine the selected file type": "Не удалось определить тип выбранного файла",
   "Unable to determine the trash volume because the mount table is unavailable": "Не удалось определить том корзины: таблица монтирования недоступна",
@@ -1214,5 +1213,8 @@
   "Renamed to “%{name}”: %{items}": "Переименовано в «%{name}»: %{items}",
   "Renamed: %{items}": "Переименовано: %{items}",
   "Moved to the new folder “%{name}”: %{items}": "Перемещено в новую папку «%{name}»: %{items}",
-  "%{items} to %{folder}": "%{items} в %{folder}"
+  "%{items} to %{folder}": "%{items} в %{folder}",
+  "Over %{size}": "Больше %{size}",
+  "Under %{size}": "Меньше %{size}",
+  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "Введите текст для поиска в домашней папке и на подключённых локальных дисках\nПопробуйте имя или «PDF за прошлую неделю больше 10 МБ»"
 }

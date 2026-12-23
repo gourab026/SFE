@@ -918,7 +918,6 @@
   "Turn on 10xer mode": "Bật chế độ 10xer",
   "Type a full path here": "Nhập đường dẫn đầy đủ tại đây",
   "Type a path": "Nhập đường dẫn",
-  "Type to search Home and mounted local drives\nFuzzy matching · try a name or path fragment": "Nhập để tìm kiếm trong Thư mục chính và các ổ đĩa cục bộ đã gắn kết\nSo khớp gần đúng · hãy thử tên hoặc một phần đường dẫn",
   "Unable to check folder": "Không thể kiểm tra thư mục",
   "Unable to determine the selected file type": "Không thể xác định loại của tệp đã chọn",
   "Unable to determine the trash volume because the mount table is unavailable": "Không thể xác định ổ đĩa chứa thùng rác vì bảng gắn kết không khả dụng",
@@ -1214,5 +1213,8 @@
   "Renamed to “%{name}”: %{items}": "Đã đổi tên thành “%{name}”: %{items}",
   "Renamed: %{items}": "Đã đổi tên: %{items}",
   "Moved to the new folder “%{name}”: %{items}": "Đã chuyển vào thư mục mới “%{name}”: %{items}",
-  "%{items} to %{folder}": "%{items} đến %{folder}"
+  "%{items} to %{folder}": "%{items} đến %{folder}",
+  "Over %{size}": "Trên %{size}",
+  "Under %{size}": "Dưới %{size}",
+  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "Nhập để tìm kiếm trong Thư mục chính và các ổ đĩa cục bộ đã gắn kết\nHãy thử một tên, hoặc “tệp PDF từ tuần trước trên 10 MB”"
 }

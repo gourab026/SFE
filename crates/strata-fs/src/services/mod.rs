@@ -81,13 +81,14 @@ pub use remote_download::{
     RemoteDownload, download_remote, prune_stale_downloads, remote_file_name, remote_file_url,
 };
 pub use search::{
-    RESULT_LIMIT as SEARCH_RESULT_LIMIT, RenameScope, rebase_search_indexes,
-    refresh_search_indexes_for_directory, refresh_search_indexes_for_rename,
+    DateFilter, KindFilter, ReadQuery, RefusedFolders, SearchCoverage, SearchEvent,
+    SearchExclusions, SearchFilters, SearchHandle, SearchItem, SearchLimits, SearchPhrases,
+    SizeFilter, filter_name_matches, filter_query_allows_typos, fold_for_search, index_filter,
+    index_folder_paths, index_paths, index_trees_with_exclusions,
 };
 pub use search::{
-    RefusedFolders, SearchCoverage, SearchEvent, SearchExclusions, SearchHandle, SearchItem,
-    SearchLimits, filter_name_matches, filter_query_allows_typos, fold_for_search, index_filter,
-    index_folder_paths, index_paths, index_trees_with_exclusions,
+    RESULT_LIMIT as SEARCH_RESULT_LIMIT, RenameScope, rebase_search_indexes,
+    refresh_search_indexes_for_directory, refresh_search_indexes_for_rename,
 };
 pub use transfer_action::{
     CrossVolumeDropStrategy, DropActionInput, DropCommit, DropOverride, TransferKind,

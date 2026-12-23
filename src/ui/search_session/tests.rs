@@ -3,6 +3,7 @@ use super::*;
 
 fn result(query: &str) -> SearchEvent {
     SearchEvent::Results {
+        filters: crate::services::SearchFilters::default(),
         query: query.into(),
         items: vec![],
         indexing: false,

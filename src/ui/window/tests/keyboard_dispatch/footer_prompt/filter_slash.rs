@@ -34,6 +34,7 @@ fn filter_slash_waits_through_empty_indexing_batches() {
                         entry.set_text("doc");
                         type_slash(&fixture);
                         let results = |items, indexing| SearchEvent::Results {
+                            filters: crate::services::SearchFilters::default(),
                             query: "doc".to_owned(),
                             items,
                             indexing,

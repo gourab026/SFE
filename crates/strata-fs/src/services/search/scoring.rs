@@ -124,7 +124,7 @@ pub(super) struct Ranked<'a> {
 }
 
 impl<'a> Ranked<'a> {
-    fn new(score: i64, item: &'a SearchItem, position: usize) -> Self {
+    pub(super) fn new(score: i64, item: &'a SearchItem, position: usize) -> Self {
         Self {
             score,
             tie: Reverse((item.search_name(), &item.search_path, position)),

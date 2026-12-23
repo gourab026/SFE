@@ -918,7 +918,6 @@
   "Turn on 10xer mode": "10xer モードをオン",
   "Type a full path here": "ここに完全なパスを入力してください",
   "Type a path": "パスを入力",
-  "Type to search Home and mounted local drives\nFuzzy matching · try a name or path fragment": "入力してホームとマウント済みローカルドライブを検索\nあいまい一致 · 名前またはパスの一部を入力",
   "Unable to check folder": "フォルダーを確認できません",
   "Unable to determine the selected file type": "選択したファイルの形式を判別できません",
   "Unable to determine the trash volume because the mount table is unavailable": "マウントテーブルを利用できないため、ゴミ箱のボリュームを特定できません",
@@ -1214,5 +1213,8 @@
   "Renamed to “%{name}”: %{items}": "「%{name}」に名前を変更: %{items}",
   "Renamed: %{items}": "名前を変更: %{items}",
   "Moved to the new folder “%{name}”: %{items}": "新しいフォルダー「%{name}」に移動: %{items}",
-  "%{items} to %{folder}": "%{items} → %{folder}"
+  "%{items} to %{folder}": "%{items} → %{folder}",
+  "Over %{size}": "%{size} 以上",
+  "Under %{size}": "%{size} 以下",
+  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "入力してホームとマウント済みローカルドライブを検索\n名前や「先週の10MB以上のPDF」などを試してください"
 }

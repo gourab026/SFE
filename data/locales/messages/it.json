@@ -918,7 +918,6 @@
   "Turn on 10xer mode": "Attiva la modalità 10xer",
   "Type a full path here": "Digita qui un percorso completo",
   "Type a path": "Digita un percorso",
-  "Type to search Home and mounted local drives\nFuzzy matching · try a name or path fragment": "Digita per cercare nella cartella Home e nelle unità locali montate\nCorrispondenza approssimativa · prova un nome o un frammento di percorso",
   "Unable to check folder": "Impossibile verificare la cartella",
   "Unable to determine the selected file type": "Impossibile determinare il tipo del file selezionato",
   "Unable to determine the trash volume because the mount table is unavailable": "Impossibile determinare il volume del cestino perché la tabella di montaggio non è disponibile",
@@ -1214,5 +1213,8 @@
   "Renamed to “%{name}”: %{items}": "Rinominato in “%{name}”: %{items}",
   "Renamed: %{items}": "Rinominato: %{items}",
   "Moved to the new folder “%{name}”: %{items}": "Spostato nella nuova cartella “%{name}”: %{items}",
-  "%{items} to %{folder}": "%{items} in %{folder}"
+  "%{items} to %{folder}": "%{items} in %{folder}",
+  "Over %{size}": "Oltre %{size}",
+  "Under %{size}": "Sotto %{size}",
+  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "Digita per cercare nella cartella Home e nelle unità locali montate\nProva un nome, oppure “PDF della settimana scorsa oltre 10 MB”"
 }

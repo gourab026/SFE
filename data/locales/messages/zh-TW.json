@@ -884,7 +884,6 @@
   "Turn on 10xer mode": "開啟 10xer 模式",
   "Type a full path here": "請在此輸入完整路徑",
   "Type a path": "輸入路徑",
-  "Type to search Home and mounted local drives\nFuzzy matching · try a name or path fragment": "輸入以搜尋主資料夾與已掛載的本機磁碟機\n模糊比對 · 試試名稱或路徑片段",
   "Unable to check folder": "無法檢查資料夾",
   "Unable to determine the selected file type": "無法判斷選定的檔案類型",
   "Unable to determine the trash volume because the mount table is unavailable": "因掛載表無法使用，無法判斷回收桶磁碟區",
@@ -1214,5 +1213,8 @@
   "Renamed to “%{name}”: %{items}": "已重新命名為「%{name}」：%{items}",
   "Renamed: %{items}": "已重新命名：%{items}",
   "Moved to the new folder “%{name}”: %{items}": "已移至新資料夾「%{name}」：%{items}",
-  "%{items} to %{folder}": "%{items} → %{folder}"
+  "%{items} to %{folder}": "%{items} → %{folder}",
+  "Over %{size}": "大於 %{size}",
+  "Under %{size}": "小於 %{size}",
+  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "輸入以搜尋主目錄與已掛載的本機磁碟\n可以輸入名稱，或「上週大於 10 MB 的 PDF」"
 }

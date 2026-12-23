@@ -387,6 +387,7 @@ fn drain(
         match receiver.try_recv() {
             Ok(SearchEvent::Results {
                 query,
+                filters: _,
                 items,
                 indexing,
                 coverage,

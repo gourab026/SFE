@@ -2,6 +2,8 @@
 
 use super::*;
 
+mod filters;
+
 #[test]
 fn result_updates_preserve_entry_caret_selection_and_default_selection() {
     crate::test_support::gtk_test(
@@ -560,7 +562,7 @@ fn global_search_combines_home_and_drives_and_refreshes_mounts() {
                     .parent()
                     .expect("search bar")
                     .next_sibling(),
-                Some(dialog.state.results.clone().upcast())
+                Some(dialog.state.filter_bar.root.clone().upcast())
             );
             assert_eq!(
                 dialog.state.status.text(),
