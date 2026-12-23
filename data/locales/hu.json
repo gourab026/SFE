@@ -969,7 +969,6 @@
   "Sorting…": "Rendezés…",
   "Source code": "Forráskód",
   "Stable": "Stabil",
-  "Start filtering the active pane as soon as you type.": "Aktív panel szűrésének megkezdése gépelés közben.",
   "Start playing video, audio, and GIF previews as soon as they open.": "Videó-, hang- és GIF-előnézetek lejátszásának megkezdése megnyitásukkor.",
   "Status": "Állapot",
   "Stereo": "Sztereó",
@@ -1162,7 +1161,6 @@
   "Trashed item": "Kukába helyezett elem",
   "Try upcoming releases with alpha, beta, and release-candidate builds.": "Próbálja ki a következő kiadásokat alfa, béta és kiadásra jelölt összeállításokkal.",
   "Type": "Típus",
-  "Type to search": "Gépelés a kereséshez",
   "Type to search Home and mounted local drives": "Kezdjen el gépelni a saját mappában és a csatolt helyi meghajtókon való kereséshez",
   "UNC paths (\\\\host\\share) and SCP-style addresses (user@host:path) aren't supported. Use a URI instead, such as smb://host/share, sftp://host/path, ftp://host/path, or dav://host/path.": "Az UNC-útvonalak (\\\\host\\share) és az SCP-stílusú címek (user@host:path) nem támogatottak. Használjon inkább URI-t, például smb://host/share, sftp://host/path, ftp://host/path vagy dav://host/path.",
   "UNSET": "Nincs beállítva",
@@ -1402,7 +1400,7 @@
   "settings_keywords.themes": "megjelenés színek egyéni témák hozzáadás szerkesztés világos sötét importálás exportálás fájl elemek kontraszt",
   "settings_keywords.thumbnail-workers": "teljesítmény párhuzamos egyidejűség cpu memória homokozó dekódoló készlet",
   "settings_keywords.transfers": "fájlátvitelek másolás áthelyezés kérdezés meghajtó megosztás kötetek közötti",
-  "settings_keywords.type-search": "szűrés billentyűzet gépelés panel",
+  "settings_keywords.type-search": "szűrés keresés ugrás billentyűzet gépelés panel",
   "settings_keywords.udiskie-unlock": "titkosított luks jelszó udiskie automatikus csatolás usb kötet asztali integráció omarchy",
   "settings_keywords.version": "sfe összeállítás véglegesítés eszközkészlet gtk másolás szerző",
   "settings_keywords.video": "teljesítmény gpu bélyegképek dekódolás háttérprogram automatikus va api vulkan szoftver",
@@ -2114,5 +2112,10 @@
   "Use the colors of your desktop's GTK theme, and change when it changes.": "Az asztali GTK-téma színeinek használata, és váltás, amikor az megváltozik.",
   "Using your desktop theme's colors. Pick a theme below to use it instead.": "Az asztali téma színei vannak használatban. Válasszon lent egy témát, ha inkább azt használná.",
   "settings_keywords.desktop-theme": "gtk rendszer téma színek asztal egyezés adwaita xfce gnome",
-  "Move complete": "Áthelyezés kész"
+  "Move complete": "Áthelyezés kész",
+  "Typing in a file list": "Gépelés a fájllistában",
+  "Goes to the next name that starts with what you type, or filters the list when no name does.": "A következő olyan névre ugrik, amely a beírt szöveggel kezdődik, vagy szűri a listát, ha nincs ilyen név.",
+  "Goes to the file": "A fájlra ugrik",
+  "Filters the list": "Szűri a listát",
+  "Does nothing": "Nem csinál semmit"
 }

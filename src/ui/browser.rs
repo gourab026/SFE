@@ -80,6 +80,7 @@ mod text_recognition;
 mod transfer;
 mod transfer_report;
 mod trash;
+mod type_to_jump;
 mod view_edit;
 mod view_filter;
 mod view_modes;
@@ -324,6 +325,7 @@ pub(super) struct ViewState {
     preparing_transfers: RefCell<Vec<PreparingTransfer>>,
     drop_active_depths: Cell<Option<(usize, usize)>>,
     find: RefCell<find::FindState>,
+    typing: RefCell<crate::app::type_ahead::TypeAhead>,
     listing_filter: listing_filter::FilterState,
     listing_search: listing_search::SearchState,
     result_selection: result_selection::ResultSelection,

@@ -11,12 +11,12 @@
 {"activate":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false,"within":{"other_window":"SFE"}}}
 {"wait":{"all":[{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false},"checked":false}},{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false,"within":{"other_window":"SFE"}},"checked":false}}]},"message":"Folder peeking to disable in both windows"}
 {"wait":{"pref":{"key":"folder_peeking","value":false}},"message":"Folder peeking to be saved"}
-{"expect":[{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Type to search","rendered":false},"checked":false}},{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Type to search","rendered":false,"within":{"other_window":"SFE"}},"checked":false}}]}
-{"activate":{"role":["check box","toggle button","switch"],"name":"Type to search","rendered":false}}
-{"wait":{"all":[{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Type to search","rendered":false},"checked":true}},{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Type to search","rendered":false,"within":{"other_window":"SFE"}},"checked":true}}]},"message":"Type to search to enable in both windows"}
-{"activate":{"role":["check box","toggle button","switch"],"name":"Type to search","rendered":false,"within":{"other_window":"SFE"}}}
-{"wait":{"all":[{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Type to search","rendered":false},"checked":false}},{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Type to search","rendered":false,"within":{"other_window":"SFE"}},"checked":false}}]},"message":"Type to search to disable in both windows"}
-{"wait":{"pref":{"key":"type_to_search","value":false}},"message":"Type to search to be saved"}
+{"expect":[{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Open search results directly","rendered":false},"checked":false}},{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Open search results directly","rendered":false,"within":{"other_window":"SFE"}},"checked":false}}]}
+{"activate":{"role":["check box","toggle button","switch"],"name":"Open search results directly","rendered":false}}
+{"wait":{"all":[{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Open search results directly","rendered":false},"checked":true}},{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Open search results directly","rendered":false,"within":{"other_window":"SFE"}},"checked":true}}]},"message":"Open search results directly to enable in both windows"}
+{"activate":{"role":["check box","toggle button","switch"],"name":"Open search results directly","rendered":false,"within":{"other_window":"SFE"}}}
+{"wait":{"all":[{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Open search results directly","rendered":false},"checked":false}},{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Open search results directly","rendered":false,"within":{"other_window":"SFE"}},"checked":false}}]},"message":"Open search results directly to disable in both windows"}
+{"wait":{"pref":{"key":"search_open_files_directly","value":false}},"message":"Open search results directly to be saved"}
 {"expect":[{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Single-click file previews","rendered":false},"checked":false}},{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Single-click file previews","rendered":false,"within":{"other_window":"SFE"}},"checked":false}}]}
 {"activate":{"role":["check box","toggle button","switch"],"name":"Single-click file previews","rendered":false}}
 {"wait":{"all":[{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Single-click file previews","rendered":false},"checked":true}},{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Single-click file previews","rendered":false,"within":{"other_window":"SFE"}},"checked":true}}]},"message":"Single-click file previews to enable in both windows"}
@@ -45,7 +45,7 @@
 {"activate":{"role":"button","name":"Settings"}}
 {"wait":{"presented":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false}},"message":"General settings to exist"}
 {"expect":{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false},"checked":false}}}
-{"expect":{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Type to search","rendered":false},"checked":false}}}
+{"expect":{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Open search results directly","rendered":false},"checked":false}}}
 {"expect":{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Single-click file previews","rendered":false},"checked":false}}}
 {"expect":{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Include subfolders","rendered":false},"checked":false}}}
 {"expect":{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Open folder after dropping files","rendered":false},"checked":false}}}

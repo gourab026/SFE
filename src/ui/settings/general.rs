@@ -12,7 +12,7 @@ use crate::{
     ui::{
         browser_modes::{BrowserMode, ClickActivation, ClickCount},
         controls::{menu_option, number_stepper, segmented_control},
-        preferences::PreferenceManager,
+        preferences::{PreferenceManager, Typing},
     },
 };
 
@@ -444,13 +444,8 @@ fn append_browsing_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) 
 
 fn append_search_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
     let search = super::settings_group(content, "SEARCH & FILTERING");
+    append_typing_option(&search, manager);
     for switch in [
-        PreferenceSwitch {
-            title: "Type to search",
-            description: "Start filtering the active pane as soon as you type.",
-            read: PreferenceManager::type_to_search,
-            write: PreferenceManager::set_type_to_search,
-        },
         PreferenceSwitch {
             title: "Include subfolders",
             description: "Also match items inside nested folders.",
@@ -474,6 +469,24 @@ fn append_search_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
     }
     append_search_limit_options(&search, manager);
     append_search_exclusions_option(&search, manager);
+}
+
+fn append_typing_option(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
+    let control = super::bindings::choice_menu(
+        manager,
+        "Typing in a file list",
+        &[
+            ("Goes to the file", Typing::Jump),
+            ("Filters the list", Typing::Filter),
+            ("Does nothing", Typing::Off),
+        ],
+        PreferenceManager::typing,
+        PreferenceManager::set_typing,
+    );
+    let description = "Goes to the next name that starts with what you type, or filters the list when no name does.";
+    let row = super::control_row("Typing in a file list", description, &control);
+    bind_tenxer_unused_subtitle(&row, manager, description);
+    content.append(&row);
 }
 
 fn append_folder_view_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
@@ -618,7 +631,7 @@ fn append_preference_switch(
     bind_switch(manager, &toggle, switch.read, switch.write);
     if matches!(
         switch.title,
-        "Type to search" | "Keep arrows in file list" | "Include subfolders"
+        "Keep arrows in file list" | "Include subfolders"
     ) {
         bind_tenxer_unused_subtitle(&row, manager, switch.description);
     }

@@ -969,7 +969,6 @@
   "Sorting…": "Ordenando…",
   "Source code": "Código-fonte",
   "Stable": "Estável",
-  "Start filtering the active pane as soon as you type.": "Começar a filtrar o painel ativo assim que você digitar.",
   "Start playing video, audio, and GIF previews as soon as they open.": "Começar a reproduzir prévias de vídeo, áudio e GIF assim que forem abertas.",
   "Status": "Status",
   "Stereo": "Estéreo",
@@ -1162,7 +1161,6 @@
   "Trashed item": "Item na Lixeira",
   "Try upcoming releases with alpha, beta, and release-candidate builds.": "Experimente as próximas versões com compilações alfa, beta e candidatas a lançamento.",
   "Type": "Tipo",
-  "Type to search": "Digite para buscar",
   "Type to search Home and mounted local drives": "Digite para buscar na pasta pessoal e nas unidades locais montadas",
   "UNC paths (\\\\host\\share) and SCP-style addresses (user@host:path) aren't supported. Use a URI instead, such as smb://host/share, sftp://host/path, ftp://host/path, or dav://host/path.": "Caminhos UNC (\\\\host\\share) e endereços no estilo SCP (user@host:path) não são compatíveis. Use um URI, como smb://host/share, sftp://host/path, ftp://host/path ou dav://host/path.",
   "UNSET": "Desmarcar",
@@ -1402,7 +1400,7 @@
   "settings_keywords.themes": "aparência cores temas personalizados adicionar editar claro escuro importar exportar arquivo partes contraste",
   "settings_keywords.thumbnail-workers": "desempenho paralelo simultaneidade processador memória isolamento decodificadores miniaturas",
   "settings_keywords.transfers": "transferências arquivos copiar mover perguntar unidade compartilhamento volume",
-  "settings_keywords.type-search": "filtro filtrar teclado digitação painel",
+  "settings_keywords.type-search": "filtro filtrar pesquisar pular ir teclado digitação painel",
   "settings_keywords.udiskie-unlock": "criptografado senha montagem automática usb volume integração área de trabalho",
   "settings_keywords.version": "compilação commit kit de ferramentas copiar autor",
   "settings_keywords.video": "desempenho miniaturas decodificação backend automático software",
@@ -2114,5 +2112,10 @@
   "Use the colors of your desktop's GTK theme, and change when it changes.": "Usa as cores do tema GTK da sua área de trabalho e muda quando ele mudar.",
   "Using your desktop theme's colors. Pick a theme below to use it instead.": "Usando as cores do tema da sua área de trabalho. Escolha um tema abaixo para usá-lo no lugar.",
   "settings_keywords.desktop-theme": "gtk sistema tema cores área de trabalho combinar adwaita xfce gnome",
-  "Move complete": "Movimentação concluída"
+  "Move complete": "Movimentação concluída",
+  "Typing in a file list": "Digitar em uma lista de arquivos",
+  "Goes to the next name that starts with what you type, or filters the list when no name does.": "Vai para o próximo nome que começa com o que você digita ou filtra a lista quando nenhum nome corresponde.",
+  "Goes to the file": "Vai para o arquivo",
+  "Filters the list": "Filtra a lista",
+  "Does nothing": "Não faz nada"
 }

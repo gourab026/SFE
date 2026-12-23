@@ -70,17 +70,11 @@ impl ChooserShortcuts {
         if !context.view().item_view_has_focus() {
             return None;
         }
-        let query = crate::ui::window::type_to_search_query(&context.press)?;
-        if !context.preferences.type_to_search() {
-            return None;
-        }
-        let shown = match query {
-            crate::ui::window::TypeToSearchQuery::Empty => context.view().show_filter(),
-            crate::ui::window::TypeToSearchQuery::Character(character) => context
-                .view()
-                .show_filter_with_query(&character.to_string()),
-        };
-        shown.then_some(glib::Propagation::Stop)
+        let query = context.view().typed_query(&context.press)?;
+        context
+            .view()
+            .type_in_listing(query, context.preferences.typing())
+            .then_some(glib::Propagation::Stop)
     }
 
     pub(super) fn up_to_header(&self, context: &KeyContext<'_>) -> Option<glib::Propagation> {

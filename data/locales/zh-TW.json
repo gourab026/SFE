@@ -951,7 +951,6 @@
   "Sorting…": "正在排序…",
   "Source code": "原始碼",
   "Stable": "穩定版",
-  "Start filtering the active pane as soon as you type.": "開始輸入後立即篩選使用中的窗格。",
   "Start playing video, audio, and GIF previews as soon as they open.": "影片、音訊與 GIF 預覽開啟後立即開始播放。",
   "Status": "狀態",
   "Stereo": "立體聲",
@@ -1123,7 +1122,6 @@
   "Trashed item": "已丟棄的項目",
   "Try upcoming releases with alpha, beta, and release-candidate builds.": "可嘗試包含 alpha、beta 與候選版的未來版本。",
   "Type": "類型",
-  "Type to search": "輸入以搜尋",
   "Type to search Home and mounted local drives": "輸入以搜尋主目錄與已掛載的本機磁碟",
   "UNC paths (\\\\host\\share) and SCP-style addresses (user@host:path) aren't supported. Use a URI instead, such as smb://host/share, sftp://host/path, ftp://host/path, or dav://host/path.": "不支援 UNC 路徑（\\\\host\\share）與 SCP 風格位址（user@host:path）。請改用 URI，例如 smb://host/share、sftp://host/path、ftp://host/path 或 dav://host/path。",
   "UNSET": "未設定",
@@ -1360,7 +1358,7 @@
   "settings_keywords.themes": "外觀 顏色 自訂 佈景主題 新增 編輯 淺色 深色 匯入 匯出 檔案 元件 對比度",
   "settings_keywords.thumbnail-workers": "效能 平行 並行 cpu 記憶體 沙箱 解碼器 集區",
   "settings_keywords.transfers": "檔案 傳輸 複製 移動 詢問 磁碟機 共享 跨磁碟區",
-  "settings_keywords.type-search": "篩選 鍵盤 輸入 面板",
+  "settings_keywords.type-search": "篩選 跳至 前往 鍵盤 輸入 面板",
   "settings_keywords.udiskie-unlock": "加密 luks 密碼 udiskie 自動掛載 usb 磁碟區 桌面 整合 omarchy",
   "settings_keywords.version": "sfe 建置 提交 toolkit gtk 複製 作者",
   "settings_keywords.video": "效能 gpu 縮圖 解碼 後端 自動 va api vulkan 軟體",
@@ -2114,5 +2112,10 @@
   "Use the colors of your desktop's GTK theme, and change when it changes.": "使用桌面 GTK 主題的顏色，並在主題變更時跟著變更。",
   "Using your desktop theme's colors. Pick a theme below to use it instead.": "正在使用桌面主題的顏色。在下方選擇一個主題即可改用該主題。",
   "settings_keywords.desktop-theme": "gtk 系統 主題 顏色 桌面 配合 adwaita xfce gnome",
-  "Move complete": "移動完成"
+  "Move complete": "移動完成",
+  "Typing in a file list": "在檔案清單中輸入",
+  "Goes to the next name that starts with what you type, or filters the list when no name does.": "前往以輸入內容開頭的下一個名稱；沒有相符的名稱時則篩選清單。",
+  "Goes to the file": "前往檔案",
+  "Filters the list": "篩選清單",
+  "Does nothing": "不執行任何動作"
 }

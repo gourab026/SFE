@@ -969,7 +969,6 @@
   "Sorting…": "Wird sortiert…",
   "Source code": "Quelltext",
   "Stable": "Stabil",
-  "Start filtering the active pane as soon as you type.": "Den aktiven Bereich filtern, sobald Sie tippen.",
   "Start playing video, audio, and GIF previews as soon as they open.": "Video-, Audio- und GIF-Vorschauen beim Öffnen sofort wiedergeben.",
   "Status": "Status",
   "Stereo": "Stereo",
@@ -1162,7 +1161,6 @@
   "Trashed item": "Element im Papierkorb",
   "Try upcoming releases with alpha, beta, and release-candidate builds.": "Testen Sie kommende Versionen mit Alpha-, Beta- und Release-Candidate-Builds.",
   "Type": "Typ",
-  "Type to search": "Zum Suchen tippen",
   "Type to search Home and mounted local drives": "Tippen, um den persönlichen Ordner und eingehängte lokale Laufwerke zu durchsuchen",
   "UNC paths (\\\\host\\share) and SCP-style addresses (user@host:path) aren't supported. Use a URI instead, such as smb://host/share, sftp://host/path, ftp://host/path, or dav://host/path.": "UNC-Pfade (\\\\host\\share) und Adressen im SCP-Stil (user@host:path) werden nicht unterstützt. Verwenden Sie stattdessen einen URI, etwa smb://host/share, sftp://host/path, ftp://host/path oder dav://host/path.",
   "UNSET": "Abwählen",
@@ -1402,7 +1400,7 @@
   "settings_keywords.themes": "Darstellung Farben benutzerdefinierte Themes hinzufügen bearbeiten hell dunkel importieren exportieren Datei Elemente Kontrast",
   "settings_keywords.thumbnail-workers": "Leistung parallel gleichzeitig Prozessor Arbeitsspeicher Sandbox Dekodierer Miniaturen Vorschaubilder",
   "settings_keywords.transfers": "Dateiübertragungen Übertragung kopieren verschieben fragen Laufwerk Freigabe Volume",
-  "settings_keywords.type-search": "Filter filtern Tastatur Tippen Eingabe Bereich",
+  "settings_keywords.type-search": "Filter filtern Suche springen Tastatur Tippen Eingabe Bereich",
   "settings_keywords.udiskie-unlock": "verschlüsselt Passwort automatisch einhängen USB Volume Desktop-Integration",
   "settings_keywords.version": "Build Commit Toolkit kopieren Autor",
   "settings_keywords.video": "Leistung Miniaturen Vorschaubilder Dekodierung Backend automatisch Software",
@@ -2114,5 +2112,10 @@
   "Use the colors of your desktop's GTK theme, and change when it changes.": "Die Farben des GTK-Designs Ihres Desktops verwenden und mitwechseln, wenn es sich ändert.",
   "Using your desktop theme's colors. Pick a theme below to use it instead.": "Die Farben Ihres Desktop-Designs werden verwendet. Wählen Sie unten ein Design, um stattdessen dieses zu verwenden.",
   "settings_keywords.desktop-theme": "gtk system design thema farben desktop anpassen adwaita xfce gnome",
-  "Move complete": "Verschieben abgeschlossen"
+  "Move complete": "Verschieben abgeschlossen",
+  "Typing in a file list": "Tippen in einer Dateiliste",
+  "Goes to the next name that starts with what you type, or filters the list when no name does.": "Springt zum nächsten Namen, der mit Ihrer Eingabe beginnt, oder filtert die Liste, wenn kein Name passt.",
+  "Goes to the file": "Springt zur Datei",
+  "Filters the list": "Filtert die Liste",
+  "Does nothing": "Tut nichts"
 }

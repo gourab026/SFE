@@ -149,8 +149,8 @@ pub(super) const TARGETS: &[Target] = &[
     Target {
         id: "type-search",
         page: "search",
-        title: "Type to search",
-        aliases: "filter keyboard typing pane",
+        title: "Typing in a file list",
+        aliases: "type to search jump filter keyboard typing pane",
     },
     Target {
         id: "subfolders",

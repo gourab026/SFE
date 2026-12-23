@@ -969,7 +969,6 @@
   "Sorting…": "正在排序…",
   "Source code": "源代码",
   "Stable": "稳定版",
-  "Start filtering the active pane as soon as you type.": "键入时立即筛选当前窗格。",
   "Start playing video, audio, and GIF previews as soon as they open.": "打开视频、音频和 GIF 预览时立即开始播放。",
   "Status": "状态",
   "Stereo": "立体声",
@@ -1162,7 +1161,6 @@
   "Trashed item": "回收站中的项目",
   "Try upcoming releases with alpha, beta, and release-candidate builds.": "通过 Alpha 版、Beta 版和候选发布版抢先体验即将推出的版本。",
   "Type": "类型",
-  "Type to search": "键入即搜索",
   "Type to search Home and mounted local drives": "输入以搜索主文件夹和已挂载的本地驱动器",
   "UNC paths (\\\\host\\share) and SCP-style addresses (user@host:path) aren't supported. Use a URI instead, such as smb://host/share, sftp://host/path, ftp://host/path, or dav://host/path.": "不支持 UNC 路径（\\\\host\\share）和 SCP 格式的地址（user@host:path）。请改用 URI，例如 smb://host/share、sftp://host/path、ftp://host/path 或 dav://host/path。",
   "UNSET": "取消选择",
@@ -1402,7 +1400,7 @@
   "settings_keywords.themes": "外观 颜色 配色 自定义 主题 添加 编辑 浅色 深色 自定义主题 配色方案 导入 导出 文件 部件 对比度",
   "settings_keywords.thumbnail-workers": "性能 并行 并发 cpu 内存 沙盒 解码器 线程 缩略图 工作进程",
   "settings_keywords.transfers": "文件传输 传输 复制 移动 询问 驱动器 共享 跨卷 卷 拖拽",
-  "settings_keywords.type-search": "筛选 键盘 键入 输入 搜索 窗格",
+  "settings_keywords.type-search": "筛选 跳转 键盘 键入 输入 搜索 窗格",
   "settings_keywords.udiskie-unlock": "加密 luks 密码 解锁 udiskie 自动挂载 挂载 usb U盘 卷 桌面集成 omarchy",
   "settings_keywords.version": "sfe 版本 构建 提交 工具包 gtk 复制 作者 版本号",
   "settings_keywords.video": "性能 gpu 显卡 缩略图 视频 解码 硬件加速 后端 自动 va api vulkan 软件 硬件解码 硬解",
@@ -2114,5 +2112,10 @@
   "Use the colors of your desktop's GTK theme, and change when it changes.": "使用桌面 GTK 主题的颜色，并在主题更改时随之更改。",
   "Using your desktop theme's colors. Pick a theme below to use it instead.": "正在使用桌面主题的颜色。在下方选择一个主题即可改用该主题。",
   "settings_keywords.desktop-theme": "gtk 系统 主题 颜色 桌面 匹配 adwaita xfce gnome",
-  "Move complete": "移动完成"
+  "Move complete": "移动完成",
+  "Typing in a file list": "在文件列表中键入",
+  "Goes to the next name that starts with what you type, or filters the list when no name does.": "转到以所键入内容开头的下一个名称；没有匹配的名称时筛选列表。",
+  "Goes to the file": "转到文件",
+  "Filters the list": "筛选列表",
+  "Does nothing": "不执行任何操作"
 }

@@ -43,6 +43,7 @@ mod tenxer_fill;
 mod tenxer_panes;
 mod tenxer_shortcuts;
 mod thumbnail_size;
+mod type_to_jump;
 mod video_clips;
 mod window_support;
 

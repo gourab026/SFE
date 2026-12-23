@@ -457,6 +457,7 @@ fn new_view_state(parts: StateParts) -> Rc<ViewState> {
         preparing_transfers: RefCell::new(Vec::new()),
         drop_active_depths: Cell::new(None),
         find: RefCell::new(find::FindState::default()),
+        typing: RefCell::default(),
         listing_filter: listing_filter::FilterState::default(),
         listing_search: listing_search::SearchState::default(),
         result_selection: result_selection::ResultSelection::default(),

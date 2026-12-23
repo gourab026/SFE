@@ -5,6 +5,7 @@ pub mod bulk_rename;
 pub mod copy_turns;
 mod navigation;
 mod peek;
+pub mod type_ahead;
 
 pub use browser::{
     Browser, BrowserColumnSnapshot, BrowserEvent, CursorToggle, FreshnessInput, Presence,

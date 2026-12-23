@@ -969,7 +969,6 @@
   "Sorting…": "Tri…",
   "Source code": "Code source",
   "Stable": "Stable",
-  "Start filtering the active pane as soon as you type.": "Filtrer le volet actif dès que vous saisissez du texte.",
   "Start playing video, audio, and GIF previews as soon as they open.": "Lire les aperçus vidéo, audio et GIF dès leur ouverture.",
   "Status": "État",
   "Stereo": "Stéréo",
@@ -1162,7 +1161,6 @@
   "Trashed item": "Élément mis à la corbeille",
   "Try upcoming releases with alpha, beta, and release-candidate builds.": "Essayez les prochaines versions avec les compilations alpha, bêta et les versions candidates.",
   "Type": "Type",
-  "Type to search": "Saisissez du texte pour rechercher",
   "Type to search Home and mounted local drives": "Saisissez du texte pour rechercher dans le dossier personnel et les lecteurs locaux montés",
   "UNC paths (\\\\host\\share) and SCP-style addresses (user@host:path) aren't supported. Use a URI instead, such as smb://host/share, sftp://host/path, ftp://host/path, or dav://host/path.": "Les chemins UNC (\\\\host\\share) et les adresses de style SCP (user@host:path) ne sont pas pris en charge. Utilisez plutôt un URI, par exemple smb://host/share, sftp://host/path, ftp://host/path ou dav://host/path.",
   "UNSET": "Désélection",
@@ -1402,7 +1400,7 @@
   "settings_keywords.themes": "apparence couleurs thèmes personnalisés ajouter modifier clair sombre importer exporter fichier éléments contraste",
   "settings_keywords.thumbnail-workers": "performances parallèle simultanéité processeur mémoire bac à sable décodeurs miniatures",
   "settings_keywords.transfers": "transferts fichiers copier déplacer demander lecteur partage volume",
-  "settings_keywords.type-search": "filtre filtrer clavier saisie frappe volet panneau",
+  "settings_keywords.type-search": "filtre filtrer aller atteindre clavier saisie frappe volet panneau",
   "settings_keywords.udiskie-unlock": "chiffré mot de passe montage automatique clé usb volume intégration au bureau",
   "settings_keywords.version": "compilation commit boîte à outils copier auteur",
   "settings_keywords.video": "performances miniatures décodage moteur automatique logiciel",
@@ -2114,5 +2112,10 @@
   "Use the colors of your desktop's GTK theme, and change when it changes.": "Utiliser les couleurs du thème GTK de votre bureau, et changer quand il change.",
   "Using your desktop theme's colors. Pick a theme below to use it instead.": "Les couleurs du thème de votre bureau sont utilisées. Choisissez un thème ci-dessous pour l'utiliser à la place.",
   "settings_keywords.desktop-theme": "gtk système thème couleurs bureau assortir adwaita xfce gnome",
-  "Move complete": "Déplacement terminé"
+  "Move complete": "Déplacement terminé",
+  "Typing in a file list": "Saisie dans une liste de fichiers",
+  "Goes to the next name that starts with what you type, or filters the list when no name does.": "Va au prochain nom qui commence par ce que vous tapez, ou filtre la liste si aucun nom ne correspond.",
+  "Goes to the file": "Va au fichier",
+  "Filters the list": "Filtre la liste",
+  "Does nothing": "Ne fait rien"
 }

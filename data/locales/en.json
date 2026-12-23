@@ -969,7 +969,6 @@
   "Sorting…": "Sorting…",
   "Source code": "Source code",
   "Stable": "Stable",
-  "Start filtering the active pane as soon as you type.": "Start filtering the active pane as soon as you type.",
   "Start playing video, audio, and GIF previews as soon as they open.": "Start playing video, audio, and GIF previews as soon as they open.",
   "Status": "Status",
   "Stereo": "Stereo",
@@ -1162,7 +1161,6 @@
   "Trashed item": "Trashed item",
   "Try upcoming releases with alpha, beta, and release-candidate builds.": "Try upcoming releases with alpha, beta, and release-candidate builds.",
   "Type": "Type",
-  "Type to search": "Type to search",
   "Type to search Home and mounted local drives": "Type to search Home and mounted local drives",
   "UNC paths (\\\\host\\share) and SCP-style addresses (user@host:path) aren't supported. Use a URI instead, such as smb://host/share, sftp://host/path, ftp://host/path, or dav://host/path.": "UNC paths (\\\\host\\share) and SCP-style addresses (user@host:path) aren't supported. Use a URI instead, such as smb://host/share, sftp://host/path, ftp://host/path, or dav://host/path.",
   "UNSET": "Unset",
@@ -1402,7 +1400,7 @@
   "settings_keywords.themes": "appearance colors custom themes add edit light dark import export file parts contrast",
   "settings_keywords.thumbnail-workers": "performance parallel concurrency cpu memory sandbox decoder pool",
   "settings_keywords.transfers": "file transfers copy move ask drive share cross volume",
-  "settings_keywords.type-search": "filter keyboard typing pane",
+  "settings_keywords.type-search": "type to search jump filter keyboard typing pane",
   "settings_keywords.udiskie-unlock": "encrypted luks password udiskie automount usb volume desktop integration omarchy",
   "settings_keywords.version": "sfe build commit toolkit gtk copy author",
   "settings_keywords.video": "performance gpu thumbnails decoding backend automatic va api vulkan software",
@@ -2114,5 +2112,10 @@
   "Use the colors of your desktop's GTK theme, and change when it changes.": "Use the colors of your desktop's GTK theme, and change when it changes.",
   "Using your desktop theme's colors. Pick a theme below to use it instead.": "Using your desktop theme's colors. Pick a theme below to use it instead.",
   "settings_keywords.desktop-theme": "gtk system theme colors desktop match adwaita xfce gnome",
-  "Move complete": "Move complete"
+  "Move complete": "Move complete",
+  "Typing in a file list": "Typing in a file list",
+  "Goes to the next name that starts with what you type, or filters the list when no name does.": "Goes to the next name that starts with what you type, or filters the list when no name does.",
+  "Goes to the file": "Goes to the file",
+  "Filters the list": "Filters the list",
+  "Does nothing": "Does nothing"
 }

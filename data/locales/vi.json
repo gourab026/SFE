@@ -969,7 +969,6 @@
   "Sorting…": "Đang sắp xếp…",
   "Source code": "Mã nguồn",
   "Stable": "Ổn định",
-  "Start filtering the active pane as soon as you type.": "Bắt đầu lọc ngăn hiện hoạt ngay khi bạn nhập.",
   "Start playing video, audio, and GIF previews as soon as they open.": "Bắt đầu phát bản xem trước video, âm thanh và GIF ngay khi mở.",
   "Status": "Trạng thái",
   "Stereo": "Âm thanh nổi",
@@ -1162,7 +1161,6 @@
   "Trashed item": "Mục trong Thùng rác",
   "Try upcoming releases with alpha, beta, and release-candidate builds.": "Dùng thử các bản phát hành sắp tới với các bản dựng alpha, beta và ứng viên phát hành.",
   "Type": "Loại",
-  "Type to search": "Nhập để tìm kiếm",
   "Type to search Home and mounted local drives": "Nhập để tìm kiếm trong Thư mục chính và các ổ đĩa cục bộ đã gắn kết",
   "UNC paths (\\\\host\\share) and SCP-style addresses (user@host:path) aren't supported. Use a URI instead, such as smb://host/share, sftp://host/path, ftp://host/path, or dav://host/path.": "Không hỗ trợ đường dẫn UNC (\\\\host\\share) và địa chỉ kiểu SCP (user@host:path). Hãy dùng URI, chẳng hạn smb://host/share, sftp://host/path, ftp://host/path hoặc dav://host/path.",
   "UNSET": "Bỏ chọn",
@@ -1402,7 +1400,7 @@
   "settings_keywords.themes": "giao diện màu sắc chủ đề tùy chỉnh thêm sửa sáng tối nhập xuất tệp thành phần độ tương phản",
   "settings_keywords.thumbnail-workers": "hiệu năng song song đồng thời bộ nhớ hộp cát bộ giải mã ảnh thu nhỏ",
   "settings_keywords.transfers": "truyền tệp sao chép di chuyển hỏi ổ đĩa chia sẻ phân vùng",
-  "settings_keywords.type-search": "bộ lọc lọc bàn phím gõ ngăn",
+  "settings_keywords.type-search": "bộ lọc lọc nhảy chuyển đến bàn phím gõ ngăn",
   "settings_keywords.udiskie-unlock": "mã hóa mật khẩu tự động gắn kết USB phân vùng tích hợp hệ thống màn hình nền",
   "settings_keywords.version": "bản dựng commit bộ công cụ sao chép tác giả",
   "settings_keywords.video": "hiệu năng ảnh thu nhỏ giải mã phần cứng tự động phần mềm",
@@ -2114,5 +2112,10 @@
   "Use the colors of your desktop's GTK theme, and change when it changes.": "Dùng màu của chủ đề GTK trên máy tính và đổi theo khi chủ đề thay đổi.",
   "Using your desktop theme's colors. Pick a theme below to use it instead.": "Đang dùng màu của chủ đề máy tính. Chọn một chủ đề bên dưới để dùng thay thế.",
   "settings_keywords.desktop-theme": "gtk hệ thống chủ đề màu máy tính khớp adwaita xfce gnome",
-  "Move complete": "Đã di chuyển xong"
+  "Move complete": "Đã di chuyển xong",
+  "Typing in a file list": "Gõ phím trong danh sách tệp",
+  "Goes to the next name that starts with what you type, or filters the list when no name does.": "Chuyển đến tên tiếp theo bắt đầu bằng nội dung bạn gõ, hoặc lọc danh sách khi không có tên nào khớp.",
+  "Goes to the file": "Chuyển đến tệp",
+  "Filters the list": "Lọc danh sách",
+  "Does nothing": "Không làm gì"
 }

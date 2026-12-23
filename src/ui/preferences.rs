@@ -121,6 +121,14 @@ pub(crate) enum FileIconColors {
     Theme,
 }
 
+/// What typing does while a file list has focus.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Typing {
+    Jump,
+    Filter,
+    Off,
+}
+
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum UnitSystem {
@@ -171,6 +179,9 @@ pub(in crate::ui) struct Preferences {
     search_entry_limit: u32,
     #[serde(default = "default_enabled")]
     type_to_search: bool,
+    /// Whether typing goes to a name instead of filtering, while `type_to_search` is on.
+    #[serde(default = "default_enabled")]
+    type_to_jump: bool,
     #[serde(default)]
     arrow_navigation_scoped: bool,
     #[serde(default)]

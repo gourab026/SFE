@@ -120,6 +120,26 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn typing(&self) -> Typing {
+        let preferences = self.preferences.borrow();
+        match (preferences.type_to_search, preferences.type_to_jump) {
+            (false, _) => Typing::Off,
+            (true, true) => Typing::Jump,
+            (true, false) => Typing::Filter,
+        }
+    }
+
+    pub fn set_typing(&self, typing: Typing) {
+        {
+            let mut preferences = self.preferences.borrow_mut();
+            preferences.type_to_search = typing != Typing::Off;
+            if typing != Typing::Off {
+                preferences.type_to_jump = typing == Typing::Jump;
+            }
+        }
+        self.save_preferences();
+    }
+
     pub fn arrow_navigation_scoped(&self) -> bool {
         self.preferences.borrow().arrow_navigation_scoped
     }

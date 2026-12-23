@@ -969,7 +969,6 @@
   "Sorting…": "Сортировка…",
   "Source code": "Исходный код",
   "Stable": "Стабильный",
-  "Start filtering the active pane as soon as you type.": "Начинать фильтровать активную панель сразу при вводе.",
   "Start playing video, audio, and GIF previews as soon as they open.": "Начинать воспроизведение предпросмотра видео, аудио и GIF сразу после открытия.",
   "Status": "Состояние",
   "Stereo": "Стерео",
@@ -1162,7 +1161,6 @@
   "Trashed item": "Элемент в корзине",
   "Try upcoming releases with alpha, beta, and release-candidate builds.": "Пробуйте будущие выпуски: альфа-, бета-версии и релиз-кандидаты.",
   "Type": "Тип",
-  "Type to search": "Поиск при вводе",
   "Type to search Home and mounted local drives": "Введите текст для поиска в домашней папке и на подключённых локальных дисках",
   "UNC paths (\\\\host\\share) and SCP-style addresses (user@host:path) aren't supported. Use a URI instead, such as smb://host/share, sftp://host/path, ftp://host/path, or dav://host/path.": "Пути UNC (\\\\host\\share) и адреса в стиле SCP (user@host:path) не поддерживаются. Используйте URI, например smb://host/share, sftp://host/path, ftp://host/path или dav://host/path.",
   "UNSET": "Снятие",
@@ -1402,7 +1400,7 @@
   "settings_keywords.themes": "оформление цвета пользовательские темы добавить изменить светлая тёмная темная импорт экспорт файл элементы контраст",
   "settings_keywords.thumbnail-workers": "производительность параллельно одновременно процессор память песочница декодеры миниатюры",
   "settings_keywords.transfers": "передача файлов копировать переместить спрашивать диск общий ресурс том",
-  "settings_keywords.type-search": "фильтр фильтрация клавиатура набор ввод панель",
+  "settings_keywords.type-search": "фильтр фильтрация переход поиск клавиатура набор ввод панель",
   "settings_keywords.udiskie-unlock": "зашифрованный пароль автомонтирование монтирование usb том интеграция",
   "settings_keywords.version": "сборка коммит инструментарий копировать автор",
   "settings_keywords.video": "производительность миниатюры декодирование бэкенд автоматически программный",
@@ -2114,5 +2112,10 @@
   "Use the colors of your desktop's GTK theme, and change when it changes.": "Использовать цвета GTK-темы рабочего стола и менять их вместе с ней.",
   "Using your desktop theme's colors. Pick a theme below to use it instead.": "Используются цвета темы рабочего стола. Выберите тему ниже, чтобы использовать её.",
   "settings_keywords.desktop-theme": "gtk система тема цвета рабочий стол совпадение adwaita xfce gnome",
-  "Move complete": "Перемещение завершено"
+  "Move complete": "Перемещение завершено",
+  "Typing in a file list": "Ввод текста в списке файлов",
+  "Goes to the next name that starts with what you type, or filters the list when no name does.": "Переходит к следующему имени, которое начинается с введённого текста, или фильтрует список, если такого имени нет.",
+  "Goes to the file": "Переходит к файлу",
+  "Filters the list": "Фильтрует список",
+  "Does nothing": "Ничего не делает"
 }

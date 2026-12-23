@@ -220,6 +220,19 @@ location would store as another (see [Names the user
 types](filesystem-compatibility.md#names-the-user-types)), filesystem-specific
 limits, and permission errors retain the original item and report an error.
 
+## Typing in a file list
+
+Typing goes to the next item whose name starts with what you type, in the order the
+pane shows. Letters typed within a second of each other add up, a repeated letter walks
+through the names that start with it, and accents and case do not matter. **Space** is
+part of the name while one is being typed, and the quick preview otherwise. When no name
+starts with the text, the pane filter opens with it, so nothing typed is lost. **/**
+always opens the filter.
+
+**Settings → General → Typing in a file list** chooses between **Goes to the file**,
+**Filters the list** (the first letter opens the filter) and **Does nothing**. The portal
+file chooser follows the same choice.
+
 ## Filename patterns while filtering
 
 Use **Ctrl+F** to filter a pane. Plain text matches a substring of the filename,
@@ -391,8 +404,8 @@ Context-menu hints use `x`, `y`, `p`, `d` / `D`, `r`, `i`, and `M` / `C` / `R`
 Until those verbs run, the menu keeps the shortcuts that still work and hides
 the unbound defaults (`y` for copy path, `Space` for preview, and `Ctrl+R` for
 rename). Planned commands are not shown as working. In the default map, the
-`y` (copy path) and `p` (pin) hints show only while **Type to search** is off,
-because type-to-search claims those letters otherwise.
+`y` (copy path) and `p` (pin) hints show only while **Typing in a file list** does nothing,
+because typing claims those letters otherwise.
 
 While a pane shows its search-results page (including filtered results), the footer
 shows the displayed result total in both default and 10xer mode, including
