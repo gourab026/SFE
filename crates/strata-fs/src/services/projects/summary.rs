@@ -1,0 +1,203 @@
+// SPDX-License-Identifier: MIT
+
+//! What a project's folders and files hold, by type.
+
+use std::{
+    collections::{HashMap, HashSet},
+    fs::{self, Metadata},
+    os::unix::fs::MetadataExt,
+    path::{Path, PathBuf},
+    sync::atomic::{AtomicBool, Ordering},
+    time::{Duration, Instant, SystemTime},
+};
+
+use super::recent::GENERATED;
+
+const TIME_BUDGET: Duration = Duration::from_secs(15);
+const LATELY: Duration = Duration::from_secs(7 * 24 * 60 * 60);
+const MAX_EXTENSION_CHARS: usize = 12;
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct Summary {
+    pub files: usize,
+    pub folders: usize,
+    pub bytes: u64,
+    /// Files changed in the last seven days.
+    pub changed_lately: usize,
+    /// Largest first.
+    pub types: Vec<TypeUse>,
+    /// Git history and folders tools fill on their own, left out of the rest.
+    pub generated_bytes: u64,
+    /// Some of it could not be read, or there was too much to measure in time.
+    pub partial: bool,
+}
+
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct TypeUse {
+    /// In lower case; empty for files without one.
+    pub extension: String,
+    pub files: usize,
+    pub bytes: u64,
+}
+
+/// Measures `roots` without following links or entering other filesystems, counting
+/// nested roots and files with several names once. `None` when `cancel` is set.
+pub fn summarize(roots: &[PathBuf], cancel: &AtomicBool) -> Option<Summary> {
+    summarize_within(roots, TIME_BUDGET, cancel)
+}
+
+pub(super) fn summarize_within(
+    roots: &[PathBuf],
+    budget: Duration,
+    cancel: &AtomicBool,
+) -> Option<Summary> {
+    let mut walk = Walk {
+        summary: Summary::default(),
+        types: HashMap::new(),
+        linked: HashSet::new(),
+        pending: Vec::new(),
+        since: SystemTime::now() - LATELY,
+        deadline: Instant::now() + budget,
+        cancel,
+    };
+    for root in outermost(roots) {
+        match fs::symlink_metadata(&root) {
+            Ok(metadata) if metadata.is_dir() => walk.pending.push(Folder {
+                path: root,
+                device: metadata.dev(),
+                generated: false,
+            }),
+            Ok(metadata) => walk.file(&root, &metadata, false),
+            Err(_) => walk.summary.partial = true,
+        }
+    }
+    walk.run()
+}
+
+/// The real paths of `roots`, without missing ones and those inside another.
+fn outermost(roots: &[PathBuf]) -> Vec<PathBuf> {
+    let mut roots: Vec<_> = roots
+        .iter()
+        .filter_map(|root| root.canonicalize().ok())
+        .collect();
+    roots.sort();
+    roots.dedup_by(|inner, outer| inner.starts_with(outer));
+    roots
+}
+
+struct Folder {
+    path: PathBuf,
+    device: u64,
+    generated: bool,
+}
+
+struct Walk<'a> {
+    summary: Summary,
+    types: HashMap<String, TypeUse>,
+    linked: HashSet<(u64, u64)>,
+    pending: Vec<Folder>,
+    since: SystemTime,
+    deadline: Instant,
+    cancel: &'a AtomicBool,
+}
+
+impl Walk<'_> {
+    fn run(mut self) -> Option<Summary> {
+        while let Some(folder) = self.pending.pop() {
+            let Ok(entries) = fs::read_dir(&folder.path) else {
+                self.summary.partial = true;
+                continue;
+            };
+            for entry in entries {
+                if self.cancel.load(Ordering::Relaxed) {
+                    return None;
+                }
+                if Instant::now() >= self.deadline {
+                    self.summary.partial = true;
+                    return Some(self.finish());
+                }
+                match entry.and_then(|entry| Ok((entry.path(), entry.metadata()?))) {
+                    Ok((path, metadata)) => self.entry(&folder, path, &metadata),
+                    Err(_) => self.summary.partial = true,
+                }
+            }
+        }
+        Some(self.finish())
+    }
+
+    fn entry(&mut self, folder: &Folder, path: PathBuf, metadata: &Metadata) {
+        if !metadata.is_dir() {
+            self.file(&path, metadata, folder.generated);
+            return;
+        }
+        if metadata.dev() != folder.device {
+            return;
+        }
+        let generated = folder.generated || is_generated(&path);
+        self.summary.folders += usize::from(!generated);
+        self.pending.push(Folder {
+            path,
+            device: folder.device,
+            generated,
+        });
+    }
+
+    fn file(&mut self, path: &Path, metadata: &Metadata, generated: bool) {
+        let another_name =
+            metadata.nlink() > 1 && !self.linked.insert((metadata.dev(), metadata.ino()));
+        if !metadata.is_file() || another_name {
+            return;
+        }
+        // `st_blocks` counts units of 512 bytes on every filesystem.
+        let bytes = metadata.blocks() * 512;
+        if generated {
+            self.summary.generated_bytes += bytes;
+            return;
+        }
+        self.summary.files += 1;
+        self.summary.bytes += bytes;
+        let lately = metadata.modified().is_ok_and(|at| at >= self.since);
+        self.summary.changed_lately += usize::from(lately);
+        let extension = extension(path);
+        let used = self
+            .types
+            .entry(extension.clone())
+            .or_insert_with(|| TypeUse {
+                extension,
+                ..TypeUse::default()
+            });
+        used.files += 1;
+        used.bytes += bytes;
+    }
+
+    fn finish(self) -> Summary {
+        let mut types: Vec<_> = self.types.into_values().collect();
+        types.sort_by(|a, b| (b.bytes, &a.extension).cmp(&(a.bytes, &b.extension)));
+        Summary {
+            types,
+            ..self.summary
+        }
+    }
+}
+
+fn is_generated(folder: &Path) -> bool {
+    folder
+        .file_name()
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| name == ".git" || GENERATED.contains(&name))
+}
+
+/// Empty unless what follows the last dot looks like a file type.
+fn extension(path: &Path) -> String {
+    path.extension()
+        .and_then(|extension| extension.to_str())
+        .filter(|extension| {
+            extension.chars().count() <= MAX_EXTENSION_CHARS
+                && extension.chars().all(char::is_alphanumeric)
+        })
+        .unwrap_or_default()
+        .to_lowercase()
+}
+
+#[cfg(test)]
+mod tests;

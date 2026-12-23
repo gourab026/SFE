@@ -13,7 +13,7 @@ const MAX_DEPTH: usize = 8;
 const MAX_ENTRIES: usize = 20_000;
 const TIME_BUDGET: Duration = Duration::from_secs(2);
 /// Folders tools fill on their own, where a change is not the user's.
-const GENERATED: [&str; 5] = ["node_modules", "target", "__pycache__", "venv", "build"];
+pub(super) const GENERATED: [&str; 5] = ["node_modules", "target", "__pycache__", "venv", "build"];
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RecentFile {

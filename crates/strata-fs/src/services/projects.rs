@@ -15,10 +15,12 @@ use crate::model::Location;
 mod recent;
 mod rules;
 mod store;
+mod summary;
 
 pub use recent::{RecentFile, recent_files};
 pub use rules::{Rule, WaitingFile, parse_extensions};
 pub use store::{Snapshot, change, load};
+pub use summary::{Summary, TypeUse, summarize};
 
 pub const MAX_NAME_CHARS: usize = 64;
 
