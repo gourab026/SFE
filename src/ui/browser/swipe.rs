@@ -76,10 +76,12 @@ impl Swipe {
 fn swipe_distance(controller: &gtk::EventControllerScroll) -> Option<f64> {
     match controller.unit() {
         gdk::ScrollUnit::Surface => Some(150.0),
-        // X11 reports touchpads in wheel steps too.
+        // X11 reports touchpads in wheel steps too, and names the pointer as their
+        // device. Only the direction of a wheel is a fixed one.
         _ => controller
-            .current_event_device()
-            .is_some_and(|device| device.source() == gdk::InputSource::Touchpad)
+            .current_event()
+            .and_then(|event| event.downcast::<gdk::ScrollEvent>().ok())
+            .is_some_and(|event| event.direction() == gdk::ScrollDirection::Smooth)
             .then_some(8.0),
     }
 }
