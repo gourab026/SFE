@@ -2118,5 +2118,11 @@
   "Goes to the file": "Va au fichier",
   "Filters the list": "Filtre la liste",
   "Does nothing": "Ne fait rien",
-  "More": "Plus"
+  "More": "Plus",
+  "Undo history": "Historique des annulations",
+  "Undo History…": "Historique des annulations…",
+  "File changes, newest first": "Modifications de fichiers, les plus récentes d’abord",
+  "Undone": "Annulé",
+  "Undo takes back the newest change first.": "Annuler revient d’abord sur la modification la plus récente.",
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Rien à annuler pour l’instant. Les modifications faites dans SFE sont listées ici jusqu’à sa fermeture."
 }

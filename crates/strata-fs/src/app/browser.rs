@@ -58,6 +58,7 @@ mod replay;
 mod selection;
 mod sort_settings;
 mod undo;
+pub use undo::{UndoAction, UndoStep, undo_steps};
 
 use folder_sorts::SortOrigin;
 pub use freshness::{FreshnessInput, Presence, VisibleDepths};

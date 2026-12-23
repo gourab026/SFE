@@ -1206,5 +1206,12 @@
   "Go to a project": "Vai a un progetto",
   "Add the selection to a project": "Aggiungi la selezione a un progetto",
   "Save the open tabs as a project": "Salva le schede aperte come progetto",
-  "Open the current project": "Apri il progetto corrente"
+  "Open the current project": "Apri il progetto corrente",
+  "Show the undo history": "Mostra la cronologia degli annullamenti",
+  "Moved to Trash: %{items}": "Spostato nel cestino: %{items}",
+  "Moved to %{folder}: %{items}": "Spostato in %{folder}: %{items}",
+  "Added to %{folder}: %{items}": "Aggiunto a %{folder}: %{items}",
+  "Renamed to “%{name}”: %{items}": "Rinominato in “%{name}”: %{items}",
+  "Renamed: %{items}": "Rinominato: %{items}",
+  "Moved to the new folder “%{name}”: %{items}": "Spostato nella nuova cartella “%{name}”: %{items}"
 }

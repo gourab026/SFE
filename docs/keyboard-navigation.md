@@ -220,6 +220,13 @@ location would store as another (see [Names the user
 types](filesystem-compatibility.md#names-the-user-types)), filesystem-specific
 limits, and permission errors retain the original item and report an error.
 
+## Undo history
+
+**Ctrl+Alt+Z**, or **Undo History…** in the menu of a folder's empty space, lists what
+Undo and Redo would take back, newest first, across every SFE window. Its **Undo** and
+**Redo** buttons work through the list in order; a change in the middle cannot be undone on
+its own, because later changes may build on it. SFE keeps the last 32 steps until it closes.
+
 ## Typing in a file list
 
 Typing goes to the next item whose name starts with what you type, in the order the

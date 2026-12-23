@@ -1206,5 +1206,12 @@
   "Go to a project": "Перейти к проекту",
   "Add the selection to a project": "Добавить выбранное в проект",
   "Save the open tabs as a project": "Сохранить открытые вкладки как проект",
-  "Open the current project": "Открыть текущий проект"
+  "Open the current project": "Открыть текущий проект",
+  "Show the undo history": "Показать историю отмены",
+  "Moved to Trash: %{items}": "Перемещено в корзину: %{items}",
+  "Moved to %{folder}: %{items}": "Перемещено в %{folder}: %{items}",
+  "Added to %{folder}: %{items}": "Добавлено в %{folder}: %{items}",
+  "Renamed to “%{name}”: %{items}": "Переименовано в «%{name}»: %{items}",
+  "Renamed: %{items}": "Переименовано: %{items}",
+  "Moved to the new folder “%{name}”: %{items}": "Перемещено в новую папку «%{name}»: %{items}"
 }

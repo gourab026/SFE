@@ -1206,5 +1206,12 @@
   "Go to a project": "前往專案",
   "Add the selection to a project": "將選取的項目加入專案",
   "Save the open tabs as a project": "將開啟的分頁儲存為專案",
-  "Open the current project": "開啟目前的專案"
+  "Open the current project": "開啟目前的專案",
+  "Show the undo history": "顯示復原記錄",
+  "Moved to Trash: %{items}": "已移至垃圾桶：%{items}",
+  "Moved to %{folder}: %{items}": "已移至 %{folder}：%{items}",
+  "Added to %{folder}: %{items}": "已新增至 %{folder}：%{items}",
+  "Renamed to “%{name}”: %{items}": "已重新命名為「%{name}」：%{items}",
+  "Renamed: %{items}": "已重新命名：%{items}",
+  "Moved to the new folder “%{name}”: %{items}": "已移至新資料夾「%{name}」：%{items}"
 }

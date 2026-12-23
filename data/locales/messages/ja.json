@@ -1206,5 +1206,12 @@
   "Go to a project": "プロジェクトへ移動",
   "Add the selection to a project": "選択項目をプロジェクトに追加",
   "Save the open tabs as a project": "開いているタブをプロジェクトとして保存",
-  "Open the current project": "現在のプロジェクトを開く"
+  "Open the current project": "現在のプロジェクトを開く",
+  "Show the undo history": "元に戻す履歴を表示",
+  "Moved to Trash: %{items}": "ゴミ箱に移動: %{items}",
+  "Moved to %{folder}: %{items}": "%{folder} に移動: %{items}",
+  "Added to %{folder}: %{items}": "%{folder} に追加: %{items}",
+  "Renamed to “%{name}”: %{items}": "「%{name}」に名前を変更: %{items}",
+  "Renamed: %{items}": "名前を変更: %{items}",
+  "Moved to the new folder “%{name}”: %{items}": "新しいフォルダー「%{name}」に移動: %{items}"
 }

@@ -1201,6 +1201,7 @@ const NAMES: &[(Command, &str)] = &[
     (SELECT_ALL, "Select all"),
     (UNDO, "Undo"),
     (REDO, "Redo"),
+    (UNDO_HISTORY, "Undo history"),
     (NEW_FOLDER, "Create a folder"),
     (
         NEW_FOLDER_WITH_SELECTION,

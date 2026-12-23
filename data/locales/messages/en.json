@@ -1206,5 +1206,12 @@
   "Go to a project": "Go to a project",
   "Add the selection to a project": "Add the selection to a project",
   "Save the open tabs as a project": "Save the open tabs as a project",
-  "Open the current project": "Open the current project"
+  "Open the current project": "Open the current project",
+  "Show the undo history": "Show the undo history",
+  "Moved to Trash: %{items}": "Moved to Trash: %{items}",
+  "Moved to %{folder}: %{items}": "Moved to %{folder}: %{items}",
+  "Added to %{folder}: %{items}": "Added to %{folder}: %{items}",
+  "Renamed to “%{name}”: %{items}": "Renamed to “%{name}”: %{items}",
+  "Renamed: %{items}": "Renamed: %{items}",
+  "Moved to the new folder “%{name}”: %{items}": "Moved to the new folder “%{name}”: %{items}"
 }

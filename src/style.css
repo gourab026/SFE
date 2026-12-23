@@ -4497,8 +4497,22 @@ dropdown.form-control popover row:selected check {
   border-radius: 6px;
 }
 
-.duplicates-dialog {
+.duplicates-dialog,
+.undo-history-dialog {
   min-width: 560px;
+}
+
+.undo-history-status {
+  color: @strata_dim_text;
+}
+
+.undo-history-row {
+  border-top: 1px solid alpha(@strata_border, 0.18);
+  padding: 8px 2px;
+}
+
+.undo-history-row.undone label {
+  color: @strata_dim_text;
 }
 
 .duplicates-body {

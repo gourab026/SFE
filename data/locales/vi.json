@@ -2118,5 +2118,11 @@
   "Goes to the file": "Chuyển đến tệp",
   "Filters the list": "Lọc danh sách",
   "Does nothing": "Không làm gì",
-  "More": "Thêm"
+  "More": "Thêm",
+  "Undo history": "Lịch sử hoàn tác",
+  "Undo History…": "Lịch sử hoàn tác…",
+  "File changes, newest first": "Các thay đổi tệp, mới nhất trước",
+  "Undone": "Đã hoàn tác",
+  "Undo takes back the newest change first.": "Hoàn tác sẽ đảo ngược thay đổi mới nhất trước.",
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Chưa có gì để hoàn tác. Các thay đổi tệp bạn thực hiện trong SFE được liệt kê ở đây cho đến khi bạn đóng ứng dụng."
 }

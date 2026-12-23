@@ -2118,5 +2118,11 @@
   "Goes to the file": "Goes to the file",
   "Filters the list": "Filters the list",
   "Does nothing": "Does nothing",
-  "More": "More"
+  "More": "More",
+  "Undo history": "Undo history",
+  "Undo History…": "Undo History…",
+  "File changes, newest first": "File changes, newest first",
+  "Undone": "Undone",
+  "Undo takes back the newest change first.": "Undo takes back the newest change first.",
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Nothing to undo yet. File changes you make in SFE are listed here until you close it."
 }

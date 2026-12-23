@@ -81,6 +81,7 @@ mod transfer;
 mod transfer_report;
 mod trash;
 mod type_to_jump;
+mod undo_history;
 mod view_edit;
 mod view_filter;
 mod view_modes;

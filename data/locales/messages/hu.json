@@ -1206,5 +1206,12 @@
   "Go to a project": "Ugrás projekthez",
   "Add the selection to a project": "A kijelölés hozzáadása projekthez",
   "Save the open tabs as a project": "A megnyitott lapok mentése projektként",
-  "Open the current project": "Az aktuális projekt megnyitása"
+  "Open the current project": "Az aktuális projekt megnyitása",
+  "Show the undo history": "A visszavonási előzmények megjelenítése",
+  "Moved to Trash: %{items}": "Kukába helyezve: %{items}",
+  "Moved to %{folder}: %{items}": "Áthelyezve ide: %{folder}: %{items}",
+  "Added to %{folder}: %{items}": "Hozzáadva ide: %{folder}: %{items}",
+  "Renamed to “%{name}”: %{items}": "Átnevezve erre: „%{name}”: %{items}",
+  "Renamed: %{items}": "Átnevezve: %{items}",
+  "Moved to the new folder “%{name}”: %{items}": "Áthelyezve az új „%{name}” mappába: %{items}"
 }

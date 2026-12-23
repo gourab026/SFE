@@ -2118,5 +2118,11 @@
   "Goes to the file": "前往檔案",
   "Filters the list": "篩選清單",
   "Does nothing": "不執行任何動作",
-  "More": "更多"
+  "More": "更多",
+  "Undo history": "復原記錄",
+  "Undo History…": "復原記錄…",
+  "File changes, newest first": "檔案變更，最新的在前",
+  "Undone": "已復原",
+  "Undo takes back the newest change first.": "復原會先還原最新的變更。",
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "目前沒有可復原的操作。您在 SFE 中所做的檔案變更會列在這裡，直到關閉 SFE。"
 }

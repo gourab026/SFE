@@ -338,6 +338,7 @@ fn passes_through_preview(press: &KeyPress) -> bool {
         TENXER_MODE,
         UNDO,
         REDO,
+        UNDO_HISTORY,
         // Media controls reach the drawer's player from the window handler.
         MEDIA_PLAY_PAUSE,
         MEDIA_SEEK_BACK,

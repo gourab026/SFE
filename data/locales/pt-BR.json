@@ -2118,5 +2118,11 @@
   "Goes to the file": "Vai para o arquivo",
   "Filters the list": "Filtra a lista",
   "Does nothing": "Não faz nada",
-  "More": "Mais"
+  "More": "Mais",
+  "Undo history": "Histórico de desfazer",
+  "Undo History…": "Histórico de desfazer…",
+  "File changes, newest first": "Alterações de arquivos, mais recentes primeiro",
+  "Undone": "Desfeito",
+  "Undo takes back the newest change first.": "Desfazer reverte primeiro a alteração mais recente.",
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Ainda não há nada para desfazer. As alterações feitas no SFE ficam listadas aqui até você fechá-lo."
 }

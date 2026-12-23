@@ -2118,5 +2118,11 @@
   "Goes to the file": "A fájlra ugrik",
   "Filters the list": "Szűri a listát",
   "Does nothing": "Nem csinál semmit",
-  "More": "Egyebek"
+  "More": "Egyebek",
+  "Undo history": "Visszavonási előzmények",
+  "Undo History…": "Visszavonási előzmények…",
+  "File changes, newest first": "Fájlmódosítások, a legújabb elöl",
+  "Undone": "Visszavonva",
+  "Undo takes back the newest change first.": "A Visszavonás a legújabb módosítással kezdi.",
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Még nincs mit visszavonni. Az SFE-ben végzett fájlmódosítások bezárásig itt láthatók."
 }

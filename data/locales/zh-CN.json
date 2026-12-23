@@ -2118,5 +2118,11 @@
   "Goes to the file": "转到文件",
   "Filters the list": "筛选列表",
   "Does nothing": "不执行任何操作",
-  "More": "更多"
+  "More": "更多",
+  "Undo history": "撤销历史",
+  "Undo History…": "撤销历史…",
+  "File changes, newest first": "文件更改，最新的在前",
+  "Undone": "已撤销",
+  "Undo takes back the newest change first.": "撤销会先还原最新的更改。",
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "暂无可撤销的操作。您在 SFE 中所做的文件更改会列在这里，直到关闭 SFE。"
 }

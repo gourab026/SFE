@@ -2118,5 +2118,11 @@
   "Goes to the file": "Переходит к файлу",
   "Filters the list": "Фильтрует список",
   "Does nothing": "Ничего не делает",
-  "More": "Ещё"
+  "More": "Ещё",
+  "Undo history": "История отмены",
+  "Undo History…": "История отмены…",
+  "File changes, newest first": "Изменения файлов, сначала новые",
+  "Undone": "Отменено",
+  "Undo takes back the newest change first.": "Отмена начинается с самого нового изменения.",
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Пока нечего отменять. Изменения файлов в SFE показываются здесь до закрытия программы."
 }

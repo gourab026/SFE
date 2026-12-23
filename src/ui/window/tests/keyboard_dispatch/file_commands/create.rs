@@ -346,7 +346,6 @@ fn undo_and_redo_run_only_on_their_exact_chords() {
                 &[
                     (Key::z, none),
                     (Key::z, control | shift),
-                    (Key::z, control | alt),
                     (Key::z, control | ModifierType::SUPER_MASK),
                 ],
                 || history.renamed(),
@@ -490,6 +489,53 @@ fn abandoned_group_naming_keeps_a_later_rename_separate() {
                     abandoned_group_naming_case(mode, dismissal);
                 }
             }
+        },
+    );
+}
+
+fn button_labelled(widget: &gtk::Widget, text: &str) -> Option<gtk::Button> {
+    if let Some(button) = widget.downcast_ref::<gtk::Button>()
+        && button.is_mapped()
+        && button.label().as_deref() == Some(text)
+    {
+        return Some(button.clone());
+    }
+    let mut child = widget.first_child();
+    while let Some(current) = child {
+        if let Some(found) = button_labelled(&current, text) {
+            return Some(found);
+        }
+        child = current.next_sibling();
+    }
+    None
+}
+
+#[test]
+fn undo_history_undoes_and_redoes_from_its_list() {
+    crate::test_support::gtk_test(
+        "ui::window::tests::keyboard_dispatch::file_commands::create::undo_history_undoes_and_redoes_from_its_list",
+        || {
+            let fixture = KeyboardFixture::new();
+            PreferenceManager::shared().set_type_to_search(false);
+            let directory = fixture._directory.path().to_path_buf();
+            let history = RenameHistory {
+                directory: &directory,
+                browser: fixture.view.browser(),
+            };
+            rename_a_to_renamed(&fixture, &history);
+            focus_files(&fixture);
+            assert!(fixture.press(Key::z, ModifierType::CONTROL_MASK | ModifierType::ALT_MASK));
+            let button = |text: &str| button_labelled(fixture.window.upcast_ref(), text);
+            wait_until(|| button("Undo").is_some_and(|undo| undo.is_sensitive()));
+            assert!(!button("Redo").expect("redo").is_sensitive());
+
+            button("Undo").expect("undo").emit_clicked();
+            wait_until(|| history.restored());
+            wait_until(|| button("Redo").is_some_and(|redo| redo.is_sensitive()));
+            assert!(!button("Undo").expect("undo").is_sensitive());
+
+            button("Redo").expect("redo").emit_clicked();
+            wait_until(|| history.renamed());
         },
     );
 }

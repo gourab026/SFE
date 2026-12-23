@@ -1206,5 +1206,12 @@
   "Go to a project": "转到项目",
   "Add the selection to a project": "将所选内容添加到项目",
   "Save the open tabs as a project": "将打开的标签页保存为项目",
-  "Open the current project": "打开当前项目"
+  "Open the current project": "打开当前项目",
+  "Show the undo history": "显示撤销历史",
+  "Moved to Trash: %{items}": "已移到回收站：%{items}",
+  "Moved to %{folder}: %{items}": "已移到 %{folder}：%{items}",
+  "Added to %{folder}: %{items}": "已添加到 %{folder}：%{items}",
+  "Renamed to “%{name}”: %{items}": "已重命名为“%{name}”：%{items}",
+  "Renamed: %{items}": "已重命名：%{items}",
+  "Moved to the new folder “%{name}”: %{items}": "已移到新文件夹“%{name}”：%{items}"
 }

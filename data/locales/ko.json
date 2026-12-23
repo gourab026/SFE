@@ -2118,5 +2118,11 @@
   "Goes to the file": "파일로 이동",
   "Filters the list": "목록 필터링",
   "Does nothing": "아무 동작 안 함",
-  "More": "더 보기"
+  "More": "더 보기",
+  "Undo history": "실행 취소 기록",
+  "Undo History…": "실행 취소 기록…",
+  "File changes, newest first": "파일 변경 사항, 최신순",
+  "Undone": "취소됨",
+  "Undo takes back the newest change first.": "실행 취소는 가장 최근 변경부터 되돌립니다.",
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "아직 취소할 항목이 없습니다. SFE에서 변경한 내용은 종료할 때까지 여기에 표시됩니다."
 }

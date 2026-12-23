@@ -39,6 +39,7 @@ struct FolderMenuOptions {
     paste_link: gtk::Button,
     select_all: gtk::Button,
     refresh: gtk::Button,
+    undo_history: gtk::Button,
     toggle_hidden: gtk::Button,
     toggle_hidden_icon: gtk::Image,
     toggle_hidden_label: gtk::Label,
@@ -85,6 +86,11 @@ impl FolderMenuOptions {
                 ContextHint::SelectAll,
             ),
             refresh: context_menu_option(icons::REFRESH, "Refresh", ContextHint::Refresh),
+            undo_history: context_menu_option(
+                icons::UNDO_2,
+                "Undo History…",
+                ContextHint::UndoHistory,
+            ),
             toggle_hidden,
             toggle_hidden_icon,
             toggle_hidden_label,
@@ -128,6 +134,7 @@ impl FolderMenuOptions {
         self.remaining.append(&self.select_all);
         self.remaining.append(&self.refresh);
         self.remaining.append(&self.toggle_hidden);
+        self.remaining.append(&self.undo_history);
         if self.customize.get_visible() || self.properties.get_visible() {
             self.remaining
                 .append(&gtk::Separator::new(gtk::Orientation::Horizontal));
@@ -203,6 +210,7 @@ impl FolderMenu {
             crate::adapters::trash_support::forget_all();
             state.browser.retry_column(menu.depth);
         });
+        self.on_click(&options.undo_history, |state, _| state.show_undo_history());
         self.on_click(&options.toggle_hidden, |state, _| {
             state.browser.toggle_hidden()
         });

@@ -1206,5 +1206,12 @@
   "Go to a project": "Ir para um projeto",
   "Add the selection to a project": "Adicionar a seleção a um projeto",
   "Save the open tabs as a project": "Salvar as abas abertas como projeto",
-  "Open the current project": "Abrir o projeto atual"
+  "Open the current project": "Abrir o projeto atual",
+  "Show the undo history": "Mostrar o histórico de desfazer",
+  "Moved to Trash: %{items}": "Movido para a lixeira: %{items}",
+  "Moved to %{folder}: %{items}": "Movido para %{folder}: %{items}",
+  "Added to %{folder}: %{items}": "Adicionado a %{folder}: %{items}",
+  "Renamed to “%{name}”: %{items}": "Renomeado para “%{name}”: %{items}",
+  "Renamed: %{items}": "Renomeado: %{items}",
+  "Moved to the new folder “%{name}”: %{items}": "Movido para a nova pasta “%{name}”: %{items}"
 }

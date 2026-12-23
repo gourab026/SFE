@@ -1206,5 +1206,12 @@
   "Go to a project": "프로젝트로 이동",
   "Add the selection to a project": "선택 항목을 프로젝트에 추가",
   "Save the open tabs as a project": "열린 탭을 프로젝트로 저장",
-  "Open the current project": "현재 프로젝트 열기"
+  "Open the current project": "현재 프로젝트 열기",
+  "Show the undo history": "실행 취소 기록 표시",
+  "Moved to Trash: %{items}": "휴지통으로 이동: %{items}",
+  "Moved to %{folder}: %{items}": "%{folder}(으)로 이동: %{items}",
+  "Added to %{folder}: %{items}": "%{folder}에 추가: %{items}",
+  "Renamed to “%{name}”: %{items}": "“%{name}”(으)로 이름 변경: %{items}",
+  "Renamed: %{items}": "이름 변경: %{items}",
+  "Moved to the new folder “%{name}”: %{items}": "새 폴더 “%{name}”(으)로 이동: %{items}"
 }
