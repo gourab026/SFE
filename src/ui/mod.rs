@@ -24,6 +24,7 @@ mod file_providers;
 mod focus_navigation;
 mod folder_picker;
 mod frame;
+mod habits;
 mod icons_cell;
 mod inline_search;
 mod input_ownership;

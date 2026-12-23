@@ -421,6 +421,7 @@ fn new_view_state(parts: StateParts) -> Rc<ViewState> {
         pending_new_entry: RefCell::new(None),
         progress_state: RefCell::new(Rc::new(FileProgressState::new(&overlay))),
         background_file_progress: RefCell::new(HashMap::new()),
+        moving_by_hand: RefCell::default(),
         copy_queue: RefCell::default(),
         pending_send_to_completion: RefCell::new(None),
         finished_send_to_completion: RefCell::new(None),

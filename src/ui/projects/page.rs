@@ -34,8 +34,9 @@ mod notes;
 mod opening;
 mod recent;
 
+pub(super) use automations::rule_text;
 #[cfg(test)]
-pub(super) use {automations::rule_text, items::git_status};
+pub(super) use items::git_status;
 
 const TICK: Duration = Duration::from_secs(1);
 /// How often a missing item is looked for again while the page is shown.
@@ -133,6 +134,7 @@ impl Page {
         page.watch.replace(Some(super::connect_changed(move || {
             if let Some(page) = weak.upgrade() {
                 page.sync();
+                automations::check_rules(&page);
             }
         })));
         page

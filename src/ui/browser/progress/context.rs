@@ -391,6 +391,7 @@ impl ViewState {
             BrowserEvent::TransferFinished { moved_locations } => {
                 if !moved_locations.is_empty() {
                     self.complete_cut_transfer(moved_locations);
+                    self.learn_from_move(moved_locations);
                 }
                 self.prune_stale_search_results();
                 false

@@ -1220,5 +1220,6 @@
   "Measuring… %{size} in %{files}": "Измерение… %{size}, %{files}",
   "%{size} in %{files}, hidden ones included.": "%{size}, %{files}, включая скрытые.",
   "Comparing… %{items}": "Сравнение… %{items}",
-  "From %{source} to %{destination}": "Из %{source} в %{destination}"
+  "From %{source} to %{destination}": "Из %{source} в %{destination}",
+  "You often do this by hand: %{rule}": "Вы часто делаете это вручную: %{rule}"
 }

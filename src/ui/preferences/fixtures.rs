@@ -107,6 +107,8 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         verify_copies: true,
         copy_one_at_a_time: true,
         notify_when_finished: false,
+        learn_from_moves: false,
+        watch_folder_rules: false,
         free_up_space: true,
         recover_deleted_files: true,
         send_to_phone: true,

@@ -2182,5 +2182,15 @@
   "Some files changed meanwhile, so the folders are compared again.": "그동안 일부 파일이 변경되어 폴더를 다시 비교합니다.",
   "Replaces an older file": "이전 파일을 대체",
   "Replaces a newer file": "최신 파일을 대체",
-  "Only the first 1000 differences are shown.": "처음 1000개의 차이만 표시됩니다."
+  "Only the first 1000 differences are shown.": "처음 1000개의 차이만 표시됩니다.",
+  "Often used": "자주 사용",
+  "Dismiss suggestion": "제안 닫기",
+  "Add the rule to a project": "프로젝트에 규칙 추가",
+  "TIDYING": "정리",
+  "Watch folder rules": "폴더 규칙 감시",
+  "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.": "SFE가 실행되는 동안 프로젝트의 폴더 규칙이 옮길 파일을 찾아 몇 개가 기다리는지 보여 줍니다. 확인하기 전에는 아무것도 옮기지 않습니다.",
+  "Suggest from past moves": "이전 이동을 바탕으로 제안",
+  "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "이런 파일을 자주 옮기는 폴더와, 여러 번 옮긴 뒤에는 폴더 규칙을 제안합니다. SFE는 파일 형식, 폴더, 횟수만 이 컴퓨터에 보관합니다. 끄면 지워집니다.",
+  "settings_keywords.watch-folder-rules": "정리 프로젝트 자동 다운로드 이동 감시",
+  "settings_keywords.learn-from-moves": "습관 학습 기록 제안 이동 개인정보 지우기"
 }

@@ -30,6 +30,7 @@ type ShortcutAction = fn(&Rc<TabWindow>);
 impl TabWindow {
     pub(super) fn install_projects(self: &Rc<Self>, window: &gtk::ApplicationWindow) {
         self.install_project_action(window, "open-project", Self::open_project);
+        self.install_project_action(window, "show-project-page", Self::show_project_page);
         self.install_project_action(window, "save-project-tabs", Self::save_project_tabs);
         self.install_project_shortcuts(window);
         let weak = Rc::downgrade(self);
@@ -88,6 +89,12 @@ impl TabWindow {
             return;
         }
         projects::choose(&overlay, purpose, chosen);
+    }
+
+    fn show_project_page(&self, id: &str) {
+        if let Some(location) = projects::find(id).and_then(|project| project.location()) {
+            self.active_browser().navigate_location(location);
+        }
     }
 
     fn go_to_project(self: &Rc<Self>) {

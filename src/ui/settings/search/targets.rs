@@ -243,6 +243,18 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "file transfers notification desktop alert copy move done complete",
     },
     Target {
+        id: "watch-folder-rules",
+        page: "files",
+        title: "Watch folder rules",
+        aliases: "tidy tidying projects automatic downloads move sort organize watch background",
+    },
+    Target {
+        id: "learn-from-moves",
+        page: "files",
+        title: "Suggest from past moves",
+        aliases: "tidying habits learn history suggestions move to privacy forget clear",
+    },
+    Target {
         id: "send-to-phone",
         page: "files",
         title: "Send to phone",

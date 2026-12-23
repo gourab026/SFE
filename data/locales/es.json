@@ -2182,5 +2182,15 @@
   "Some files changed meanwhile, so the folders are compared again.": "Algunos archivos cambiaron mientras tanto, así que las carpetas se comparan de nuevo.",
   "Replaces an older file": "Reemplaza un archivo más antiguo",
   "Replaces a newer file": "Reemplaza un archivo más reciente",
-  "Only the first 1000 differences are shown.": "Solo se muestran las primeras 1000 diferencias."
+  "Only the first 1000 differences are shown.": "Solo se muestran las primeras 1000 diferencias.",
+  "Often used": "Usadas a menudo",
+  "Dismiss suggestion": "Descartar sugerencia",
+  "Add the rule to a project": "Añadir la regla a un proyecto",
+  "TIDYING": "ORDEN",
+  "Watch folder rules": "Vigilar reglas de carpeta",
+  "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.": "Busca, mientras SFE está abierto, los archivos que moverían las reglas de tus proyectos y muestra cuántos esperan. Nada se mueve hasta que lo revises.",
+  "Suggest from past moves": "Sugerir según movimientos anteriores",
+  "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Ofrece las carpetas a las que sueles mover esos archivos y, tras varios movimientos, una regla de carpeta. SFE guarda solo tipos de archivo, carpetas y recuentos, en este equipo. Al desactivarlo se borran.",
+  "settings_keywords.watch-folder-rules": "ordenar proyectos automático descargas mover organizar vigilar",
+  "settings_keywords.learn-from-moves": "hábitos aprender historial sugerencias mover privacidad olvidar borrar"
 }

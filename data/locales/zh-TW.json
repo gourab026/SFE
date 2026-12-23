@@ -2182,5 +2182,15 @@
   "Some files changed meanwhile, so the folders are compared again.": "期間有檔案變更，正在重新比較資料夾。",
   "Replaces an older file": "取代較舊的檔案",
   "Replaces a newer file": "取代較新的檔案",
-  "Only the first 1000 differences are shown.": "僅顯示前 1000 處差異。"
+  "Only the first 1000 differences are shown.": "僅顯示前 1000 處差異。",
+  "Often used": "常用",
+  "Dismiss suggestion": "忽略建議",
+  "Add the rule to a project": "將規則加入專案",
+  "TIDYING": "整理",
+  "Watch folder rules": "監看資料夾規則",
+  "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.": "在 SFE 執行時尋找專案的資料夾規則會移動的檔案，並顯示等待的數量。在您檢視之前不會移動任何檔案。",
+  "Suggest from past moves": "根據過往的移動提供建議",
+  "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "提供您常把這類檔案移到的資料夾，並在多次移動後建議資料夾規則。SFE 只在這部電腦保存檔案類型、資料夾和次數。關閉後會清除這些紀錄。",
+  "settings_keywords.watch-folder-rules": "整理 專案 自動 下載 移動 監看",
+  "settings_keywords.learn-from-moves": "習慣 學習 歷史 建議 移動 隱私 清除"
 }

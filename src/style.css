@@ -73,6 +73,12 @@ popover.background button {
   padding: 12px 16px;
 }
 
+.chooser-suggestions {
+  border-bottom: 1px solid alpha(@strata_border, 0.35);
+  color: @strata_text;
+  padding: 8px 16px;
+}
+
 .chooser-actions {
   background: @strata_surface;
   border-top: 1px solid alpha(@strata_border, 0.35);
@@ -1526,7 +1532,8 @@ flowbox.server-suggestions > flowboxchild {
   padding: 10px 12px;
 }
 
-.overlay-notice {
+.overlay-notice,
+.overlay-offer {
   background: @strata_surface;
   border: 1px solid alpha(@strata_border, 0.6);
   border-radius: 12px;

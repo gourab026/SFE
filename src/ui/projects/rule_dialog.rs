@@ -33,6 +33,13 @@ impl RuleForm {
         }
     }
 
+    fn fill(&self, rule: &Rule) {
+        self.from.set(rule.source());
+        self.to.set(rule.destination());
+        self.extensions.set_text(&rule.extensions.join(", "));
+        self.contains.set_text(&rule.name_contains);
+    }
+
     fn rule(&self) -> Result<Rule, &'static str> {
         let folders = (self.from.folder(), self.to.folder());
         let (Some(from), Some(to)) = folders else {
@@ -53,7 +60,8 @@ impl RuleForm {
     }
 }
 
-pub(super) fn show(anchor: &impl IsA<gtk::Widget>, project: &str) {
+/// `proposed` fills the dialog in; nothing is saved until the user confirms.
+pub(super) fn show(anchor: &impl IsA<gtk::Widget>, project: &str, proposed: Option<&Rule>) {
     let layout = modal_layout(
         icons::FOLDER_INPUT,
         &tr("New folder rule"),
@@ -62,6 +70,9 @@ pub(super) fn show(anchor: &impl IsA<gtk::Widget>, project: &str) {
     );
     layout.content.add_css_class("wide");
     let form = RuleForm::new(&layout.body);
+    if let Some(rule) = proposed {
+        form.fill(rule);
+    }
     let error = error_label(&layout.body);
     let Some(close) = present(anchor, &layout) else {
         return;

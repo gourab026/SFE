@@ -1220,5 +1220,6 @@
   "Measuring… %{size} in %{files}": "측정 중… %{size}(%{files})",
   "%{size} in %{files}, hidden ones included.": "%{size}(%{files}, 숨김 파일 포함).",
   "Comparing… %{items}": "비교 중… %{items}",
-  "From %{source} to %{destination}": "%{source}에서 %{destination}(으)로"
+  "From %{source} to %{destination}": "%{source}에서 %{destination}(으)로",
+  "You often do this by hand: %{rule}": "자주 직접 하는 작업: %{rule}"
 }

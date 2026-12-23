@@ -49,6 +49,7 @@ impl ViewState {
     pub(super) fn on_transfer_finished(self: &Rc<Self>, moved_locations: &[Location]) {
         if !moved_locations.is_empty() {
             self.complete_cut_transfer(moved_locations);
+            self.learn_from_move(moved_locations);
         }
         // TransferFinished also fires on failure; defer feedback until TransferCompleted.
         if let Some(completion) = self.pending_send_to_completion.take() {

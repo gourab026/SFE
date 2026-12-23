@@ -145,6 +145,33 @@ pub(super) fn files_page(manager: &Rc<PreferenceManager>) -> (gtk::Widget, Vec<g
         },
     );
 
+    let tidying = super::settings_group(&preferences, "TIDYING");
+    append_preference_switch(
+        &tidying,
+        &manager,
+        PreferenceSwitch {
+            title: "Watch folder rules",
+            description: "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.",
+            read: PreferenceManager::watch_folder_rules,
+            write: PreferenceManager::set_watch_folder_rules,
+        },
+    );
+    append_preference_switch(
+        &tidying,
+        &manager,
+        PreferenceSwitch {
+            title: "Suggest from past moves",
+            description: "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.",
+            read: PreferenceManager::learn_from_moves,
+            write: |manager, enabled| {
+                manager.set_learn_from_moves(enabled);
+                if !enabled {
+                    crate::ui::habits::forget();
+                }
+            },
+        },
+    );
+
     let clean_up = super::settings_group(&preferences, "CLEAN UP");
     append_preference_switch(
         &clean_up,

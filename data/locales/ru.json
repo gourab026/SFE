@@ -2182,5 +2182,15 @@
   "Some files changed meanwhile, so the folders are compared again.": "Некоторые файлы за это время изменились, поэтому папки сравниваются заново.",
   "Replaces an older file": "Заменяет более старый файл",
   "Replaces a newer file": "Заменяет более новый файл",
-  "Only the first 1000 differences are shown.": "Показаны только первые 1000 различий."
+  "Only the first 1000 differences are shown.": "Показаны только первые 1000 различий.",
+  "Often used": "Часто используемые",
+  "Dismiss suggestion": "Скрыть предложение",
+  "Add the rule to a project": "Добавить правило в проект",
+  "TIDYING": "ПОРЯДОК",
+  "Watch folder rules": "Следить за правилами папок",
+  "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.": "Пока SFE запущен, ищет файлы, которые переместили бы правила папок ваших проектов, и показывает, сколько их ждёт. Ничего не перемещается без вашей проверки.",
+  "Suggest from past moves": "Подсказывать по прошлым перемещениям",
+  "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Предлагает папки, куда вы часто перемещаете такие файлы, а после повторных перемещений — правило папки. SFE хранит только типы файлов, папки и количество, на этом компьютере. При отключении данные стираются.",
+  "settings_keywords.watch-folder-rules": "порядок проекты автоматически загрузки переместить сортировать следить",
+  "settings_keywords.learn-from-moves": "привычки обучение история предложения переместить конфиденциальность забыть очистить"
 }

@@ -2182,5 +2182,15 @@
   "Some files changed meanwhile, so the folders are compared again.": "Some files changed meanwhile, so the folders are compared again.",
   "Replaces an older file": "Replaces an older file",
   "Replaces a newer file": "Replaces a newer file",
-  "Only the first 1000 differences are shown.": "Only the first 1000 differences are shown."
+  "Only the first 1000 differences are shown.": "Only the first 1000 differences are shown.",
+  "Often used": "Often used",
+  "Dismiss suggestion": "Dismiss suggestion",
+  "Add the rule to a project": "Add the rule to a project",
+  "TIDYING": "TIDYING",
+  "Watch folder rules": "Watch folder rules",
+  "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.": "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.",
+  "Suggest from past moves": "Suggest from past moves",
+  "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.",
+  "settings_keywords.watch-folder-rules": "tidy tidying projects automatic downloads move sort organize watch background",
+  "settings_keywords.learn-from-moves": "tidying habits learn history suggestions move to privacy forget clear"
 }

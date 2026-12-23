@@ -1220,5 +1220,6 @@
   "Measuring… %{size} in %{files}": "Midiendo… %{size} en %{files}",
   "%{size} in %{files}, hidden ones included.": "%{size} en %{files}, incluidos los ocultos.",
   "Comparing… %{items}": "Comparando… %{items}",
-  "From %{source} to %{destination}": "De %{source} a %{destination}"
+  "From %{source} to %{destination}": "De %{source} a %{destination}",
+  "You often do this by hand: %{rule}": "Esto lo haces a menudo a mano: %{rule}"
 }

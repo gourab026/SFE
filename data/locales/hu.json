@@ -2182,5 +2182,15 @@
   "Some files changed meanwhile, so the folders are compared again.": "Közben néhány fájl megváltozott, ezért a mappák újra összehasonlításra kerülnek.",
   "Replaces an older file": "Régebbi fájlt cserél le",
   "Replaces a newer file": "Újabb fájlt cserél le",
-  "Only the first 1000 differences are shown.": "Csak az első 1000 eltérés látható."
+  "Only the first 1000 differences are shown.": "Csak az első 1000 eltérés látható.",
+  "Often used": "Gyakran használt",
+  "Dismiss suggestion": "Javaslat elvetése",
+  "Add the rule to a project": "Szabály hozzáadása projekthez",
+  "TIDYING": "RENDEZÉS",
+  "Watch folder rules": "Mappaszabályok figyelése",
+  "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.": "Amíg az SFE fut, megkeresi a projektek mappaszabályai által áthelyezendő fájlokat, és mutatja, hány vár. Semmi sem mozdul, amíg át nem nézi.",
+  "Suggest from past moves": "Javaslatok korábbi áthelyezések alapján",
+  "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Felajánlja azokat a mappákat, ahová gyakran helyez át ilyen fájlokat, ismétlődő áthelyezés után pedig egy mappaszabályt. Az SFE csak fájltípusokat, mappákat és darabszámokat tárol ezen a számítógépen. Kikapcsoláskor törli őket.",
+  "settings_keywords.watch-folder-rules": "rendezés projektek automatikus letöltések áthelyezés rendszerezés figyelés",
+  "settings_keywords.learn-from-moves": "szokások tanulás előzmények javaslatok áthelyezés adatvédelem törlés"
 }

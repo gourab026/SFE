@@ -48,6 +48,24 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn watch_folder_rules(&self) -> bool {
+        self.preferences.borrow().watch_folder_rules
+    }
+
+    pub fn set_watch_folder_rules(&self, enabled: bool) {
+        self.preferences.borrow_mut().watch_folder_rules = enabled;
+        self.save_preferences();
+    }
+
+    pub fn learn_from_moves(&self) -> bool {
+        self.preferences.borrow().learn_from_moves
+    }
+
+    pub fn set_learn_from_moves(&self, enabled: bool) {
+        self.preferences.borrow_mut().learn_from_moves = enabled;
+        self.save_preferences();
+    }
+
     pub fn copy_one_at_a_time(&self) -> bool {
         self.preferences.borrow().copy_one_at_a_time
     }

@@ -1220,5 +1220,6 @@
   "Measuring… %{size} in %{files}": "Đang đo… %{size} trong %{files}",
   "%{size} in %{files}, hidden ones included.": "%{size} trong %{files}, gồm cả tệp ẩn.",
   "Comparing… %{items}": "Đang so sánh… %{items}",
-  "From %{source} to %{destination}": "Từ %{source} đến %{destination}"
+  "From %{source} to %{destination}": "Từ %{source} đến %{destination}",
+  "You often do this by hand: %{rule}": "Bạn thường làm việc này bằng tay: %{rule}"
 }

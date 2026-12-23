@@ -12,7 +12,7 @@ use std::time::Duration;
 mod context;
 mod dismiss;
 mod hold;
-mod notify;
+pub(in crate::ui) mod notify;
 mod presentation;
 mod rate;
 mod speed_graph;

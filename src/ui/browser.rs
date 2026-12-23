@@ -72,7 +72,7 @@ mod peek;
 mod preferences;
 mod presentation;
 mod preview;
-mod progress;
+pub(in crate::ui) mod progress;
 mod properties;
 mod result_selection;
 mod send_to_phone;
@@ -285,6 +285,8 @@ pub(super) struct ViewState {
     click_rename_generation: Cell<u64>,
     pending_new_entry: RefCell<Option<Rc<PendingEntryRename>>>,
     progress_state: RefCell<Rc<FileProgressState>>,
+    /// The move the user started last, until it ends.
+    moving_by_hand: RefCell<Option<(Location, Vec<Location>)>>,
     copy_queue: RefCell<compare_folders::CopyQueue>,
     background_file_progress:
         RefCell<HashMap<crate::services::OperationRequestId, Rc<BackgroundProgress>>>,

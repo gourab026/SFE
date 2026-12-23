@@ -1220,5 +1220,6 @@
   "Measuring… %{size} in %{files}": "Measuring… %{size} in %{files}",
   "%{size} in %{files}, hidden ones included.": "%{size} in %{files}, hidden ones included.",
   "Comparing… %{items}": "Comparing… %{items}",
-  "From %{source} to %{destination}": "From %{source} to %{destination}"
+  "From %{source} to %{destination}": "From %{source} to %{destination}",
+  "You often do this by hand: %{rule}": "You often do this by hand: %{rule}"
 }

@@ -327,6 +327,10 @@ pub(in crate::ui) struct Preferences {
     copy_one_at_a_time: bool,
     #[serde(default = "default_enabled")]
     notify_when_finished: bool,
+    #[serde(default = "default_enabled")]
+    learn_from_moves: bool,
+    #[serde(default = "default_enabled")]
+    watch_folder_rules: bool,
     #[serde(default)]
     free_up_space: bool,
     #[serde(default)]

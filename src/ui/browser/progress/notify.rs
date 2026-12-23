@@ -11,6 +11,7 @@ use crate::{app::BrowserEvent, i18n::tr, ui::preferences::PreferenceManager};
 
 const LONG_OPERATION: Duration = Duration::from_secs(10);
 const SHOW_WINDOW: &str = "show-window";
+const SHOW_PROJECT: &str = "show-project";
 
 /// What a notification says about the operation that is running.
 #[derive(Clone)]
@@ -104,6 +105,46 @@ impl FileProgressState {
     }
 }
 
+/// Says that files wait for a project's folder rules, replacing what it said before.
+/// Stays quiet while SFE is in use, where the sidebar shows the number.
+pub(in crate::ui) fn files_waiting(project: &str, name: &str, files: usize) {
+    if any_window_is_active() {
+        return;
+    }
+    let Some(application) = gio::Application::default().and_downcast::<gtk::Application>() else {
+        return;
+    };
+    offer_to_show_project(&application);
+    let notification = notification(name, &crate::i18n::count("files_waiting", files));
+    notification.set_default_action_and_target_value(
+        &format!("app.{SHOW_PROJECT}"),
+        Some(&project.to_variant()),
+    );
+    application.send_notification(Some(&format!("rules-{project}")), &notification);
+}
+
+fn offer_to_show_project(application: &gtk::Application) {
+    if application.has_action(SHOW_PROJECT) {
+        return;
+    }
+    let action = gio::SimpleAction::new(SHOW_PROJECT, Some(&String::static_variant_type()));
+    let weak = application.downgrade();
+    action.connect_activate(move |_, id| {
+        let window = weak.upgrade().and_then(|application| {
+            application
+                .windows()
+                .into_iter()
+                .filter_map(|window| window.downcast::<gtk::ApplicationWindow>().ok())
+                .find(|window| window.has_action("show-project-page"))
+        });
+        if let Some(window) = window {
+            window.present();
+            ActionGroupExt::activate_action(&window, "show-project-page", id);
+        }
+    });
+    application.add_action(&action);
+}
+
 fn any_window_is_active() -> bool {
     gtk::Window::list_toplevels()
         .into_iter()
@@ -111,13 +152,18 @@ fn any_window_is_active() -> bool {
         .any(|window| window.is_active())
 }
 
+fn notification(title: &str, body: &str) -> gio::Notification {
+    let notification = gio::Notification::new(title);
+    notification.set_body(Some(body));
+    notification.set_icon(&gio::ThemedIcon::new(strata_core::product::APPLICATION_ID));
+    notification
+}
+
 fn send(title: &str, body: &str, window: Option<u32>) {
     let Some(application) = gio::Application::default().and_downcast::<gtk::Application>() else {
         return;
     };
-    let notification = gio::Notification::new(title);
-    notification.set_body(Some(body));
-    notification.set_icon(&gio::ThemedIcon::new(strata_core::product::APPLICATION_ID));
+    let notification = notification(title, body);
     if let Some(window) = window {
         offer_to_show_window(&application);
         notification.set_default_action_and_target_value(

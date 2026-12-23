@@ -527,6 +527,7 @@ impl ViewState {
                 initial_directory: base,
                 root_limit: None,
                 allow_create: true,
+                suggestions: Vec::new(),
                 validate: Rc::new(crate::ui::browser::destination::existing_folder),
             },
             move |path| {

@@ -2182,5 +2182,15 @@
   "Some files changed meanwhile, so the folders are compared again.": "Một số tệp đã thay đổi nên hai thư mục được so sánh lại.",
   "Replaces an older file": "Thay thế tệp cũ hơn",
   "Replaces a newer file": "Thay thế tệp mới hơn",
-  "Only the first 1000 differences are shown.": "Chỉ hiển thị 1000 khác biệt đầu tiên."
+  "Only the first 1000 differences are shown.": "Chỉ hiển thị 1000 khác biệt đầu tiên.",
+  "Often used": "Hay dùng",
+  "Dismiss suggestion": "Bỏ qua gợi ý",
+  "Add the rule to a project": "Thêm quy tắc vào dự án",
+  "TIDYING": "SẮP XẾP",
+  "Watch folder rules": "Theo dõi quy tắc thư mục",
+  "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.": "Khi SFE đang chạy, tìm các tệp mà quy tắc thư mục của dự án sẽ di chuyển và cho biết có bao nhiêu tệp đang chờ. Không tệp nào được di chuyển trước khi bạn xem lại.",
+  "Suggest from past moves": "Gợi ý từ những lần di chuyển trước",
+  "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Gợi ý những thư mục bạn hay chuyển loại tệp này đến, và một quy tắc thư mục sau nhiều lần di chuyển. SFE chỉ lưu loại tệp, thư mục và số lần, trên máy tính này. Tắt đi sẽ xóa chúng.",
+  "settings_keywords.watch-folder-rules": "sắp xếp dự án tự động tải xuống di chuyển theo dõi",
+  "settings_keywords.learn-from-moves": "thói quen học lịch sử gợi ý di chuyển riêng tư xóa"
 }

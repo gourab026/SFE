@@ -61,9 +61,23 @@ a project is offered only inside that project's folders. **New command…** make
 one from a single Bash command; it runs in the project's first folder.
 
 **Folder rules** look for files in one folder, such as new PDFs in Downloads, and
-offer to move them to another. SFE checks when the page is shown and never moves
-anything by itself: **Review…** lists the files, and the ones left ticked are
-moved as a normal file operation that Undo reverts.
+offer to move them to another. SFE never moves anything by itself: **Review…**
+lists the files, and the ones left ticked are moved as a normal file operation
+that Undo reverts.
+
+While SFE runs it watches the rules' folders, a few seconds behind, whether or
+not the project is open. The sidebar shows how many files wait beside the
+project's name, and when no SFE window is in use a desktop notification says so;
+clicking it opens the project's page. Network folders are checked only when the
+page is shown. **Settings → Files → Watch folder rules** turns this off.
+
+SFE also suggests rules. After you move the same type of file from one folder to
+another three times, it offers to make that a rule, once; the suggestion stays on
+the page of the project that holds the destination until you add or dismiss it.
+**Move to** shows the folders such files often go to as **Often used**. For this
+SFE keeps file types, folders and counts, never file names, in
+`~/.config/sfe/habits.toml`. Rule moves and Undo do not count. Turning off
+**Settings → Files → Suggest from past moves** erases the file.
 
 ## Storage
 

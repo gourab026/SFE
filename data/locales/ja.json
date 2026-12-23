@@ -2182,5 +2182,15 @@
   "Some files changed meanwhile, so the folders are compared again.": "その間に一部のファイルが変更されたため、もう一度比較します。",
   "Replaces an older file": "古いファイルを置き換え",
   "Replaces a newer file": "新しいファイルを置き換え",
-  "Only the first 1000 differences are shown.": "最初の 1000 件の違いだけを表示しています。"
+  "Only the first 1000 differences are shown.": "最初の 1000 件の違いだけを表示しています。",
+  "Often used": "よく使う場所",
+  "Dismiss suggestion": "提案を閉じる",
+  "Add the rule to a project": "ルールをプロジェクトに追加",
+  "TIDYING": "整理",
+  "Watch folder rules": "フォルダールールを監視",
+  "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.": "SFE の実行中、プロジェクトのフォルダールールで移動するファイルを探し、待機中の数を表示します。確認するまで何も移動しません。",
+  "Suggest from past moves": "過去の移動から提案",
+  "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "同じ種類のファイルをよく移動するフォルダーと、繰り返し移動した後のフォルダールールを提案します。SFE が保存するのはファイルの種類、フォルダー、回数だけで、このコンピューター内に置かれます。オフにすると消去します。",
+  "settings_keywords.watch-folder-rules": "整理 プロジェクト 自動 ダウンロード 移動 監視",
+  "settings_keywords.learn-from-moves": "習慣 学習 履歴 提案 移動 プライバシー 消去"
 }

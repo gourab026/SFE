@@ -285,6 +285,23 @@ impl ViewState {
         self.begin_transfer(request, None);
     }
 
+    /// Learns from a finished move the user started, and offers a rule for a regular one.
+    pub(super) fn learn_from_move(self: &Rc<Self>, moved: &[Location]) {
+        let Some((destination, mut sources)) = self.moving_by_hand.take() else {
+            return;
+        };
+        sources.retain(|source| moved.contains(source));
+        if sources.is_empty() {
+            return;
+        }
+        if let Some(habit) = crate::ui::habits::record(&sources, &destination) {
+            let view = super::BrowserView {
+                state: self.clone(),
+            };
+            crate::ui::projects::offer_rule(&view, habit);
+        }
+    }
+
     fn transfer_in_progress(&self, request: &Preparing) -> bool {
         self.preparing_transfers
             .borrow()
@@ -315,6 +332,9 @@ impl ViewState {
         if self.transfer_in_progress(&preparing) {
             return;
         }
+        self.moving_by_hand.replace(
+            (move_sources && send_to.is_none()).then(|| (destination.clone(), sources.clone())),
+        );
         let cancellable = gio::Cancellable::new();
         let row = (
             sources

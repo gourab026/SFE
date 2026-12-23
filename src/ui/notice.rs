@@ -3,6 +3,7 @@ use gtk::{glib, prelude::*};
 use std::time::Duration;
 
 const NOTICE_CLASS: &str = "overlay-notice";
+const OFFER_TIME: Duration = Duration::from_secs(20);
 
 /// Shows a brief non-interactive notice in the window's progress dock, or in
 /// `overlay` when it is not in a window, replacing any notice still visible.
@@ -27,6 +28,46 @@ pub(super) fn add_notice(
 /// A notice without the success check, for reporting a value as it changes.
 pub(super) fn show_status(overlay: &gtk::Overlay, text: &str, duration: Duration) {
     show(overlay, false, true, None, text, duration);
+}
+
+/// A notice with one button, which goes away by itself when it is ignored.
+pub(super) fn show_offer(
+    overlay: &gtk::Overlay,
+    text: &str,
+    action: &str,
+    accept: impl Fn() + 'static,
+) {
+    let overlay = &super::modal::window_overlay(overlay).unwrap_or_else(|| overlay.clone());
+    let (dock, list) = super::progress_dock::dock(overlay);
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    row.add_css_class("overlay-offer");
+    let label = notice_label(text);
+    label.set_hexpand(true);
+    let button = gtk::Button::with_label(action);
+    button.add_css_class("action-dialog-cancel");
+    button.set_valign(gtk::Align::Center);
+    row.append(&label);
+    row.append(&button);
+    list.append(&row);
+    let weak = row.downgrade();
+    button.connect_clicked(move |_| {
+        if let Some(row) = weak.upgrade() {
+            row.set_visible(false);
+        }
+        accept();
+    });
+    remove_after(OFFER_TIME, (overlay, &dock, &list, &row));
+}
+
+fn notice_label(text: &str) -> gtk::Label {
+    let label = gtk::Label::new(Some(text));
+    label.set_xalign(0.0);
+    label.set_wrap(true);
+    label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    label.set_max_width_chars(60);
+    label.set_lines(3);
+    label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    label
 }
 
 fn show(
@@ -66,17 +107,18 @@ fn show(
         heading.set_xalign(0.0);
         column.append(&heading);
     }
-    let label = gtk::Label::new(Some(text));
-    label.set_xalign(0.0);
-    label.set_wrap(true);
-    label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
-    label.set_max_width_chars(60);
-    label.set_lines(3);
-    label.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    let label = notice_label(text);
     column.append(&label);
     column.set_can_target(false);
     row.append(&column);
     list.append(&row);
+    remove_after(duration, (overlay, &dock, &list, &row));
+}
+
+fn remove_after(
+    duration: Duration,
+    (overlay, dock, list, row): (&gtk::Overlay, &gtk::ScrolledWindow, &gtk::Box, &gtk::Box),
+) {
     let weak_overlay = overlay.downgrade();
     let (weak_dock, weak_list, weak_row) = (dock.downgrade(), list.downgrade(), row.downgrade());
     glib::timeout_add_local_once(duration, move || {

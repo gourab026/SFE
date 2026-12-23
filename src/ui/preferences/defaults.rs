@@ -95,6 +95,8 @@ impl Default for Preferences {
             watch_network_folders: true,
             verify_copies: false,
             notify_when_finished: true,
+            learn_from_moves: true,
+            watch_folder_rules: true,
             copy_one_at_a_time: false,
             free_up_space: false,
             recover_deleted_files: false,

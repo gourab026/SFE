@@ -249,7 +249,10 @@ pub(super) fn choose_files(
 }
 
 /// A button that shows the folder chosen with it.
-pub(super) struct FolderField(Rc<RefCell<Option<Location>>>);
+pub(super) struct FolderField {
+    folder: Rc<RefCell<Option<Location>>>,
+    button: gtk::Button,
+}
 
 impl FolderField {
     pub(super) fn new(body: &gtk::Box, label: &str) -> Self {
@@ -270,10 +273,18 @@ impl FolderField {
                 }
             });
         });
-        Self(folder)
+        Self { folder, button }
+    }
+
+    pub(super) fn set(&self, path: Option<std::path::PathBuf>) {
+        if let Some(path) = path {
+            self.button
+                .set_label(&crate::ui::settings::abbreviate_home(&path));
+            self.folder.replace(Some(Location::local(path)));
+        }
     }
 
     pub(super) fn folder(&self) -> Option<Location> {
-        self.0.borrow().clone()
+        self.folder.borrow().clone()
     }
 }

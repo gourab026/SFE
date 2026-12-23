@@ -1220,5 +1220,6 @@
   "Measuring… %{size} in %{files}": "正在测量… %{size}（%{files}）",
   "%{size} in %{files}, hidden ones included.": "%{size}（%{files}，包括隐藏文件）。",
   "Comparing… %{items}": "正在比较… %{items}",
-  "From %{source} to %{destination}": "从 %{source} 到 %{destination}"
+  "From %{source} to %{destination}": "从 %{source} 到 %{destination}",
+  "You often do this by hand: %{rule}": "您经常手动执行：%{rule}"
 }

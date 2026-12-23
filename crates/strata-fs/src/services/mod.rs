@@ -13,6 +13,7 @@ pub mod file_providers;
 mod file_source;
 pub mod file_tags;
 pub mod folder_compare;
+pub mod habits;
 mod item_identity;
 pub(crate) mod jobs;
 pub mod lan_share;
