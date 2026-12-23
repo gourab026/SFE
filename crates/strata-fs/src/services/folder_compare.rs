@@ -172,7 +172,7 @@ impl Run<'_> {
                 return BTreeMap::new();
             };
             for entry in listing {
-                match entry.and_then(|entry| Ok((entry.file_name(), entry.metadata()))) {
+                match entry.map(|entry| (entry.file_name(), entry.metadata())) {
                     Ok((name, Ok(metadata))) => {
                         entries.entry(name).or_default()[side] = Some(metadata);
                     }
