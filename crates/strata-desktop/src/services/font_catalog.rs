@@ -121,12 +121,9 @@ pub fn directory(root: &Path) -> PathBuf {
 
 /// Whether every file of `font` is present at its pinned size.
 pub fn is_installed(font: &CatalogFont, directory: &Path) -> bool {
-    font.files.iter().all(|file| {
-        directory
-            .join(&file.file)
-            .symlink_metadata()
-            .is_ok_and(|metadata| metadata.is_file() && metadata.len() == file.size)
-    })
+    font.files
+        .iter()
+        .all(|file| pinned_download::is_present(&directory.join(&file.file), file.size))
 }
 
 /// Downloads every file of `font` into `directory`. `progress` receives the bytes done
@@ -138,31 +135,21 @@ pub fn download(
     progress: &mut dyn FnMut(u64, u64),
 ) -> Result<(), DownloadError> {
     fs::create_dir_all(directory)?;
-    let agent = pinned_download::agent(cancel);
-    let total = font.download_size();
-    let mut done = 0;
-    let result = font.files.iter().try_for_each(|file| {
-        let pin = Pin {
-            url: &file.url,
-            size: file.size,
-            sha256: &file.sha256,
-        };
-        pinned_download::fetch(
-            &agent,
-            pin,
-            &directory.join(&file.file),
-            cancel,
-            &mut |bytes| {
-                progress(done + bytes, total);
-            },
-        )?;
-        done += file.size;
-        has_family(&directory.join(&file.file), &font.family)
-    });
-    if result.is_err() {
-        let _ = remove(font, directory);
-    }
-    result
+    let files: Vec<_> = font
+        .files
+        .iter()
+        .map(|file| {
+            let pin = Pin {
+                url: &file.url,
+                size: file.size,
+                sha256: &file.sha256,
+            };
+            (pin, directory.join(&file.file))
+        })
+        .collect();
+    pinned_download::fetch_all(&files, cancel, progress, &|path| {
+        has_family(path, &font.family)
+    })
 }
 
 fn has_family(path: &Path, family: &str) -> Result<(), DownloadError> {
@@ -178,13 +165,7 @@ fn has_family(path: &Path, family: &str) -> Result<(), DownloadError> {
 
 /// Deletes the files of `font`; files already gone are fine.
 pub fn remove(font: &CatalogFont, directory: &Path) -> io::Result<()> {
-    for file in &font.files {
-        match fs::remove_file(directory.join(&file.file)) {
-            Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
-            _ => {}
-        }
-    }
-    Ok(())
+    pinned_download::remove_files(font.files.iter().map(|file| directory.join(&file.file)))
 }
 
 #[cfg(test)]
