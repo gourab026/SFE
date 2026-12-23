@@ -543,6 +543,7 @@ impl TabWindow {
                 header.actions.prepend(&header.new_tab);
                 &header.actions
             };
+            self.place_tools(tab);
             for control in [&header.minimize, &header.maximize, &header.close] {
                 controls.append(control);
             }

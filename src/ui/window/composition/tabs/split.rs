@@ -180,6 +180,7 @@ impl TabWindow {
             hidden_sidebar,
         });
         self.place_window_buttons();
+        self.refresh_chrome();
         self.mark_split_panes();
         self.share_presence();
         self.active_tab().content.browser.browser().focus_active();
@@ -217,7 +218,29 @@ impl TabWindow {
         for tab in &tabs {
             sync_split_button(&tab.content.header.split, false);
         }
+        self.refresh_chrome();
         self.share_presence();
+    }
+
+    /// Split halves share one toolbar on the tab row; it acts on the focused half.
+    pub(super) fn place_tools(&self, tab: &Tab) {
+        let header = &tab.content.header;
+        if let Some(parent) = header.tools.parent().and_downcast::<gtk::Box>() {
+            parent.remove(&header.tools);
+        }
+        let active = tab.id == self.active.get();
+        let split = self.split_contains(tab.id);
+        if split && active {
+            self.strip.end.prepend(&header.tools);
+        } else {
+            let after = header
+                .new_tab
+                .parent()
+                .filter(|parent| parent == header.actions.upcast_ref::<gtk::Widget>())
+                .map(|_| &header.new_tab);
+            header.actions.insert_child_after(&header.tools, after);
+        }
+        header.tools.set_visible(active || !split);
     }
 
     pub(super) fn flip_split(&self) {

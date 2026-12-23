@@ -57,7 +57,7 @@ The latest features, all in the current release:
 
 ![Customize Folder: ready-made styles, your own saved styles, and styles by folder name](docs/assets/sfe-customize-folder.png)
 
-![Split view: two tabs side by side, each a full browser with its own path and toolbar](docs/assets/sfe-split-view.png)
+![Split view: two tabs side by side, each a full browser with its own path](docs/assets/sfe-split-view.png)
 
 ![Renaming six files at once, with the new names previewed under the old ones](docs/assets/sfe-bulk-rename.png)
 
