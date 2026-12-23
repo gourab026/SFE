@@ -15,7 +15,7 @@ use serde::{Deserialize, Serialize};
 use crate::{
     model::{SortDirection, SortKey, ViewPreferences},
     sandbox::MediaPreviewBackend,
-    services::{Channel, CrossVolumeDropStrategy, SearchLimits},
+    services::{CrossVolumeDropStrategy, SearchLimits},
     storage::{
         file_stamp,
         writer::{self, Policy},
@@ -57,8 +57,8 @@ use defaults::{
     default_date_format, default_density_custom_px, default_double_clicks, default_enabled,
     default_file_clicks, default_folder_clicks, default_frame_density, default_full_volume,
     default_icons_thumbnail_size, default_meaning_search_folders, default_picture_text_folders,
-    default_release_channel, default_search_entry_limit, default_search_time_limit,
-    default_sidebar_order, default_sort_direction, default_sort_key, default_video_preview_backend,
+    default_search_entry_limit, default_search_time_limit, default_sidebar_order,
+    default_sort_direction, default_sort_key, default_video_preview_backend,
     default_window_buttons,
 };
 #[cfg(test)]
@@ -365,8 +365,6 @@ pub(in crate::ui) struct Preferences {
     open_folder_after_drop: bool,
     #[serde(default = "default_date_format")]
     date_format: String,
-    #[serde(default = "default_release_channel")]
-    release_channel: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     default_directory: Option<PathBuf>,
     /// The app that opened folders before SFE was made the default, for Undo.

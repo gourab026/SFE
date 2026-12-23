@@ -3314,7 +3314,6 @@ dependencies = [
 name = "strata-desktop"
 version = "0.0.0"
 dependencies = [
- "flate2",
  "gio",
  "gio-unix",
  "glib",
@@ -3336,14 +3335,12 @@ dependencies = [
  "strata-core",
  "strata-fs",
  "strata-test-support",
- "tar",
  "tempfile",
  "toml 1.2.2+spec-1.1.0",
  "tracing",
  "unicode-normalization",
  "unicode_categories",
  "ureq",
- "zstd",
 ]
 
 [[package]]

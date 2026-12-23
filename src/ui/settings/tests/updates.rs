@@ -5,11 +5,7 @@ use super::{FakeInstaller, GUARD_REJECTION, offered_request, page_text, wait_unt
 use crate::test_support::gtk_test;
 
 fn seed_offer(row: &UpdateCheckRow) {
-    row.pending_download.replace(Some(PendingInstall {
-        kind: BuildKind::Stable,
-        returns_to_stable: false,
-        request: offered_request(),
-    }));
+    row.pending_download.replace(Some(offered_request()));
     row.responsive_action.1.set_label("Install update");
 }
 
@@ -18,15 +14,11 @@ fn install_click_rejected_by_the_guard_keeps_the_row_usable() {
     gtk_test(
         "ui::settings::tests::updates::install_click_rejected_by_the_guard_keeps_the_row_usable",
         || {
-            let manager = PreferenceManager::shared();
-            manager.set_release_channel(Channel::Stable);
             let installer = FakeInstaller::default();
             let guard = install_guard();
             let row = update_check_row_with(
-                manager,
                 release_notes_card(ReleaseNotesKind::Available, "Available release", ""),
                 guard.clone(),
-                UpdateMethod::InPlace,
                 installer.launcher(),
             );
             let button = row.responsive_action.1.clone();
@@ -72,26 +64,17 @@ fn startup_results_initialize_and_update_existing_settings_rows() {
         || {
             let manager = PreferenceManager::shared();
             manager.set_checks_for_updates(true);
-            manager.set_release_channel(Channel::Stable);
             clear_cached_update_notice();
             let finish = |result| {
                 let generation = next_check_generation();
-                complete_due_update_check(
-                    &Rc::downgrade(&manager),
-                    Channel::Stable,
-                    result,
-                    UpdateMethod::InPlace,
-                    generation,
-                );
+                complete_due_update_check(&Rc::downgrade(&manager), result, generation);
             };
             finish(UpdateCheck::UpToDate);
             let installer = FakeInstaller::default();
             let row = || {
                 update_check_row_with(
-                    manager.clone(),
                     release_notes_card(ReleaseNotesKind::Available, "Available release", ""),
                     install_guard(),
-                    UpdateMethod::InPlace,
                     installer.launcher(),
                 )
             };
@@ -109,24 +92,12 @@ fn startup_results_initialize_and_update_existing_settings_rows() {
             }
             let generation = next_check_generation();
             let newer = next_check_generation();
-            complete_due_update_check(
-                &Rc::downgrade(&manager),
-                Channel::Stable,
-                UpdateCheck::UpToDate,
-                UpdateMethod::InPlace,
-                generation,
-            );
+            complete_due_update_check(&Rc::downgrade(&manager), UpdateCheck::UpToDate, generation);
             assert!(
                 first.status.text().contains("test connection failure"),
                 "an older completion cannot replace the current result"
             );
-            complete_due_update_check(
-                &Rc::downgrade(&manager),
-                Channel::Stable,
-                UpdateCheck::UpToDate,
-                UpdateMethod::InPlace,
-                newer,
-            );
+            complete_due_update_check(&Rc::downgrade(&manager), UpdateCheck::UpToDate, newer);
             assert!(first.status.text().starts_with("Up to date"));
             finish(UpdateCheck::Available {
                 release: super::update_dialog::release(),
@@ -183,13 +154,10 @@ fn update_status_links_are_named_after_their_text() {
         || {
             let manager = PreferenceManager::shared();
             manager.set_checks_for_updates(true);
-            manager.set_release_channel(Channel::Stable);
             clear_cached_update_notice();
             let row = update_check_row_with(
-                manager.clone(),
                 release_notes_card(ReleaseNotesKind::Available, "Available release", ""),
                 install_guard(),
-                UpdateMethod::InPlace,
                 FakeInstaller::default().launcher(),
             );
             for (result, link) in [
@@ -206,68 +174,10 @@ fn update_status_links_are_named_after_their_text() {
                 ),
             ] {
                 let generation = next_check_generation();
-                complete_due_update_check(
-                    &Rc::downgrade(&manager),
-                    Channel::Stable,
-                    result,
-                    UpdateMethod::InPlace,
-                    generation,
-                );
+                complete_due_update_check(&Rc::downgrade(&manager), result, generation);
                 assert_eq!(link_names(&row.status), [Some(link.to_owned())]);
             }
             clear_cached_update_notice();
-        },
-    );
-}
-
-#[cfg(feature = "qa")]
-fn channel_choice(manager: &Rc<PreferenceManager>) -> (gtk::Widget, gtk::MenuButton) {
-    let (page, _) = updates_page(
-        manager.clone(),
-        Rc::new(|_| {}),
-        install_guard(),
-        UpdateMethod::InPlace,
-    );
-    let choice = super::descendants(&page)
-        .into_iter()
-        .filter_map(|widget| widget.downcast::<gtk::MenuButton>().ok())
-        .find(|button| {
-            crate::ui::accessibility::qa::naming(button)
-                .and_then(|naming| naming.label)
-                .as_deref()
-                == Some("Release channel")
-        })
-        .expect("the release channel choice");
-    (page, choice)
-}
-
-#[cfg(feature = "qa")]
-fn assert_channel_choice_sensitive(
-    (_page, choice): &(gtk::Widget, gtk::MenuButton),
-    sensitive: bool,
-    case: &str,
-) {
-    let toggle = choice.first_child().expect("the choice's toggle");
-    assert_eq!(choice.get_sensitive(), sensitive, "{case}: the choice");
-    assert_eq!(toggle.get_sensitive(), sensitive, "{case}: its toggle");
-}
-
-#[cfg(feature = "qa")]
-#[test]
-fn the_release_channel_choice_is_disabled_for_assistive_technology_without_automatic_checks() {
-    gtk_test(
-        "ui::settings::tests::updates::the_release_channel_choice_is_disabled_for_assistive_technology_without_automatic_checks",
-        || {
-            crate::ui::prepare_portal_ui();
-            let manager = PreferenceManager::shared();
-            // Turning checks on runs a check, so the page only sees them turned off.
-            manager.set_checks_for_updates(true);
-            let opened_checking = channel_choice(&manager);
-            assert_channel_choice_sensitive(&opened_checking, true, "opened with checks on");
-            manager.set_checks_for_updates(false);
-            assert_channel_choice_sensitive(&opened_checking, false, "checks turned off");
-            let opened_without = channel_choice(&manager);
-            assert_channel_choice_sensitive(&opened_without, false, "opened with checks off");
         },
     );
 }
@@ -279,7 +189,6 @@ fn a_check_started_in_one_row_keeps_other_rows_offers_until_its_result() {
         || {
             let manager = PreferenceManager::shared();
             manager.set_checks_for_updates(true);
-            manager.set_release_channel(Channel::Stable);
             clear_cached_update_notice();
             let notices = Rc::new(RefCell::new(Vec::new()));
             let notice: UpdateNoticeHandler = Rc::new({
@@ -290,20 +199,16 @@ fn a_check_started_in_one_row_keeps_other_rows_offers_until_its_result() {
             let generation = next_check_generation();
             complete_due_update_check(
                 &Rc::downgrade(&manager),
-                Channel::Stable,
                 UpdateCheck::Available {
                     release: super::update_dialog::release(),
                     install: offered_request(),
                 },
-                UpdateMethod::InPlace,
                 generation,
             );
             let row = || {
                 update_check_row_with(
-                    manager.clone(),
                     release_notes_card(ReleaseNotesKind::Available, "Available release", ""),
                     install_guard(),
-                    UpdateMethod::InPlace,
                     FakeInstaller::default().launcher(),
                 )
             };
@@ -332,107 +237,6 @@ fn a_check_started_in_one_row_keeps_other_rows_offers_until_its_result() {
             next_check_generation();
             clear_cached_update_notice();
             assert!(first.pending_download.borrow().is_none());
-        },
-    );
-}
-
-#[test]
-fn the_debian_package_offers_its_own_install_whatever_the_channel() {
-    gtk_test(
-        "ui::settings::tests::updates::the_debian_package_offers_its_own_install_whatever_the_channel",
-        || {
-            let manager = PreferenceManager::shared();
-            manager.set_checks_for_updates(true);
-            manager.set_release_channel(Channel::Nightly);
-            clear_cached_update_notice();
-            let generation = next_check_generation();
-            complete_due_update_check(
-                &Rc::downgrade(&manager),
-                Channel::Nightly,
-                UpdateCheck::Available {
-                    release: super::update_dialog::release(),
-                    install: offered_request(),
-                },
-                UpdateMethod::Deb,
-                generation,
-            );
-            let installer = FakeInstaller::default();
-            let row = update_check_row_with(
-                manager,
-                release_notes_card(ReleaseNotesKind::Available, "Available release", ""),
-                install_guard(),
-                UpdateMethod::Deb,
-                installer.launcher(),
-            );
-            let button = row.responsive_action.1.clone();
-            assert_eq!(button.label().as_deref(), Some("Install update"));
-            assert!(installer.requests().is_empty(), "nothing starts unasked");
-            button.emit_clicked();
-            assert_eq!(installer.requests(), [offered_request()]);
-            install_guard().set(false);
-            clear_cached_update_notice();
-        },
-    );
-}
-
-#[test]
-fn startup_offers_keep_package_managed_actions_and_reject_obsolete_channels() {
-    gtk_test(
-        "ui::settings::tests::updates::startup_offers_keep_package_managed_actions_and_reject_obsolete_channels",
-        || {
-            let manager = PreferenceManager::shared();
-            manager.set_checks_for_updates(true);
-            // Package-managed rows follow Stable whatever the preference says.
-            manager.set_release_channel(Channel::Preview);
-            for method in [
-                UpdateMethod::Aur,
-                UpdateMethod::Omarchy,
-                UpdateMethod::Pacman,
-            ] {
-                clear_cached_update_notice();
-                let generation = next_check_generation();
-                complete_due_update_check(
-                    &Rc::downgrade(&manager),
-                    Channel::Preview,
-                    UpdateCheck::Available {
-                        release: super::update_dialog::release(),
-                        install: offered_request(),
-                    },
-                    method,
-                    generation,
-                );
-                let row = update_check_row_with(
-                    manager.clone(),
-                    release_notes_card(ReleaseNotesKind::Available, "Available release", ""),
-                    install_guard(),
-                    method,
-                    FakeInstaller::default().launcher(),
-                );
-                assert!(page_text(row.row.upcast_ref()).contains("99.0.0"));
-                assert!(
-                    row.pending_download.borrow().is_none(),
-                    "{method:?} must not offer an in-place installation"
-                );
-                assert_eq!(
-                    row.responsive_action.1.label().as_deref(),
-                    Some(match method {
-                        UpdateMethod::Aur => aur_update_action_label(),
-                        UpdateMethod::Omarchy => "Open Omarchy Update",
-                        UpdateMethod::Pacman => "Check again",
-                        UpdateMethod::InPlace | UpdateMethod::Deb => unreachable!(),
-                    })
-                );
-                let generation = next_check_generation();
-                complete_due_update_check(
-                    &Rc::downgrade(&manager),
-                    Channel::Stable,
-                    UpdateCheck::Failed("wrong channel".into()),
-                    method,
-                    generation,
-                );
-                assert!(!row.status.text().contains("wrong channel"));
-            }
-            clear_cached_update_notice();
         },
     );
 }
@@ -483,10 +287,9 @@ fn release_notes_hide_html_comments_and_show_the_empty_message_without_blocks() 
                     url: "https://example.test/releases/v9.9.9".to_owned(),
                     note_blocks: crate::services::parse_markdown(&notes).blocks,
                     notes,
-                    kind: BuildKind::Stable,
+                    kind: crate::services::BuildKind::Stable,
                     tag: "v9.9.9".to_owned(),
                     published_at: None,
-                    commit: None,
                 };
 
                 show_release_notes(&card, &release);

@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: MIT
 
-//! The dialog that offers a release and installs it in place, or hands a
-//! package-managed install to its package manager.
+//! The dialog that offers a release and installs it.
 
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
 };
 
-use gtk::{glib, prelude::*};
+use gtk::prelude::*;
 
 use super::{
     super::{
@@ -16,23 +15,17 @@ use super::{
         browser::dismiss_modal_layer,
         controls::{ModalLayout, modal_layout},
         modal::{close_on_escape, modal_layer_with_backdrop},
-        preferences::PreferenceManager,
     },
     install::{
         FINALIZING_STATUS, InstallCallbacks, InstallGuard, InstallLauncher, InstallProgress,
         default_install_launcher, start_install,
     },
-    managed_update::{aur_update_action_label, launch_managed_update},
-    release_notes::{release_date, set_release_note_blocks, set_release_notes_message},
+    release_notes::{set_release_note_blocks, set_release_notes_message},
     restart::{restart, restart_application},
-    update_check::offer_still_eligible,
 };
 use crate::{
     assets::icons,
-    services::{
-        BuildKind, InstallCancel, InstallRequest, InstallSource, ManagedInstall, ReleaseMetadata,
-        UpdateMethod,
-    },
+    services::{InstallCancel, InstallRequest, ReleaseMetadata},
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,14 +36,6 @@ enum UpdateDialogPhase {
     Cancelled,
     Failed,
     Installed,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum UpdateOffer {
-    /// The newest release on the channel, found by an update check.
-    Available,
-    /// A release picked from the release list, possibly older than the installed one.
-    Chosen,
 }
 
 #[cfg_attr(
@@ -71,15 +56,12 @@ pub(crate) fn show_update_dialog(
     release: &ReleaseMetadata,
     install: InstallRequest,
     install_guard: InstallGuard,
-    update_method: UpdateMethod,
 ) {
     let _dialog = build_update_dialog(
         parent,
         release,
         install,
         install_guard,
-        update_method,
-        UpdateOffer::Available,
         default_install_launcher(),
     );
 }
@@ -121,9 +103,6 @@ struct DialogCore {
     host: DialogHost,
     phase: Rc<Cell<UpdateDialogPhase>>,
     cancel_handle: Rc<RefCell<Option<InstallCancel>>>,
-    // Set when the offer this dialog was opened with is no longer eligible on
-    // the current channel, which turns the action button into a plain Close.
-    withdrawn: Rc<Cell<bool>>,
 }
 
 impl DialogCore {
@@ -160,22 +139,11 @@ impl DialogCore {
         }
         self.host.dismiss(layer);
     }
-
-    fn withdraw(&self) {
-        self.withdrawn.set(true);
-        self.view.status.set_text(&crate::i18n::tr(
-            "This build is no longer offered on your update channel — check for updates again.",
-        ));
-        self.view.action.set_label(&crate::i18n::tr("Close"));
-    }
 }
 
-/// The offer the dialog was opened with and what it takes to install it.
+/// What it takes to install the offered release.
 #[derive(Clone)]
 struct DialogOffer {
-    offer: UpdateOffer,
-    offered_kind: BuildKind,
-    update_method: UpdateMethod,
     install: InstallRequest,
     install_guard: InstallGuard,
     launcher: InstallLauncher,
@@ -187,7 +155,6 @@ struct DialogFlow {
     core: DialogCore,
     layer: gtk::Box,
     offer: DialogOffer,
-    aur_action: &'static str,
     application: Option<gtk::Application>,
 }
 
@@ -196,8 +163,6 @@ pub(super) fn build_update_dialog(
     release: &ReleaseMetadata,
     install: InstallRequest,
     install_guard: InstallGuard,
-    update_method: UpdateMethod,
-    offer: UpdateOffer,
     launcher: InstallLauncher,
 ) -> Option<UpdateDialog> {
     let window_overlay = parent.child().and_downcast::<gtk::Overlay>()?;
@@ -205,9 +170,8 @@ pub(super) fn build_update_dialog(
     if let Some(root) = blurred_root.as_ref() {
         root.set_blurred(true);
     }
-    let aur_action = aur_update_action_label();
-    let layout = dialog_layout(release, update_method, offer, aur_action);
-    let (status, progress) = append_dialog_body(&layout.body, release, update_method, offer);
+    let layout = dialog_layout(release);
+    let (status, progress) = append_dialog_body(&layout.body, release);
     let core = DialogCore {
         view: DialogView {
             status,
@@ -222,7 +186,6 @@ pub(super) fn build_update_dialog(
         },
         phase: Rc::new(Cell::new(UpdateDialogPhase::Ready)),
         cancel_handle: Rc::new(RefCell::new(None)),
-        withdrawn: Rc::new(Cell::new(false)),
     };
     let layer = modal_layer_with_backdrop(&layout.content, {
         let core = core.clone();
@@ -235,17 +198,12 @@ pub(super) fn build_update_dialog(
         core: core.clone(),
         layer: layer.clone(),
         offer: DialogOffer {
-            offer,
-            offered_kind: release.kind,
-            update_method,
             install,
             install_guard,
             launcher,
         },
-        aur_action,
         application: parent.application(),
     };
-    flow.withdraw_on_channel_change();
     core.view
         .action
         .connect_clicked(move |button| flow.on_action_clicked(button));
@@ -259,44 +217,18 @@ pub(super) fn build_update_dialog(
     })
 }
 
-fn dialog_layout(
-    release: &ReleaseMetadata,
-    update_method: UpdateMethod,
-    offer: UpdateOffer,
-    aur_action: &str,
-) -> ModalLayout {
-    let installed = crate::build_info::installed_version();
-    let (title, subtitle) = match offer {
-        UpdateOffer::Available => (
-            rust_i18n::t!("Strata v%{value1} is available", value1 = release.version),
-            rust_i18n::t!(
-                "Installed v%{value1}  →  Available v%{value2}",
-                value1 = installed,
-                value2 = release.version
-            ),
-        ),
-        UpdateOffer::Chosen => (
-            rust_i18n::t!("Install Strata v%{value1}", value1 = release.version),
-            rust_i18n::t!(
-                "Installed v%{value1}  →  Selected v%{value2}",
-                value1 = installed,
-                value2 = release.version
-            ),
-        ),
-    };
+fn dialog_layout(release: &ReleaseMetadata) -> ModalLayout {
+    let title = rust_i18n::t!("Strata v%{value1} is available", value1 = release.version);
+    let subtitle = rust_i18n::t!(
+        "Installed v%{value1}  →  Available v%{value2}",
+        value1 = crate::build_info::installed_version(),
+        value2 = release.version
+    );
     let layout = modal_layout(
         icons::DOWNLOADS,
         &title,
         &subtitle,
-        &crate::i18n::tr(match (update_method, offer) {
-            (UpdateMethod::InPlace | UpdateMethod::Deb, UpdateOffer::Available) => {
-                "Download update"
-            }
-            (UpdateMethod::InPlace | UpdateMethod::Deb, UpdateOffer::Chosen) => "Install release",
-            (UpdateMethod::Aur, _) => aur_action,
-            (UpdateMethod::Omarchy, _) => "Open Omarchy Update",
-            (UpdateMethod::Pacman, _) => "Close",
-        }),
+        &crate::i18n::tr("Download update"),
     );
     layout.content.add_css_class("update-dialog");
     layout.content.set_size_request(560, -1);
@@ -307,23 +239,7 @@ fn dialog_layout(
 fn append_dialog_body(
     body: &gtk::Box,
     release: &ReleaseMetadata,
-    update_method: UpdateMethod,
-    offer: UpdateOffer,
 ) -> (gtk::Label, gtk::ProgressBar) {
-    // A prerelease offer must be visibly labelled, and must let the user
-    // confirm exactly what they are about to install before doing so: which
-    // channel it is, its precise tag, the source commit, and when it was
-    // published. A picked release shows its details too, since it may be a rollback.
-    if release.kind != BuildKind::Stable {
-        let badge = gtk::Label::new(Some(&release.kind.localized_label()));
-        badge.add_css_class("prerelease-badge");
-        badge.set_xalign(0.0);
-        badge.set_halign(gtk::Align::Start);
-        body.append(&badge);
-    }
-    if release.kind != BuildKind::Stable || offer == UpdateOffer::Chosen {
-        body.append(&update_dialog_details(release));
-    }
     let notes_heading = gtk::Label::new(Some(&crate::i18n::tr("What's new")));
     notes_heading.add_css_class("release-notes-title");
     notes_heading.set_xalign(0.0);
@@ -333,7 +249,9 @@ fn append_dialog_body(
     fallback.set_has_tooltip(false);
     fallback.add_css_class("release-notes-fallback");
     fallback.set_halign(gtk::Align::Start);
-    let status = gtk::Label::new(Some(&initial_status_message(update_method, offer)));
+    let status = gtk::Label::new(Some(&crate::i18n::tr(
+        "SFE downloads the update and checks it, then asks for an administrator password to install it.",
+    )));
     status.add_css_class("update-dialog-status");
     status.set_xalign(0.0);
     status.set_wrap(true);
@@ -373,30 +291,6 @@ fn release_notes_scroller(release: &ReleaseMetadata) -> gtk::ScrolledWindow {
     notes_scroll
 }
 
-fn initial_status_message(update_method: UpdateMethod, offer: UpdateOffer) -> String {
-    match update_method {
-        UpdateMethod::Deb => crate::i18n::tr(
-            "SFE downloads the update and checks it, then asks for an administrator password to install it.",
-        ),
-        UpdateMethod::InPlace => crate::i18n::tr(match offer {
-            UpdateOffer::Available => "Review the release notes before downloading the update.",
-            UpdateOffer::Chosen => "Review the release notes before installing this release.",
-        }),
-        UpdateMethod::Aur => InstallSource::detect()
-            .managed()
-            .map(update_dialog_status)
-            .unwrap_or_else(|| {
-                crate::i18n::tr("This installation is managed by its package manager.")
-            }),
-        UpdateMethod::Omarchy => crate::i18n::tr(
-            "This installation is managed by Omarchy. Run “omarchy update” to install it.",
-        ),
-        UpdateMethod::Pacman => crate::i18n::tr(
-            "This installation is managed by pacman. Install it through a full system update.",
-        ),
-    }
-}
-
 /// Cancel, the close button, and Escape all run the phase-aware close.
 fn wire_dismissal(core: &DialogCore, layer: &gtk::Box) -> gtk::EventControllerKey {
     for button in [&core.view.cancel, &core.view.close] {
@@ -410,44 +304,12 @@ fn wire_dismissal(core: &DialogCore, layer: &gtk::Box) -> gtk::EventControllerKe
 }
 
 impl DialogFlow {
-    fn withdraw_on_channel_change(&self) {
-        let core = self.core.clone();
-        let offered_kind = self.offer.offered_kind;
-        PreferenceManager::shared().on_release_channel_changed(
-            &self.layer,
-            Rc::new(move || {
-                if core.phase.get() != UpdateDialogPhase::Ready || core.withdrawn.get() {
-                    return;
-                }
-                if !offer_still_eligible(
-                    PreferenceManager::shared().release_channel(),
-                    offered_kind,
-                ) {
-                    core.withdraw();
-                }
-            }),
-        );
-    }
-
     fn dismiss(&self, button: &gtk::Button) {
         self.core.host.dismiss(&self.layer);
         button.set_sensitive(false);
     }
 
     fn on_action_clicked(&self, button: &gtk::Button) {
-        let update_method = self.offer.update_method;
-        if update_method == UpdateMethod::Aur && self.aur_action == "Close" {
-            self.dismiss(button);
-            return;
-        }
-        if matches!(update_method, UpdateMethod::Aur | UpdateMethod::Omarchy) {
-            self.open_managed_update(button);
-            return;
-        }
-        if update_method == UpdateMethod::Pacman {
-            self.dismiss(button);
-            return;
-        }
         match self.core.phase.get() {
             UpdateDialogPhase::Installed => {
                 restart(self.application.as_ref());
@@ -461,37 +323,7 @@ impl DialogFlow {
             UpdateDialogPhase::Downloading | UpdateDialogPhase::Finalizing => return,
             UpdateDialogPhase::Ready => {}
         }
-        if self.core.withdrawn.get() {
-            self.dismiss(button);
-            return;
-        }
-        // Read the channel at the click, not when the dialog was opened: this
-        // dialog is driven by the sidebar notice, whose cached offer survives
-        // a channel switch made anywhere in the process -- including in
-        // another window. `withdrawn` rather than a phase change so Cancel and
-        // Escape keep dismissing normally.
-        if !offer_still_eligible(
-            PreferenceManager::shared().release_channel(),
-            self.offer.offered_kind,
-        ) {
-            self.core.withdraw();
-            return;
-        }
         self.start_download(button);
-    }
-
-    fn open_managed_update(&self, button: &gtk::Button) {
-        button.set_sensitive(false);
-        let (flow, button) = (self.clone(), button.clone());
-        glib::MainContext::default().spawn_local(async move {
-            match launch_managed_update(flow.offer.update_method).await {
-                Ok(_) => flow.core.host.dismiss(&flow.layer),
-                Err(error) => {
-                    flow.core.view.status.set_text(&error);
-                    button.set_sensitive(true);
-                }
-            }
-        });
     }
 
     fn start_download(&self, button: &gtk::Button) {
@@ -520,7 +352,6 @@ impl DialogFlow {
     }
 
     fn install_callbacks(&self, button: &gtk::Button) -> InstallCallbacks {
-        let offer = self.offer.offer;
         InstallCallbacks {
             on_progress: Box::new({
                 let core = self.core.clone();
@@ -532,10 +363,9 @@ impl DialogFlow {
                     let _taken = core.cancel_handle.borrow_mut().take();
                     core.phase.set(UpdateDialogPhase::Installed);
                     core.view.progress.set_fraction(1.0);
-                    core.view.status.set_text(&crate::i18n::tr(match offer {
-                        UpdateOffer::Available => "Update installed — restart to apply",
-                        UpdateOffer::Chosen => "Release installed — restart to apply",
-                    }));
+                    core.view
+                        .status
+                        .set_text(&crate::i18n::tr("Update installed — restart to apply"));
                     action.set_label(&crate::i18n::tr("Restart now"));
                     action.add_css_class("suggested-action");
                     action.set_sensitive(true);
@@ -628,53 +458,4 @@ fn download_status(progress: &gtk::ProgressBar, downloaded: u64, total: Option<u
         )
         .into_owned()
     }
-}
-
-fn or_unknown(value: Option<String>) -> String {
-    value.unwrap_or_else(|| crate::i18n::tr("Unknown"))
-}
-
-fn release_detail_rows(release: &ReleaseMetadata) -> [(&'static str, String); 4] {
-    [
-        ("Channel", release.kind.localized_label()),
-        ("Tag", release.tag.clone()),
-        ("Commit", or_unknown(release.commit.clone())),
-        (
-            "Published",
-            or_unknown(release.published_at.as_deref().map(release_date)),
-        ),
-    ]
-}
-
-/// Renders `release`'s channel, tag, source commit, and publication date as
-/// a small identity block, for the dialog to show above the notes whenever
-/// it is offering a prerelease -- the issue requires the user be able to
-/// confirm exactly what they are about to install before doing so.
-fn update_dialog_details(release: &ReleaseMetadata) -> gtk::Box {
-    let details = gtk::Box::new(gtk::Orientation::Vertical, 2);
-    details.add_css_class("update-dialog-details");
-    for (label, value) in release_detail_rows(release) {
-        let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
-        row.add_css_class("update-dialog-detail-row");
-        let label_widget = gtk::Label::new(Some(&crate::i18n::tr(label)));
-        label_widget.add_css_class("update-dialog-detail-label");
-        label_widget.set_xalign(0.0);
-        label_widget.set_hexpand(true);
-        let value_widget = gtk::Label::new(Some(&value));
-        value_widget.add_css_class("update-dialog-detail-value");
-        value_widget.set_xalign(0.0);
-        value_widget.set_selectable(true);
-        value_widget.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
-        if label == "Commit" {
-            value_widget.add_css_class("monospace");
-        }
-        row.append(&label_widget);
-        row.append(&value_widget);
-        details.append(&row);
-    }
-    details
-}
-
-pub(super) fn update_dialog_status(managed: &ManagedInstall) -> String {
-    crate::i18n::join_sentences(&managed.ownership_summary(), &managed.update_instruction())
 }

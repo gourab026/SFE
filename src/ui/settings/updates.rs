@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 //! The Updates page: the check-for-updates row with its install flow, the
-//! release channel and automatic check preferences, and release notes.
+//! automatic check preference, and release notes.
 
 use std::{
     cell::{Cell, RefCell},
@@ -13,50 +13,37 @@ use gtk::{glib, prelude::*};
 
 use super::{
     super::preferences::PreferenceManager,
-    append_heading,
-    channel::{append_channel_option, automatic_updates_option, managed_install_row},
+    append_heading, bind_switch,
     install::{
         FINALIZING_STATUS, InstallCallbacks, InstallGuard, InstallLauncher, InstallProgress,
         apply_install_progress, default_install_launcher, start_install,
     },
-    managed_update::launch_managed_update,
     page_content,
     release_notes::{
         ReleaseNotesCard, ReleaseNotesKind, load_current_release_notes, release_notes_card,
     },
-    release_picker,
     restart::restart_application,
-    scrollable_page, search, settings_group,
+    scrollable_page, search, settings_group, settings_option,
     update_check::{
-        UpdateNoticeHandler, abandon_row_check, complete_row_check, effective_update_channel,
-        is_stale_check, is_superseded, next_check_generation, offer_still_eligible,
-        publish_update_notice,
+        UpdateNoticeHandler, abandon_row_check, complete_row_check, is_stale_check, is_superseded,
+        next_check_generation, publish_update_notice,
     },
     update_messages::installed_version_status,
     update_status,
 };
 use crate::{
     assets::icons,
-    services::{
-        self, BuildKind, Channel, InstallCancel, InstallRequest, InstallSource, UpdateCheck,
-        UpdateMethod,
-    },
+    services::{self, InstallCancel, InstallRequest, UpdateCheck},
 };
 
 pub(super) fn updates_page(
     manager: Rc<PreferenceManager>,
     update_notice: UpdateNoticeHandler,
     install_guard: InstallGuard,
-    update_method: UpdateMethod,
 ) -> (gtk::Widget, Vec<(gtk::Box, gtk::Button)>) {
     let preferences = page_content();
     preferences.add_css_class("settings-updates-page");
     append_heading(&preferences, "STATUS");
-    let managed = InstallSource::detect().managed();
-    if let Some(managed) = managed {
-        preferences.append(&managed_install_row(managed));
-    }
-
     let available_notes = release_notes_card(
         ReleaseNotesKind::Available,
         &crate::i18n::tr("Available release"),
@@ -66,35 +53,32 @@ pub(super) fn updates_page(
         row: update_row,
         run_check,
         responsive_action,
-        install_underway,
         ..
-    } = update_check_row(
-        manager.clone(),
-        available_notes.clone(),
-        install_guard.clone(),
-        update_method,
-    );
+    } = update_check_row(available_notes, install_guard);
 
     preferences.append(&update_row);
     let options = settings_group(&preferences, "PREFERENCES");
-    options.append(&automatic_updates_option(&manager, update_method));
-    append_channel_option(&options, manager.clone(), managed, update_method);
-    if update_method == UpdateMethod::InPlace {
-        options.append(
-            &release_picker::release_picker(
-                &manager,
-                install_guard,
-                release_picker::ReleaseSource::default(),
-            )
-            .row,
-        );
-    }
+    options.append(&automatic_updates_option(&manager));
     append_current_release_notes(&preferences);
-    bind_auto_check_toggle(&manager, &preferences, run_check.clone(), update_notice);
+    bind_auto_check_toggle(&manager, &preferences, run_check, update_notice);
 
     let page = scrollable_page(&preferences, None);
-    wire_channel_change_check(&manager, &page, run_check, install_underway);
     (page, vec![responsive_action])
+}
+
+fn automatic_updates_option(manager: &Rc<PreferenceManager>) -> gtk::Box {
+    let (row, toggle) = settings_option(
+        "Check for updates automatically",
+        "Look for a new release on GitHub when Strata starts.",
+        manager.checks_for_updates(),
+    );
+    bind_switch(
+        manager,
+        &toggle,
+        PreferenceManager::checks_for_updates,
+        PreferenceManager::set_checks_for_updates,
+    );
+    row
 }
 
 fn append_current_release_notes(preferences: &gtk::Box) {
@@ -170,34 +154,10 @@ fn bind_auto_check_toggle(
     );
 }
 
-fn wire_channel_change_check(
-    manager: &Rc<PreferenceManager>,
-    page: &impl IsA<gtk::Widget>,
-    run_check: Rc<dyn Fn(bool)>,
-    install_underway: Rc<dyn Fn() -> bool>,
-) {
-    // No automatic check here: the due scheduler owns background checks process-wide.
-    manager.on_release_channel_changed(
-        page,
-        Rc::new(move || {
-            if !install_underway() {
-                run_check(false);
-            }
-        }),
-    );
-}
-
-pub(super) struct PendingInstall {
-    pub(super) kind: BuildKind,
-    pub(super) returns_to_stable: bool,
-    pub(super) request: InstallRequest,
-}
-
 pub(super) struct UpdateCheckRow {
     pub(super) row: gtk::Box,
     pub(super) run_check: Rc<dyn Fn(bool)>,
     pub(super) responsive_action: (gtk::Box, gtk::Button),
-    pub(super) install_underway: Rc<dyn Fn() -> bool>,
     #[cfg_attr(
         not(test),
         expect(dead_code, reason = "tests read the row's status text")
@@ -207,7 +167,7 @@ pub(super) struct UpdateCheckRow {
         not(test),
         expect(dead_code, reason = "tests seed and inspect the cached install offer")
     )]
-    pub(super) pending_download: Rc<RefCell<Option<PendingInstall>>>,
+    pub(super) pending_download: Rc<RefCell<Option<InstallRequest>>>,
 }
 
 /// The widgets a check or install flow updates on the row.
@@ -226,12 +186,11 @@ struct UpdateRowState {
     row_generation: Rc<Cell<u64>>,
     // Set once a check finds an update this platform can install; consumed by the
     // button's next click instead of re-running a check.
-    pending_download: Rc<RefCell<Option<PendingInstall>>>,
+    pending_download: Rc<RefCell<Option<InstallRequest>>>,
     // Set once an install finishes, so the next click restarts instead of re-checking.
     installed: Rc<Cell<bool>>,
     installing: Rc<Cell<bool>>,
     cancel_handle: Rc<RefCell<Option<InstallCancel>>>,
-    managed_update_available: Rc<Cell<bool>>,
 }
 
 impl UpdateRowState {
@@ -243,7 +202,6 @@ impl UpdateRowState {
             installed: Rc::new(Cell::new(false)),
             installing: Rc::new(Cell::new(false)),
             cancel_handle: Rc::new(RefCell::new(None)),
-            managed_update_available: Rc::new(Cell::new(false)),
         }
     }
 
@@ -259,37 +217,24 @@ impl UpdateRowState {
 struct UpdateRow {
     view: UpdateRowView,
     state: UpdateRowState,
-    manager: Rc<PreferenceManager>,
-    update_method: UpdateMethod,
     install_guard: InstallGuard,
     launcher: InstallLauncher,
 }
 
 fn update_check_row(
-    manager: Rc<PreferenceManager>,
     available_notes: ReleaseNotesCard,
     install_guard: InstallGuard,
-    update_method: UpdateMethod,
 ) -> UpdateCheckRow {
-    update_check_row_with(
-        manager,
-        available_notes,
-        install_guard,
-        update_method,
-        default_install_launcher(),
-    )
+    update_check_row_with(available_notes, install_guard, default_install_launcher())
 }
 
 pub(super) fn update_check_row_with(
-    manager: Rc<PreferenceManager>,
     available_notes: ReleaseNotesCard,
     install_guard: InstallGuard,
-    update_method: UpdateMethod,
     launcher: InstallLauncher,
 ) -> UpdateCheckRow {
-    let (row, summary, status_icon, view) = build_update_row(available_notes, update_method);
+    let (row, summary, status_icon, view) = build_update_row(available_notes);
     let state = UpdateRowState::new();
-    let install_underway = state.install_underway();
     update_status::View {
         title: view.title.clone(),
         icon: status_icon,
@@ -297,18 +242,13 @@ pub(super) fn update_check_row_with(
         button: view.button.clone(),
         notes: view.notes.clone(),
         pending: state.pending_download.clone(),
-        managed: state.managed_update_available.clone(),
         checking: state.checking.clone(),
-        install_underway: install_underway.clone(),
-        manager: manager.clone(),
-        method: update_method,
+        install_underway: state.install_underway(),
     }
     .bind(&row);
     let update_row = UpdateRow {
         view: view.clone(),
         state: state.clone(),
-        manager,
-        update_method,
         install_guard,
         launcher,
     };
@@ -322,7 +262,6 @@ pub(super) fn update_check_row_with(
         row,
         run_check,
         responsive_action: (summary, view.button),
-        install_underway,
         status: view.status,
         pending_download: state.pending_download,
     }
@@ -330,7 +269,6 @@ pub(super) fn update_check_row_with(
 
 fn build_update_row(
     available_notes: ReleaseNotesCard,
-    update_method: UpdateMethod,
 ) -> (gtk::Box, gtk::Box, gtk::Image, UpdateRowView) {
     let row = gtk::Box::new(gtk::Orientation::Vertical, 0);
     row.add_css_class("settings-option");
@@ -349,7 +287,6 @@ fn build_update_row(
     let status = gtk::Label::new(Some(&installed_version_status(
         &crate::build_info::installed_version(),
         crate::build_info::build_kind(),
-        update_method,
     )));
     status.set_xalign(0.0);
     status.set_wrap(true);
@@ -389,20 +326,16 @@ fn build_update_row(
 }
 
 impl UpdateRow {
-    /// Always starts a fresh check rather than dropping it: a channel toggle must
-    /// never be silently ignored just because a previous check (for the old
-    /// channel) is still in flight. The stale check's own result is discarded by
-    /// [`RowCheck::poll`] instead, once its generation no longer matches.
+    /// Always starts a fresh check. An earlier one still in flight is discarded by
+    /// [`RowCheck::poll`], once its generation no longer matches.
     fn start_check(&self, force: bool) {
         let (view, state) = (&self.view, &self.state);
-        let update_method = self.update_method;
         let generation = next_check_generation();
         let row_generation = state.row_generation.get().saturating_add(1);
         state.row_generation.set(row_generation);
         state.checking.set(true);
         *state.pending_download.borrow_mut() = None;
         state.installed.set(false);
-        state.managed_update_available.set(false);
         view.button.set_label(&crate::i18n::tr("Check now"));
         view.progress.set_fraction(0.0);
         view.progress.set_visible(false);
@@ -414,30 +347,16 @@ impl UpdateRow {
         view.notes.container.set_visible(false);
         view.notes.fallback.set_visible(false);
         // Clear any previously offered release immediately, not only once
-        // this check's own result lands: otherwise the sidebar keeps
-        // showing a (possibly prerelease) offer from before the channel
-        // was switched for the whole duration of this check. Other
-        // Settings rows keep their offer until that result arrives.
+        // this check's own result lands. Other Settings rows keep their offer until that result arrives.
         update_status::forget();
         publish_update_notice(None);
         view.button.set_sensitive(false);
-        // Read the channel now, not once when the row was built: a
-        // mid-session channel toggle must be reflected by the very next
-        // check, including this one if it was triggered by that toggle.
-        let channel = effective_update_channel(self.manager.release_channel(), update_method);
-        let receiver = services::check_for_updates(
-            channel,
-            crate::build_info::installed_version(),
-            update_method,
-            force,
-        );
+        let receiver = services::check_for_updates(crate::build_info::installed_version(), force);
         let check = RowCheck {
             generation,
             row_generation,
             state: state.clone(),
             button: view.button.clone(),
-            channel,
-            update_method,
         };
         glib::timeout_add_local(Duration::from_millis(100), move || check.poll(&receiver));
     }
@@ -450,8 +369,6 @@ struct RowCheck {
     row_generation: u64,
     state: UpdateRowState,
     button: gtk::Button,
-    channel: Channel,
-    update_method: UpdateMethod,
 }
 
 impl RowCheck {
@@ -465,10 +382,10 @@ impl RowCheck {
             return glib::ControlFlow::Break;
         }
         match receiver.try_recv() {
-            Ok(result) => complete_row_check(self.channel, self.update_method, result),
+            Ok(result) => complete_row_check(result),
             Err(std::sync::mpsc::TryRecvError::Empty) => return glib::ControlFlow::Continue,
             Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                abandon_row_check(self.channel, self.update_method);
+                abandon_row_check();
             }
         }
         glib::ControlFlow::Break
@@ -477,10 +394,6 @@ impl RowCheck {
 
 impl UpdateRow {
     fn on_button_clicked(&self, button: &gtk::Button) {
-        if self.managed_update_offered() {
-            self.open_managed_update();
-            return;
-        }
         if self.state.installed.get() {
             restart_application(button);
             return;
@@ -494,25 +407,6 @@ impl UpdateRow {
             Some(pending) => self.install_offer(pending),
             None => self.start_check(true),
         }
-    }
-
-    fn managed_update_offered(&self) -> bool {
-        matches!(
-            self.update_method,
-            UpdateMethod::Aur | UpdateMethod::Omarchy
-        ) && self.state.managed_update_available.get()
-    }
-
-    fn open_managed_update(&self) {
-        let status = self.view.status.clone();
-        let update_method = self.update_method;
-        glib::MainContext::default().spawn_local(async move {
-            status.set_text(
-                &launch_managed_update(update_method)
-                    .await
-                    .unwrap_or_else(|error| error),
-            );
-        });
     }
 
     /// Cancels the install in flight, if any, reporting whether there was one.
@@ -531,33 +425,14 @@ impl UpdateRow {
         true
     }
 
-    fn install_offer(&self, pending: PendingInstall) {
-        if !offer_still_eligible(self.manager.release_channel(), pending.kind) {
-            // The channel was switched back to Stable -- possibly from
-            // another window, which this row never hears about -- after
-            // this offer was cached. Drop it and re-check rather than
-            // installing a prerelease the user has since opted out of;
-            // `run_check` clears the sidebar notice and relabels the
-            // button on its way.
-            self.start_check(true);
-            return;
-        }
-        let PendingInstall {
-            kind: offered_kind,
-            returns_to_stable,
-            request,
-        } = pending;
+    fn install_offer(&self, request: InstallRequest) {
         if self.state.checking.replace(true) {
             return;
         }
         self.state.installing.set(true);
         self.view
             .status
-            .set_text(&crate::i18n::tr(if returns_to_stable {
-                "Downloading stable release…"
-            } else {
-                "Downloading update…"
-            }));
+            .set_text(&crate::i18n::tr("Downloading update…"));
         self.view.progress.set_fraction(0.0);
         self.view.progress.set_visible(true);
         self.view.progress.remove_css_class("error");
@@ -566,40 +441,32 @@ impl UpdateRow {
             &self.install_guard,
             request,
             &self.launcher,
-            self.install_callbacks(returns_to_stable),
+            self.install_callbacks(),
         );
         match started {
             Ok(cancel) => *self.state.cancel_handle.borrow_mut() = Some(cancel),
-            Err(request) => self.keep_offer_after_rejection(PendingInstall {
-                kind: offered_kind,
-                returns_to_stable,
-                request,
-            }),
+            Err(request) => self.keep_offer_after_rejection(request),
         }
     }
 
     /// An install from an update dialog or another window is already running.
     /// Leave this row re-triable rather than stuck mid-"downloading" with
     /// nothing actually happening.
-    fn keep_offer_after_rejection(&self, pending: PendingInstall) {
+    fn keep_offer_after_rejection(&self, request: InstallRequest) {
         self.view.status.set_text(&crate::i18n::tr(
             "Another install is already running — try again shortly.",
         ));
         self.view.progress.set_visible(false);
         self.view
             .button
-            .set_label(&crate::i18n::tr(if pending.returns_to_stable {
-                "Return to stable"
-            } else {
-                "Install update"
-            }));
+            .set_label(&crate::i18n::tr("Install update"));
         self.view.button.set_sensitive(true);
         self.state.checking.set(false);
         self.state.installing.set(false);
-        *self.state.pending_download.borrow_mut() = Some(pending);
+        *self.state.pending_download.borrow_mut() = Some(request);
     }
 
-    fn install_callbacks(&self, returns_to_stable: bool) -> InstallCallbacks {
+    fn install_callbacks(&self) -> InstallCallbacks {
         InstallCallbacks {
             on_progress: Box::new({
                 let view = self.view.clone();
@@ -614,11 +481,8 @@ impl UpdateRow {
                 let (view, state) = (self.view.clone(), self.state.clone());
                 move || {
                     let _taken = state.cancel_handle.borrow_mut().take();
-                    view.status.set_text(&crate::i18n::tr(if returns_to_stable {
-                        "Stable release installed — restart to apply"
-                    } else {
-                        "Update installed — restart to apply"
-                    }));
+                    view.status
+                        .set_text(&crate::i18n::tr("Update installed — restart to apply"));
                     view.button.set_label(&crate::i18n::tr("Restart now"));
                     view.button.set_sensitive(true);
                     state.installed.set(true);

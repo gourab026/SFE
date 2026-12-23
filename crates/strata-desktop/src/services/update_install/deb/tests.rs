@@ -10,6 +10,8 @@ use super::*;
 
 const TAG: &str = "v0.4.0";
 const CONTENTS: &[u8] = b"package contents";
+const FIXTURE_KEY: &str =
+    include_str!("../../../../../../tests/fixtures/signed-update/public-key.hex");
 
 struct Signer(Ed25519KeyPair);
 
@@ -220,9 +222,47 @@ fn a_dismissed_password_prompt_cancels_instead_of_failing() {
 }
 
 #[test]
-fn the_built_in_key_is_usable() {
+fn a_manifest_signed_by_the_release_script_is_verified() {
+    const FIXTURE: &[u8] =
+        include_bytes!("../../../../../../tests/fixtures/signed-update/sfe-update-manifest.json");
+    const SIGNATURES: &[u8] = include_bytes!(
+        "../../../../../../tests/fixtures/signed-update/sfe-update-manifest.signatures.json"
+    );
+    let keys = [FIXTURE_KEY.trim().to_owned()];
+    let release = authenticate(FIXTURE, SIGNATURES, TAG, &keys).expect("OpenSSL interoperability");
+    assert_eq!(release.archive_size(), CONTENTS.len() as u64);
+    assert!(authenticate(FIXTURE, SIGNATURES, TAG, &trusted_keys().expect("keys")).is_err());
+}
+
+#[test]
+fn signed_manifests_with_repeated_or_unknown_fields_are_refused() {
+    let signer = Signer::new();
+    let good = manifest_for(REPOSITORY, TAG, &package_name("0.4.0"), CONTENTS);
+    let check = |manifest: &str| {
+        let signatures = signer.sign(DOMAIN, manifest);
+        authenticate(
+            manifest.as_bytes(),
+            signatures.as_bytes(),
+            TAG,
+            &signer.keys(),
+        )
+    };
+    assert!(check(&good).is_ok());
+    for replacement in [
+        r#""schema":1,"schema":1"#,
+        r#""schema":1,"unknown":true"#,
+        r#""schema":2"#,
+    ] {
+        let manifest = good.replacen(r#""schema":1"#, replacement, 1);
+        assert!(check(&manifest).is_err(), "{replacement}");
+    }
+}
+
+#[test]
+fn the_built_in_key_is_usable_and_is_not_the_test_key() {
     let keys = trusted_keys().expect("keys");
     assert!(!keys.is_empty());
+    assert!(!keys.iter().any(|key| key == FIXTURE_KEY.trim()));
     for key in keys {
         assert_eq!(hex::decode(key).expect("hex").len(), 32);
     }

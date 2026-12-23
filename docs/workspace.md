@@ -30,8 +30,7 @@ of the crates below it, so moved code kept its paths too.
 ## Visibility
 
 An item is `pub` only when another crate names it. Everything else keeps `pub(crate)` or
-narrower. `release_channel` in `strata-desktop` is private on purpose: it holds the
-never-downgrade bypass, which the interface must not reach.
+narrower.
 
 ## Code that only tests use
 

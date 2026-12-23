@@ -7,7 +7,7 @@ the release-archive installer) is not part of SFE.
 ## Install-source marker
 
 A package whose manager owns the binary installs `<prefix>/share/strata/install-source.toml`,
-which SFE reads once at start-up and shows in Diagnostics. The [Nix package](#nix) installs `nix/install-source.toml` (`manager = "Nix"`, `package = "strata"`, nothing else) so Diagnostics reports `Installed by Nix as strata.` It is safe only because that package compiles with `STRATA_UPDATER=disabled`: `update_method()` treats every marker as an AUR install, so a Nix build with the updater enabled would query the AUR for a package named `strata`. Give the marker a provider field before enabling the updater for Nix.
+which SFE reads once at start-up and shows in Diagnostics. The [Nix package](#nix) installs `nix/install-source.toml` (`manager = "Nix"`, `package = "strata"`, nothing else) so Diagnostics reports `Installed by Nix as strata.`
 
 ## Desktop metadata
 

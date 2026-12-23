@@ -522,14 +522,6 @@ pub fn status() -> Result<PortalStatus, String> {
     status_at(&SetupContext::from_environment()?)
 }
 
-pub fn refresh_after_in_place_update() -> Result<(), String> {
-    if !crate::build_info::runtime_integrations_enabled() {
-        return Ok(());
-    }
-    let context = SetupContext::from_environment()?;
-    refresh_configured_portal_at(&context, refresh_portals)
-}
-
 pub fn refresh_stale_portal() -> Result<(), String> {
     if !crate::build_info::runtime_integrations_enabled() {
         return Ok(());

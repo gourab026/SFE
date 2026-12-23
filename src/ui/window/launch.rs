@@ -54,7 +54,7 @@ pub(super) fn bind_update_notice_preferences(
     let notice = Rc::downgrade(notice);
     manager.bind_preference(
         anchor,
-        |manager| (manager.checks_for_updates(), manager.release_channel()),
+        PreferenceManager::checks_for_updates,
         move |_, _| {
             if !initial.replace(false)
                 && let Some(notice) = notice.upgrade()

@@ -10,9 +10,7 @@ use gtk::{glib, prelude::*};
 
 use crate::{
     model::Location,
-    services::{
-        BuildKind, InstallRequest, InstallSource, ManagedInstall, ReleaseMetadata, UpdateMethod,
-    },
+    services::{InstallRequest, ReleaseMetadata},
     ui::{
         blur::BlurBin,
         browser::WeakBrowserView,
@@ -30,7 +28,7 @@ use super::{
 #[cfg(test)]
 mod tests;
 
-type AvailableUpdate = Rc<RefCell<Option<(ReleaseMetadata, InstallRequest, UpdateMethod)>>>;
+type AvailableUpdate = Rc<RefCell<Option<(ReleaseMetadata, InstallRequest)>>>;
 
 thread_local! {
     static LAYER_PREPARATION_CLAIMED: Cell<bool> = const { Cell::new(false) };
@@ -207,13 +205,13 @@ fn bind_update_notice(
     let parent = window.upcast_ref::<gtk::Window>().downgrade();
     let guard = guard.clone();
     sidebar.update_notice.connect_clicked(move |_| {
-        let Some((release, install, update_method)) = available_for_click.borrow().clone() else {
+        let Some((release, install)) = available_for_click.borrow().clone() else {
             return;
         };
         let Some(parent) = parent.upgrade() else {
             return;
         };
-        settings::show_update_dialog(&parent, &release, install, guard.clone(), update_method);
+        settings::show_update_dialog(&parent, &release, install, guard.clone());
     });
     notice_handler(sidebar, available)
 }
@@ -224,50 +222,21 @@ fn notice_handler(sidebar: &SidebarView, available: AvailableUpdate) -> UpdateNo
     let version = sidebar.update_version.clone();
     let area = sidebar.update_area.clone();
     Rc::new(move |release| {
-        if let Some((release, install, update_method)) = release {
+        if let Some((release, install)) = release {
             crate::ui::accessibility::set_description(
                 &button,
-                Some(&update_tooltip(&release, update_method)),
+                Some(&rust_i18n::t!(
+                    "Install Strata v%{value1}",
+                    value1 = release.version
+                )),
             );
             label.set_text(&crate::i18n::tr("Update available"));
             version.set_text(&format!("v{}", release.version));
-            if release.kind == BuildKind::Stable {
-                button.remove_css_class("preview");
-            } else {
-                button.add_css_class("preview");
-            }
-            *available.borrow_mut() = Some((release, install, update_method));
+            *available.borrow_mut() = Some((release, install));
             area.set_visible(true);
         } else {
             available.borrow_mut().take();
             area.set_visible(false);
         }
     })
-}
-
-fn update_tooltip(release: &ReleaseMetadata, method: UpdateMethod) -> String {
-    match method {
-        UpdateMethod::InPlace | UpdateMethod::Deb => {
-            rust_i18n::t!("Install Strata v%{value1}", value1 = release.version).into_owned()
-        }
-        UpdateMethod::Aur => rust_i18n::t!(
-            "Strata v%{value1} is available through %{value2}",
-            value1 = release.version,
-            value2 = InstallSource::detect().managed().map_or_else(
-                || crate::i18n::tr("your package manager"),
-                ManagedInstall::manager
-            )
-        )
-        .into_owned(),
-        UpdateMethod::Omarchy => rust_i18n::t!(
-            "Strata v%{value1} is available through Omarchy",
-            value1 = release.version
-        )
-        .into_owned(),
-        UpdateMethod::Pacman => rust_i18n::t!(
-            "Strata v%{value1} is available through pacman",
-            value1 = release.version
-        )
-        .into_owned(),
-    }
 }

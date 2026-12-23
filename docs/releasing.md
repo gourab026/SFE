@@ -5,9 +5,9 @@ SFE publishes signed, attested Linux binaries through the **Release** GitHub Act
 ## Signing setup
 
 Before publishing, configure the `release-signing` environment, its default-branch
-restriction and required reviewer, and its `UPDATE_SIGNING_KEY` secret as described
-in [Signed in-app updates](signed-updates.md). The public key must be embedded in
-`data/update-keys.json`. Signing is mandatory: a missing key stops publication
+restriction and required reviewer, and the signing key as described in
+[Signed in-app updates](signed-updates.md). The public key must be embedded in
+`data/sfe-update-keys.json`. Signing is mandatory: a missing key stops publication
 before the tag is pushed. The runbook also covers dual-signature key rotation,
 secure key backups, and the transition from existing unsigned releases.
 
@@ -25,7 +25,7 @@ Exactly these forms are valid release tags. The self-updater rejects anything el
 
 `N` is always a positive integer and is compared numerically. The leading `v` is optional in the parser but always present in published tags. At an equal core version, builds order as `nightly < alpha < beta < rc < stable`.
 
-The in-app **Preview** channel receives alpha, beta, RC, and stable releases. The **Nightly** channel additionally receives nightly builds. All prerelease kinds, including nightlies, are published manually through the Release workflow.
+Installed copies are offered only final releases newer than themselves, never a prerelease. All prerelease kinds, including nightlies, are published manually through the Release workflow.
 
 ## Publishing a stable release
 

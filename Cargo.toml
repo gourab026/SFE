@@ -72,7 +72,6 @@ unrar_sys = "0.5.8"
 # may change in a minor release.
 ureq = { version = "~3.4", features = ["json"] }
 zip = "9.0.4"
-zstd = "0.14.3"
 
 strata-core = { version = "0.0.0", path = "crates/strata-core", default-features = false }
 strata-desktop = { version = "0.0.0", path = "crates/strata-desktop" }

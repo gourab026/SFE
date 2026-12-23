@@ -115,7 +115,6 @@ impl Default for Preferences {
             cross_volume_drop_strategy: default_cross_volume_drop_strategy(),
             open_folder_after_drop: false,
             date_format: default_date_format(),
-            release_channel: default_release_channel(),
             default_directory: None,
             previous_folder_app: None,
             restore_tabs: true,
@@ -154,10 +153,6 @@ pub(super) fn default_meaning_search_folders() -> Vec<String> {
 
 pub(super) fn default_enabled() -> bool {
     true
-}
-
-pub(super) fn default_release_channel() -> String {
-    "stable".to_owned()
 }
 
 pub(super) fn default_browser_mode() -> String {

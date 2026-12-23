@@ -13,14 +13,17 @@ import json
 from pathlib import Path
 import re
 import subprocess
-
-from sign_update_manifest import MAX_ARCHIVE_BYTES, VERSION, sign_manifest
+import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 DOMAIN = b"sfe-update-manifest-v1\0"
 REPOSITORY = "gourab026/SFE"
 MANIFEST_NAME = "sfe-update-manifest.json"
 SIGNATURES_NAME = "sfe-update-manifest.signatures.json"
+MAX_ARCHIVE_BYTES = 128 * 1024 * 1024
+PUBLIC_KEY_PREFIX = bytes.fromhex("302a300506032b6570032100")
+NUMBER = r"(?:0|[1-9][0-9]*)"
+VERSION = re.compile(rf"{NUMBER}\.{NUMBER}\.{NUMBER}(?:-(?:(?:alpha|beta|rc)\.[1-9][0-9]*|nightly\.[0-9]{{8}}(?:\.[1-9][0-9]*)?))?")
 PACKAGE = re.compile(r"sfe_(?P<version>[^_]+)_(?:amd64|arm64)\.deb")
 
 
@@ -42,6 +45,45 @@ def manifest_bytes(packages):
     return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
+def openssl(*arguments):
+    result = subprocess.run(["openssl", *map(str, arguments)], capture_output=True, timeout=30)
+    if result.returncode:
+        raise ValueError("OpenSSL could not process the Ed25519 release key/signature")
+    return result.stdout
+
+
+def sign_manifest(manifest, private_keys, trusted_keys):
+    if not 1 <= len(private_keys) <= 2:
+        raise ValueError("Supply one signing key, or two during rotation")
+    if not trusted_keys or any(not re.fullmatch(r"[0-9a-f]{64}", key) for key in trusted_keys):
+        raise ValueError("Invalid trusted public keys")
+    signatures = []
+    with tempfile.TemporaryDirectory(prefix="strata-sign-") as staging:
+        staging = Path(staging)
+        message = staging / "message"
+        message.write_bytes(DOMAIN + manifest)
+        for private_key in private_keys:
+            public = openssl("pkey", "-in", private_key, "-pubout", "-outform", "DER")
+            if len(public) != 44 or not public.startswith(PUBLIC_KEY_PREFIX):
+                raise ValueError("Release signing requires an Ed25519 key")
+            raw_public = public[len(PUBLIC_KEY_PREFIX):]
+            if raw_public.hex() not in trusted_keys:
+                raise ValueError("The signing key is not trusted by this checkout's updater")
+            key_id = hashlib.sha256(raw_public).hexdigest()
+            if any(entry["key_id"] == key_id for entry in signatures):
+                raise ValueError("Duplicate release signing key")
+            signature = openssl("pkeyutl", "-sign", "-rawin", "-inkey", private_key, "-in", message)
+            if len(signature) != 64:
+                raise ValueError("Invalid Ed25519 signature length")
+            public_path = staging / "public.der"
+            signature_path = staging / "signature"
+            public_path.write_bytes(public)
+            signature_path.write_bytes(signature)
+            openssl("pkeyutl", "-verify", "-rawin", "-pubin", "-keyform", "DER", "-inkey", public_path, "-sigfile", signature_path, "-in", message)
+            signatures.append({"key_id": key_id, "signature": signature.hex()})
+    return (json.dumps({"schema": 1, "signatures": signatures}, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--key", type=Path, required=True, help="Ed25519 private key; never commit it")
@@ -50,7 +92,7 @@ def main():
     try:
         manifest = manifest_bytes(args.packages)
         trusted = json.loads((ROOT / "data/sfe-update-keys.json").read_text())
-        signatures = sign_manifest(manifest, [args.key], trusted, DOMAIN)
+        signatures = sign_manifest(manifest, [args.key], trusted)
     except (ValueError, OSError, subprocess.TimeoutExpired) as error:
         parser.exit(1, f"Signing failed: {error}\n")
     for name, contents in ((MANIFEST_NAME, manifest), (SIGNATURES_NAME, signatures)):
