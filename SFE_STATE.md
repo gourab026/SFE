@@ -89,6 +89,26 @@ Owner's picks are in `git show 9c07c1e2:docs/superpowers/research/2026-12-07-the
 | 1232b05f | Custom CSS row: Edit, Import (whole file shown, written only on Apply), Remove; `style.css.bak` kept | `ui::theme::custom_css`, `settings::theme::custom_css` |
 | bbe02301 | "Try an accent" swatches from bundled themes open the editor with only the accent changed | `accent_quick_tweak…`, `every_accent_swatch…`; `ui::settings::` 174 pass |
 
+## Done (2026-12-23): 0.6 on `feat/16-find-browse-tidy` (issue #16)
+
+The owner paused the 0.5.1 release: 0.6.0 is the next release and includes the 0.5.1 changes. Tests are scoped `./scripts/test-headless.py` runs on the host.
+
+| What | Where |
+|---|---|
+| Type to jump (default changed from filtering to jumping) | `strata-fs app::type_ahead`, `ui/browser/type_to_jump.rs` |
+| Rarer menu actions under More; one toolbar in split view; brighter SFE Tide | `context_menu/item_options.rs`, `composition/tabs/split.rs`, themes |
+| Undo history, Ctrl+Alt+Z | `ui/browser/undo_history.rs` |
+| Notifications after operations of 10 s or more | `ui/browser/progress/notify.rs` |
+| Search filters, saved searches, plain-language search | `docs/search.md` |
+| Disk usage; folder compare | `docs/disk-usage.md`, `docs/compare-folders.md` |
+| Rules watched all the time; suggestions from moves | `ui/projects/watcher.rs`, `services::habits` |
+| Shelf, touchpad swipes, welcome page | `docs/shelf.md`, `ui/browser/swipe.rs`, `ui/welcome.rs` |
+| Folders open in place in List view | `app/navigation/tree.rs` (order, no GTK), `app/browser/tree.rs` (listing, watching), `ui/browser/tree_view.rs` |
+
+Not verified: the QA container (pinned image unavailable, so changed scenarios are unproven), swipes on a real touchpad, notifications on a real desktop, CodeScene (no token). `docs/assets/sfe-split-view.png` still shows two toolbars. `scripts/icon_packs.py` fails since the folder-style icons, which have no pack mappings; the `ellipsis` entries were added with its own functions.
+
+Tree view, when changing it: a column with open folders keeps one flat entry list; every change goes through `ColumnState::settle_tree`, which restores the order and reports one splice. A reload closes the folders and opens them again after the listing is published.
+
 ## Next step
 
 1. Theme slice 5: font downloads and font files from disk; icon packs (Phosphor, Tabler, Material Symbols, Iconoir, Material Icon Theme, Seti, Papirus download-only, installed, custom); header effects (off by default, follow Reduce motion); palettes Zenbones, Kanso, Nightfox, Mellow, Kanagawa Lotus. Downloads: pinned SHA-256, HTTPS, user data dir, never executed.

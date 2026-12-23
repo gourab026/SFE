@@ -159,6 +159,11 @@ url = "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb1
 size = 472
 sha256 = "92fe371d382916244fbd8c3ee46a96d2344a74fda0a4f79e3ad6fb27868f2cbd"
 
+[packs.icons."ellipsis"]
+url = "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/dots.svg"
+size = 515
+sha256 = "798ff2bd35fdb045535872ed5d5e93e39a289c6fd0faaf01639ae84180e54dae"
+
 [packs.icons."external-link"]
 url = "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/external-link.svg"
 size = 506
@@ -681,6 +686,11 @@ url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504
 size = 453
 sha256 = "f13694244b5fdbb6cf6be9a23bd3aa3bec12d6f80101247faf7b95d976570e0a"
 
+[packs.icons."ellipsis"]
+url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/dots-three.svg"
+size = 237
+sha256 = "ca4e748007101155641ec3041cd129bb03a8030d0eed16e313b9dd75e6beac77"
+
 [packs.icons."external-link"]
 url = "https://raw.githubusercontent.com/phosphor-icons/core/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/regular/arrow-square-out.svg"
 size = 347
@@ -1172,6 +1182,11 @@ sha256 = "f189b865ef0fff2926d268f0d812a2d6635e26b5fbd1ce789859947340eb9db2"
 url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/eject.svg"
 size = 942
 sha256 = "9ae18bcc22f31a966c61ff53a58e9e539fb36b30578e9477db847b31473225d2"
+
+[packs.icons."ellipsis"]
+url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/more-horiz.svg"
+size = 854
+sha256 = "55d3b3c4387201946c2a8a8bf10b88244fa220ca5ec6abb209c0d4f87edab231"
 
 [packs.icons."external-link"]
 url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/open-new-window.svg"

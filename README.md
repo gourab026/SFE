@@ -82,12 +82,20 @@ SFE keeps its settings in `~/.config/sfe`, so it runs alongside Strata without t
 SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash, its GTK 4 interface (through [gtk-rs](https://gtk-rs.org/)), and its previews built on GStreamer, GtkSourceView and Poppler. On top of that:
 
 - **Split view.** F3 opens a second folder beside the first (Shift+F3 stacks them), or drag a tab onto an edge of the window to snap it beside the current one; Shift+F5 and Shift+F6 copy or move to the other half; split tabs come back after a restart.
+- **Folders open in place.** In List view, the arrow before a folder (or Right) lists its items below it, and Left closes it again.
+- **Type to jump.** Press a letter to go to the next file that starts with it; Settings → General → Typing in a file list brings back filtering instead.
+- **Search filters**: type, date and size as chips you can edit, searches you can save, and plain sentences such as "PDFs from last week over 10 MB", which become those chips. No AI, nothing leaves the computer; see [`docs/search.md`](docs/search.md).
+- **Shelf**: collect items from several folders (Ctrl+Alt+B), then copy or move them together; see [`docs/shelf.md`](docs/shelf.md).
+- **Compare two folders** and copy only the differences you leave checked; nothing is deleted; see [`docs/compare-folders.md`](docs/compare-folders.md).
+- **Undo history** (Ctrl+Alt+Z) lists the last 32 steps.
+- **Folder rules that keep watch**: a project's rules also run while its page is closed and tell you what is waiting; you still review every move. After repeated moves SFE suggests likely folders, or a rule; see [`docs/projects.md`](docs/projects.md).
+- **Two-finger swipes** on a touchpad go back and forward, and a desktop notification tells you when a long copy ends.
 - **Bulk rename** with find and replace, numbering, a live preview and clash checks; one Ctrl+Z undoes the whole batch.
 - **Open With from the preview.** Lists the installed apps for the file; video continues from the same second in mpv, VLC, Celluloid or MPlayer.
 - **Jump to folder knows zoxide.** Ctrl+Shift+K also lists the folders you visit in the terminal with zoxide, and forgives a typo or two.
 - **File tags** in Properties (Alt+Enter), stored where Dolphin keeps them so both see the same tags; see [`docs/file-tags.md`](docs/file-tags.md).
 - **Free up space** (off by default): finds thumbnails, app caches and old downloads in your home folder; you pick what goes to the Trash; see [`docs/free-up-space.md`](docs/free-up-space.md).
-- **Storage overview**: the sidebar's Devices section always lists This computer (`/`), plus Home drive when your home folder is on its own partition, and each local drive shows a bar for how full it is (red above 90%) with its free space underneath; a drive that is not mounted says so. The **Overview** page lists your places, drives and tools, and SFE opens on it; turn off Settings → General → Start in Overview to open your default folder instead. A breakdown of what fills a drive is not included yet.
+- **Storage overview**: the sidebar's Devices section always lists This computer (`/`), plus Home drive when your home folder is on its own partition, and each local drive shows a bar for how full it is (red above 90%) with its free space underneath; a drive that is not mounted says so. The **Overview** page lists your places, drives and tools, and SFE opens on it; turn off Settings → General → Start in Overview to open your default folder instead. **Disk Usage…** in a drive's or folder's menu shows what fills it, biggest first; see [`docs/disk-usage.md`](docs/disk-usage.md).
 - **Recover deleted files** (off by default): searches a drive for deleted or lost files with PhotoRec and saves them on another drive; the drive is only read, and PhotoRec runs without administrator rights; see [`docs/recover-deleted-files.md`](docs/recover-deleted-files.md).
 - **Send to phone** (off by default): Send to → Phone (Wi-Fi)… shows a QR code; your phone downloads the chosen files (folders as a zip) over your own network for 10 minutes; see [`docs/send-to-phone.md`](docs/send-to-phone.md).
 - **Folder styles**: right-click → More → Customize… changes a folder's colors, finish, texture, shape and symbol, for one folder or many; see [`docs/folder-styles.md`](docs/folder-styles.md).
