@@ -195,6 +195,10 @@ pub enum BrowserEvent {
     SortingFinished {
         depth: usize,
     },
+    /// A folder opened or closed in place, which also changes rows no splice names.
+    TreeChanged {
+        depth: usize,
+    },
     EntriesSpliced {
         depth: usize,
         splices: Vec<EntrySplice>,

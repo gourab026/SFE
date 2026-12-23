@@ -11,8 +11,8 @@ use crate::{
 };
 
 use super::{
-    Browser, DIRECTORY_LOAD_TIME_BUDGET, MAX_DIRECTORY_ENTRIES, NATIVE_DIRECTORY_BATCH_SIZE,
-    directory_changes::removed_location,
+    Browser, BrowserEvent, DIRECTORY_LOAD_TIME_BUDGET, MAX_DIRECTORY_ENTRIES,
+    NATIVE_DIRECTORY_BATCH_SIZE, directory_changes::removed_location,
 };
 
 /// The listing and the watch of one folder open in place. Its column's monitor owns it.
@@ -109,6 +109,7 @@ impl Browser {
     fn publish_tree_change(self: &Rc<Self>, depth: usize, application: EntrySpliceApplication) {
         self.forget_closed_folders(depth);
         self.publish_live_change(depth, application, false);
+        self.emit(BrowserEvent::TreeChanged { depth });
     }
 
     fn with_open_folders<T>(

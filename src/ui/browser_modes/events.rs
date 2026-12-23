@@ -130,6 +130,7 @@ impl ModeViews {
             BrowserEvent::EntriesSpliced { depth, splices, .. } => {
                 self.on_entries_spliced(*depth, splices, defer_empty);
             }
+            BrowserEvent::TreeChanged { depth } => self.refresh_tree(*depth),
             BrowserEvent::MetadataFilled { depth, updates } => {
                 self.on_metadata_filled(*depth, updates);
             }
@@ -153,7 +154,6 @@ impl ModeViews {
             pane.splice_rows(splices, defer_empty);
             set_selections(pane, &positions);
         });
-        self.refresh_tree(depth);
         let keeps_cursor = restore_cursor && !positions.is_empty();
         if !keeps_cursor || self.rename_is_active() {
             return;

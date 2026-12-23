@@ -86,7 +86,15 @@ fn the_arrow_button_opens_a_folder_and_other_views_close_it() {
                     .filter(|button| button.is_mapped() && button.can_target())
                     .collect::<Vec<_>>()
             };
+            let opened = || toggles()[0].has_css_class("open");
             settle_until(|| toggles().len() == 1);
+            assert!(!opened());
+            toggles()[0].emit_clicked();
+            settle_until(|| names(&view).len() == 3);
+            settle_until(opened);
+            toggles()[0].emit_clicked();
+            settle_until(|| names(&view).len() == 2);
+            settle_until(|| !opened());
             toggles()[0].emit_clicked();
             settle_until(|| names(&view).len() == 3);
 
