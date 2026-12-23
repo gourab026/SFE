@@ -2124,5 +2124,9 @@
   "File changes, newest first": "파일 변경 사항, 최신순",
   "Undone": "취소됨",
   "Undo takes back the newest change first.": "실행 취소는 가장 최근 변경부터 되돌립니다.",
-  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "아직 취소할 항목이 없습니다. SFE에서 변경한 내용은 종료할 때까지 여기에 표시됩니다."
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "아직 취소할 항목이 없습니다. SFE에서 변경한 내용은 종료할 때까지 여기에 표시됩니다.",
+  "Notify when long tasks finish": "긴 작업이 끝나면 알림",
+  "Show a desktop notification when a copy, move, archive or deletion that took over 10 seconds ends while you use another app.": "다른 앱을 사용하는 동안 10초 넘게 걸린 복사, 이동, 압축 또는 삭제가 끝나면 데스크톱 알림을 표시합니다.",
+  "Extraction complete": "압축 풀기 완료",
+  "settings_keywords.notify-when-finished": "파일 전송 알림 데스크톱 복사 이동 완료"
 }

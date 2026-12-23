@@ -1213,5 +1213,6 @@
   "Added to %{folder}: %{items}": "Aggiunto a %{folder}: %{items}",
   "Renamed to “%{name}”: %{items}": "Rinominato in “%{name}”: %{items}",
   "Renamed: %{items}": "Rinominato: %{items}",
-  "Moved to the new folder “%{name}”: %{items}": "Spostato nella nuova cartella “%{name}”: %{items}"
+  "Moved to the new folder “%{name}”: %{items}": "Spostato nella nuova cartella “%{name}”: %{items}",
+  "%{items} to %{folder}": "%{items} in %{folder}"
 }

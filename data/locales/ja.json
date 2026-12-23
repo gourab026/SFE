@@ -2124,5 +2124,9 @@
   "File changes, newest first": "ファイルの変更（新しい順）",
   "Undone": "取り消し済み",
   "Undo takes back the newest change first.": "「元に戻す」は最新の変更から順に取り消します。",
-  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "元に戻せる操作はまだありません。SFE でのファイルの変更は、終了するまでここに表示されます。"
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "元に戻せる操作はまだありません。SFE でのファイルの変更は、終了するまでここに表示されます。",
+  "Notify when long tasks finish": "長い処理の完了を通知",
+  "Show a desktop notification when a copy, move, archive or deletion that took over 10 seconds ends while you use another app.": "10 秒を超えるコピー、移動、圧縮・展開、削除が、ほかのアプリの使用中に終わったときにデスクトップ通知を表示します。",
+  "Extraction complete": "展開が完了しました",
+  "settings_keywords.notify-when-finished": "ファイル転送 通知 デスクトップ コピー 移動 完了"
 }

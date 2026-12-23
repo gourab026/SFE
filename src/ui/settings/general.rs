@@ -134,6 +134,16 @@ pub(super) fn files_page(manager: &Rc<PreferenceManager>) -> (gtk::Widget, Vec<g
             write: PreferenceManager::set_copy_one_at_a_time,
         },
     );
+    append_preference_switch(
+        &transfers,
+        &manager,
+        PreferenceSwitch {
+            title: "Notify when long tasks finish",
+            description: "Show a desktop notification when a copy, move, archive or deletion that took over 10 seconds ends while you use another app.",
+            read: PreferenceManager::notify_when_finished,
+            write: PreferenceManager::set_notify_when_finished,
+        },
+    );
 
     let clean_up = super::settings_group(&preferences, "CLEAN UP");
     append_preference_switch(

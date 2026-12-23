@@ -2124,5 +2124,9 @@
   "File changes, newest first": "檔案變更，最新的在前",
   "Undone": "已復原",
   "Undo takes back the newest change first.": "復原會先還原最新的變更。",
-  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "目前沒有可復原的操作。您在 SFE 中所做的檔案變更會列在這裡，直到關閉 SFE。"
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "目前沒有可復原的操作。您在 SFE 中所做的檔案變更會列在這裡，直到關閉 SFE。",
+  "Notify when long tasks finish": "長時間工作完成時通知",
+  "Show a desktop notification when a copy, move, archive or deletion that took over 10 seconds ends while you use another app.": "當耗時超過 10 秒的複製、移動、壓縮或刪除在您使用其他應用程式時完成，會顯示桌面通知。",
+  "Extraction complete": "解壓縮完成",
+  "settings_keywords.notify-when-finished": "檔案傳輸 通知 桌面 提醒 複製 移動 完成"
 }

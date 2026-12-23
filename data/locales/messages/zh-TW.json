@@ -1213,5 +1213,6 @@
   "Added to %{folder}: %{items}": "已新增至 %{folder}：%{items}",
   "Renamed to “%{name}”: %{items}": "已重新命名為「%{name}」：%{items}",
   "Renamed: %{items}": "已重新命名：%{items}",
-  "Moved to the new folder “%{name}”: %{items}": "已移至新資料夾「%{name}」：%{items}"
+  "Moved to the new folder “%{name}”: %{items}": "已移至新資料夾「%{name}」：%{items}",
+  "%{items} to %{folder}": "%{items} → %{folder}"
 }

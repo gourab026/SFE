@@ -114,6 +114,7 @@ fn all_preference_setters_publish_and_persist_without_duplicate_notifications() 
                 |m| m.set_preview_video_start(0),
                 |m| m.set_watch_network_folders(true),
                 |m| m.set_verify_copies(false),
+                |m| m.set_notify_when_finished(true),
                 |m| m.set_copy_one_at_a_time(false),
                 |m| m.set_free_up_space(false),
                 |m| m.set_recover_deleted_files(false),

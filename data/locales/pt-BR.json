@@ -2124,5 +2124,9 @@
   "File changes, newest first": "Alterações de arquivos, mais recentes primeiro",
   "Undone": "Desfeito",
   "Undo takes back the newest change first.": "Desfazer reverte primeiro a alteração mais recente.",
-  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Ainda não há nada para desfazer. As alterações feitas no SFE ficam listadas aqui até você fechá-lo."
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Ainda não há nada para desfazer. As alterações feitas no SFE ficam listadas aqui até você fechá-lo.",
+  "Notify when long tasks finish": "Notificar ao concluir tarefas longas",
+  "Show a desktop notification when a copy, move, archive or deletion that took over 10 seconds ends while you use another app.": "Mostra uma notificação quando uma cópia, movimentação, compactação ou exclusão de mais de 10 segundos termina enquanto você usa outro aplicativo.",
+  "Extraction complete": "Extração concluída",
+  "settings_keywords.notify-when-finished": "transferências arquivos notificação aviso área de trabalho copiar mover concluído"
 }

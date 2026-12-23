@@ -237,6 +237,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "file transfers queue wait turn pause resume parallel copy paste",
     },
     Target {
+        id: "notify-when-finished",
+        page: "files",
+        title: "Notify when long tasks finish",
+        aliases: "file transfers notification desktop alert copy move done complete",
+    },
+    Target {
         id: "send-to-phone",
         page: "files",
         title: "Send to phone",

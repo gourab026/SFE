@@ -1213,5 +1213,6 @@
   "Added to %{folder}: %{items}": "%{folder} に追加: %{items}",
   "Renamed to “%{name}”: %{items}": "「%{name}」に名前を変更: %{items}",
   "Renamed: %{items}": "名前を変更: %{items}",
-  "Moved to the new folder “%{name}”: %{items}": "新しいフォルダー「%{name}」に移動: %{items}"
+  "Moved to the new folder “%{name}”: %{items}": "新しいフォルダー「%{name}」に移動: %{items}",
+  "%{items} to %{folder}": "%{items} → %{folder}"
 }

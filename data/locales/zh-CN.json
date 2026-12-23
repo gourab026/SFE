@@ -2124,5 +2124,9 @@
   "File changes, newest first": "文件更改，最新的在前",
   "Undone": "已撤销",
   "Undo takes back the newest change first.": "撤销会先还原最新的更改。",
-  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "暂无可撤销的操作。您在 SFE 中所做的文件更改会列在这里，直到关闭 SFE。"
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "暂无可撤销的操作。您在 SFE 中所做的文件更改会列在这里，直到关闭 SFE。",
+  "Notify when long tasks finish": "长时间任务完成时通知",
+  "Show a desktop notification when a copy, move, archive or deletion that took over 10 seconds ends while you use another app.": "当耗时超过 10 秒的复制、移动、压缩或删除在您使用其他应用时完成，会显示桌面通知。",
+  "Extraction complete": "解压完成",
+  "settings_keywords.notify-when-finished": "文件传输 通知 桌面 提醒 复制 移动 完成"
 }

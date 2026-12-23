@@ -2124,5 +2124,9 @@
   "File changes, newest first": "Dateiänderungen, neueste zuerst",
   "Undone": "Rückgängig gemacht",
   "Undo takes back the newest change first.": "„Rückgängig“ nimmt zuerst die neueste Änderung zurück.",
-  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Noch nichts rückgängig zu machen. Dateiänderungen in SFE stehen hier, bis Sie es schließen."
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Noch nichts rückgängig zu machen. Dateiänderungen in SFE stehen hier, bis Sie es schließen.",
+  "Notify when long tasks finish": "Bei Abschluss langer Aufgaben benachrichtigen",
+  "Show a desktop notification when a copy, move, archive or deletion that took over 10 seconds ends while you use another app.": "Zeigt eine Desktop-Benachrichtigung, wenn ein Kopier-, Verschiebe-, Archiv- oder Löschvorgang von über 10 Sekunden endet, während Sie eine andere App verwenden.",
+  "Extraction complete": "Entpacken abgeschlossen",
+  "settings_keywords.notify-when-finished": "Dateiübertragung Benachrichtigung Hinweis Desktop Kopieren Verschieben fertig"
 }

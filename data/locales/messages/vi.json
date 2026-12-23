@@ -1213,5 +1213,6 @@
   "Added to %{folder}: %{items}": "Đã thêm vào %{folder}: %{items}",
   "Renamed to “%{name}”: %{items}": "Đã đổi tên thành “%{name}”: %{items}",
   "Renamed: %{items}": "Đã đổi tên: %{items}",
-  "Moved to the new folder “%{name}”: %{items}": "Đã chuyển vào thư mục mới “%{name}”: %{items}"
+  "Moved to the new folder “%{name}”: %{items}": "Đã chuyển vào thư mục mới “%{name}”: %{items}",
+  "%{items} to %{folder}": "%{items} đến %{folder}"
 }

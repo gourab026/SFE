@@ -2124,5 +2124,9 @@
   "File changes, newest first": "File changes, newest first",
   "Undone": "Undone",
   "Undo takes back the newest change first.": "Undo takes back the newest change first.",
-  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Nothing to undo yet. File changes you make in SFE are listed here until you close it."
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Nothing to undo yet. File changes you make in SFE are listed here until you close it.",
+  "Notify when long tasks finish": "Notify when long tasks finish",
+  "Show a desktop notification when a copy, move, archive or deletion that took over 10 seconds ends while you use another app.": "Show a desktop notification when a copy, move, archive or deletion that took over 10 seconds ends while you use another app.",
+  "Extraction complete": "Extraction complete",
+  "settings_keywords.notify-when-finished": "file transfers notification desktop alert copy move done complete"
 }

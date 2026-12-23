@@ -94,6 +94,7 @@ impl Default for Preferences {
             preview_video_start: 0,
             watch_network_folders: true,
             verify_copies: false,
+            notify_when_finished: true,
             copy_one_at_a_time: false,
             free_up_space: false,
             recover_deleted_files: false,

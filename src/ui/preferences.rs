@@ -325,6 +325,8 @@ pub(in crate::ui) struct Preferences {
     verify_copies: bool,
     #[serde(default)]
     copy_one_at_a_time: bool,
+    #[serde(default = "default_enabled")]
+    notify_when_finished: bool,
     #[serde(default)]
     free_up_space: bool,
     #[serde(default)]

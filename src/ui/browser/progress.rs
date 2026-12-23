@@ -12,6 +12,7 @@ use std::time::Duration;
 mod context;
 mod dismiss;
 mod hold;
+mod notify;
 mod presentation;
 mod rate;
 mod speed_graph;
@@ -101,6 +102,11 @@ impl FileProgressState {
     ) {
         self.dismiss_file_operation_progress();
         self.file_operation_progress.set((0, total));
+        self.running_task.replace(Some(notify::RunningTask::new(
+            title_text,
+            total,
+            self.destination_label.borrow().clone(),
+        )));
         let heading = ProgressHeading::new(icon, title_text, subtitle_text);
         if at_once {
             self.present_file_operation_progress(&heading, on_cancel);

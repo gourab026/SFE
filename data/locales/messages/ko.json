@@ -1213,5 +1213,6 @@
   "Added to %{folder}: %{items}": "%{folder}에 추가: %{items}",
   "Renamed to “%{name}”: %{items}": "“%{name}”(으)로 이름 변경: %{items}",
   "Renamed: %{items}": "이름 변경: %{items}",
-  "Moved to the new folder “%{name}”: %{items}": "새 폴더 “%{name}”(으)로 이동: %{items}"
+  "Moved to the new folder “%{name}”: %{items}": "새 폴더 “%{name}”(으)로 이동: %{items}",
+  "%{items} to %{folder}": "%{items} → %{folder}"
 }

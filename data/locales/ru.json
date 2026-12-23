@@ -2124,5 +2124,9 @@
   "File changes, newest first": "Изменения файлов, сначала новые",
   "Undone": "Отменено",
   "Undo takes back the newest change first.": "Отмена начинается с самого нового изменения.",
-  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Пока нечего отменять. Изменения файлов в SFE показываются здесь до закрытия программы."
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Пока нечего отменять. Изменения файлов в SFE показываются здесь до закрытия программы.",
+  "Notify when long tasks finish": "Уведомлять о завершении долгих задач",
+  "Show a desktop notification when a copy, move, archive or deletion that took over 10 seconds ends while you use another app.": "Показывает уведомление, когда копирование, перемещение, архивация или удаление дольше 10 секунд завершается, пока вы работаете в другом приложении.",
+  "Extraction complete": "Распаковка завершена",
+  "settings_keywords.notify-when-finished": "передача файлов уведомление рабочий стол копирование перемещение готово"
 }

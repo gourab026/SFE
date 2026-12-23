@@ -1213,5 +1213,6 @@
   "Added to %{folder}: %{items}": "Добавлено в %{folder}: %{items}",
   "Renamed to “%{name}”: %{items}": "Переименовано в «%{name}»: %{items}",
   "Renamed: %{items}": "Переименовано: %{items}",
-  "Moved to the new folder “%{name}”: %{items}": "Перемещено в новую папку «%{name}»: %{items}"
+  "Moved to the new folder “%{name}”: %{items}": "Перемещено в новую папку «%{name}»: %{items}",
+  "%{items} to %{folder}": "%{items} в %{folder}"
 }

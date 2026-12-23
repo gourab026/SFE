@@ -39,6 +39,15 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn notify_when_finished(&self) -> bool {
+        self.preferences.borrow().notify_when_finished
+    }
+
+    pub fn set_notify_when_finished(&self, enabled: bool) {
+        self.preferences.borrow_mut().notify_when_finished = enabled;
+        self.save_preferences();
+    }
+
     pub fn copy_one_at_a_time(&self) -> bool {
         self.preferences.borrow().copy_one_at_a_time
     }

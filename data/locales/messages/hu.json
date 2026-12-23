@@ -1213,5 +1213,6 @@
   "Added to %{folder}: %{items}": "Hozzáadva ide: %{folder}: %{items}",
   "Renamed to “%{name}”: %{items}": "Átnevezve erre: „%{name}”: %{items}",
   "Renamed: %{items}": "Átnevezve: %{items}",
-  "Moved to the new folder “%{name}”: %{items}": "Áthelyezve az új „%{name}” mappába: %{items}"
+  "Moved to the new folder “%{name}”: %{items}": "Áthelyezve az új „%{name}” mappába: %{items}",
+  "%{items} to %{folder}": "%{items} ide: %{folder}"
 }

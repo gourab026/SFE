@@ -2124,5 +2124,9 @@
   "File changes, newest first": "Modifications de fichiers, les plus récentes d’abord",
   "Undone": "Annulé",
   "Undo takes back the newest change first.": "Annuler revient d’abord sur la modification la plus récente.",
-  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Rien à annuler pour l’instant. Les modifications faites dans SFE sont listées ici jusqu’à sa fermeture."
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Rien à annuler pour l’instant. Les modifications faites dans SFE sont listées ici jusqu’à sa fermeture.",
+  "Notify when long tasks finish": "Avertir à la fin des tâches longues",
+  "Show a desktop notification when a copy, move, archive or deletion that took over 10 seconds ends while you use another app.": "Affiche une notification lorsqu’une copie, un déplacement, une archive ou une suppression de plus de 10 secondes se termine pendant que vous utilisez une autre application.",
+  "Extraction complete": "Extraction terminée",
+  "settings_keywords.notify-when-finished": "transferts fichiers notification alerte bureau copie déplacement terminé"
 }

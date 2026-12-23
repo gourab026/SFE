@@ -2124,5 +2124,9 @@
   "File changes, newest first": "Fájlmódosítások, a legújabb elöl",
   "Undone": "Visszavonva",
   "Undo takes back the newest change first.": "A Visszavonás a legújabb módosítással kezdi.",
-  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Még nincs mit visszavonni. Az SFE-ben végzett fájlmódosítások bezárásig itt láthatók."
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Még nincs mit visszavonni. Az SFE-ben végzett fájlmódosítások bezárásig itt láthatók.",
+  "Notify when long tasks finish": "Értesítés a hosszú műveletek végén",
+  "Show a desktop notification when a copy, move, archive or deletion that took over 10 seconds ends while you use another app.": "Asztali értesítés jelenik meg, ha egy 10 másodpercnél hosszabb másolás, áthelyezés, tömörítés vagy törlés akkor ér véget, amikor másik alkalmazást használ.",
+  "Extraction complete": "Kibontás kész",
+  "settings_keywords.notify-when-finished": "fájlátvitel értesítés asztal riasztás másolás áthelyezés kész"
 }

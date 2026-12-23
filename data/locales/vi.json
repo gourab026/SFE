@@ -2124,5 +2124,9 @@
   "File changes, newest first": "Các thay đổi tệp, mới nhất trước",
   "Undone": "Đã hoàn tác",
   "Undo takes back the newest change first.": "Hoàn tác sẽ đảo ngược thay đổi mới nhất trước.",
-  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Chưa có gì để hoàn tác. Các thay đổi tệp bạn thực hiện trong SFE được liệt kê ở đây cho đến khi bạn đóng ứng dụng."
+  "Nothing to undo yet. File changes you make in SFE are listed here until you close it.": "Chưa có gì để hoàn tác. Các thay đổi tệp bạn thực hiện trong SFE được liệt kê ở đây cho đến khi bạn đóng ứng dụng.",
+  "Notify when long tasks finish": "Thông báo khi tác vụ dài hoàn tất",
+  "Show a desktop notification when a copy, move, archive or deletion that took over 10 seconds ends while you use another app.": "Hiện thông báo trên màn hình khi việc sao chép, di chuyển, nén hoặc xóa kéo dài hơn 10 giây kết thúc trong lúc bạn dùng ứng dụng khác.",
+  "Extraction complete": "Giải nén hoàn tất",
+  "settings_keywords.notify-when-finished": "truyền tệp thông báo màn hình sao chép di chuyển hoàn tất"
 }

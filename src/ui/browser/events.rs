@@ -280,6 +280,7 @@ impl ViewState {
 
     /// Shared effects after the columns consumed the event, then the alternate presentations.
     fn finish_handling(self: &Rc<Self>, event: &BrowserEvent) {
+        self.file_progress().notify_ending(event);
         if Self::event_refreshes_active_path(event) {
             self.refresh_active_path_rows();
         }
