@@ -2170,5 +2170,17 @@
   "Up one folder": "Up one folder",
   "Measuring…": "Measuring…",
   "This folder could not be read.": "This folder could not be read.",
-  "Other drives inside it are not counted.": "Other drives inside it are not counted."
+  "Other drives inside it are not counted.": "Other drives inside it are not counted.",
+  "Compare Folders": "Compare Folders",
+  "Compare with the Other Half…": "Compare with the Other Half…",
+  "Only folders on this computer's drives can be compared.": "Only folders on this computer's drives can be compared.",
+  "Copy only what differs. Nothing is deleted.": "Copy only what differs. Nothing is deleted.",
+  "Copy Selected": "Copy Selected",
+  "Swap": "Swap",
+  "One of these folders is inside the other.": "One of these folders is inside the other.",
+  "Nothing to copy in this direction.": "Nothing to copy in this direction.",
+  "Some files changed meanwhile, so the folders are compared again.": "Some files changed meanwhile, so the folders are compared again.",
+  "Replaces an older file": "Replaces an older file",
+  "Replaces a newer file": "Replaces a newer file",
+  "Only the first 1000 differences are shown.": "Only the first 1000 differences are shown."
 }

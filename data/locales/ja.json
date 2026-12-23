@@ -1652,7 +1652,7 @@
   "No duplicate files found.": "重複したファイルは見つかりませんでした。",
   "Only the 500 sets that free the most space are shown.": "空き容量が最も増える 500 組だけを表示しています。",
   "Compare Files": "ファイルを比較",
-  "Comparing…": "比較しています…",
+  "Comparing…": "比較中…",
   "Differences": "相違点",
   "The files are identical.": "ファイルは同一です。",
   "The files differ. One of them is not text, so there are no lines to compare.": "ファイルは異なります。一方がテキストではないため、行単位では比較できません。",
@@ -2170,5 +2170,17 @@
   "Up one folder": "1 つ上のフォルダー",
   "Measuring…": "測定中…",
   "This folder could not be read.": "このフォルダーを読み取れませんでした。",
-  "Other drives inside it are not counted.": "中にあるほかのドライブは含まれません。"
+  "Other drives inside it are not counted.": "中にあるほかのドライブは含まれません。",
+  "Compare Folders": "フォルダーを比較",
+  "Compare with the Other Half…": "もう一方の画面と比較…",
+  "Only folders on this computer's drives can be compared.": "比較できるのはこのコンピューターのドライブにあるフォルダーだけです。",
+  "Copy only what differs. Nothing is deleted.": "違いだけをコピーします。何も削除しません。",
+  "Copy Selected": "選択した項目をコピー",
+  "Swap": "入れ替え",
+  "One of these folders is inside the other.": "一方のフォルダーがもう一方の中にあります。",
+  "Nothing to copy in this direction.": "この方向にコピーするものはありません。",
+  "Some files changed meanwhile, so the folders are compared again.": "その間に一部のファイルが変更されたため、もう一度比較します。",
+  "Replaces an older file": "古いファイルを置き換え",
+  "Replaces a newer file": "新しいファイルを置き換え",
+  "Only the first 1000 differences are shown.": "最初の 1000 件の違いだけを表示しています。"
 }

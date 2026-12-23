@@ -31,7 +31,7 @@ use crate::ui::browser_modes::BrowserMode;
 use gtk::glib;
 use gtk::prelude::*;
 use std::cell::RefCell;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::{Rc, Weak};
 
 pub(in crate::ui) fn install_item_context_menu(
@@ -281,6 +281,11 @@ impl ItemMenu {
         });
         self.on_selection(&options.multiple.compare, |state, entries| {
             state.show_comparison(&entries);
+        });
+        self.on_selection(&options.multiple.compare_folders, |state, entries| {
+            if let Some(folders) = two_folders(&entries) {
+                state.show_folder_comparison(folders);
+            }
         });
         for button in [&single.more.customize, &options.multiple.more.customize] {
             self.on_selection(button, |state, entries| customize_entries(state, &entries));
@@ -636,6 +641,9 @@ impl ItemMenuOptions {
         self.multiple
             .compare
             .set_visible(compares_two_files(target.entries));
+        self.multiple
+            .compare_folders
+            .set_visible(two_folders(target.entries).is_some());
     }
 
     fn refresh_delete_rows(&self, target: &MenuTarget, removable: bool) {
@@ -885,4 +893,19 @@ fn compares_two_files(entries: &[FileEntry]) -> bool {
         && entries
             .iter()
             .all(|entry| !entry.is_directory() && entry.location.native_path().is_some())
+}
+
+/// Compare Folders takes exactly two local folders.
+fn two_folders(entries: &[FileEntry]) -> Option<[PathBuf; 2]> {
+    let [left, right] = entries else {
+        return None;
+    };
+    let folder = |entry: &FileEntry| {
+        entry
+            .location
+            .native_path()
+            .filter(|_| entry.is_directory())
+            .map(Path::to_path_buf)
+    };
+    Some([folder(left)?, folder(right)?])
 }

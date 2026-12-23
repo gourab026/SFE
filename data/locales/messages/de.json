@@ -1218,5 +1218,7 @@
   "Under %{size}": "Unter %{size}",
   "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "Tippen, um den persönlichen Ordner und eingehängte lokale Laufwerke zu durchsuchen\nZum Beispiel ein Name oder „PDFs von letzter Woche über 10 MB“",
   "Measuring… %{size} in %{files}": "Wird gemessen… %{size} in %{files}",
-  "%{size} in %{files}, hidden ones included.": "%{size} in %{files}, versteckte eingeschlossen."
+  "%{size} in %{files}, hidden ones included.": "%{size} in %{files}, versteckte eingeschlossen.",
+  "Comparing… %{items}": "Wird verglichen… %{items}",
+  "From %{source} to %{destination}": "Von %{source} nach %{destination}"
 }

@@ -2170,5 +2170,17 @@
   "Up one folder": "Egy mappával feljebb",
   "Measuring…": "Mérés…",
   "This folder could not be read.": "A mappa nem olvasható.",
-  "Other drives inside it are not counted.": "A benne lévő más meghajtók nincsenek beleszámítva."
+  "Other drives inside it are not counted.": "A benne lévő más meghajtók nincsenek beleszámítva.",
+  "Compare Folders": "Mappák összehasonlítása",
+  "Compare with the Other Half…": "Összehasonlítás a másik féllel…",
+  "Only folders on this computer's drives can be compared.": "Csak ennek a számítógépnek a meghajtóin lévő mappák hasonlíthatók össze.",
+  "Copy only what differs. Nothing is deleted.": "Csak az eltéréseket másolja. Semmi sem törlődik.",
+  "Copy Selected": "Kijelöltek másolása",
+  "Swap": "Csere",
+  "One of these folders is inside the other.": "Az egyik mappa a másikban van.",
+  "Nothing to copy in this direction.": "Ebben az irányban nincs mit másolni.",
+  "Some files changed meanwhile, so the folders are compared again.": "Közben néhány fájl megváltozott, ezért a mappák újra összehasonlításra kerülnek.",
+  "Replaces an older file": "Régebbi fájlt cserél le",
+  "Replaces a newer file": "Újabb fájlt cserél le",
+  "Only the first 1000 differences are shown.": "Csak az első 1000 eltérés látható."
 }

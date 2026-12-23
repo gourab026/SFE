@@ -1652,7 +1652,7 @@
   "No duplicate files found.": "중복된 파일이 없습니다.",
   "Only the 500 sets that free the most space are shown.": "공간을 가장 많이 확보하는 500개 묶음만 표시합니다.",
   "Compare Files": "파일 비교",
-  "Comparing…": "비교하는 중…",
+  "Comparing…": "비교 중…",
   "Differences": "차이점",
   "The files are identical.": "두 파일이 같습니다.",
   "The files differ. One of them is not text, so there are no lines to compare.": "두 파일이 다릅니다. 하나가 텍스트가 아니어서 줄 단위로 비교할 수 없습니다.",
@@ -2170,5 +2170,17 @@
   "Up one folder": "상위 폴더로",
   "Measuring…": "측정 중…",
   "This folder could not be read.": "이 폴더를 읽을 수 없습니다.",
-  "Other drives inside it are not counted.": "안에 있는 다른 드라이브는 포함되지 않습니다."
+  "Other drives inside it are not counted.": "안에 있는 다른 드라이브는 포함되지 않습니다.",
+  "Compare Folders": "폴더 비교",
+  "Compare with the Other Half…": "다른 쪽 창과 비교…",
+  "Only folders on this computer's drives can be compared.": "이 컴퓨터의 드라이브에 있는 폴더만 비교할 수 있습니다.",
+  "Copy only what differs. Nothing is deleted.": "다른 것만 복사합니다. 아무것도 삭제하지 않습니다.",
+  "Copy Selected": "선택 항목 복사",
+  "Swap": "바꾸기",
+  "One of these folders is inside the other.": "한 폴더가 다른 폴더 안에 있습니다.",
+  "Nothing to copy in this direction.": "이 방향으로 복사할 것이 없습니다.",
+  "Some files changed meanwhile, so the folders are compared again.": "그동안 일부 파일이 변경되어 폴더를 다시 비교합니다.",
+  "Replaces an older file": "이전 파일을 대체",
+  "Replaces a newer file": "최신 파일을 대체",
+  "Only the first 1000 differences are shown.": "처음 1000개의 차이만 표시됩니다."
 }

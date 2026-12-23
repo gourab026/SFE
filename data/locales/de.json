@@ -2170,5 +2170,17 @@
   "Up one folder": "Eine Ebene höher",
   "Measuring…": "Wird gemessen…",
   "This folder could not be read.": "Dieser Ordner konnte nicht gelesen werden.",
-  "Other drives inside it are not counted.": "Andere Laufwerke darin werden nicht mitgezählt."
+  "Other drives inside it are not counted.": "Andere Laufwerke darin werden nicht mitgezählt.",
+  "Compare Folders": "Ordner vergleichen",
+  "Compare with the Other Half…": "Mit der anderen Hälfte vergleichen…",
+  "Only folders on this computer's drives can be compared.": "Nur Ordner auf Laufwerken dieses Computers können verglichen werden.",
+  "Copy only what differs. Nothing is deleted.": "Kopiert nur, was sich unterscheidet. Nichts wird gelöscht.",
+  "Copy Selected": "Auswahl kopieren",
+  "Swap": "Tauschen",
+  "One of these folders is inside the other.": "Einer dieser Ordner liegt im anderen.",
+  "Nothing to copy in this direction.": "In dieser Richtung gibt es nichts zu kopieren.",
+  "Some files changed meanwhile, so the folders are compared again.": "Einige Dateien haben sich inzwischen geändert, daher werden die Ordner erneut verglichen.",
+  "Replaces an older file": "Ersetzt eine ältere Datei",
+  "Replaces a newer file": "Ersetzt eine neuere Datei",
+  "Only the first 1000 differences are shown.": "Nur die ersten 1000 Unterschiede werden angezeigt."
 }

@@ -2170,5 +2170,17 @@
   "Up one folder": "Subir uma pasta",
   "Measuring…": "Medindo…",
   "This folder could not be read.": "Não foi possível ler esta pasta.",
-  "Other drives inside it are not counted.": "Outras unidades dentro dela não são contadas."
+  "Other drives inside it are not counted.": "Outras unidades dentro dela não são contadas.",
+  "Compare Folders": "Comparar pastas",
+  "Compare with the Other Half…": "Comparar com a outra metade…",
+  "Only folders on this computer's drives can be compared.": "Só é possível comparar pastas nas unidades deste computador.",
+  "Copy only what differs. Nothing is deleted.": "Copia apenas o que é diferente. Nada é excluído.",
+  "Copy Selected": "Copiar selecionados",
+  "Swap": "Inverter",
+  "One of these folders is inside the other.": "Uma dessas pastas está dentro da outra.",
+  "Nothing to copy in this direction.": "Nada a copiar nesta direção.",
+  "Some files changed meanwhile, so the folders are compared again.": "Alguns arquivos mudaram nesse meio-tempo, então as pastas são comparadas novamente.",
+  "Replaces an older file": "Substitui um arquivo mais antigo",
+  "Replaces a newer file": "Substitui um arquivo mais recente",
+  "Only the first 1000 differences are shown.": "Apenas as primeiras 1000 diferenças são mostradas."
 }

@@ -472,6 +472,7 @@ impl ViewState {
             self.background_file_progress
                 .borrow_mut()
                 .remove(&request_id);
+            self.copy_batch_ended(request_id, event);
         }
     }
 

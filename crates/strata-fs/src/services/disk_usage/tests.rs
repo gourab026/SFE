@@ -73,5 +73,12 @@ fn a_cancelled_scan_reports_nothing_and_a_missing_folder_is_an_error() {
         scan(root.path(), &AtomicBool::new(true), &mut |_| {}).expect("readable"),
         None
     );
-    assert!(scan(&root.path().join("gone"), &AtomicBool::new(false), &mut |_| {}).is_err());
+    assert!(
+        scan(
+            &root.path().join("gone"),
+            &AtomicBool::new(false),
+            &mut |_| {}
+        )
+        .is_err()
+    );
 }

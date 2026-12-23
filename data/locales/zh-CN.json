@@ -2170,5 +2170,17 @@
   "Up one folder": "上一级文件夹",
   "Measuring…": "正在测量…",
   "This folder could not be read.": "无法读取此文件夹。",
-  "Other drives inside it are not counted.": "不包括其中的其他驱动器。"
+  "Other drives inside it are not counted.": "不包括其中的其他驱动器。",
+  "Compare Folders": "比较文件夹",
+  "Compare with the Other Half…": "与另一半比较…",
+  "Only folders on this computer's drives can be compared.": "只能比较此计算机驱动器上的文件夹。",
+  "Copy only what differs. Nothing is deleted.": "仅复制不同之处，不会删除任何内容。",
+  "Copy Selected": "复制所选",
+  "Swap": "交换",
+  "One of these folders is inside the other.": "其中一个文件夹位于另一个之内。",
+  "Nothing to copy in this direction.": "此方向没有可复制的内容。",
+  "Some files changed meanwhile, so the folders are compared again.": "期间有文件发生更改，正在重新比较文件夹。",
+  "Replaces an older file": "替换较旧的文件",
+  "Replaces a newer file": "替换较新的文件",
+  "Only the first 1000 differences are shown.": "仅显示前 1000 处差异。"
 }

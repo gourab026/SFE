@@ -2170,5 +2170,17 @@
   "Up one folder": "Dossier parent",
   "Measuring…": "Mesure en cours…",
   "This folder could not be read.": "Ce dossier n’a pas pu être lu.",
-  "Other drives inside it are not counted.": "Les autres disques qu’il contient ne sont pas comptés."
+  "Other drives inside it are not counted.": "Les autres disques qu’il contient ne sont pas comptés.",
+  "Compare Folders": "Comparer les dossiers",
+  "Compare with the Other Half…": "Comparer avec l’autre moitié…",
+  "Only folders on this computer's drives can be compared.": "Seuls les dossiers des disques de cet ordinateur peuvent être comparés.",
+  "Copy only what differs. Nothing is deleted.": "Copie seulement les différences. Rien n’est supprimé.",
+  "Copy Selected": "Copier la sélection",
+  "Swap": "Inverser",
+  "One of these folders is inside the other.": "L’un de ces dossiers se trouve dans l’autre.",
+  "Nothing to copy in this direction.": "Rien à copier dans ce sens.",
+  "Some files changed meanwhile, so the folders are compared again.": "Des fichiers ont changé entre-temps ; les dossiers sont comparés à nouveau.",
+  "Replaces an older file": "Remplace un fichier plus ancien",
+  "Replaces a newer file": "Remplace un fichier plus récent",
+  "Only the first 1000 differences are shown.": "Seules les 1000 premières différences sont affichées."
 }

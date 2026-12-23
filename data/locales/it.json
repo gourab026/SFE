@@ -1652,7 +1652,7 @@
   "No duplicate files found.": "Nessun file duplicato trovato.",
   "Only the 500 sets that free the most space are shown.": "Sono mostrati solo i 500 gruppi che liberano più spazio.",
   "Compare Files": "Confronta file",
-  "Comparing…": "Confronto in corso…",
+  "Comparing…": "Confronto…",
   "Differences": "Differenze",
   "The files are identical.": "I file sono identici.",
   "The files differ. One of them is not text, so there are no lines to compare.": "I file sono diversi. Uno dei due non è testo, quindi non ci sono righe da confrontare.",
@@ -2170,5 +2170,17 @@
   "Up one folder": "Cartella superiore",
   "Measuring…": "Misurazione…",
   "This folder could not be read.": "Impossibile leggere questa cartella.",
-  "Other drives inside it are not counted.": "Le altre unità al suo interno non sono conteggiate."
+  "Other drives inside it are not counted.": "Le altre unità al suo interno non sono conteggiate.",
+  "Compare Folders": "Confronta cartelle",
+  "Compare with the Other Half…": "Confronta con l’altra metà…",
+  "Only folders on this computer's drives can be compared.": "È possibile confrontare solo cartelle sulle unità di questo computer.",
+  "Copy only what differs. Nothing is deleted.": "Copia solo le differenze. Nulla viene eliminato.",
+  "Copy Selected": "Copia selezionati",
+  "Swap": "Inverti",
+  "One of these folders is inside the other.": "Una di queste cartelle è dentro l’altra.",
+  "Nothing to copy in this direction.": "Niente da copiare in questa direzione.",
+  "Some files changed meanwhile, so the folders are compared again.": "Nel frattempo alcuni file sono cambiati, quindi le cartelle vengono confrontate di nuovo.",
+  "Replaces an older file": "Sostituisce un file più vecchio",
+  "Replaces a newer file": "Sostituisce un file più recente",
+  "Only the first 1000 differences are shown.": "Sono mostrate solo le prime 1000 differenze."
 }

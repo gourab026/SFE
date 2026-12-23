@@ -585,6 +585,7 @@ impl TabWindow {
         });
         window.add_action(&sidebar_drag);
 
+        self.install_compare_action(window);
         let create = gio::SimpleAction::new("new-tab", None);
         let weak = Rc::downgrade(self);
         create.connect_activate(move |_, _| {

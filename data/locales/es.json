@@ -2170,5 +2170,17 @@
   "Up one folder": "Subir una carpeta",
   "Measuring…": "Midiendo…",
   "This folder could not be read.": "No se pudo leer esta carpeta.",
-  "Other drives inside it are not counted.": "No se cuentan otras unidades que contenga."
+  "Other drives inside it are not counted.": "No se cuentan otras unidades que contenga.",
+  "Compare Folders": "Comparar carpetas",
+  "Compare with the Other Half…": "Comparar con la otra mitad…",
+  "Only folders on this computer's drives can be compared.": "Solo se pueden comparar carpetas de las unidades de este equipo.",
+  "Copy only what differs. Nothing is deleted.": "Copia solo lo que difiere. No se elimina nada.",
+  "Copy Selected": "Copiar lo seleccionado",
+  "Swap": "Intercambiar",
+  "One of these folders is inside the other.": "Una de estas carpetas está dentro de la otra.",
+  "Nothing to copy in this direction.": "No hay nada que copiar en esta dirección.",
+  "Some files changed meanwhile, so the folders are compared again.": "Algunos archivos cambiaron mientras tanto, así que las carpetas se comparan de nuevo.",
+  "Replaces an older file": "Reemplaza un archivo más antiguo",
+  "Replaces a newer file": "Reemplaza un archivo más reciente",
+  "Only the first 1000 differences are shown.": "Solo se muestran las primeras 1000 diferencias."
 }

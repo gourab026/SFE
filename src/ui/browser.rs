@@ -42,6 +42,7 @@ mod clipboard;
 mod collection;
 mod columns;
 mod compare;
+mod compare_folders;
 mod content_drop;
 pub(super) mod context_menu;
 mod customization;
@@ -284,6 +285,7 @@ pub(super) struct ViewState {
     click_rename_generation: Cell<u64>,
     pending_new_entry: RefCell<Option<Rc<PendingEntryRename>>>,
     progress_state: RefCell<Rc<FileProgressState>>,
+    copy_queue: RefCell<compare_folders::CopyQueue>,
     background_file_progress:
         RefCell<HashMap<crate::services::OperationRequestId, Rc<BackgroundProgress>>>,
     pending_send_to_completion: RefCell<Option<PendingSendToCompletion>>,

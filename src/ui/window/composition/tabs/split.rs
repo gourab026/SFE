@@ -5,7 +5,7 @@
 
 use std::rc::Rc;
 
-use gtk::{glib, prelude::*};
+use gtk::{gio, glib, prelude::*};
 
 use super::{Tab, TabWindow};
 use crate::ui::tabs_session::SessionSplit;
@@ -181,6 +181,7 @@ impl TabWindow {
         });
         self.place_window_buttons();
         self.refresh_chrome();
+        self.enable_comparing(true);
         self.mark_split_panes();
         self.share_presence();
         self.active_tab().content.browser.browser().focus_active();
@@ -218,6 +219,7 @@ impl TabWindow {
         for tab in &tabs {
             sync_split_button(&tab.content.header.split, false);
         }
+        self.enable_comparing(false);
         self.refresh_chrome();
         self.share_presence();
     }
@@ -303,6 +305,49 @@ impl TabWindow {
             } else {
                 tab.content.overlay.remove_css_class(SPLIT_INACTIVE);
             }
+        }
+    }
+
+    /// Enabled only while split, which is also when folder menus offer it.
+    pub(super) fn install_compare_action(self: &Rc<Self>, window: &gtk::ApplicationWindow) {
+        let compare = gio::SimpleAction::new("compare-halves", None);
+        compare.set_enabled(false);
+        let weak = Rc::downgrade(self);
+        compare.connect_activate(move |_, _| {
+            if let Some(state) = weak.upgrade() {
+                state.compare_halves();
+            }
+        });
+        window.add_action(&compare);
+    }
+
+    fn enable_comparing(&self, enabled: bool) {
+        let compare = self
+            .window
+            .upgrade()
+            .and_then(|window| window.lookup_action("compare-halves"))
+            .and_downcast::<gio::SimpleAction>();
+        if let Some(compare) = compare {
+            compare.set_enabled(enabled);
+        }
+    }
+
+    fn compare_halves(&self) {
+        let Some(other) = self
+            .split
+            .borrow()
+            .as_ref()
+            .map(|split| split.other(self.active.get()))
+        else {
+            return;
+        };
+        let folder = |id: u64| {
+            let tabs = self.tabs.borrow();
+            let tab = tabs.iter().find(|tab| tab.id == id)?;
+            Some(tab.location()?.native_path()?.to_path_buf())
+        };
+        if let (Some(here), Some(there)) = (folder(self.active.get()), folder(other)) {
+            self.active_browser().show_folder_comparison([here, there]);
         }
     }
 

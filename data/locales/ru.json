@@ -2170,5 +2170,17 @@
   "Up one folder": "На уровень выше",
   "Measuring…": "Измерение…",
   "This folder could not be read.": "Не удалось прочитать эту папку.",
-  "Other drives inside it are not counted.": "Другие диски внутри не учитываются."
+  "Other drives inside it are not counted.": "Другие диски внутри не учитываются.",
+  "Compare Folders": "Сравнить папки",
+  "Compare with the Other Half…": "Сравнить с другой половиной…",
+  "Only folders on this computer's drives can be compared.": "Сравнивать можно только папки на дисках этого компьютера.",
+  "Copy only what differs. Nothing is deleted.": "Копируются только различия. Ничего не удаляется.",
+  "Copy Selected": "Копировать выбранное",
+  "Swap": "Поменять",
+  "One of these folders is inside the other.": "Одна из этих папок находится внутри другой.",
+  "Nothing to copy in this direction.": "В этом направлении копировать нечего.",
+  "Some files changed meanwhile, so the folders are compared again.": "Некоторые файлы за это время изменились, поэтому папки сравниваются заново.",
+  "Replaces an older file": "Заменяет более старый файл",
+  "Replaces a newer file": "Заменяет более новый файл",
+  "Only the first 1000 differences are shown.": "Показаны только первые 1000 различий."
 }

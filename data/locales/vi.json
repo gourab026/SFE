@@ -2170,5 +2170,17 @@
   "Up one folder": "Lên một thư mục",
   "Measuring…": "Đang đo…",
   "This folder could not be read.": "Không thể đọc thư mục này.",
-  "Other drives inside it are not counted.": "Không tính các ổ đĩa khác bên trong."
+  "Other drives inside it are not counted.": "Không tính các ổ đĩa khác bên trong.",
+  "Compare Folders": "So sánh thư mục",
+  "Compare with the Other Half…": "So sánh với nửa còn lại…",
+  "Only folders on this computer's drives can be compared.": "Chỉ có thể so sánh thư mục trên các ổ đĩa của máy tính này.",
+  "Copy only what differs. Nothing is deleted.": "Chỉ sao chép những gì khác nhau. Không xóa gì cả.",
+  "Copy Selected": "Sao chép mục đã chọn",
+  "Swap": "Đổi chiều",
+  "One of these folders is inside the other.": "Một thư mục nằm trong thư mục kia.",
+  "Nothing to copy in this direction.": "Không có gì để sao chép theo chiều này.",
+  "Some files changed meanwhile, so the folders are compared again.": "Một số tệp đã thay đổi nên hai thư mục được so sánh lại.",
+  "Replaces an older file": "Thay thế tệp cũ hơn",
+  "Replaces a newer file": "Thay thế tệp mới hơn",
+  "Only the first 1000 differences are shown.": "Chỉ hiển thị 1000 khác biệt đầu tiên."
 }

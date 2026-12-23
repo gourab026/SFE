@@ -2170,5 +2170,17 @@
   "Up one folder": "上一層資料夾",
   "Measuring…": "正在測量…",
   "This folder could not be read.": "無法讀取此資料夾。",
-  "Other drives inside it are not counted.": "不包括其中的其他磁碟。"
+  "Other drives inside it are not counted.": "不包括其中的其他磁碟。",
+  "Compare Folders": "比較資料夾",
+  "Compare with the Other Half…": "與另一半比較…",
+  "Only folders on this computer's drives can be compared.": "只能比較這部電腦磁碟上的資料夾。",
+  "Copy only what differs. Nothing is deleted.": "只複製不同之處，不會刪除任何內容。",
+  "Copy Selected": "複製所選",
+  "Swap": "交換",
+  "One of these folders is inside the other.": "其中一個資料夾位於另一個之內。",
+  "Nothing to copy in this direction.": "此方向沒有可複製的內容。",
+  "Some files changed meanwhile, so the folders are compared again.": "期間有檔案變更，正在重新比較資料夾。",
+  "Replaces an older file": "取代較舊的檔案",
+  "Replaces a newer file": "取代較新的檔案",
+  "Only the first 1000 differences are shown.": "僅顯示前 1000 處差異。"
 }

@@ -1218,5 +1218,7 @@
   "Under %{size}": "小于 %{size}",
   "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "输入以搜索主文件夹和已挂载的本地驱动器\n可以输入名称，或“上周大于10MB的PDF”",
   "Measuring… %{size} in %{files}": "正在测量… %{size}（%{files}）",
-  "%{size} in %{files}, hidden ones included.": "%{size}（%{files}，包括隐藏文件）。"
+  "%{size} in %{files}, hidden ones included.": "%{size}（%{files}，包括隐藏文件）。",
+  "Comparing… %{items}": "正在比较… %{items}",
+  "From %{source} to %{destination}": "从 %{source} 到 %{destination}"
 }
