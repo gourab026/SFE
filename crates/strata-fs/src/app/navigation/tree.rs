@@ -5,7 +5,10 @@
 
 use std::collections::{HashMap, HashSet};
 
-use crate::model::{FileEntry, Location};
+use crate::{
+    model::{FileEntry, Location},
+    services::DirectoryChange,
+};
 
 use super::{ColumnState, EntrySplice, EntrySpliceApplication, NavigationState, sort_entries};
 
@@ -21,8 +24,18 @@ pub struct TreeRow {
 #[derive(Clone, Debug, Default)]
 pub(super) struct Tree {
     open: HashSet<Location>,
-    /// Folders to open again once a reload has listed the column.
+    /// Folders to open again once a reload has listed the row of each.
     reopen: Vec<Location>,
+    resume: Option<Resume>,
+}
+
+/// The cursor and the selection a reload left inside folders that have yet to reopen.
+#[derive(Clone, Debug)]
+struct Resume {
+    cursor: Option<Location>,
+    /// Where the cursor waits. Moving it from there gives up `cursor`.
+    waits_on: Option<Location>,
+    selected: HashSet<Location>,
 }
 
 /// The one splice that turns `before` into `after`.
@@ -52,14 +65,72 @@ impl ColumnState {
         !self.tree.open.is_empty()
     }
 
-    fn opens_in_place(&self) -> bool {
-        let special = self.location.is_collection()
+    /// Lists items that live in other folders.
+    fn gathers_items(&self) -> bool {
+        self.location.is_collection()
             || self.location.is_camera_photo_root()
             || self
                 .location
                 .uri_value()
-                .is_some_and(|uri| uri.starts_with("trash:"));
-        !special && !self.shows_type_groups()
+                .is_some_and(|uri| uri.starts_with("trash:"))
+    }
+
+    fn opens_in_place(&self) -> bool {
+        !self.gathers_items() && !self.shows_type_groups()
+    }
+
+    /// The column or the open folder that lists `location`, or `None` when it is
+    /// inside a folder that is not open.
+    fn folder_listing(&self, location: &Location) -> Option<Location> {
+        let Some(folder) = location.parent() else {
+            return Some(self.location.clone());
+        };
+        if folder == self.location || self.tree.open.contains(&folder) {
+            return Some(folder);
+        }
+        // The same remote folder can be spelled in more than one way.
+        let inside = folder.is_within(&self.location) && !self.location.is_within(&folder);
+        (!inside).then(|| self.location.clone())
+    }
+
+    pub(super) fn lists(&self, location: &Location) -> bool {
+        self.gathers_items() || self.folder_listing(location).is_some()
+    }
+
+    /// A change that arrives after its folder closed must not add a row to the column.
+    pub(super) fn listed_change(&self, change: DirectoryChange) -> Option<DirectoryChange> {
+        match change {
+            DirectoryChange::Upsert(entry) if !self.lists(&entry.location) => None,
+            DirectoryChange::Move { from, entry } if !self.lists(&entry.location) => {
+                Some(DirectoryChange::Remove(from))
+            }
+            change => Some(change),
+        }
+    }
+
+    /// The selected entries, without those a selected folder already brings along.
+    pub(super) fn selected_targets(&self) -> impl Iterator<Item = &FileEntry> {
+        self.selected_positions()
+            .iter()
+            .map(|position| &self.entries[*position])
+            .filter(|entry| !self.is_tree() || !self.folder_is_selected(entry))
+    }
+
+    fn folder_is_selected(&self, entry: &FileEntry) -> bool {
+        std::iter::successors(entry.location.parent(), Location::parent)
+            .take_while(|folder| self.tree.open.contains(folder))
+            .any(|folder| self.selected_locations.contains(&folder))
+    }
+
+    /// The row at `position` counted without the items of open folders.
+    pub(super) fn row_among_own(&self, position: usize) -> usize {
+        if !self.is_tree() {
+            return position;
+        }
+        let own = self.entries.iter().take(position + 1);
+        own.filter(|entry| self.level(entry) == 0)
+            .count()
+            .saturating_sub(1)
     }
 
     fn level(&self, entry: &FileEntry) -> usize {
@@ -73,7 +144,7 @@ impl ColumnState {
     pub(super) fn arrange(&mut self, entries: Vec<FileEntry>) -> Vec<FileEntry> {
         let mut folders: HashMap<Location, Vec<FileEntry>> = HashMap::new();
         for entry in entries {
-            if let Some(folder) = entry.location.parent() {
+            if let Some(folder) = self.folder_listing(&entry.location) {
                 folders.entry(folder).or_default().push(entry);
             }
         }
@@ -135,19 +206,99 @@ impl ColumnState {
         }
     }
 
-    /// The column is about to list its own items afresh.
+    /// The column is about to list its own items afresh. Until the folders are open
+    /// again, a cursor inside one stands on the column's own folder that holds it.
     pub(super) fn close_tree_for_reload(&mut self) {
-        let mut open: Vec<_> = self.tree.open.drain().collect();
-        if !open.is_empty() {
-            open.sort_by_key(|folder| {
-                std::iter::successors(folder.parent(), Location::parent).count()
-            });
-            self.tree.reopen = open;
+        if !self.is_tree() {
+            return;
         }
+        let cursor = self.selection_target.clone();
+        let cursor = cursor.or_else(|| self.cursor_location());
+        let selected = self.selected_locations.materialize(&self.entries);
+        self.tree.reopen.extend(self.tree.open.drain());
+        let (own, inside): (HashSet<_>, HashSet<_>) = selected
+            .into_iter()
+            .partition(|location| self.lists(location));
+        let pending = std::mem::take(&mut self.pending_selection);
+        self.pending_selection = pending
+            .into_iter()
+            .filter(|location| self.lists(location))
+            .collect();
+        self.selected_locations = own.into();
+        self.selection_target = cursor.as_ref().and_then(|cursor| {
+            std::iter::successors(Some(cursor.clone()), Location::parent)
+                .find(|location| self.lists(location))
+        });
+        self.keep_for_reopening(cursor, inside);
+    }
+
+    fn keep_for_reopening(&mut self, cursor: Option<Location>, mut selected: HashSet<Location>) {
+        let mut cursor = cursor;
+        if let Some(earlier) = self.tree.resume.take() {
+            if earlier.waits_on == cursor {
+                cursor = earlier.cursor;
+            }
+            selected.extend(earlier.selected);
+        }
+        if cursor != self.selection_target || !selected.is_empty() {
+            self.tree.resume = Some(Resume {
+                cursor,
+                waits_on: self.selection_target.clone(),
+                selected,
+            });
+        }
+    }
+
+    /// Puts back what a reload took out of the folders that are listed again.
+    fn resume_selection(&mut self) {
+        let Some(mut resume) = self.tree.resume.take() else {
+            return;
+        };
+        if self.cursor_location() != resume.waits_on {
+            resume.cursor = None;
+        } else if let Some(position) = resume.cursor.clone().and_then(|to| self.nearest_listed(to))
+        {
+            self.selected = Some(position);
+            resume.waits_on = self.cursor_location();
+        }
+        let listed: Vec<_> = self
+            .entries
+            .iter()
+            .map(|entry| &entry.location)
+            .filter(|location| resume.selected.contains(location))
+            .cloned()
+            .collect();
+        for location in listed {
+            self.selected_locations.insert(location);
+        }
+        // What an open folder no longer lists is gone.
+        resume.selected.retain(|location| !self.lists(location));
+        resume.cursor = resume.cursor.filter(|location| !self.lists(location));
+        if resume.cursor.is_some() || !resume.selected.is_empty() {
+            self.tree.resume = Some(resume);
+        }
+    }
+
+    pub(super) fn forget_resume(&mut self) {
+        self.tree.resume = None;
+    }
+
+    /// The folders whose row a reload has listed, so they can open again.
+    fn take_listed_to_reopen(&mut self) -> Vec<Location> {
+        let (listed, waiting) =
+            std::mem::take(&mut self.tree.reopen)
+                .into_iter()
+                .partition(|folder| {
+                    self.position_of(folder)
+                        .is_some_and(|position| self.shows(&self.entries[position]))
+                });
+        self.tree.reopen = waiting;
+        listed
     }
 
     pub(super) fn close_tree(&mut self) -> EntrySpliceApplication {
         self.tree.reopen.clear();
+        self.forget_resume();
         let before = self.tree_before()?;
         self.tree.open.clear();
         self.rearrange(&before)
@@ -189,7 +340,9 @@ impl NavigationState {
     }
 
     pub fn has_tree(&self, depth: usize) -> bool {
-        self.columns.get(depth).is_some_and(ColumnState::is_tree)
+        self.columns
+            .get(depth)
+            .is_some_and(|column| column.is_tree() || !column.tree.reopen.is_empty())
     }
 
     /// Lists `entries` below `folder`, replacing what was listed there.
@@ -224,12 +377,18 @@ impl NavigationState {
         }
         column.entries.extend(entries);
         column.selected = cursor.and_then(|cursor| column.nearest_listed(cursor));
-        column.rearrange(&before)
+        let (splices, _) = column.rearrange(&before)?;
+        column.resume_selection();
+        Some((splices, column.selected))
     }
 
     pub fn close_in_place(&mut self, depth: usize, folder: &Location) -> EntrySpliceApplication {
         let column = self.columns.get_mut(depth)?;
         let before = column.tree_before()?;
+        column
+            .tree
+            .reopen
+            .retain(|waiting| !waiting.is_within(folder));
         column
             .tree
             .open
@@ -241,10 +400,20 @@ impl NavigationState {
         self.columns.get_mut(depth)?.close_tree()
     }
 
-    /// The folders that were open before the reload that just finished, outermost first.
+    /// The folders to list now. The ones inside them follow once those are listed.
     pub fn take_folders_to_reopen(&mut self, depth: usize) -> Vec<Location> {
         self.columns
             .get_mut(depth)
-            .map_or_else(Vec::new, |column| std::mem::take(&mut column.tree.reopen))
+            .map_or_else(Vec::new, ColumnState::take_listed_to_reopen)
+    }
+
+    pub fn open_hidden_folders(&self, depth: usize) -> Vec<Location> {
+        self.columns.get(depth).map_or_else(Vec::new, |column| {
+            let entries = column.entries.iter();
+            entries
+                .filter(|entry| entry.is_hidden && column.tree.open.contains(&entry.location))
+                .map(|entry| entry.location.clone())
+                .collect()
+        })
     }
 }

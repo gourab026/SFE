@@ -40,6 +40,10 @@ impl NavigationState {
         else {
             return Err(());
         };
+        let entries: Vec<_> = entries
+            .into_iter()
+            .filter(|entry| column.lists(&entry.location))
+            .collect();
         if entries.is_empty() {
             return Ok(None);
         }
@@ -149,13 +153,11 @@ impl NavigationState {
         watched: &Location,
         change: DirectoryChange,
     ) -> EntrySpliceApplication {
-        if !self
+        let change = self
             .columns
             .get(depth)
-            .is_some_and(|column| &column.location == watched)
-        {
-            return None;
-        }
+            .filter(|column| &column.location == watched)?
+            .listed_change(change)?;
         let replace_selection = match &change {
             DirectoryChange::Remove(location) => !self.selectionless_removals.remove(location),
             _ => true,
@@ -205,12 +207,13 @@ impl NavigationState {
             .or_else(|| column.selection_target.clone());
         column.pending_selection = column.selected_locations.materialize(&column.entries);
         column.selected_locations = column.pending_selection.clone().into();
+        let cursor_row = column.selected.map(|row| column.row_among_own(row));
         column.close_tree_for_reload();
         column.entries = Vec::new();
         column.invalidate_entry_indexes();
         // A reload that restarts before the previous one listed anything keeps its cursor.
         column.reload_cursor = (!child_open)
-            .then(|| column.selected.or(column.reload_cursor))
+            .then(|| cursor_row.or(column.reload_cursor))
             .flatten();
         column.selected = None;
         column.load_state = LoadState::Loading;

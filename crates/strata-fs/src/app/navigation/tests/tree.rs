@@ -172,16 +172,178 @@ fn closing_a_folder_moves_the_cursor_out_of_it() {
     assert_eq!(state.columns[0].entries.len(), 3);
 }
 
+fn relist(state: &mut NavigationState, entries: Vec<FileEntry>) {
+    let request = RequestId(9);
+    state.reload_column(0, request);
+    state.apply_batch(request, entries);
+    state.finish(request, false, None, None);
+}
+
+fn cursor(state: &NavigationState) -> Option<String> {
+    let column = &state.columns[0];
+    column.cursor_location().map(|location| {
+        let position = column.position_of(&location).expect("a listed cursor");
+        column.entries[position].display_name.clone()
+    })
+}
+
+fn names(entries: Vec<FileEntry>) -> Vec<String> {
+    entries
+        .into_iter()
+        .map(|entry| entry.display_name)
+        .collect()
+}
+
 #[test]
-fn a_reload_names_the_folders_to_open_again() {
+fn a_selected_folder_stands_for_its_own_items() {
+    let mut state = home();
+    open(&mut state, "/home/docs", vec![folder("/home/docs/work")]);
+    open(
+        &mut state,
+        "/home/docs/work",
+        vec![file("/home/docs/work/a")],
+    );
+    state.select_all(0);
+    let targets = ["docs", "music", "note"];
+    assert_eq!(names(state.selected_entries()), targets);
+    assert_eq!(names(state.filled_entries(0)), targets);
+    assert_eq!(names(state.command_entries(0)), targets);
+
+    state.install_pane_fill(0, &[0, 2], 2);
+    assert_eq!(names(state.selected_entries()), ["docs"]);
+    state.install_pane_fill(0, &[1, 3], 1);
+    assert_eq!(names(state.selected_entries()), ["work", "music"]);
+}
+
+#[test]
+fn late_changes_inside_a_closed_folder_add_no_rows() {
+    let mut state = home();
+    change(&mut state, DirectoryChange::Upsert(file("/home/docs/x")));
+    let batch = vec![file("/home/docs/y"), file("/home/zeta")];
+    state
+        .apply_new_entries_batch(0, &location("/home"), batch)
+        .expect("a valid batch");
+    change(
+        &mut state,
+        DirectoryChange::Move {
+            from: location("/home/note"),
+            entry: file("/home/docs/note"),
+        },
+    );
+    assert_eq!(
+        rows(&state),
+        listed(&[(0, "docs"), (0, "music"), (0, "zeta")])
+    );
+}
+
+#[test]
+fn collections_take_changes_from_any_folder() {
+    let mut recent = NavigationState::default();
+    let root = Location::uri("recent:///");
+    recent.navigate(root.clone(), RequestId(1));
+    recent.apply_batch(RequestId(1), vec![file("/home/note")]);
+    recent.apply_directory_change(0, &root, DirectoryChange::Upsert(file("/home/docs/x")));
+    assert_eq!(recent.columns[0].entries.len(), 2);
+}
+
+#[test]
+fn a_reload_opens_a_folder_before_the_ones_inside_it() {
     let mut state = home();
     open(&mut state, "/home/docs", vec![folder("/home/docs/work")]);
     open(&mut state, "/home/docs/work", Vec::new());
-    state.reload_column(0, RequestId(9));
+    relist(&mut state, vec![folder("/home/docs"), file("/home/note")]);
+    assert_eq!(state.take_folders_to_reopen(0), [location("/home/docs")]);
+    assert!(state.take_folders_to_reopen(0).is_empty());
+
+    open(&mut state, "/home/docs", vec![folder("/home/docs/work")]);
     assert_eq!(
         state.take_folders_to_reopen(0),
-        [location("/home/docs"), location("/home/docs/work")]
+        [location("/home/docs/work")]
     );
+}
+
+#[test]
+fn a_reload_brings_back_the_cursor_inside_a_folder() {
+    let inside = || vec![file("/home/docs/a"), file("/home/docs/b")];
+    for (left, expected) in [(inside(), "b"), (vec![file("/home/docs/a")], "docs")] {
+        let mut state = home();
+        open(&mut state, "/home/docs", inside());
+        state.select(0, 2);
+        relist(
+            &mut state,
+            vec![
+                folder("/home/docs"),
+                folder("/home/music"),
+                file("/home/note"),
+            ],
+        );
+        assert_eq!(cursor(&state).as_deref(), Some("docs"));
+        assert!(state.selected_entries().is_empty(), "nothing else fills in");
+
+        state.take_folders_to_reopen(0);
+        open(&mut state, "/home/docs", left);
+        assert_eq!(cursor(&state).as_deref(), Some(expected));
+        let selected = names(state.selected_entries());
+        assert_eq!(selected.is_empty(), expected == "docs");
+        assert!(selected.iter().all(|name| name == expected));
+    }
+}
+
+#[test]
+fn a_reload_waits_for_the_folder_that_holds_the_cursor() {
+    let mut state = home();
+    open(&mut state, "/home/docs", vec![file("/home/docs/a")]);
+    open(&mut state, "/home/music", vec![file("/home/music/b")]);
+    state.install_pane_fill(0, &[1, 3], 3);
+    relist(
+        &mut state,
+        vec![folder("/home/docs"), folder("/home/music")],
+    );
+    assert_eq!(cursor(&state).as_deref(), Some("music"));
+    assert_eq!(state.take_folders_to_reopen(0).len(), 2);
+    open(&mut state, "/home/docs", vec![file("/home/docs/a")]);
+    assert_eq!(cursor(&state).as_deref(), Some("music"));
+    open(&mut state, "/home/music", vec![file("/home/music/b")]);
+    assert_eq!(cursor(&state).as_deref(), Some("b"));
+    assert_eq!(names(state.selected_entries()), ["a", "b"]);
+}
+
+#[test]
+fn a_new_selection_during_a_reload_stays() {
+    let mut state = home();
+    open(&mut state, "/home/docs", vec![file("/home/docs/a")]);
+    state.select(0, 1);
+    relist(&mut state, vec![folder("/home/docs"), file("/home/note")]);
+    state.select(0, 1);
+    state.take_folders_to_reopen(0);
+    open(&mut state, "/home/docs", vec![file("/home/docs/a")]);
+    assert_eq!(cursor(&state).as_deref(), Some("note"));
+    assert_eq!(names(state.selected_entries()), ["note"]);
+}
+
+#[test]
+fn a_cursor_whose_item_is_gone_moves_next_to_it_despite_open_folders() {
+    let mut state = loaded(
+        "/home",
+        vec![
+            folder("/home/docs"),
+            file("/home/alpha"),
+            file("/home/beta"),
+            file("/home/gamma"),
+        ],
+    );
+    open(&mut state, "/home/docs", vec![file("/home/docs/a")]);
+    state.select(0, 2);
+    assert_eq!(cursor(&state).as_deref(), Some("alpha"));
+    relist(
+        &mut state,
+        vec![
+            folder("/home/docs"),
+            file("/home/beta"),
+            file("/home/gamma"),
+        ],
+    );
+    assert_eq!(cursor(&state).as_deref(), Some("beta"));
 }
 
 #[test]

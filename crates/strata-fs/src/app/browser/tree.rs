@@ -84,7 +84,22 @@ impl Browser {
         }
     }
 
+    /// The items of a folder leave with it when hidden files stop showing.
+    pub(super) fn close_hidden_folders(self: &Rc<Self>) {
+        for (depth, _) in self.open_locations() {
+            let hidden = self.state.borrow().open_hidden_folders(depth);
+            for folder in hidden {
+                self.drain_publish(depth);
+                let application = self.state.borrow_mut().close_in_place(depth, &folder);
+                self.publish_tree_change(depth, application);
+            }
+        }
+    }
+
     pub(super) fn reopen_tree(self: &Rc<Self>, depth: usize) {
+        if !self.opens_in_place.get() {
+            return;
+        }
         let folders = self.state.borrow_mut().take_folders_to_reopen(depth);
         for folder in folders {
             self.list_in_place(depth, folder);
@@ -175,7 +190,11 @@ impl Browser {
     }
 
     fn show_in_place(self: &Rc<Self>, place: &Place, entries: Vec<FileEntry>) {
+        if !self.opens_in_place.get() {
+            return;
+        }
         self.drain_publish(place.depth);
+        let before = self.selection_at(place.depth);
         let entries = entries
             .into_iter()
             .filter(|entry| self.source.allows_entry(entry))
@@ -193,7 +212,21 @@ impl Browser {
         }
         self.watch_in_place(place);
         self.publish_tree_change(place.depth, application);
+        if self.selection_at(place.depth) != before {
+            self.publish_completed_selection(place.depth);
+        }
         self.ensure_sorted_after_load(place.depth);
+        self.reopen_tree(place.depth);
+    }
+
+    fn selection_at(&self, depth: usize) -> (Option<Location>, Vec<Location>) {
+        let state = self.state.borrow();
+        let cursor = state.columns.get(depth).and_then(|column| {
+            let entry = column.entries.get(column.selected?)?;
+            Some(entry.location.clone())
+        });
+        let selected = state.filled_entries(depth).into_iter();
+        (cursor, selected.map(|entry| entry.location).collect())
     }
 
     fn watch_in_place(self: &Rc<Self>, place: &Place) {

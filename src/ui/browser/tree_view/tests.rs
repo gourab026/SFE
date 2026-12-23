@@ -110,3 +110,63 @@ fn the_arrow_button_opens_a_folder_and_other_views_close_it() {
         },
     );
 }
+
+#[test]
+fn hiding_hidden_files_closes_an_open_hidden_folder() {
+    gtk_test(
+        "ui::browser::tree_view::tests::hiding_hidden_files_closes_an_open_hidden_folder",
+        || {
+            crate::ui::prepare_portal_ui();
+            let root = tempfile::tempdir().expect("folder");
+            std::fs::create_dir(root.path().join(".cache")).expect("folder");
+            std::fs::write(root.path().join(".cache/inner"), "").expect("file");
+            std::fs::write(root.path().join("note"), "").expect("file");
+            let (view, window) = shown_in_list(root.path());
+            let browser = view.browser();
+            if !browser.preferences().show_hidden {
+                browser.toggle_hidden();
+            }
+            browser.select(0, 0);
+            assert!(view.step_in_tree(true));
+            settle_until(|| names(&view) == [".cache", "inner", "note"]);
+
+            browser.toggle_hidden();
+            assert_eq!(names(&view), [".cache", "note"]);
+            window.destroy();
+        },
+    );
+}
+
+#[test]
+fn a_reload_keeps_the_item_selected_inside_a_folder() {
+    gtk_test(
+        "ui::browser::tree_view::tests::a_reload_keeps_the_item_selected_inside_a_folder",
+        || {
+            crate::ui::prepare_portal_ui();
+            let root = tempfile::tempdir().expect("folder");
+            std::fs::create_dir_all(root.path().join("docs/work")).expect("folder");
+            std::fs::write(root.path().join("docs/work/inner"), "").expect("file");
+            std::fs::write(root.path().join("note"), "").expect("file");
+            let (view, window) = shown_in_list(root.path());
+            let browser = view.browser();
+            browser.select(0, 0);
+            assert!(view.step_in_tree(true));
+            settle_until(|| names(&view) == ["docs", "work", "note"]);
+            browser.select(0, 1);
+            assert!(view.step_in_tree(true));
+            settle_until(|| names(&view) == ["docs", "work", "inner", "note"]);
+            browser.select(0, 2);
+
+            browser.reload_active();
+            settle_until(|| names(&view) == ["docs", "work", "inner", "note"]);
+            let targets = || {
+                view.command_targets()
+                    .into_iter()
+                    .map(|entry| entry.display_name)
+                    .collect::<Vec<_>>()
+            };
+            settle_until(|| targets() == ["inner"]);
+            window.destroy();
+        },
+    );
+}

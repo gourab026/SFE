@@ -181,7 +181,7 @@ impl Browser {
     }
 
     /// A batch load's last batch went out before completion picked a fallback entry.
-    fn publish_completed_selection(&self, depth: usize) {
+    pub(super) fn publish_completed_selection(&self, depth: usize) {
         // The column's own cursor: it need not be the active column.
         let Some(focused) = self
             .state

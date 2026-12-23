@@ -273,6 +273,7 @@ impl ColumnState {
         self.preferred_on_load = None;
         self.open_child_on_load = None;
         self.reload_cursor = None;
+        self.forget_resume();
     }
 
     /// Selects `position` as a load's automatic choice: cursor, single selection and

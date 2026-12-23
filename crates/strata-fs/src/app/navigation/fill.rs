@@ -252,11 +252,7 @@ impl NavigationState {
         let Some(column) = self.columns.get(depth) else {
             return Vec::new();
         };
-        column
-            .selected_positions()
-            .iter()
-            .map(|position| column.entries[*position].clone())
-            .collect()
+        column.selected_targets().cloned().collect()
     }
 
     /// The pane's committed fill in listing order. A load cursor is not a fill,
@@ -270,9 +266,7 @@ impl NavigationState {
         }
         let visible = |entry: &FileEntry| column.preferences.show_hidden || !entry.is_hidden;
         column
-            .selected_positions()
-            .iter()
-            .map(|position| &column.entries[*position])
+            .selected_targets()
             .filter(|entry| visible(entry))
             .cloned()
             .collect()
