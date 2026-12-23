@@ -4574,6 +4574,24 @@ dropdown.form-control popover row:selected check {
   padding: 8px 20px 12px;
 }
 
+button.disk-usage-row {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  box-shadow: none;
+  color: @strata_text;
+  padding: 6px 8px;
+}
+
+button.disk-usage-row:hover {
+  background: alpha(@strata_accent, 0.1);
+}
+
+button.disk-usage-row:focus-visible {
+  outline: 2px solid @strata_accent;
+  outline-offset: -2px;
+}
+
 .duplicates-status {
   color: @strata_text;
 }

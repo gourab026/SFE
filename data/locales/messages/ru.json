@@ -1216,5 +1216,7 @@
   "%{items} to %{folder}": "%{items} в %{folder}",
   "Over %{size}": "Больше %{size}",
   "Under %{size}": "Меньше %{size}",
-  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "Введите текст для поиска в домашней папке и на подключённых локальных дисках\nПопробуйте имя или «PDF за прошлую неделю больше 10 МБ»"
+  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "Введите текст для поиска в домашней папке и на подключённых локальных дисках\nПопробуйте имя или «PDF за прошлую неделю больше 10 МБ»",
+  "Measuring… %{size} in %{files}": "Измерение… %{size}, %{files}",
+  "%{size} in %{files}, hidden ones included.": "%{size}, %{files}, включая скрытые."
 }

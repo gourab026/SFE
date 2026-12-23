@@ -238,21 +238,8 @@ fn usage_bar(row: &gtk::Button) -> Option<(gtk::LevelBar, gtk::Label)> {
     column.set_valign(gtk::Align::Center);
     content.remove(&label);
     column.append(&label);
-    let bar = gtk::LevelBar::builder()
-        .min_value(0.0)
-        .max_value(1.0)
-        .mode(gtk::LevelBarMode::Continuous)
-        .visible(false)
-        .build();
-    // The theme's own fill levels would recolour it; one class says "nearly full".
-    for name in [
-        gtk::LEVEL_BAR_OFFSET_LOW,
-        gtk::LEVEL_BAR_OFFSET_HIGH,
-        gtk::LEVEL_BAR_OFFSET_FULL,
-    ] {
-        bar.remove_offset_value(Some(name));
-    }
-    bar.add_css_class("sidebar-usage");
+    let bar = crate::ui::disk_space::usage_bar();
+    bar.set_visible(false);
     let text = gtk::Label::builder()
         .visible(false)
         .xalign(0.0)

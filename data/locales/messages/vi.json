@@ -1216,5 +1216,7 @@
   "%{items} to %{folder}": "%{items} đến %{folder}",
   "Over %{size}": "Trên %{size}",
   "Under %{size}": "Dưới %{size}",
-  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "Nhập để tìm kiếm trong Thư mục chính và các ổ đĩa cục bộ đã gắn kết\nHãy thử một tên, hoặc “tệp PDF từ tuần trước trên 10 MB”"
+  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "Nhập để tìm kiếm trong Thư mục chính và các ổ đĩa cục bộ đã gắn kết\nHãy thử một tên, hoặc “tệp PDF từ tuần trước trên 10 MB”",
+  "Measuring… %{size} in %{files}": "Đang đo… %{size} trong %{files}",
+  "%{size} in %{files}, hidden ones included.": "%{size} trong %{files}, gồm cả tệp ẩn."
 }

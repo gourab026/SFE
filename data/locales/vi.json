@@ -2162,5 +2162,13 @@
   "Last year": "Năm ngoái",
   "Save search": "Lưu tìm kiếm",
   "Saved searches": "Tìm kiếm đã lưu",
-  "Remove saved search": "Xóa tìm kiếm đã lưu"
+  "Remove saved search": "Xóa tìm kiếm đã lưu",
+  "Disk Usage…": "Mức sử dụng đĩa…",
+  "Disk Usage": "Mức sử dụng đĩa",
+  "Only this computer's drives can be measured.": "Chỉ có thể đo các ổ đĩa của máy tính này.",
+  "Open Folder": "Mở thư mục",
+  "Up one folder": "Lên một thư mục",
+  "Measuring…": "Đang đo…",
+  "This folder could not be read.": "Không thể đọc thư mục này.",
+  "Other drives inside it are not counted.": "Không tính các ổ đĩa khác bên trong."
 }

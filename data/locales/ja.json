@@ -2162,5 +2162,13 @@
   "Last year": "昨年",
   "Save search": "検索を保存",
   "Saved searches": "保存した検索",
-  "Remove saved search": "保存した検索を削除"
+  "Remove saved search": "保存した検索を削除",
+  "Disk Usage…": "ディスク使用量…",
+  "Disk Usage": "ディスク使用量",
+  "Only this computer's drives can be measured.": "測定できるのはこのコンピューターのドライブだけです。",
+  "Open Folder": "フォルダーを開く",
+  "Up one folder": "1 つ上のフォルダー",
+  "Measuring…": "測定中…",
+  "This folder could not be read.": "このフォルダーを読み取れませんでした。",
+  "Other drives inside it are not counted.": "中にあるほかのドライブは含まれません。"
 }

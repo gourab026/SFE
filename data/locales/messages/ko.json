@@ -1216,5 +1216,7 @@
   "%{items} to %{folder}": "%{items} → %{folder}",
   "Over %{size}": "%{size} 이상",
   "Under %{size}": "%{size} 이하",
-  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "입력하여 홈 및 마운트된 로컬 드라이브 검색\n이름이나 “지난주의 10MB 이상 PDF”를 입력해 보세요"
+  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "입력하여 홈 및 마운트된 로컬 드라이브 검색\n이름이나 “지난주의 10MB 이상 PDF”를 입력해 보세요",
+  "Measuring… %{size} in %{files}": "측정 중… %{size}(%{files})",
+  "%{size} in %{files}, hidden ones included.": "%{size}(%{files}, 숨김 파일 포함)."
 }

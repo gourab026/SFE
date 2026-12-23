@@ -2162,5 +2162,13 @@
   "Last year": "L’anno scorso",
   "Save search": "Salva ricerca",
   "Saved searches": "Ricerche salvate",
-  "Remove saved search": "Rimuovi ricerca salvata"
+  "Remove saved search": "Rimuovi ricerca salvata",
+  "Disk Usage…": "Utilizzo del disco…",
+  "Disk Usage": "Utilizzo del disco",
+  "Only this computer's drives can be measured.": "È possibile misurare solo le unità di questo computer.",
+  "Open Folder": "Apri cartella",
+  "Up one folder": "Cartella superiore",
+  "Measuring…": "Misurazione…",
+  "This folder could not be read.": "Impossibile leggere questa cartella.",
+  "Other drives inside it are not counted.": "Le altre unità al suo interno non sono conteggiate."
 }

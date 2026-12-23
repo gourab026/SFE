@@ -1216,5 +1216,7 @@
   "%{items} to %{folder}": "%{items} → %{folder}",
   "Over %{size}": "%{size} 以上",
   "Under %{size}": "%{size} 以下",
-  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "入力してホームとマウント済みローカルドライブを検索\n名前や「先週の10MB以上のPDF」などを試してください"
+  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "入力してホームとマウント済みローカルドライブを検索\n名前や「先週の10MB以上のPDF」などを試してください",
+  "Measuring… %{size} in %{files}": "測定中… %{size}（%{files}）",
+  "%{size} in %{files}, hidden ones included.": "%{size}（%{files}、隠しファイルを含む）。"
 }

@@ -1216,5 +1216,7 @@
   "%{items} to %{folder}": "%{items} in %{folder}",
   "Over %{size}": "Oltre %{size}",
   "Under %{size}": "Sotto %{size}",
-  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "Digita per cercare nella cartella Home e nelle unità locali montate\nProva un nome, oppure “PDF della settimana scorsa oltre 10 MB”"
+  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "Digita per cercare nella cartella Home e nelle unità locali montate\nProva un nome, oppure “PDF della settimana scorsa oltre 10 MB”",
+  "Measuring… %{size} in %{files}": "Misurazione… %{size} in %{files}",
+  "%{size} in %{files}, hidden ones included.": "%{size} in %{files}, compresi quelli nascosti."
 }

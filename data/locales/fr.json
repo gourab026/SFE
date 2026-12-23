@@ -2162,5 +2162,13 @@
   "Last year": "L’année dernière",
   "Save search": "Enregistrer la recherche",
   "Saved searches": "Recherches enregistrées",
-  "Remove saved search": "Supprimer la recherche enregistrée"
+  "Remove saved search": "Supprimer la recherche enregistrée",
+  "Disk Usage…": "Utilisation du disque…",
+  "Disk Usage": "Utilisation du disque",
+  "Only this computer's drives can be measured.": "Seuls les disques de cet ordinateur peuvent être mesurés.",
+  "Open Folder": "Ouvrir le dossier",
+  "Up one folder": "Dossier parent",
+  "Measuring…": "Mesure en cours…",
+  "This folder could not be read.": "Ce dossier n’a pas pu être lu.",
+  "Other drives inside it are not counted.": "Les autres disques qu’il contient ne sont pas comptés."
 }

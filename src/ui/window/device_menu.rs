@@ -2,12 +2,13 @@
 
 //! The actions menu of a sidebar device row.
 
-use std::rc::Rc;
+use std::{path::Path, rc::Rc};
 
 use gtk::{gio, prelude::*};
 
 use crate::{
     adapters::location_for_file,
+    model::Location,
     ui::{browser::BrowserView, preferences::PreferenceManager},
 };
 
@@ -72,7 +73,7 @@ pub(super) fn attach_device_menu(
         return;
     }
     let menu = DeviceMenu::new(row, view);
-    menu.append_open_in_tab(entries.properties.as_ref());
+    menu.append_mounted(entries.properties.as_ref());
     if let (Some(action), Some(on_crypto)) = (entries.actions.encrypted, entries.on_crypto) {
         menu.append_action(action.icon(), action.label(), on_crypto);
     }
@@ -116,6 +117,14 @@ pub(super) fn attach_device_menu(
     open_on_secondary_click(row, &menu.popover);
 }
 
+/// The menu of a drive that is always there, such as This computer.
+pub(super) fn attach_system_drive_menu(row: &gtk::Button, view: &BrowserView, location: &Location) {
+    let menu = DeviceMenu::new(row, view);
+    sidebar::append_open_in_tab(&menu.menu, &menu.popover, row, view, location);
+    menu.append_disk_usage(location);
+    open_on_secondary_click(row, &menu.popover);
+}
+
 struct DeviceMenu {
     row: gtk::Button,
     view: BrowserView,
@@ -136,7 +145,7 @@ impl DeviceMenu {
         }
     }
 
-    fn append_open_in_tab(&self, properties: Option<&PropertiesTarget>) {
+    fn append_mounted(&self, properties: Option<&PropertiesTarget>) {
         let mounted_location = properties
             .and_then(|target| match target {
                 PropertiesTarget::Volume(volume) => volume.get_mount(),
@@ -151,7 +160,24 @@ impl DeviceMenu {
                 &self.view,
                 &location,
             );
+            self.append_disk_usage(&location);
         }
+    }
+
+    fn append_disk_usage(&self, location: &Location) {
+        let Some(root) = location.native_path().map(Path::to_path_buf) else {
+            return;
+        };
+        let view = self.view.downgrade();
+        self.append_action(
+            crate::assets::icons::HARD_DRIVE,
+            "Disk Usage…",
+            Rc::new(move || {
+                if let Some(view) = view.upgrade() {
+                    view.show_disk_usage(root.clone());
+                }
+            }),
+        );
     }
 
     /// An item that closes the menu, then runs `action`.

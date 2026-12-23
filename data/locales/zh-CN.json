@@ -2162,5 +2162,13 @@
   "Last year": "去年",
   "Save search": "保存搜索",
   "Saved searches": "已保存的搜索",
-  "Remove saved search": "移除已保存的搜索"
+  "Remove saved search": "移除已保存的搜索",
+  "Disk Usage…": "磁盘使用情况…",
+  "Disk Usage": "磁盘使用情况",
+  "Only this computer's drives can be measured.": "只能测量此计算机的驱动器。",
+  "Open Folder": "打开文件夹",
+  "Up one folder": "上一级文件夹",
+  "Measuring…": "正在测量…",
+  "This folder could not be read.": "无法读取此文件夹。",
+  "Other drives inside it are not counted.": "不包括其中的其他驱动器。"
 }

@@ -2162,5 +2162,13 @@
   "Last year": "Last year",
   "Save search": "Save search",
   "Saved searches": "Saved searches",
-  "Remove saved search": "Remove saved search"
+  "Remove saved search": "Remove saved search",
+  "Disk Usage…": "Disk Usage…",
+  "Disk Usage": "Disk Usage",
+  "Only this computer's drives can be measured.": "Only this computer's drives can be measured.",
+  "Open Folder": "Open Folder",
+  "Up one folder": "Up one folder",
+  "Measuring…": "Measuring…",
+  "This folder could not be read.": "This folder could not be read.",
+  "Other drives inside it are not counted.": "Other drives inside it are not counted."
 }

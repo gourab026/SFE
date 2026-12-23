@@ -4,6 +4,7 @@ pub(crate) mod actions;
 pub mod background_index;
 pub mod cleanup;
 pub mod compare;
+pub mod disk_usage;
 mod dropped_content;
 pub mod duplicates;
 #[cfg(test)]

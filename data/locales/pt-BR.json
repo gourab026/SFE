@@ -2162,5 +2162,13 @@
   "Last year": "Ano passado",
   "Save search": "Salvar pesquisa",
   "Saved searches": "Pesquisas salvas",
-  "Remove saved search": "Remover pesquisa salva"
+  "Remove saved search": "Remover pesquisa salva",
+  "Disk Usage…": "Uso do disco…",
+  "Disk Usage": "Uso do disco",
+  "Only this computer's drives can be measured.": "Só é possível medir as unidades deste computador.",
+  "Open Folder": "Abrir pasta",
+  "Up one folder": "Subir uma pasta",
+  "Measuring…": "Medindo…",
+  "This folder could not be read.": "Não foi possível ler esta pasta.",
+  "Other drives inside it are not counted.": "Outras unidades dentro dela não são contadas."
 }

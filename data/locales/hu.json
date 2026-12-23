@@ -2162,5 +2162,13 @@
   "Last year": "Tavaly",
   "Save search": "Keresés mentése",
   "Saved searches": "Mentett keresések",
-  "Remove saved search": "Mentett keresés eltávolítása"
+  "Remove saved search": "Mentett keresés eltávolítása",
+  "Disk Usage…": "Lemezhasználat…",
+  "Disk Usage": "Lemezhasználat",
+  "Only this computer's drives can be measured.": "Csak ennek a számítógépnek a meghajtói mérhetők.",
+  "Open Folder": "Mappa megnyitása",
+  "Up one folder": "Egy mappával feljebb",
+  "Measuring…": "Mérés…",
+  "This folder could not be read.": "A mappa nem olvasható.",
+  "Other drives inside it are not counted.": "A benne lévő más meghajtók nincsenek beleszámítva."
 }

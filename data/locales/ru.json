@@ -2162,5 +2162,13 @@
   "Last year": "В прошлом году",
   "Save search": "Сохранить поиск",
   "Saved searches": "Сохранённые поиски",
-  "Remove saved search": "Удалить сохранённый поиск"
+  "Remove saved search": "Удалить сохранённый поиск",
+  "Disk Usage…": "Использование диска…",
+  "Disk Usage": "Использование диска",
+  "Only this computer's drives can be measured.": "Измерить можно только диски этого компьютера.",
+  "Open Folder": "Открыть папку",
+  "Up one folder": "На уровень выше",
+  "Measuring…": "Измерение…",
+  "This folder could not be read.": "Не удалось прочитать эту папку.",
+  "Other drives inside it are not counted.": "Другие диски внутри не учитываются."
 }

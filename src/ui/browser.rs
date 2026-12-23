@@ -49,6 +49,7 @@ pub(in crate::ui) mod drag_card;
 pub(super) use customization::{Targets as CustomizeTargets, show_customize_modal};
 mod desktop;
 mod destination;
+mod disk_usage;
 mod dissolve_delete;
 mod duplicates;
 mod entry;

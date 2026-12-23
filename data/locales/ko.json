@@ -2162,5 +2162,13 @@
   "Last year": "작년",
   "Save search": "검색 저장",
   "Saved searches": "저장된 검색",
-  "Remove saved search": "저장된 검색 제거"
+  "Remove saved search": "저장된 검색 제거",
+  "Disk Usage…": "디스크 사용량…",
+  "Disk Usage": "디스크 사용량",
+  "Only this computer's drives can be measured.": "이 컴퓨터의 드라이브만 측정할 수 있습니다.",
+  "Open Folder": "폴더 열기",
+  "Up one folder": "상위 폴더로",
+  "Measuring…": "측정 중…",
+  "This folder could not be read.": "이 폴더를 읽을 수 없습니다.",
+  "Other drives inside it are not counted.": "안에 있는 다른 드라이브는 포함되지 않습니다."
 }

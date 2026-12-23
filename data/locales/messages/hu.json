@@ -1216,5 +1216,7 @@
   "%{items} to %{folder}": "%{items} ide: %{folder}",
   "Over %{size}": "%{size} felett",
   "Under %{size}": "%{size} alatt",
-  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "Kezdjen el gépelni a saját mappában és a csatolt helyi meghajtókon való kereséshez\nPróbáljon egy nevet, vagy ezt: „múlt heti PDF-ek 10 MB felett”"
+  "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”": "Kezdjen el gépelni a saját mappában és a csatolt helyi meghajtókon való kereséshez\nPróbáljon egy nevet, vagy ezt: „múlt heti PDF-ek 10 MB felett”",
+  "Measuring… %{size} in %{files}": "Mérés… %{size}, %{files}",
+  "%{size} in %{files}, hidden ones included.": "%{size}, %{files}, a rejtettekkel együtt."
 }
