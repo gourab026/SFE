@@ -25,7 +25,7 @@ mod default_app;
 mod diagnostics;
 mod exclusions;
 mod general;
-pub(crate) use general::abbreviate_home;
+pub(crate) use general::{abbreviate_home, append_first_launch_options};
 mod install;
 mod install_command;
 mod integrations;

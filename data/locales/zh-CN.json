@@ -2192,5 +2192,20 @@
   "Suggest from past moves": "根据以往的移动提供建议",
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "提供您常把此类文件移到的文件夹，并在多次移动后建议文件夹规则。SFE 只在本机保存文件类型、文件夹和次数。关闭后会清除这些记录。",
   "settings_keywords.watch-folder-rules": "整理 项目 自动 下载 移动 监视",
-  "settings_keywords.learn-from-moves": "习惯 学习 历史 建议 移动 隐私 清除"
+  "settings_keywords.learn-from-moves": "习惯 学习 历史 建议 移动 隐私 清除",
+  "Copy Here": "复制到此处",
+  "Move Here": "移动到此处",
+  "Add to Shelf": "添加到暂存架",
+  "Add to the shelf": "添加到暂存架",
+  "Add the selected items to the shelf": "将所选项目添加到暂存架",
+  "Clear the shelf": "清空暂存架",
+  "Take off the shelf": "从暂存架移除",
+  "Open the folder the items should go to": "请打开要放入项目的文件夹",
+  "Swipe to go back and forward": "轻扫以后退和前进",
+  "Swipe sideways with two fingers on a touchpad. A folder that can still scroll that way scrolls first.": "在触控板上用两指横向轻扫。如果文件夹还能朝该方向滚动，则先滚动。",
+  "Welcome to SFE": "欢迎使用 SFE",
+  "These features start switched off. Turn on what you want.": "这些功能默认关闭。请打开您需要的功能。",
+  "Start browsing": "开始浏览",
+  "Settings has the rest, and %{keys} lists every shortcut.": "其余功能在设置中，按 %{keys} 可查看所有快捷键。",
+  "settings_keywords.swipe-navigation": "浏览 触控板 手势 两指 轻扫 历史 后退 前进"
 }

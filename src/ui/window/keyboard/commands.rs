@@ -183,6 +183,10 @@ impl Dispatcher {
             self.view.show_undo_history();
             return Some(Propagation::Stop);
         }
+        if !event.text_has_focus() && event.press.is(SHELF_ADD) {
+            crate::ui::shelf::add(self.view.command_targets());
+            return Some(Propagation::Stop);
+        }
         if self.view.item_view_has_focus()
             && let Some(query) = self.view.typed_query(&event.press)
             && self.type_to_search.show(query)

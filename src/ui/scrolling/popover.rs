@@ -73,7 +73,7 @@ fn pointer_over_widget(widget: &impl IsA<gtk::Widget>) -> bool {
     })
 }
 
-fn pointer_position(widget: &gtk::Widget) -> Option<gtk::graphene::Point> {
+pub(in crate::ui) fn pointer_position(widget: &gtk::Widget) -> Option<gtk::graphene::Point> {
     let native = widget.native()?;
     let surface = native.surface()?;
     let pointer = widget.display().default_seat()?.pointer()?;

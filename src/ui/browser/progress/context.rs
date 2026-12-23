@@ -392,6 +392,7 @@ impl ViewState {
                 if !moved_locations.is_empty() {
                     self.complete_cut_transfer(moved_locations);
                     self.learn_from_move(moved_locations);
+                    crate::ui::shelf::forget(moved_locations);
                 }
                 self.prune_stale_search_results();
                 false

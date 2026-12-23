@@ -2192,5 +2192,20 @@
   "Suggest from past moves": "Sugerir según movimientos anteriores",
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Ofrece las carpetas a las que sueles mover esos archivos y, tras varios movimientos, una regla de carpeta. SFE guarda solo tipos de archivo, carpetas y recuentos, en este equipo. Al desactivarlo se borran.",
   "settings_keywords.watch-folder-rules": "ordenar proyectos automático descargas mover organizar vigilar",
-  "settings_keywords.learn-from-moves": "hábitos aprender historial sugerencias mover privacidad olvidar borrar"
+  "settings_keywords.learn-from-moves": "hábitos aprender historial sugerencias mover privacidad olvidar borrar",
+  "Copy Here": "Copiar aquí",
+  "Move Here": "Mover aquí",
+  "Add to Shelf": "Añadir a la bandeja",
+  "Add to the shelf": "Añadir a la bandeja",
+  "Add the selected items to the shelf": "Añadir los elementos seleccionados a la bandeja",
+  "Clear the shelf": "Vaciar la bandeja",
+  "Take off the shelf": "Quitar de la bandeja",
+  "Open the folder the items should go to": "Abre la carpeta a la que deben ir los elementos",
+  "Swipe to go back and forward": "Deslizar para ir atrás y adelante",
+  "Swipe sideways with two fingers on a touchpad. A folder that can still scroll that way scrolls first.": "Desliza de lado con dos dedos en el panel táctil. Si la carpeta aún puede desplazarse en esa dirección, se desplaza primero.",
+  "Welcome to SFE": "Te damos la bienvenida a SFE",
+  "These features start switched off. Turn on what you want.": "Estas funciones vienen desactivadas. Activa las que quieras.",
+  "Start browsing": "Empezar",
+  "Settings has the rest, and %{keys} lists every shortcut.": "El resto está en Configuración, y %{keys} muestra todos los atajos.",
+  "settings_keywords.swipe-navigation": "navegación panel táctil gesto dos dedos deslizar historial atrás adelante"
 }

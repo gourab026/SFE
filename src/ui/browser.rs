@@ -15,7 +15,8 @@ use crate::ui::browser::inline_edit::{PendingEntryRename, PendingRename};
 use crate::ui::browser::location::{
     MountCredentials, PendingConnect, UnlockProgressSlot, is_breadcrumb_button_target,
 };
-use crate::ui::browser::paths::{can_pin_entry, is_trash_location};
+use crate::ui::browser::paths::can_pin_entry;
+pub(in crate::ui) use crate::ui::browser::paths::{compact_display_path, is_trash_location};
 use crate::ui::browser::peek::{PeekAnchor, PeekView};
 use crate::ui::browser::progress::{BackgroundProgress, FileProgressState};
 use crate::ui::browser::transfer::FinishedSendToCompletion;
@@ -76,6 +77,7 @@ pub(in crate::ui) mod progress;
 mod properties;
 mod result_selection;
 mod send_to_phone;
+mod swipe;
 mod tab_location;
 mod tab_stops;
 mod text_recognition;

@@ -311,6 +311,7 @@ pub(crate) enum ContextHint {
     SelectAll,
     Refresh,
     UndoHistory,
+    Shelf,
     HiddenFiles,
 }
 
@@ -496,6 +497,7 @@ fn default_hint(hint: ContextHint, type_to_search: bool) -> Option<Keys> {
         ContextHint::SelectAll => SELECT_ALL.shown(),
         ContextHint::Refresh => REFRESH.shown(),
         ContextHint::UndoHistory => UNDO_HISTORY.shown(),
+        ContextHint::Shelf => SHELF_ADD.shown(),
         ContextHint::HiddenFiles => HIDDEN_FILES.alternate(0).shown(),
     }))
 }

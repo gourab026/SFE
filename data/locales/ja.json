@@ -2192,5 +2192,20 @@
   "Suggest from past moves": "過去の移動から提案",
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "同じ種類のファイルをよく移動するフォルダーと、繰り返し移動した後のフォルダールールを提案します。SFE が保存するのはファイルの種類、フォルダー、回数だけで、このコンピューター内に置かれます。オフにすると消去します。",
   "settings_keywords.watch-folder-rules": "整理 プロジェクト 自動 ダウンロード 移動 監視",
-  "settings_keywords.learn-from-moves": "習慣 学習 履歴 提案 移動 プライバシー 消去"
+  "settings_keywords.learn-from-moves": "習慣 学習 履歴 提案 移動 プライバシー 消去",
+  "Copy Here": "ここにコピー",
+  "Move Here": "ここに移動",
+  "Add to Shelf": "シェルフに追加",
+  "Add to the shelf": "シェルフに追加",
+  "Add the selected items to the shelf": "選択した項目をシェルフに追加",
+  "Clear the shelf": "シェルフを空にする",
+  "Take off the shelf": "シェルフから外す",
+  "Open the folder the items should go to": "項目の移動先フォルダーを開いてください",
+  "Swipe to go back and forward": "スワイプで戻る・進む",
+  "Swipe sideways with two fingers on a touchpad. A folder that can still scroll that way scrolls first.": "タッチパッドを 2 本指で横にスワイプします。その方向にまだスクロールできるフォルダーは先にスクロールします。",
+  "Welcome to SFE": "SFE へようこそ",
+  "These features start switched off. Turn on what you want.": "これらの機能は最初はオフです。使いたいものをオンにしてください。",
+  "Start browsing": "はじめる",
+  "Settings has the rest, and %{keys} lists every shortcut.": "その他は設定にあります。%{keys} ですべてのショートカットを表示します。",
+  "settings_keywords.swipe-navigation": "閲覧 タッチパッド ジェスチャー 2 本指 スワイプ 履歴 戻る 進む"
 }

@@ -329,6 +329,10 @@ pub(in crate::ui) struct Preferences {
     notify_when_finished: bool,
     #[serde(default = "default_enabled")]
     learn_from_moves: bool,
+    #[serde(default)]
+    welcomed: bool,
+    #[serde(default = "default_enabled")]
+    swipe_navigation: bool,
     #[serde(default = "default_enabled")]
     watch_folder_rules: bool,
     #[serde(default)]
@@ -419,6 +423,8 @@ pub struct PreferenceManager {
     /// Changed or repaired since a save last succeeded; a save writes only these.
     dirty_keys: RefCell<BTreeSet<SettingKey>>,
     this: std::rc::Weak<Self>,
+    /// No settings file existed at load; picking a theme may write one right after.
+    first_launch: bool,
     /// Why saving is off for this session: the file existed but could not be read.
     load_failure: Option<io::Error>,
     save_notices: save_notice::SaveNotices,
@@ -450,6 +456,7 @@ impl PreferenceManager {
     }
 
     fn load() -> Rc<Self> {
+        let first_launch = !settings_path().is_file();
         writer::note(&settings_path(), file_stamp(&settings_path()));
         let (mut preferences, load_failure, salvaged) = read_loaded_preferences();
         let parsed = preferences.clone();
@@ -478,6 +485,7 @@ impl PreferenceManager {
             last_queued: RefCell::new(saved_base),
             dirty_keys: RefCell::new(repaired),
             this: this.clone(),
+            first_launch,
             load_failure,
             save_notices: save_notice::SaveNotices::default(),
             folder_views: std::cell::OnceCell::new(),
@@ -496,7 +504,7 @@ impl PreferenceManager {
 
     /// No settings file yet, so the theme source is picked on this launch.
     pub(in crate::ui) fn is_first_launch(&self) -> bool {
-        !settings_path().is_file()
+        self.first_launch
     }
 
     /// Repairs loaded values whose validity depends on data the preference store

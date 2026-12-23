@@ -96,6 +96,7 @@ impl ColourTagRow {
 /// "More" with the rarer rows, so the menu itself stays short.
 pub(super) struct MoreRow {
     pub(super) row: gtk::Box,
+    pub(super) shelf: gtk::Button,
     pub(super) group: gtk::Button,
     pub(super) duplicate: gtk::Button,
     pub(super) create_link: gtk::Button,
@@ -114,6 +115,7 @@ impl MoreRow {
             "New Folder with Selection",
             ContextHint::None,
         );
+        let shelf = item_context_option(icons::BOX, "Add to Shelf", ContextHint::Shelf);
         let duplicate = item_context_option(icons::COPY_PLUS, "Duplicate", ContextHint::Duplicate);
         let create_link = item_context_option(icons::LINK, "Create Link", ContextHint::None);
         let recognize_text =
@@ -123,7 +125,8 @@ impl MoreRow {
         let customize = item_context_option(icons::PALETTE, "Customize…", ContextHint::None);
         let copy_name = item_context_option(icons::FILE_TYPE, copy_name, ContextHint::None);
         let divider = separator();
-        let entries: [&gtk::Widget; 9] = [
+        let entries: [&gtk::Widget; 10] = [
+            shelf.upcast_ref(),
             group.upcast_ref(),
             duplicate.upcast_ref(),
             create_link.upcast_ref(),
@@ -136,6 +139,7 @@ impl MoreRow {
         ];
         Self {
             row: submenu_row(&header, &entries),
+            shelf,
             group,
             duplicate,
             create_link,

@@ -2192,5 +2192,20 @@
   "Suggest from past moves": "Gợi ý từ những lần di chuyển trước",
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Gợi ý những thư mục bạn hay chuyển loại tệp này đến, và một quy tắc thư mục sau nhiều lần di chuyển. SFE chỉ lưu loại tệp, thư mục và số lần, trên máy tính này. Tắt đi sẽ xóa chúng.",
   "settings_keywords.watch-folder-rules": "sắp xếp dự án tự động tải xuống di chuyển theo dõi",
-  "settings_keywords.learn-from-moves": "thói quen học lịch sử gợi ý di chuyển riêng tư xóa"
+  "settings_keywords.learn-from-moves": "thói quen học lịch sử gợi ý di chuyển riêng tư xóa",
+  "Copy Here": "Sao chép vào đây",
+  "Move Here": "Di chuyển vào đây",
+  "Add to Shelf": "Thêm vào kệ",
+  "Add to the shelf": "Thêm vào kệ",
+  "Add the selected items to the shelf": "Thêm các mục đã chọn vào kệ",
+  "Clear the shelf": "Dọn sạch kệ",
+  "Take off the shelf": "Lấy khỏi kệ",
+  "Open the folder the items should go to": "Hãy mở thư mục muốn đưa các mục vào",
+  "Swipe to go back and forward": "Vuốt để quay lại và đi tiếp",
+  "Swipe sideways with two fingers on a touchpad. A folder that can still scroll that way scrolls first.": "Vuốt ngang bằng hai ngón trên bàn di chuột. Thư mục còn cuộn được theo hướng đó sẽ cuộn trước.",
+  "Welcome to SFE": "Chào mừng đến với SFE",
+  "These features start switched off. Turn on what you want.": "Các tính năng này ban đầu đang tắt. Hãy bật những gì bạn muốn.",
+  "Start browsing": "Bắt đầu",
+  "Settings has the rest, and %{keys} lists every shortcut.": "Phần còn lại nằm trong Cài đặt, và %{keys} liệt kê mọi phím tắt.",
+  "settings_keywords.swipe-navigation": "duyệt bàn di chuột cử chỉ hai ngón vuốt lịch sử quay lại tiếp"
 }

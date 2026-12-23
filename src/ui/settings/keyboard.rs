@@ -1202,6 +1202,7 @@ const NAMES: &[(Command, &str)] = &[
     (UNDO, "Undo"),
     (REDO, "Redo"),
     (UNDO_HISTORY, "Undo history"),
+    (SHELF_ADD, "Add to the shelf"),
     (NEW_FOLDER, "Create a folder"),
     (
         NEW_FOLDER_WITH_SELECTION,

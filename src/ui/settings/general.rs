@@ -114,16 +114,7 @@ pub(super) fn files_page(manager: &Rc<PreferenceManager>) -> (gtk::Widget, Vec<g
             write: PreferenceManager::set_open_folder_after_drop,
         },
     );
-    append_preference_switch(
-        &transfers,
-        &manager,
-        PreferenceSwitch {
-            title: "Verify copies",
-            description: "Read each copied file back and compare it with the original before keeping it. Copying and moving take longer. Transfers through network addresses such as sftp:// are not checked.",
-            read: PreferenceManager::verify_copies,
-            write: PreferenceManager::set_verify_copies,
-        },
-    );
+    append_preference_switch(&transfers, &manager, VERIFY_COPIES);
     append_preference_switch(
         &transfers,
         &manager,
@@ -173,37 +164,10 @@ pub(super) fn files_page(manager: &Rc<PreferenceManager>) -> (gtk::Widget, Vec<g
     );
 
     let clean_up = super::settings_group(&preferences, "CLEAN UP");
-    append_preference_switch(
-        &clean_up,
-        &manager,
-        PreferenceSwitch {
-            title: "Free up space",
-            description: "Add Free up space… to the Trash menu in the sidebar. It finds caches, thumbnails and old downloads in your home folder that you can move to the Trash. Nothing is moved until you choose it.",
-            read: PreferenceManager::free_up_space,
-            write: PreferenceManager::set_free_up_space,
-        },
-    );
-    append_preference_switch(
-        &clean_up,
-        &manager,
-        PreferenceSwitch {
-            title: "Recover deleted files",
-            description: "Add Recover deleted files… to a drive's menu in the sidebar. It uses PhotoRec, if installed, to search the drive and saves what it finds on another drive.",
-            read: PreferenceManager::recover_deleted_files,
-            write: PreferenceManager::set_recover_deleted_files,
-        },
-    );
+    append_preference_switch(&clean_up, &manager, FREE_UP_SPACE);
+    append_preference_switch(&clean_up, &manager, RECOVER_DELETED_FILES);
     let sharing = super::settings_group(&preferences, "SHARING");
-    append_preference_switch(
-        &sharing,
-        &manager,
-        PreferenceSwitch {
-            title: "Send to phone",
-            description: "Add Phone (Wi-Fi)… to Send to. It shows a QR code your phone scans to download the chosen files over your own network. The link works for 10 minutes and the transfer is not encrypted.",
-            read: PreferenceManager::send_to_phone,
-            write: PreferenceManager::set_send_to_phone,
-        },
-    );
+    append_preference_switch(&sharing, &manager, SEND_TO_PHONE);
 
     let performance = super::settings_group(&preferences, "PERFORMANCE");
     append_preference_switch(
@@ -411,14 +375,67 @@ struct PreferenceSwitch {
     write: fn(&PreferenceManager, bool),
 }
 
+const FOLDER_PEEKING: PreferenceSwitch = PreferenceSwitch {
+    title: "Folder peeking",
+    description: "Preview folders on hover in Icons and List views.",
+    read: PreferenceManager::folder_peeking,
+    write: PreferenceManager::set_folder_peeking,
+};
+
+const FREE_UP_SPACE: PreferenceSwitch = PreferenceSwitch {
+    title: "Free up space",
+    description: "Add Free up space… to the Trash menu in the sidebar. It finds caches, thumbnails and old downloads in your home folder that you can move to the Trash. Nothing is moved until you choose it.",
+    read: PreferenceManager::free_up_space,
+    write: PreferenceManager::set_free_up_space,
+};
+
+const SEND_TO_PHONE: PreferenceSwitch = PreferenceSwitch {
+    title: "Send to phone",
+    description: "Add Phone (Wi-Fi)… to Send to. It shows a QR code your phone scans to download the chosen files over your own network. The link works for 10 minutes and the transfer is not encrypted.",
+    read: PreferenceManager::send_to_phone,
+    write: PreferenceManager::set_send_to_phone,
+};
+
+const VERIFY_COPIES: PreferenceSwitch = PreferenceSwitch {
+    title: "Verify copies",
+    description: "Read each copied file back and compare it with the original before keeping it. Copying and moving take longer. Transfers through network addresses such as sftp:// are not checked.",
+    read: PreferenceManager::verify_copies,
+    write: PreferenceManager::set_verify_copies,
+};
+
+const RECOVER_DELETED_FILES: PreferenceSwitch = PreferenceSwitch {
+    title: "Recover deleted files",
+    description: "Add Recover deleted files… to a drive's menu in the sidebar. It uses PhotoRec, if installed, to search the drive and saves what it finds on another drive.",
+    read: PreferenceManager::recover_deleted_files,
+    write: PreferenceManager::set_recover_deleted_files,
+};
+
+/// Useful features that start switched off, for the first launch.
+const WORTH_TURNING_ON: [PreferenceSwitch; 5] = [
+    FOLDER_PEEKING,
+    RECOVER_DELETED_FILES,
+    SEND_TO_PHONE,
+    FREE_UP_SPACE,
+    VERIFY_COPIES,
+];
+
+pub(crate) fn append_first_launch_options(content: &gtk::Box) {
+    let manager = PreferenceManager::shared();
+    let group = super::settings_group(content, "");
+    for switch in WORTH_TURNING_ON {
+        append_preference_switch(&group, &manager, switch);
+    }
+}
+
 fn append_browsing_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
     let browsing = super::settings_group(content, "BROWSING");
     for switch in [
+        FOLDER_PEEKING,
         PreferenceSwitch {
-            title: "Folder peeking",
-            description: "Preview folders on hover in Icons and List views.",
-            read: PreferenceManager::folder_peeking,
-            write: PreferenceManager::set_folder_peeking,
+            title: "Swipe to go back and forward",
+            description: "Swipe sideways with two fingers on a touchpad. A folder that can still scroll that way scrolls first.",
+            read: PreferenceManager::swipe_navigation,
+            write: PreferenceManager::set_swipe_navigation,
         },
         PreferenceSwitch {
             title: "Single-click file previews",

@@ -2192,5 +2192,20 @@
   "Suggest from past moves": "Sugerir com base em movimentações anteriores",
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Oferece pastas para onde você costuma mover esses arquivos e, após várias movimentações, uma regra de pasta. O SFE guarda apenas tipos de arquivo, pastas e contagens, neste computador. Desativar apaga tudo.",
   "settings_keywords.watch-folder-rules": "organizar projetos automático downloads mover ordenar monitorar",
-  "settings_keywords.learn-from-moves": "hábitos aprender histórico sugestões mover privacidade esquecer limpar"
+  "settings_keywords.learn-from-moves": "hábitos aprender histórico sugestões mover privacidade esquecer limpar",
+  "Copy Here": "Copiar para cá",
+  "Move Here": "Mover para cá",
+  "Add to Shelf": "Adicionar à bandeja",
+  "Add to the shelf": "Adicionar à bandeja",
+  "Add the selected items to the shelf": "Adicionar os itens selecionados à bandeja",
+  "Clear the shelf": "Limpar a bandeja",
+  "Take off the shelf": "Tirar da bandeja",
+  "Open the folder the items should go to": "Abra a pasta para onde os itens devem ir",
+  "Swipe to go back and forward": "Deslizar para voltar e avançar",
+  "Swipe sideways with two fingers on a touchpad. A folder that can still scroll that way scrolls first.": "Deslize para o lado com dois dedos no touchpad. Uma pasta que ainda pode rolar nessa direção rola primeiro.",
+  "Welcome to SFE": "Bem-vindo ao SFE",
+  "These features start switched off. Turn on what you want.": "Estes recursos começam desativados. Ative os que quiser.",
+  "Start browsing": "Começar",
+  "Settings has the rest, and %{keys} lists every shortcut.": "O resto está nas Configurações, e %{keys} lista todos os atalhos.",
+  "settings_keywords.swipe-navigation": "navegação touchpad gesto dois dedos deslizar histórico voltar avançar"
 }

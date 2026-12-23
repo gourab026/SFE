@@ -93,6 +93,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "browsing video playback position seek skip intro offset percent",
     },
     Target {
+        id: "swipe-navigation",
+        page: "browsing",
+        title: "Swipe to go back and forward",
+        aliases: "browsing touchpad trackpad gesture two finger swipe history back forward",
+    },
+    Target {
         id: "render-documents",
         page: "browsing",
         title: "Render documents by default",

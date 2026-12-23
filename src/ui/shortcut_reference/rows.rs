@@ -513,6 +513,10 @@ pub(super) const DEFAULT_FILES: &[Shortcut] = &[
     row(One(UNDO.shown()), "Undo the last file operation"),
     row(One(REDO.shown()), "Redo the last file operation"),
     row(One(UNDO_HISTORY.shown()), "Show the undo history"),
+    row(
+        One(SHELF_ADD.shown()),
+        "Add the selected items to the shelf",
+    ),
     row(One(RENAME.shown()), "Rename"),
     within(
         "%{keys} in a rename",
@@ -594,6 +598,10 @@ pub(super) const TENXER_FILES: &[Shortcut] = &[
     row(One(UNDO.shown()), "Undo the last file operation"),
     row(One(REDO.shown()), "Redo the last file operation"),
     row(One(UNDO_HISTORY.shown()), "Show the undo history"),
+    row(
+        One(SHELF_ADD.shown()),
+        "Add the selected items to the shelf",
+    ),
     row(One(RENAME.shown()), "Rename the focused item in the footer"),
     TAB_IN_INLINE_RENAME,
     row(

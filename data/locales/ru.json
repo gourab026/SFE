@@ -2192,5 +2192,20 @@
   "Suggest from past moves": "Подсказывать по прошлым перемещениям",
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Предлагает папки, куда вы часто перемещаете такие файлы, а после повторных перемещений — правило папки. SFE хранит только типы файлов, папки и количество, на этом компьютере. При отключении данные стираются.",
   "settings_keywords.watch-folder-rules": "порядок проекты автоматически загрузки переместить сортировать следить",
-  "settings_keywords.learn-from-moves": "привычки обучение история предложения переместить конфиденциальность забыть очистить"
+  "settings_keywords.learn-from-moves": "привычки обучение история предложения переместить конфиденциальность забыть очистить",
+  "Copy Here": "Копировать сюда",
+  "Move Here": "Переместить сюда",
+  "Add to Shelf": "Добавить на полку",
+  "Add to the shelf": "Добавить на полку",
+  "Add the selected items to the shelf": "Добавить выбранные объекты на полку",
+  "Clear the shelf": "Очистить полку",
+  "Take off the shelf": "Убрать с полки",
+  "Open the folder the items should go to": "Откройте папку, куда нужно поместить объекты",
+  "Swipe to go back and forward": "Смахивание назад и вперёд",
+  "Swipe sideways with two fingers on a touchpad. A folder that can still scroll that way scrolls first.": "Проведите двумя пальцами вбок по тачпаду. Если папку ещё можно прокрутить в эту сторону, сначала прокрутится она.",
+  "Welcome to SFE": "Добро пожаловать в SFE",
+  "These features start switched off. Turn on what you want.": "Эти функции изначально выключены. Включите нужные.",
+  "Start browsing": "Начать",
+  "Settings has the rest, and %{keys} lists every shortcut.": "Остальное — в настройках, а %{keys} покажет все сочетания клавиш.",
+  "settings_keywords.swipe-navigation": "просмотр тачпад жест два пальца смахивание история назад вперёд"
 }

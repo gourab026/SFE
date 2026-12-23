@@ -2192,5 +2192,20 @@
   "Suggest from past moves": "Aus früheren Verschiebungen vorschlagen",
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Bietet Ordner an, in die Sie solche Dateien oft verschieben, und nach wiederholtem Verschieben eine Ordnerregel. SFE speichert nur Dateitypen, Ordner und Anzahlen auf diesem Computer. Beim Ausschalten werden sie gelöscht.",
   "settings_keywords.watch-folder-rules": "aufräumen projekte automatisch downloads verschieben sortieren ordnen überwachen",
-  "settings_keywords.learn-from-moves": "gewohnheiten lernen verlauf vorschläge verschieben datenschutz vergessen löschen"
+  "settings_keywords.learn-from-moves": "gewohnheiten lernen verlauf vorschläge verschieben datenschutz vergessen löschen",
+  "Copy Here": "Hierher kopieren",
+  "Move Here": "Hierher verschieben",
+  "Add to Shelf": "Zur Ablage hinzufügen",
+  "Add to the shelf": "Zur Ablage hinzufügen",
+  "Add the selected items to the shelf": "Ausgewählte Elemente zur Ablage hinzufügen",
+  "Clear the shelf": "Ablage leeren",
+  "Take off the shelf": "Aus der Ablage entfernen",
+  "Open the folder the items should go to": "Öffnen Sie den Ordner, in den die Elemente sollen",
+  "Swipe to go back and forward": "Wischen für Zurück und Vorwärts",
+  "Swipe sideways with two fingers on a touchpad. A folder that can still scroll that way scrolls first.": "Wischen Sie mit zwei Fingern seitlich auf dem Touchpad. Ein Ordner, der in diese Richtung noch scrollen kann, scrollt zuerst.",
+  "Welcome to SFE": "Willkommen bei SFE",
+  "These features start switched off. Turn on what you want.": "Diese Funktionen sind anfangs ausgeschaltet. Schalten Sie ein, was Sie möchten.",
+  "Start browsing": "Loslegen",
+  "Settings has the rest, and %{keys} lists every shortcut.": "Der Rest steht in den Einstellungen, und %{keys} zeigt alle Tastenkürzel.",
+  "settings_keywords.swipe-navigation": "navigation touchpad geste zwei finger wischen verlauf zurück vorwärts"
 }

@@ -287,6 +287,9 @@ impl ItemMenu {
                 state.show_folder_comparison(folders);
             }
         });
+        for button in [&single.more.shelf, &options.multiple.more.shelf] {
+            self.on_selection(button, |_, entries| crate::ui::shelf::add(entries));
+        }
         for button in [&single.more.customize, &options.multiple.more.customize] {
             self.on_selection(button, |state, entries| customize_entries(state, &entries));
         }
@@ -683,6 +686,9 @@ impl ItemMenuOptions {
                 .all(|entry| entry.location.native_path().is_some());
         for button in [&self.single.more.customize, &self.multiple.more.customize] {
             button.set_visible(customizable);
+        }
+        for button in [&self.single.more.shelf, &self.multiple.more.shelf] {
+            button.set_visible(target.entries.iter().any(crate::ui::shelf::takes));
         }
         for row in [&self.single.more.colour_tag, &self.multiple.more.colour_tag] {
             super::colour_tags::refresh(row, target.entries, self.in_trash);

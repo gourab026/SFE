@@ -270,6 +270,10 @@ fn assert_saved_previews(manager: &PreferenceManager) {
 
 fn assert_saved_list_and_drops(manager: &PreferenceManager) {
     assert_eq!(
+        (manager.swipe_navigation(), manager.welcomed()),
+        (false, true)
+    );
+    assert_eq!(
         manager.list_column_order(),
         vec![
             ListColumnId::Name,

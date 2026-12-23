@@ -50,6 +50,7 @@ impl ViewState {
         if !moved_locations.is_empty() {
             self.complete_cut_transfer(moved_locations);
             self.learn_from_move(moved_locations);
+            crate::ui::shelf::forget(moved_locations);
         }
         // TransferFinished also fires on failure; defer feedback until TransferCompleted.
         if let Some(completion) = self.pending_send_to_completion.take() {

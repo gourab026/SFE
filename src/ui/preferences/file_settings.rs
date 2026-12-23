@@ -66,6 +66,24 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn swipe_navigation(&self) -> bool {
+        self.preferences.borrow().swipe_navigation
+    }
+
+    pub fn set_swipe_navigation(&self, enabled: bool) {
+        self.preferences.borrow_mut().swipe_navigation = enabled;
+        self.save_preferences();
+    }
+
+    pub fn welcomed(&self) -> bool {
+        self.preferences.borrow().welcomed
+    }
+
+    pub fn set_welcomed(&self, enabled: bool) {
+        self.preferences.borrow_mut().welcomed = enabled;
+        self.save_preferences();
+    }
+
     pub fn copy_one_at_a_time(&self) -> bool {
         self.preferences.borrow().copy_one_at_a_time
     }

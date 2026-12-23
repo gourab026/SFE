@@ -70,6 +70,7 @@ pub(in crate::ui::window) struct TabWindow {
     persist: bool,
     split: RefCell<Option<split::Split>>,
     projects_watch: RefCell<Option<crate::ui::projects::Watch>>,
+    shelf: RefCell<Option<Rc<crate::ui::shelf::Bar>>>,
 }
 
 impl TabWindow {
@@ -107,10 +108,12 @@ impl TabWindow {
             persist,
             split: RefCell::new(None),
             projects_watch: RefCell::new(None),
+            shelf: RefCell::default(),
             drag_token: glib::uuid_string_random().to_string(),
         });
         state.strip.install_drop(&state);
         state.install_snap();
+        state.install_shelf(&shell);
         state.add(None);
         state.install_actions(window);
         state.install_projects(window);
@@ -569,6 +572,14 @@ impl TabWindow {
         if let Some(id) = id {
             self.select(id);
         }
+    }
+
+    /// One bar for all tabs, which acts on the tab in view.
+    fn install_shelf(self: &Rc<Self>, shell: &gtk::Box) {
+        let weak = Rc::downgrade(self);
+        let bar = crate::ui::shelf::Bar::new(move || Some(weak.upgrade()?.active_browser()));
+        shell.append(&bar.widget);
+        self.shelf.replace(Some(bar));
     }
 
     fn install_actions(self: &Rc<Self>, window: &gtk::ApplicationWindow) {

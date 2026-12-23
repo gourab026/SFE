@@ -227,6 +227,14 @@ Undo and Redo would take back, newest first, across every SFE window. Its **Undo
 **Redo** buttons work through the list in order; a change in the middle cannot be undone on
 its own, because later changes may build on it. SFE keeps the last 32 steps until it closes.
 
+## Swiping on a touchpad
+
+A sideways swipe with two fingers goes **Back** (content moves right) or **Forward**, once per
+swipe. A folder or preview that can still scroll that way scrolls first, and scrolling to its
+edge does not turn into a history step; lift the fingers and swipe again. Mouse wheels and
+swipes with a modifier key never go back. **Settings → Browsing → Swipe to go back and
+forward** (on by default) turns it off.
+
 ## Typing in a file list
 
 Typing goes to the next item whose name starts with what you type, in the order the

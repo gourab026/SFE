@@ -2192,5 +2192,20 @@
   "Suggest from past moves": "Suggérer d’après les déplacements passés",
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Propose les dossiers où vous déplacez souvent ce type de fichiers, et une règle de dossier après plusieurs déplacements. SFE ne garde que les types de fichiers, les dossiers et les nombres, sur cet ordinateur. Désactiver l’option les efface.",
   "settings_keywords.watch-folder-rules": "ranger projets automatique téléchargements déplacer trier organiser surveiller",
-  "settings_keywords.learn-from-moves": "habitudes apprendre historique suggestions déplacer confidentialité oublier effacer"
+  "settings_keywords.learn-from-moves": "habitudes apprendre historique suggestions déplacer confidentialité oublier effacer",
+  "Copy Here": "Copier ici",
+  "Move Here": "Déplacer ici",
+  "Add to Shelf": "Ajouter à l’étagère",
+  "Add to the shelf": "Ajouter à l’étagère",
+  "Add the selected items to the shelf": "Ajouter les éléments sélectionnés à l’étagère",
+  "Clear the shelf": "Vider l’étagère",
+  "Take off the shelf": "Retirer de l’étagère",
+  "Open the folder the items should go to": "Ouvrez le dossier où placer les éléments",
+  "Swipe to go back and forward": "Balayer pour reculer et avancer",
+  "Swipe sideways with two fingers on a touchpad. A folder that can still scroll that way scrolls first.": "Balayez latéralement à deux doigts sur le pavé tactile. Un dossier qui peut encore défiler dans ce sens défile d’abord.",
+  "Welcome to SFE": "Bienvenue dans SFE",
+  "These features start switched off. Turn on what you want.": "Ces fonctions sont désactivées au départ. Activez celles que vous voulez.",
+  "Start browsing": "Commencer",
+  "Settings has the rest, and %{keys} lists every shortcut.": "Le reste est dans les paramètres, et %{keys} affiche tous les raccourcis.",
+  "settings_keywords.swipe-navigation": "navigation pavé tactile geste deux doigts balayer historique retour suivant"
 }

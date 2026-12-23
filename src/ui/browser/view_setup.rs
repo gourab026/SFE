@@ -529,6 +529,7 @@ impl ViewState {
 
         let weak_state = Rc::downgrade(self);
         columns::install_horizontal_scroll(self);
+        super::swipe::install(self);
         crate::ui::marquee::install_shared_origin_surface(
             &self.scroller,
             crate::ui::marquee::OriginClick::ClearsSelection,

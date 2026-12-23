@@ -60,7 +60,7 @@ pub(super) fn can_remove_location(location: &Location) -> bool {
     !is_trash_location(location) || is_trash_item(location)
 }
 
-pub(super) fn compact_display_path(location: &Location) -> String {
+pub(in crate::ui) fn compact_display_path(location: &Location) -> String {
     location
         .native_path()
         .map(compact_native_path)

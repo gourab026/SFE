@@ -108,6 +108,8 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         copy_one_at_a_time: true,
         notify_when_finished: false,
         learn_from_moves: false,
+        welcomed: true,
+        swipe_navigation: false,
         watch_folder_rules: false,
         free_up_space: true,
         recover_deleted_files: true,
