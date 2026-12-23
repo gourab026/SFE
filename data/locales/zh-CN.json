@@ -2020,7 +2020,6 @@
   "Opens its folders as tabs in a new window": "在新窗口中以标签页打开其文件夹",
   "Open a terminal in the first folder": "在第一个文件夹中打开终端",
   "In this project": "此项目中",
-  "Turn on Git in Settings → Integrations to see branches and changes here": "在“设置 → 集成”中开启 Git，即可在此查看分支和更改",
   "Add folder": "添加文件夹",
   "Add files…": "添加文件…",
   "Add files": "添加文件",
@@ -2180,5 +2179,12 @@
   "Show an arrow before folders in List view that lists their items below them.": "在列表视图中为文件夹显示箭头，点击后在其下方列出内容。",
   "Show the folder's items here": "在此处显示文件夹内容",
   "Hide the folder's items": "隐藏文件夹内容",
-  "settings_keywords.expand-folders": "浏览 列表 树状视图 展开 折叠 嵌套 子文件夹 箭头"
+  "settings_keywords.expand-folders": "浏览 列表 树状视图 展开 折叠 嵌套 子文件夹 箭头",
+  "Summary": "摘要",
+  "No extension": "无扩展名",
+  "Other types": "其他类型",
+  "Git history and generated folders": "Git 历史记录和自动生成的文件夹",
+  "Folders on the network are not measured": "不测量网络文件夹",
+  "No changes": "没有更改",
+  "Not on a branch": "不在任何分支上"
 }

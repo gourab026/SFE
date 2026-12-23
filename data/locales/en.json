@@ -2020,7 +2020,6 @@
   "Opens its folders as tabs in a new window": "Opens its folders as tabs in a new window",
   "Open a terminal in the first folder": "Open a terminal in the first folder",
   "In this project": "In this project",
-  "Turn on Git in Settings → Integrations to see branches and changes here": "Turn on Git in Settings → Integrations to see branches and changes here",
   "Add folder": "Add folder",
   "Add files…": "Add files…",
   "Add files": "Add files",
@@ -2180,5 +2179,12 @@
   "Show an arrow before folders in List view that lists their items below them.": "Show an arrow before folders in List view that lists their items below them.",
   "Show the folder's items here": "Show the folder's items here",
   "Hide the folder's items": "Hide the folder's items",
-  "settings_keywords.expand-folders": "browsing list tree view expand collapse nested subfolders arrow"
+  "settings_keywords.expand-folders": "browsing list tree view expand collapse nested subfolders arrow",
+  "Summary": "Summary",
+  "No extension": "No extension",
+  "Other types": "Other types",
+  "Git history and generated folders": "Git history and generated folders",
+  "Folders on the network are not measured": "Folders on the network are not measured",
+  "No changes": "No changes",
+  "Not on a branch": "Not on a branch"
 }

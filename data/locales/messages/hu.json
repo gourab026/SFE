@@ -1131,5 +1131,7 @@
   "%{size} in %{files}, hidden ones included.": "%{size}, %{files}, a rejtettekkel együtt.",
   "Comparing… %{items}": "Összehasonlítás… %{items}",
   "From %{source} to %{destination}": "Innen: %{source} ide: %{destination}",
-  "You often do this by hand: %{rule}": "Ezt gyakran kézzel végzi: %{rule}"
+  "You often do this by hand: %{rule}": "Ezt gyakran kézzel végzi: %{rule}",
+  "At least %{size}": "Legalább %{size}",
+  "Branch %{branch}": "%{branch} ág"
 }

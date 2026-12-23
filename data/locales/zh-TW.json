@@ -2020,7 +2020,6 @@
   "Opens its folders as tabs in a new window": "在新視窗中以分頁開啟其資料夾",
   "Open a terminal in the first folder": "在第一個資料夾中開啟終端機",
   "In this project": "此專案中",
-  "Turn on Git in Settings → Integrations to see branches and changes here": "在「設定 → 整合」中開啟 Git，即可在此查看分支與變更",
   "Add folder": "加入資料夾",
   "Add files…": "加入檔案…",
   "Add files": "加入檔案",
@@ -2180,5 +2179,12 @@
   "Show an arrow before folders in List view that lists their items below them.": "在清單檢視中為資料夾顯示箭頭，點按後在其下方列出內容。",
   "Show the folder's items here": "在此處顯示資料夾內容",
   "Hide the folder's items": "隱藏資料夾內容",
-  "settings_keywords.expand-folders": "瀏覽 清單 樹狀檢視 展開 收合 巢狀 子資料夾 箭頭"
+  "settings_keywords.expand-folders": "瀏覽 清單 樹狀檢視 展開 收合 巢狀 子資料夾 箭頭",
+  "Summary": "摘要",
+  "No extension": "無副檔名",
+  "Other types": "其他類型",
+  "Git history and generated folders": "Git 歷史記錄和自動產生的資料夾",
+  "Folders on the network are not measured": "不測量網路資料夾",
+  "No changes": "沒有變更",
+  "Not on a branch": "不在任何分支上"
 }

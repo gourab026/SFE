@@ -146,17 +146,6 @@ fn reload_with(discovery: mpsc::Receiver<Vec<Registration>>) {
     }
 }
 
-/// Whether a version control integration runs, or may once discovery finishes.
-pub(super) fn serves_version_control() -> bool {
-    with_hub(|hub| {
-        !hub.discovered
-            || hub
-                .providers
-                .iter()
-                .any(|provider| provider.category == Some(Category::VersionControl))
-    })
-}
-
 pub(super) fn bind(slot: &ThumbnailSlot, path: Option<&Path>) {
     let path = path
         .and_then(Path::to_str)

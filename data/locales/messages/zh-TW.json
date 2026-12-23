@@ -1131,5 +1131,7 @@
   "%{size} in %{files}, hidden ones included.": "%{size}（%{files}，包括隱藏檔案）。",
   "Comparing… %{items}": "正在比較… %{items}",
   "From %{source} to %{destination}": "從 %{source} 到 %{destination}",
-  "You often do this by hand: %{rule}": "您經常手動執行：%{rule}"
+  "You often do this by hand: %{rule}": "您經常手動執行：%{rule}",
+  "At least %{size}": "至少 %{size}",
+  "Branch %{branch}": "分支 %{branch}"
 }

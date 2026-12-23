@@ -2020,7 +2020,6 @@
   "Opens its folders as tabs in a new window": "A mappáit lapokként nyitja meg új ablakban",
   "Open a terminal in the first folder": "Terminál megnyitása az első mappában",
   "In this project": "Ebben a projektben",
-  "Turn on Git in Settings → Integrations to see branches and changes here": "Kapcsolja be a Gitet a Beállítások → Integrációk alatt, hogy itt lássa az ágakat és a módosításokat",
   "Add folder": "Mappa hozzáadása",
   "Add files…": "Fájlok hozzáadása…",
   "Add files": "Fájlok hozzáadása",
@@ -2180,5 +2179,12 @@
   "Show an arrow before folders in List view that lists their items below them.": "Nyilat jelenít meg a mappák előtt a Lista nézetben, amely alattuk felsorolja a tartalmukat.",
   "Show the folder's items here": "A mappa elemeinek megjelenítése itt",
   "Hide the folder's items": "A mappa elemeinek elrejtése",
-  "settings_keywords.expand-folders": "böngészés lista fanézet kibontás összecsukás beágyazott almappák nyíl"
+  "settings_keywords.expand-folders": "böngészés lista fanézet kibontás összecsukás beágyazott almappák nyíl",
+  "Summary": "Összegzés",
+  "No extension": "Kiterjesztés nélkül",
+  "Other types": "Egyéb típusok",
+  "Git history and generated folders": "Git-előzmények és generált mappák",
+  "Folders on the network are not measured": "A hálózati mappák nincsenek megmérve",
+  "No changes": "Nincs változás",
+  "Not on a branch": "Nincs ágon"
 }

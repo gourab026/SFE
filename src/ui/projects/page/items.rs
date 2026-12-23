@@ -33,24 +33,17 @@ pub(super) struct Section {
     list: gtk::Box,
     /// Folder icons that carry a Git badge, and the line that spells it out.
     git: RefCell<Vec<(ThumbnailSlot, gtk::Label)>>,
-    pub(super) git_hint: gtk::Label,
 }
 
 impl Section {
     pub(super) fn new(body: &gtk::Box, page: &Weak<Page>) -> Self {
         let content = section(body, "In this project");
         let list = gtk::Box::new(gtk::Orientation::Vertical, 4);
-        let git_hint = hint(&tr(
-            "Turn on Git in Settings → Integrations to see branches and changes here",
-        ));
-        git_hint.set_visible(false);
         content.append(&list);
-        content.append(&git_hint);
         content.append(&add_buttons(page));
         Self {
             list,
             git: RefCell::default(),
-            git_hint,
         }
     }
 

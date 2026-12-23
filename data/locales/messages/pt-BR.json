@@ -1131,5 +1131,7 @@
   "%{size} in %{files}, hidden ones included.": "%{size} em %{files}, incluindo os ocultos.",
   "Comparing… %{items}": "Comparando… %{items}",
   "From %{source} to %{destination}": "De %{source} para %{destination}",
-  "You often do this by hand: %{rule}": "Você costuma fazer isto à mão: %{rule}"
+  "You often do this by hand: %{rule}": "Você costuma fazer isto à mão: %{rule}",
+  "At least %{size}": "Pelo menos %{size}",
+  "Branch %{branch}": "Branch %{branch}"
 }

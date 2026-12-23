@@ -2020,7 +2020,6 @@
   "Opens its folders as tabs in a new window": "Ouvre ses dossiers en onglets dans une nouvelle fenêtre",
   "Open a terminal in the first folder": "Ouvrir un terminal dans le premier dossier",
   "In this project": "Dans ce projet",
-  "Turn on Git in Settings → Integrations to see branches and changes here": "Activez Git dans Paramètres → Intégrations pour voir ici les branches et les modifications",
   "Add folder": "Ajouter un dossier",
   "Add files…": "Ajouter des fichiers…",
   "Add files": "Ajouter des fichiers",
@@ -2180,5 +2179,12 @@
   "Show an arrow before folders in List view that lists their items below them.": "Affiche une flèche devant les dossiers en vue Liste, qui montre leur contenu en dessous.",
   "Show the folder's items here": "Afficher le contenu du dossier ici",
   "Hide the folder's items": "Masquer le contenu du dossier",
-  "settings_keywords.expand-folders": "navigation liste arborescence développer réduire imbriqués sous-dossiers flèche"
+  "settings_keywords.expand-folders": "navigation liste arborescence développer réduire imbriqués sous-dossiers flèche",
+  "Summary": "Résumé",
+  "No extension": "Sans extension",
+  "Other types": "Autres types",
+  "Git history and generated folders": "Historique Git et dossiers générés",
+  "Folders on the network are not measured": "Les dossiers réseau ne sont pas mesurés",
+  "No changes": "Aucune modification",
+  "Not on a branch": "Sur aucune branche"
 }

@@ -47,8 +47,18 @@ next start. Window positions are not restored.
 
 - **Missing items** are marked. **Locate…** points the project at the new place,
   including saved tabs and rules below it.
-- **Git status** comes from the Git integration, so it shows only when that is
-  turned on in Settings → Integrations.
+- **Summary** counts the project's files and folders, hidden ones included, and
+  shows which file types take the most space on disk. Git history and folders that
+  tools fill, such as `node_modules` and `target`, stand in a line of their own. A
+  file reached twice counts once; links, other drives and network folders are left
+  out. **At least** means that something could not be read, or that measuring took
+  longer than 15 seconds. It is measured again when the project's folders change,
+  or when the page is shown after five minutes.
+- **Git repositories** the project's folders are in are listed there with their
+  branch, changes, and commits to push or pull as of the last fetch. SFE asks the
+  system's `git` (2.31 or newer), never contacts a server, and turns off every
+  command the repository's own settings name. The Git integration is not needed;
+  it adds badges to files and folders.
 - **Notes** save themselves shortly after typing stops.
 - **Recent files** looks through the project's folders on this computer, not on
   network shares.

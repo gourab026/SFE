@@ -2020,7 +2020,6 @@
   "Opens its folders as tabs in a new window": "Abre suas pastas como abas em uma nova janela",
   "Open a terminal in the first folder": "Abrir um terminal na primeira pasta",
   "In this project": "Neste projeto",
-  "Turn on Git in Settings → Integrations to see branches and changes here": "Ative o Git em Configurações → Integrações para ver branches e alterações aqui",
   "Add folder": "Adicionar pasta",
   "Add files…": "Adicionar arquivos…",
   "Add files": "Adicionar arquivos",
@@ -2180,5 +2179,12 @@
   "Show an arrow before folders in List view that lists their items below them.": "Mostra uma seta antes das pastas na visualização em Lista, que exibe os itens logo abaixo.",
   "Show the folder's items here": "Mostrar os itens da pasta aqui",
   "Hide the folder's items": "Ocultar os itens da pasta",
-  "settings_keywords.expand-folders": "navegação lista visualização em árvore expandir recolher aninhadas subpastas seta"
+  "settings_keywords.expand-folders": "navegação lista visualização em árvore expandir recolher aninhadas subpastas seta",
+  "Summary": "Resumo",
+  "No extension": "Sem extensão",
+  "Other types": "Outros tipos",
+  "Git history and generated folders": "Histórico do Git e pastas geradas",
+  "Folders on the network are not measured": "As pastas de rede não são medidas",
+  "No changes": "Sem alterações",
+  "Not on a branch": "Fora de um branch"
 }

@@ -2020,7 +2020,6 @@
   "Opens its folders as tabs in a new window": "フォルダーを新しいウィンドウのタブとして開きます",
   "Open a terminal in the first folder": "最初のフォルダーでターミナルを開く",
   "In this project": "このプロジェクトの内容",
-  "Turn on Git in Settings → Integrations to see branches and changes here": "設定 → 連携で Git をオンにすると、ブランチと変更がここに表示されます",
   "Add folder": "フォルダーを追加",
   "Add files…": "ファイルを追加…",
   "Add files": "ファイルを追加",
@@ -2180,5 +2179,12 @@
   "Show an arrow before folders in List view that lists their items below them.": "リスト表示でフォルダーの前に矢印を表示し、中の項目をその下に一覧表示します。",
   "Show the folder's items here": "フォルダーの項目をここに表示",
   "Hide the folder's items": "フォルダーの項目を隠す",
-  "settings_keywords.expand-folders": "閲覧 リスト ツリー表示 展開 折りたたみ 入れ子 サブフォルダー 矢印"
+  "settings_keywords.expand-folders": "閲覧 リスト ツリー表示 展開 折りたたみ 入れ子 サブフォルダー 矢印",
+  "Summary": "概要",
+  "No extension": "拡張子なし",
+  "Other types": "その他の種類",
+  "Git history and generated folders": "Git の履歴と自動生成フォルダー",
+  "Folders on the network are not measured": "ネットワーク上のフォルダーは計測されません",
+  "No changes": "変更なし",
+  "Not on a branch": "ブランチ上にありません"
 }

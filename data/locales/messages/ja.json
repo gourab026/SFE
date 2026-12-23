@@ -1131,5 +1131,7 @@
   "%{size} in %{files}, hidden ones included.": "%{size}（%{files}、隠しファイルを含む）。",
   "Comparing… %{items}": "比較中… %{items}",
   "From %{source} to %{destination}": "%{source} から %{destination} へ",
-  "You often do this by hand: %{rule}": "よく手動で行っています: %{rule}"
+  "You often do this by hand: %{rule}": "よく手動で行っています: %{rule}",
+  "At least %{size}": "%{size} 以上",
+  "Branch %{branch}": "ブランチ %{branch}"
 }

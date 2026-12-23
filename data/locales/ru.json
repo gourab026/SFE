@@ -2020,7 +2020,6 @@
   "Opens its folders as tabs in a new window": "Открывает папки вкладками в новом окне",
   "Open a terminal in the first folder": "Открыть терминал в первой папке",
   "In this project": "В этом проекте",
-  "Turn on Git in Settings → Integrations to see branches and changes here": "Включите Git в «Настройки → Интеграции», чтобы видеть здесь ветки и изменения",
   "Add folder": "Добавить папку",
   "Add files…": "Добавить файлы…",
   "Add files": "Добавить файлы",
@@ -2180,5 +2179,12 @@
   "Show an arrow before folders in List view that lists their items below them.": "Показывает в виде «Список» стрелку перед папками, которая раскрывает их содержимое ниже.",
   "Show the folder's items here": "Показать содержимое папки здесь",
   "Hide the folder's items": "Скрыть содержимое папки",
-  "settings_keywords.expand-folders": "просмотр список дерево развернуть свернуть вложенные подпапки стрелка"
+  "settings_keywords.expand-folders": "просмотр список дерево развернуть свернуть вложенные подпапки стрелка",
+  "Summary": "Сводка",
+  "No extension": "Без расширения",
+  "Other types": "Другие типы",
+  "Git history and generated folders": "История Git и созданные автоматически папки",
+  "Folders on the network are not measured": "Сетевые папки не измеряются",
+  "No changes": "Нет изменений",
+  "Not on a branch": "Не на ветке"
 }

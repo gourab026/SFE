@@ -1131,5 +1131,7 @@
   "%{size} in %{files}, hidden ones included.": "%{size} trong %{files}, gồm cả tệp ẩn.",
   "Comparing… %{items}": "Đang so sánh… %{items}",
   "From %{source} to %{destination}": "Từ %{source} đến %{destination}",
-  "You often do this by hand: %{rule}": "Bạn thường làm việc này bằng tay: %{rule}"
+  "You often do this by hand: %{rule}": "Bạn thường làm việc này bằng tay: %{rule}",
+  "At least %{size}": "Ít nhất %{size}",
+  "Branch %{branch}": "Nhánh %{branch}"
 }

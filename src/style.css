@@ -8187,6 +8187,10 @@ button.project-choice:focus-visible {
   outline-offset: -2px;
 }
 
+.project-summary-line {
+  padding: 4px 12px;
+}
+
 .project-row-name {
   color: @strata_text;
 }

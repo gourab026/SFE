@@ -33,10 +33,14 @@ mod items;
 mod notes;
 mod opening;
 mod recent;
+mod summary;
 
 pub(super) use automations::rule_text;
 #[cfg(test)]
-pub(super) use items::git_status;
+pub(super) use {
+    items::git_status,
+    summary::{repository_state, shown_types},
+};
 
 const TICK: Duration = Duration::from_secs(1);
 /// How often a missing item is looked for again while the page is shown.
@@ -50,6 +54,7 @@ pub(super) struct Page {
     gone: gtk::Label,
     icon: gtk::Image,
     title: gtk::Label,
+    summary: summary::Section,
     items: items::Section,
     opening: gtk::Box,
     notes: notes::Notes,
@@ -97,6 +102,7 @@ impl Page {
         content.append(&body);
         let page = Rc::new_cyclic(|weak: &std::rc::Weak<Self>| {
             let (icon, title) = append_header(&body, weak);
+            let summary = summary::Section::new(&body);
             let items = items::Section::new(&body, weak);
             let opening = section(&body, "When it opens");
             let notes = notes::Notes::new(&section(&body, "Notes"), weak);
@@ -113,6 +119,7 @@ impl Page {
                 gone,
                 icon,
                 title,
+                summary,
                 items,
                 opening,
                 notes,
@@ -168,6 +175,7 @@ impl Page {
         if changed(|a, b| a.items == b.items) {
             items::show(self, &project);
             items::check(self);
+            summary::refresh(self);
             recent::refresh(self);
         }
         if changed(|a, b| (&a.items, &a.tabs, a.terminal) == (&b.items, &b.tabs, b.terminal)) {
@@ -193,6 +201,7 @@ impl Page {
     /// Looks again at what can change outside SFE.
     fn refresh(self: &Rc<Self>) {
         items::check(self);
+        summary::refresh(self);
         recent::refresh(self);
         automations::check_rules(self);
         automations::reload_actions(self);
@@ -258,6 +267,7 @@ fn follow(page: &Rc<Page>, scroll: &gtk::ScrolledWindow) {
     scroll.connect_unmap(move |_| {
         if let Some(page) = hidden.upgrade() {
             page.notes.save(&page);
+            page.summary.pause();
         }
     });
     let weak = Rc::downgrade(page);

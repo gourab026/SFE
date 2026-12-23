@@ -2020,7 +2020,6 @@
   "Opens its folders as tabs in a new window": "Abre sus carpetas como pestañas en una ventana nueva",
   "Open a terminal in the first folder": "Abrir una terminal en la primera carpeta",
   "In this project": "En este proyecto",
-  "Turn on Git in Settings → Integrations to see branches and changes here": "Activa Git en Ajustes → Integraciones para ver aquí ramas y cambios",
   "Add folder": "Añadir carpeta",
   "Add files…": "Añadir archivos…",
   "Add files": "Añadir archivos",
@@ -2180,5 +2179,12 @@
   "Show an arrow before folders in List view that lists their items below them.": "Muestra una flecha delante de las carpetas en la vista Lista que enseña su contenido debajo.",
   "Show the folder's items here": "Mostrar aquí el contenido de la carpeta",
   "Hide the folder's items": "Ocultar el contenido de la carpeta",
-  "settings_keywords.expand-folders": "navegación lista vista de árbol expandir contraer anidadas subcarpetas flecha"
+  "settings_keywords.expand-folders": "navegación lista vista de árbol expandir contraer anidadas subcarpetas flecha",
+  "Summary": "Resumen",
+  "No extension": "Sin extensión",
+  "Other types": "Otros tipos",
+  "Git history and generated folders": "Historial de Git y carpetas generadas",
+  "Folders on the network are not measured": "Las carpetas de red no se miden",
+  "No changes": "Sin cambios",
+  "Not on a branch": "En ninguna rama"
 }

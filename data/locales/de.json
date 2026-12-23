@@ -2020,7 +2020,6 @@
   "Opens its folders as tabs in a new window": "Öffnet die Ordner als Tabs in einem neuen Fenster",
   "Open a terminal in the first folder": "Terminal im ersten Ordner öffnen",
   "In this project": "In diesem Projekt",
-  "Turn on Git in Settings → Integrations to see branches and changes here": "Schalten Sie Git unter Einstellungen → Integrationen ein, um hier Branches und Änderungen zu sehen",
   "Add folder": "Ordner hinzufügen",
   "Add files…": "Dateien hinzufügen…",
   "Add files": "Dateien hinzufügen",
@@ -2180,5 +2179,12 @@
   "Show an arrow before folders in List view that lists their items below them.": "Zeigt in der Listenansicht vor Ordnern einen Pfeil, der ihren Inhalt darunter auflistet.",
   "Show the folder's items here": "Ordnerinhalt hier anzeigen",
   "Hide the folder's items": "Ordnerinhalt ausblenden",
-  "settings_keywords.expand-folders": "navigation liste baumansicht aufklappen zuklappen verschachtelt unterordner pfeil"
+  "settings_keywords.expand-folders": "navigation liste baumansicht aufklappen zuklappen verschachtelt unterordner pfeil",
+  "Summary": "Zusammenfassung",
+  "No extension": "Ohne Endung",
+  "Other types": "Andere Typen",
+  "Git history and generated folders": "Git-Verlauf und erzeugte Ordner",
+  "Folders on the network are not measured": "Netzwerkordner werden nicht gemessen",
+  "No changes": "Keine Änderungen",
+  "Not on a branch": "Auf keinem Branch"
 }

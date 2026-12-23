@@ -2020,7 +2020,6 @@
   "Opens its folders as tabs in a new window": "Apre le sue cartelle come schede in una nuova finestra",
   "Open a terminal in the first folder": "Apri un terminale nella prima cartella",
   "In this project": "In questo progetto",
-  "Turn on Git in Settings → Integrations to see branches and changes here": "Attiva Git in Impostazioni → Integrazioni per vedere qui rami e modifiche",
   "Add folder": "Aggiungi cartella",
   "Add files…": "Aggiungi file…",
   "Add files": "Aggiungi file",
@@ -2180,5 +2179,12 @@
   "Show an arrow before folders in List view that lists their items below them.": "Mostra una freccia davanti alle cartelle nella vista Elenco, che ne elenca gli elementi sotto.",
   "Show the folder's items here": "Mostra qui gli elementi della cartella",
   "Hide the folder's items": "Nascondi gli elementi della cartella",
-  "settings_keywords.expand-folders": "navigazione elenco vista ad albero espandi comprimi annidate sottocartelle freccia"
+  "settings_keywords.expand-folders": "navigazione elenco vista ad albero espandi comprimi annidate sottocartelle freccia",
+  "Summary": "Riepilogo",
+  "No extension": "Senza estensione",
+  "Other types": "Altri tipi",
+  "Git history and generated folders": "Cronologia Git e cartelle generate",
+  "Folders on the network are not measured": "Le cartelle di rete non vengono misurate",
+  "No changes": "Nessuna modifica",
+  "Not on a branch": "Su nessun ramo"
 }

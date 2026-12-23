@@ -2020,7 +2020,6 @@
   "Opens its folders as tabs in a new window": "Mở các thư mục thành thẻ trong cửa sổ mới",
   "Open a terminal in the first folder": "Mở terminal trong thư mục đầu tiên",
   "In this project": "Trong dự án này",
-  "Turn on Git in Settings → Integrations to see branches and changes here": "Bật Git trong Cài đặt → Tích hợp để xem nhánh và thay đổi tại đây",
   "Add folder": "Thêm thư mục",
   "Add files…": "Thêm tệp…",
   "Add files": "Thêm tệp",
@@ -2180,5 +2179,12 @@
   "Show an arrow before folders in List view that lists their items below them.": "Hiện mũi tên trước thư mục ở chế độ Danh sách để liệt kê các mục ngay bên dưới.",
   "Show the folder's items here": "Hiện các mục của thư mục tại đây",
   "Hide the folder's items": "Ẩn các mục của thư mục",
-  "settings_keywords.expand-folders": "duyệt danh sách dạng cây mở rộng thu gọn lồng nhau thư mục con mũi tên"
+  "settings_keywords.expand-folders": "duyệt danh sách dạng cây mở rộng thu gọn lồng nhau thư mục con mũi tên",
+  "Summary": "Tóm tắt",
+  "No extension": "Không có phần mở rộng",
+  "Other types": "Loại khác",
+  "Git history and generated folders": "Lịch sử Git và thư mục được tạo tự động",
+  "Folders on the network are not measured": "Không đo các thư mục trên mạng",
+  "No changes": "Không có thay đổi",
+  "Not on a branch": "Không ở nhánh nào"
 }
