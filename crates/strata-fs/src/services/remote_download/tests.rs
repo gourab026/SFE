@@ -246,3 +246,90 @@ fn download_rejects_redirects_without_requesting_the_target() {
         matches!(target.accept(), Err(error) if error.kind() == std::io::ErrorKind::WouldBlock)
     );
 }
+
+fn failure(receiver: &Receiver<RemoteDownload>) -> String {
+    loop {
+        match receiver
+            .recv_timeout(Duration::from_secs(10))
+            .expect("download event")
+        {
+            RemoteDownload::Named(_) | RemoteDownload::Progress { .. } => continue,
+            RemoteDownload::Failed(message) => break message,
+            RemoteDownload::Finished(path) => panic!("expected failure, got {path:?}"),
+        }
+    }
+}
+
+#[test]
+fn download_stops_at_the_limit_whether_or_not_the_size_is_announced() {
+    let beyond_cap = format!("content-length: {}\r\n", MAX_DOWNLOAD_BYTES + 1);
+    let little_space: fn(&Path) -> io::Result<u64> = |_| Ok(1024);
+    let cases = [
+        ("content-length: 2048\r\n", little_space, "not enough space"),
+        ("connection: close\r\n", little_space, "not enough space"),
+        (&beyond_cap, |_| Ok(MAX_DOWNLOAD_BYTES), "too large"),
+    ];
+    for (head, limit, expected) in cases {
+        let mut response = format!("HTTP/1.1 200 OK\r\n{head}\r\n").into_bytes();
+        response.extend([b'x'; 2048]);
+        let base = crate::test_support::serve_http_once(response);
+        let receiver = spawn_download(
+            format!("{base}/large.bin"),
+            Arc::new(AtomicBool::new(false)),
+            TIMEOUTS,
+            limit,
+        );
+        let message = failure(&receiver);
+        assert!(message.contains(expected), "{head}: {message}");
+    }
+}
+
+#[test]
+fn small_downloads_still_fit_when_little_space_is_free() {
+    const MIB: u64 = 1024 * 1024;
+    for (free, limit) in [
+        (0, 0),
+        (100 * MIB, 90 * MIB),
+        (8 * 1024 * MIB, MAX_DOWNLOAD_BYTES),
+    ] {
+        assert_eq!(limit_for(free), limit, "{free} bytes free");
+    }
+}
+
+#[test]
+fn a_steady_download_may_take_longer_than_the_stall_timeout() {
+    let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).expect("listener");
+    let port = listener.local_addr().expect("address").port();
+    let server = std::thread::spawn(move || {
+        let (mut stream, _) = listener.accept().expect("accept");
+        let mut request = [0; 4096];
+        let _ = stream.read(&mut request).expect("request");
+        stream
+            .write_all(b"HTTP/1.1 200 OK\r\ncontent-length: 10\r\n\r\n")
+            .expect("head");
+        for _ in 0..10 {
+            std::thread::sleep(Duration::from_millis(200));
+            stream.write_all(b"x").expect("body");
+        }
+    });
+    let timeouts = DownloadTimeouts {
+        idle: Duration::from_secs(1),
+        ..TIMEOUTS
+    };
+    let receiver = spawn_download(
+        format!("http://127.0.0.1:{port}/slow.bin"),
+        Arc::new(AtomicBool::new(false)),
+        timeouts,
+        download_limit,
+    );
+    let path = loop {
+        match receiver.recv().expect("download event") {
+            RemoteDownload::Finished(path) => break path,
+            RemoteDownload::Failed(message) => panic!("download failed: {message}"),
+            _ => continue,
+        }
+    };
+    assert_eq!(fs::read(&path).expect("body"), b"xxxxxxxxxx");
+    server.join().expect("server");
+    let _cleanup = fs::remove_dir_all(path.parent().expect("folder"));
+}

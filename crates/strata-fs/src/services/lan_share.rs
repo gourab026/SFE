@@ -29,8 +29,11 @@ pub use network::{is_private, private_address};
 
 /// How long a share stays open.
 pub const LIFETIME: Duration = Duration::from_secs(10 * 60);
-const MAX_CONNECTIONS: usize = 4;
-const IO_TIMEOUT: Duration = Duration::from_secs(15);
+const MAX_CONNECTIONS: usize = 16;
+/// Keeps one device from taking every connection.
+const MAX_CONNECTIONS_PER_PEER: usize = 4;
+const HEAD_TIMEOUT: Duration = Duration::from_secs(10);
+const WRITE_TIMEOUT: Duration = Duration::from_secs(15);
 const CHUNK: usize = 64 * 1024;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -293,17 +296,20 @@ fn accept_until(
     expires: Instant,
     peer_allowed: fn(IpAddr) -> bool,
 ) {
-    let mut handlers: Vec<JoinHandle<()>> = Vec::new();
+    let mut handlers: Vec<(IpAddr, JoinHandle<()>)> = Vec::new();
     while !served.stop.load(Ordering::SeqCst) && Instant::now() < expires {
-        handlers.retain(|handler| !handler.is_finished());
+        handlers.retain(|(_, handler)| !handler.is_finished());
         match listener.accept() {
-            Ok((stream, peer)) if peer_allowed(peer.ip()) && handlers.len() < MAX_CONNECTIONS => {
+            Ok((stream, peer))
+                if peer_allowed(peer.ip())
+                    && has_room(handlers.iter().map(|(open, _)| *open), peer.ip()) =>
+            {
                 let served = served.clone();
                 if let Ok(handler) = std::thread::Builder::new()
                     .name("sfe-phone-share-request".into())
                     .spawn(move || serve(stream, &served))
                 {
-                    handlers.push(handler);
+                    handlers.push((peer.ip(), handler));
                 }
             }
             Ok(_) => {}
@@ -323,17 +329,23 @@ fn accept_until(
     for (_, stream) in open.unwrap_or_default() {
         let _ = stream.shutdown(Shutdown::Both);
     }
-    for handler in handlers {
+    for (_, handler) in handlers {
         let _ = handler.join();
     }
     let _ = served.events.send(Event::Ended(reason));
     tracing::info!("phone share ended");
 }
 
+fn has_room(open: impl Iterator<Item = IpAddr>, peer: IpAddr) -> bool {
+    let (total, own) = open.fold((0, 0), |(total, own), other| {
+        (total + 1, own + usize::from(other == peer))
+    });
+    total < MAX_CONNECTIONS && own < MAX_CONNECTIONS_PER_PEER
+}
+
 fn serve(mut stream: TcpStream, served: &Served) {
     if stream.set_nonblocking(false).is_err()
-        || stream.set_read_timeout(Some(IO_TIMEOUT)).is_err()
-        || stream.set_write_timeout(Some(IO_TIMEOUT)).is_err()
+        || stream.set_write_timeout(Some(WRITE_TIMEOUT)).is_err()
     {
         return;
     }
@@ -350,7 +362,7 @@ fn serve(mut stream: TcpStream, served: &Served) {
 }
 
 fn answer(stream: &mut TcpStream, served: &Served) {
-    let Some(head) = http::read_head(stream) else {
+    let Some(head) = http::read_head(stream, Instant::now() + HEAD_TIMEOUT) else {
         return;
     };
     let (method, target) = match http::parse(&head) {

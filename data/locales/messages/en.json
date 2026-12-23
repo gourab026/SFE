@@ -350,6 +350,7 @@
   "Could not write %{path}: %{error}": "Could not write %{path}: %{error}",
   "Could not write the PNG: %{error}": "Could not write the PNG: %{error}",
   "Could not write the download: %{error}": "Could not write the download: %{error}",
+  "The file is too large to download here (limit: %{limit})": "The file is too large to download here (limit: %{limit})",
   "Could not write the symlink target “%{path}”: %{error}": "Could not write the symlink target “%{path}”: %{error}",
   "Could not write udiskie configuration: %{error}": "Could not write udiskie configuration: %{error}",
   "Couldn't check for updates: %{value1} · <a href=\"https://github.com/gourab026/SFE/releases/latest\">View releases on GitHub</a>": "Couldn't check for updates: %{value1} · <a href=\"https://github.com/gourab026/SFE/releases/latest\">View releases on GitHub</a>",

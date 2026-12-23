@@ -50,4 +50,3 @@ strata-core = { workspace = true, features = ["test-support"] }
 strata-fs = { workspace = true, features = ["test-support"] }
 strata-test-support.workspace = true
 libc.workspace = true
-rustls.workspace = true

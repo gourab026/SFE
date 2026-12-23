@@ -14,7 +14,7 @@ use std::{
 
 use sha2::{Digest, Sha256};
 
-use super::update_install::download::{CancelCheck, DownloadTimeouts, https_download_agent};
+use super::download_agent::{CancelCheck, DownloadTimeouts, https_download_agent};
 
 /// What a download must match.
 #[derive(Clone, Copy, Debug)]

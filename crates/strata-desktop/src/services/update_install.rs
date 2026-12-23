@@ -24,7 +24,7 @@ use super::release_channel::Version;
 mod archive;
 mod command;
 pub(super) mod deb;
-pub(super) mod download;
+mod download;
 mod manifest;
 
 use download::{DownloadTimeouts, describe_download_error, describe_read_error, download_agent};

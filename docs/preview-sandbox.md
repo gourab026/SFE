@@ -641,6 +641,16 @@ validated samples through `appsrc ! audioconvert ! audioresample ! volume !
 autoaudiosink`. No decoder-provided path, pipeline, caps string, or compressed
 packet crosses into an unsandboxed media parser.
 
+Before a media helper starts FFmpeg, `ffprobe` or `ffmpegthumbnailer`, it puts a
+seccomp filter on itself that they inherit. It refuses kernel interfaces a decoder
+never needs: tracing or reading other processes, new namespaces, mounts, BPF,
+performance events, `userfaultfd`, keyrings, `io_uring`, kernel modules, terminal
+input injection, and system calls newer than Linux 6.6. Device controls stay
+allowed because hardware decoding depends on them. A filter that cannot be
+installed fails the preview. The filter covers one-shot media, audio and video
+helpers. Browser workers add it to their own filter for video thumbnails and media
+details, once the job's namespaces and mounts are in place.
+
 A media worker uses separate FFmpeg video and audio processes when both tracks
 exist. Each decodes only its selected track. This avoids cross-output pipe
 deadlocks with sparse/VFR video or attached cover art. Both processes remain in

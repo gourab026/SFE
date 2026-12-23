@@ -166,7 +166,7 @@ fn client_config(
 }
 
 fn client(
-    cancel: &InstallCancel,
+    cancel: &Arc<AtomicBool>,
     idle: Duration,
     connect: Duration,
     trust_fixture: bool,
@@ -192,7 +192,7 @@ fn trusted_https_downloads_work_directly_and_through_a_connect_proxy() {
             }
             tls_response(stream, started, stopped, false);
         });
-        let cancel = InstallCancel::new();
+        let cancel = Arc::new(AtomicBool::new(false));
         let proxy = proxied.then(|| {
             ureq::Proxy::new(
                 server
@@ -223,7 +223,7 @@ fn trusted_https_downloads_work_directly_and_through_a_connect_proxy() {
 #[test]
 fn cancellation_interrupts_a_trickled_tls_body_record() {
     let server = tls_body_server();
-    let cancel = InstallCancel::new();
+    let cancel = Arc::new(AtomicBool::new(false));
     let agent = client(
         &cancel,
         Duration::from_secs(10),
@@ -242,7 +242,7 @@ fn cancellation_interrupts_a_trickled_tls_body_record() {
     thread::scope(|scope| {
         let cancelled = scope.spawn(|| {
             thread::sleep(Duration::from_millis(200));
-            canceller.cancel();
+            canceller.store(true, Ordering::SeqCst);
             Instant::now()
         });
         let result = response.body_mut().as_reader().read_to_end(&mut Vec::new());
@@ -256,7 +256,7 @@ fn cancellation_interrupts_a_trickled_tls_body_record() {
 #[test]
 fn a_partial_tls_record_cannot_extend_the_idle_deadline() {
     let server = tls_body_server();
-    let cancel = InstallCancel::new();
+    let cancel = Arc::new(AtomicBool::new(false));
     let agent = client(
         &cancel,
         Duration::from_millis(500),
@@ -273,9 +273,12 @@ fn a_partial_tls_record_cannot_extend_the_idle_deadline() {
         .as_reader()
         .read_to_end(&mut Vec::new())
         .expect_err("incomplete record must time out");
-    assert_eq!(
-        describe_read_error(&error),
-        "The download stalled — check your connection and try again"
+    let timeout = error
+        .get_ref()
+        .and_then(|inner| inner.downcast_ref::<ureq::Error>());
+    assert!(
+        matches!(timeout, Some(ureq::Error::Timeout(ureq::Timeout::RecvBody))),
+        "{error:?}"
     );
     assert!(started.elapsed() < Duration::from_secs(3));
 }
@@ -287,7 +290,7 @@ fn a_partial_tls_handshake_cannot_extend_the_connect_deadline() {
         record.extend([0; 4096]);
         trickle(stream, &record, started, stopped);
     });
-    let cancel = InstallCancel::new();
+    let cancel = Arc::new(AtomicBool::new(false));
     let agent = client(
         &cancel,
         Duration::from_secs(10),
@@ -309,7 +312,7 @@ fn a_partial_tls_handshake_cannot_extend_the_connect_deadline() {
 #[test]
 fn custom_transport_still_rejects_untrusted_tls_certificates() {
     let server = tls_body_server();
-    let cancel = InstallCancel::new();
+    let cancel = Arc::new(AtomicBool::new(false));
     let agent = client(
         &cancel,
         Duration::from_secs(2),

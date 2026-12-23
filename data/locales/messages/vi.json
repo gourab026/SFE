@@ -350,6 +350,7 @@
   "Could not write %{path}: %{error}": "Không thể ghi %{path}: %{error}",
   "Could not write the PNG: %{error}": "Không thể ghi tệp PNG: %{error}",
   "Could not write the download: %{error}": "Không thể ghi tệp tải xuống: %{error}",
+  "The file is too large to download here (limit: %{limit})": "Tệp quá lớn để tải xuống tại đây (giới hạn: %{limit})",
   "Could not write the symlink target “%{path}”: %{error}": "Không thể ghi vào đích của liên kết tượng trưng “%{path}”: %{error}",
   "Could not write udiskie configuration: %{error}": "Không thể ghi cấu hình udiskie: %{error}",
   "Couldn't check for updates: %{value1} · <a href=\"https://github.com/gourab026/SFE/releases/latest\">View releases on GitHub</a>": "Không thể kiểm tra bản cập nhật: %{value1} · <a href=\"https://github.com/gourab026/SFE/releases/latest\">Xem các bản phát hành trên GitHub</a>",

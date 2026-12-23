@@ -61,5 +61,6 @@ glib-build-tools.workspace = true
 strata-core = { workspace = true, features = ["test-support"] }
 strata-preview = { workspace = true, features = ["test-support"] }
 strata-test-support.workspace = true
+rustls.workspace = true
 cairo-rs.workspace = true
 resvg.workspace = true

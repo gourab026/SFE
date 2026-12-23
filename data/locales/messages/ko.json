@@ -350,6 +350,7 @@
   "Could not write %{path}: %{error}": "%{path}에 쓸 수 없습니다: %{error}",
   "Could not write the PNG: %{error}": "PNG를 쓸 수 없습니다: %{error}",
   "Could not write the download: %{error}": "다운로드한 파일을 쓸 수 없습니다: %{error}",
+  "The file is too large to download here (limit: %{limit})": "파일이 너무 커서 여기에 다운로드할 수 없습니다(한도: %{limit})",
   "Could not write the symlink target “%{path}”: %{error}": "심볼릭 링크 대상 “%{path}”에 쓸 수 없습니다: %{error}",
   "Could not write udiskie configuration: %{error}": "udiskie 구성을 쓸 수 없습니다: %{error}",
   "Couldn't check for updates: %{value1} · <a href=\"https://github.com/gourab026/SFE/releases/latest\">View releases on GitHub</a>": "업데이트를 확인할 수 없습니다: %{value1} · <a href=\"https://github.com/gourab026/SFE/releases/latest\">GitHub에서 릴리스 보기</a>",

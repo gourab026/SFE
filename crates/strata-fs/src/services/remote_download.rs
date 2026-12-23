@@ -5,7 +5,7 @@ mod tests;
 
 use std::{
     fs,
-    io::{Read, Write},
+    io::{self, Read, Write},
     path::{Path, PathBuf},
     sync::{
         Arc,
@@ -15,12 +15,21 @@ use std::{
     time::{Duration, SystemTime},
 };
 
-use super::{file_source::io_error_detail, network_error::NetworkError};
+use super::{
+    download_agent::{DownloadTimeouts, direct_download_agent},
+    file_source::io_error_detail,
+    network_error::NetworkError,
+};
 pub use crate::storage::{DOWNLOAD_PREFIX, create_private_file, private_download_dir};
 
-const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
-const RESPONSE_TIMEOUT: Duration = Duration::from_secs(30);
-const BODY_TIMEOUT: Duration = Duration::from_secs(60);
+const TIMEOUTS: DownloadTimeouts = DownloadTimeouts {
+    connect: Duration::from_secs(15),
+    response: Duration::from_secs(30),
+    idle: Duration::from_secs(30),
+};
+const MAX_DOWNLOAD_BYTES: u64 = 4 * 1024 * 1024 * 1024;
+/// The most left free in the temporary folder, which is often held in memory.
+const RESERVED_BYTES: u64 = 512 * 1024 * 1024;
 const STALE_DOWNLOAD_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 const MAX_NAME_BYTES: usize = 255;
 const CHUNK: usize = 64 * 1024;
@@ -55,11 +64,20 @@ pub fn remote_file_name(url: &str) -> Option<String> {
 }
 
 pub fn download_remote(url: String, cancelled: Arc<AtomicBool>) -> Receiver<RemoteDownload> {
+    spawn_download(url, cancelled, TIMEOUTS, download_limit)
+}
+
+fn spawn_download(
+    url: String,
+    cancelled: Arc<AtomicBool>,
+    timeouts: DownloadTimeouts,
+    limit: fn(&Path) -> io::Result<u64>,
+) -> Receiver<RemoteDownload> {
     let (sender, receiver) = mpsc::channel();
     std::thread::Builder::new()
         .name("strata-remote-download".into())
         .spawn(move || {
-            let event = match fetch(&url, &cancelled, &sender) {
+            let event = match fetch(&url, &cancelled, &sender, timeouts, limit) {
                 Ok(path) => RemoteDownload::Finished(path),
                 Err(message) => RemoteDownload::Failed(message),
             };
@@ -69,28 +87,40 @@ pub fn download_remote(url: String, cancelled: Arc<AtomicBool>) -> Receiver<Remo
     receiver
 }
 
+/// The most a download into `directory` may take.
+fn download_limit(directory: &Path) -> io::Result<u64> {
+    let space = rustix::fs::statvfs(directory)?;
+    Ok(limit_for(space.f_bavail.saturating_mul(space.f_frsize)))
+}
+
+fn limit_for(free: u64) -> u64 {
+    (free - RESERVED_BYTES.min(free / 10)).min(MAX_DOWNLOAD_BYTES)
+}
+
 fn fetch(
     url: &str,
-    cancelled: &AtomicBool,
+    cancelled: &Arc<AtomicBool>,
     progress: &Sender<RemoteDownload>,
+    timeouts: DownloadTimeouts,
+    limit: fn(&Path) -> io::Result<u64>,
 ) -> Result<PathBuf, String> {
     prune_stale_downloads();
     if cancelled.load(Ordering::SeqCst) {
         return Err(crate::i18n::tr("Download cancelled"));
     }
-    let config = ureq::Agent::config_builder()
-        // A remote server must not redirect the portal into host-only services.
-        .max_redirects(0)
-        .timeout_connect(Some(CONNECT_TIMEOUT))
-        .timeout_recv_response(Some(RESPONSE_TIMEOUT))
-        .timeout_recv_body(Some(BODY_TIMEOUT))
-        .build();
-    let agent: ureq::Agent = config.into();
-    let mut response = agent
+    let failed = |error: NetworkError| {
+        if cancelled.load(Ordering::SeqCst) {
+            crate::i18n::tr("Download cancelled")
+        } else {
+            download_failed(&error)
+        }
+    };
+    // A remote server must not redirect the portal into host-only services.
+    let mut response = direct_download_agent(timeouts, cancelled)
         .get(url)
         .header("User-Agent", "strata-file-manager")
         .call()
-        .map_err(|error| download_failed(&NetworkError::from_ureq(&error)))?;
+        .map_err(|error| failed(NetworkError::from_ureq(&error)))?;
     if response.status().is_redirection() {
         return Err(crate::i18n::tr(
             "The URL redirects elsewhere; paste the direct file URL instead",
@@ -119,6 +149,10 @@ fn fetch(
         )
         .into_owned()
     })?;
+    let limit = limit(directory.path()).map_err(|error| write_failed(&error))?;
+    if total.is_some_and(|total| total > limit) {
+        return Err(too_large(limit));
+    }
     let path = directory.path().join(&name);
     let mut file = create_private_file(&path).map_err(|error| write_failed(&error))?;
     let mut reader = response.body_mut().as_reader();
@@ -132,13 +166,16 @@ fn fetch(
         }
         let count = reader
             .read(&mut buffer)
-            .map_err(|error| download_failed(&NetworkError::from_io(&error)))?;
+            .map_err(|error| failed(NetworkError::from_io(&error)))?;
         if count == 0 {
             break;
         }
+        downloaded = downloaded.saturating_add(count as u64);
+        if downloaded > limit {
+            return Err(too_large(limit));
+        }
         file.write_all(&buffer[..count])
             .map_err(|error| write_failed(&error))?;
-        downloaded = downloaded.saturating_add(count as u64);
         if downloaded - reported >= PROGRESS_STRIDE {
             reported = downloaded;
             let _sent = progress.send(RemoteDownload::Progress { downloaded, total });
@@ -156,6 +193,17 @@ fn download_failed(error: &NetworkError) -> String {
     rust_i18n::t!(
         "Could not download the file: %{error}",
         error = error.detail()
+    )
+    .into_owned()
+}
+
+fn too_large(limit: u64) -> String {
+    if limit < MAX_DOWNLOAD_BYTES {
+        return crate::i18n::tr("There is not enough space on the device");
+    }
+    rust_i18n::t!(
+        "The file is too large to download here (limit: %{limit})",
+        limit = crate::i18n::file_size(limit)
     )
     .into_owned()
 }

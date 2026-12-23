@@ -350,6 +350,7 @@
   "Could not write %{path}: %{error}": "无法写入 %{path}：%{error}",
   "Could not write the PNG: %{error}": "无法写入 PNG 文件：%{error}",
   "Could not write the download: %{error}": "无法写入下载的文件：%{error}",
+  "The file is too large to download here (limit: %{limit})": "文件过大，无法下载到此处（上限：%{limit}）",
   "Could not write the symlink target “%{path}”: %{error}": "无法写入符号链接目标“%{path}”：%{error}",
   "Could not write udiskie configuration: %{error}": "无法写入 udiskie 配置：%{error}",
   "Couldn't check for updates: %{value1} · <a href=\"https://github.com/gourab026/SFE/releases/latest\">View releases on GitHub</a>": "无法检查更新：%{value1} · <a href=\"https://github.com/gourab026/SFE/releases/latest\">在 GitHub 上查看发布版本</a>",

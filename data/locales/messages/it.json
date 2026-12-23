@@ -350,6 +350,7 @@
   "Could not write %{path}: %{error}": "Impossibile scrivere %{path}: %{error}",
   "Could not write the PNG: %{error}": "Impossibile scrivere il PNG: %{error}",
   "Could not write the download: %{error}": "Impossibile scrivere il download: %{error}",
+  "The file is too large to download here (limit: %{limit})": "Il file è troppo grande per essere scaricato qui (limite: %{limit})",
   "Could not write the symlink target “%{path}”: %{error}": "Impossibile scrivere la destinazione del collegamento simbolico “%{path}”: %{error}",
   "Could not write udiskie configuration: %{error}": "Impossibile scrivere la configurazione di udiskie: %{error}",
   "Couldn't check for updates: %{value1} · <a href=\"https://github.com/gourab026/SFE/releases/latest\">View releases on GitHub</a>": "Impossibile verificare la presenza di aggiornamenti: %{value1} · <a href=\"https://github.com/gourab026/SFE/releases/latest\">Visualizza le versioni su GitHub</a>",

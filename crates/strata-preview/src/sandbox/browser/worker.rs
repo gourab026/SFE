@@ -7,6 +7,7 @@ use std::{
 };
 
 use super::{
+    super::syscall_filter,
     process,
     wire::{self, Operation, Response},
 };
@@ -112,6 +113,10 @@ fn decode(operation: Operation, decoder: Decoder) -> Result<(), String> {
     .map_err(|e| e.to_string())?;
     isolate_job().map_err(|e| e.to_string())?;
     protect_input(&["/tmp", "/dev/shm", "/dev/null"])?;
+    // Only now: the job's own namespaces and mounts are in place.
+    if matches!(operation, Operation::Video | Operation::MediaMetadata) {
+        syscall_filter::restrict_media()?;
+    }
     decoder(Path::new("/proc/1/fd/0"), operation)
         .write(&mut std::io::stdout())
         .map_err(|e| e.to_string())
@@ -159,10 +164,7 @@ pub(super) fn protect_input(writable: &[&str]) -> Result<(), String> {
 pub(super) const SYS_FCHMODAT2: libc::c_long = 452;
 
 pub(super) fn restrict_mutations() -> Result<(), String> {
-    use seccompiler::{
-        BpfProgram, SeccompAction, SeccompCmpArgLen, SeccompCmpOp, SeccompCondition, SeccompFilter,
-        SeccompRule, sock_filter,
-    };
+    use seccompiler::{SeccompCmpArgLen, SeccompCmpOp, SeccompCondition, SeccompRule};
     // Landlock does not mediate chmod/chown/timestamps/xattrs on an inherited
     // descriptor. Deny those routes, filesystem ioctls, and io_uring bypasses.
     let calls = [
@@ -183,7 +185,7 @@ pub(super) fn restrict_mutations() -> Result<(), String> {
         libc::SYS_io_uring_enter,
         libc::SYS_io_uring_register,
     ];
-    let mut rules: std::collections::BTreeMap<_, _> =
+    let mut rules: syscall_filter::Denied =
         calls.into_iter().map(|call| (call, Vec::new())).collect();
     #[cfg(target_arch = "x86_64")]
     for call in [
@@ -211,42 +213,7 @@ pub(super) fn restrict_mutations() -> Result<(), String> {
         libc::SYS_ioctl,
         vec![SeccompRule::new(descriptor_controls).map_err(|error| error.to_string())?],
     );
-    let filter: BpfProgram = SeccompFilter::new(
-        rules,
-        SeccompAction::Allow,
-        SeccompAction::Errno(libc::ENOSYS as u32),
-        std::env::consts::ARCH
-            .try_into()
-            .map_err(|e| format!("{e}"))?,
-    )
-    .map_err(|e| e.to_string())?
-    .try_into()
-    .map_err(|e: seccompiler::BackendError| e.to_string())?;
-    // seccomp_data.nr is at byte zero. Reject numbers newer than Linux 6.6
-    // (including x32) before the compiler's architecture/argument checks. This
-    // avoids hundreds of redundant allow rules on every decoder syscall.
-    let mut guarded = vec![
-        sock_filter {
-            code: (libc::BPF_LD | libc::BPF_W | libc::BPF_ABS) as u16,
-            jt: 0,
-            jf: 0,
-            k: 0,
-        },
-        sock_filter {
-            code: (libc::BPF_JMP | libc::BPF_JGE | libc::BPF_K) as u16,
-            jt: 0,
-            jf: 1,
-            k: 453,
-        },
-        sock_filter {
-            code: (libc::BPF_RET | libc::BPF_K) as u16,
-            jt: 0,
-            jf: 0,
-            k: libc::SECCOMP_RET_ERRNO | libc::ENOSYS as u32,
-        },
-    ];
-    guarded.extend(filter);
-    seccompiler::apply_filter(&guarded).map_err(|e| e.to_string())
+    syscall_filter::deny(rules)
 }
 
 fn isolate_job() -> io::Result<()> {

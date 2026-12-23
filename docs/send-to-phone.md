@@ -38,6 +38,9 @@ window, quit SFE, or after 10 minutes, whichever comes first.
 - **What you chose, as it was.** Each file is opened, and each folder packed,
   when the share starts. Renaming or replacing things afterwards does not
   change what the phone receives.
+- **Room for other devices.** One device can hold 4 connections at a time and
+  all devices together 16, and a request must arrive within 10 seconds, so a
+  slow or hostile device cannot keep your phone out by itself.
 - **Not encrypted.** The transfer uses plain HTTP. Anyone on the same network
   who learns the link can download the files until the share ends. The dialog
   says this every time.

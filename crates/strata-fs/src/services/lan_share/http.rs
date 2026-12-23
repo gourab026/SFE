@@ -3,7 +3,7 @@
 //! The little HTTP the share speaks: GET and HEAD for one secret page and the
 //! files listed on it, and nothing else.
 
-use std::io::Read;
+use std::{io::Read, net::TcpStream, time::Instant};
 
 /// A request head larger than this is refused.
 pub(super) const MAX_HEAD: usize = 8 * 1024;
@@ -32,11 +32,15 @@ pub(super) enum Route {
     NotFound,
 }
 
-/// Reads up to the blank line ending the request head, within [`MAX_HEAD`].
-pub(super) fn read_head(stream: &mut impl Read) -> Option<Vec<u8>> {
+/// Reads up to the blank line ending the request head, within [`MAX_HEAD`] and
+/// before `deadline`, however slowly the bytes arrive.
+pub(super) fn read_head(stream: &mut TcpStream, deadline: Instant) -> Option<Vec<u8>> {
     let mut head = Vec::with_capacity(1024);
     let mut chunk = [0u8; 1024];
     while !head.windows(4).any(|window| window == b"\r\n\r\n") {
+        let left = deadline.saturating_duration_since(Instant::now());
+        // A zero timeout is refused, which ends the request too.
+        stream.set_read_timeout(Some(left)).ok()?;
         let read = stream.read(&mut chunk).ok().filter(|read| *read > 0)?;
         head.extend_from_slice(&chunk[..read]);
         if head.len() > MAX_HEAD {

@@ -350,6 +350,7 @@
   "Could not write %{path}: %{error}": "%{path} に書き込めませんでした: %{error}",
   "Could not write the PNG: %{error}": "PNG を書き込めませんでした: %{error}",
   "Could not write the download: %{error}": "ダウンロードしたファイルを書き込めませんでした: %{error}",
+  "The file is too large to download here (limit: %{limit})": "ファイルが大きすぎるため、ここにはダウンロードできません（上限: %{limit}）",
   "Could not write the symlink target “%{path}”: %{error}": "シンボリックリンク先「%{path}」に書き込めませんでした: %{error}",
   "Could not write udiskie configuration: %{error}": "udiskie の設定を書き込めませんでした: %{error}",
   "Couldn't check for updates: %{value1} · <a href=\"https://github.com/gourab026/SFE/releases/latest\">View releases on GitHub</a>": "更新を確認できませんでした: %{value1} · <a href=\"https://github.com/gourab026/SFE/releases/latest\">GitHub でリリースを表示</a>",

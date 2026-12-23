@@ -142,6 +142,18 @@ fn secret_descriptor(arguments: &[String]) -> Result<Option<RawFd>, String> {
     }
 }
 
+/// Operations that hand the input to FFmpeg or ffmpegthumbnailer.
+const MEDIA_OPERATIONS: [&str; 8] = [
+    "preview-media",
+    "preview-audio",
+    "audio-peaks",
+    "video-storyboard",
+    "audio-tags",
+    "audio-cover",
+    "media-metadata",
+    "thumbnail-video",
+];
+
 pub fn run(arguments: &[String]) -> Result<(), String> {
     #[cfg(not(feature = "rar"))]
     if arguments
@@ -185,7 +197,10 @@ pub fn run(arguments: &[String]) -> Result<(), String> {
         start_tick,
         secret_fd,
     };
-    // Decoders inherit the helper's lowered priority.
+    // Decoders inherit the helper's filter and its lowered priority.
+    if MEDIA_OPERATIONS.contains(&operation.as_str()) {
+        crate::sandbox::syscall_filter::restrict_media()?;
+    }
     media::lower_background_priority(operation);
     if let Some(result) = operations::write(&request) {
         return result;
