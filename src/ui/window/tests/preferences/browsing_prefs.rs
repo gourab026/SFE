@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use super::*;
+use crate::ui::preferences::Typing;
 
 #[test]
 fn browsing_preferences_stay_saved_but_unused_until_exit() {
@@ -8,7 +9,7 @@ fn browsing_preferences_stay_saved_but_unused_until_exit() {
         "ui::window::tests::preferences::browsing_prefs::browsing_preferences_stay_saved_but_unused_until_exit",
         || {
             let manager = PreferenceManager::shared();
-            manager.set_type_to_search(true);
+            manager.set_typing(Typing::Filter);
             manager.set_arrow_navigation_scoped(true);
             manager.set_columns_mirror_selection(true);
             let open = OpenWindow::open();
@@ -36,7 +37,6 @@ fn browsing_preferences_stay_saved_but_unused_until_exit() {
             open.content.settings_button().emit_clicked();
             settle();
             for title in [
-                "Type to search",
                 "Keep arrows in file list",
                 "Include subfolders",
                 "Mirror columns selection",
@@ -50,7 +50,7 @@ fn browsing_preferences_stay_saved_but_unused_until_exit() {
             }
             manager.set_tenxer_mode(true);
             settle();
-            assert!(manager.type_to_search());
+            assert_eq!(manager.typing(), Typing::Filter);
             assert!(manager.arrow_navigation_scoped());
             assert!(
                 open.content.browser.columns_mirror_selection_enabled(),
@@ -60,11 +60,7 @@ fn browsing_preferences_stay_saved_but_unused_until_exit() {
                 description_named(open.content.overlay(), "Mirror columns selection"),
                 UNUSED_SUBTITLE
             );
-            for title in [
-                "Type to search",
-                "Keep arrows in file list",
-                "Include subfolders",
-            ] {
+            for title in ["Keep arrows in file list", "Include subfolders"] {
                 let switch = switch_named(open.content.overlay(), title);
                 assert!(switch.is_active() && switch.is_sensitive());
                 assert_eq!(
@@ -72,13 +68,10 @@ fn browsing_preferences_stay_saved_but_unused_until_exit() {
                     UNUSED_SUBTITLE
                 );
             }
-            let type_to_search = switch_named(open.content.overlay(), "Type to search");
-            type_to_search.set_active(false);
-            settle();
-            assert!(!manager.type_to_search());
-            type_to_search.set_active(true);
-            settle();
-            assert!(manager.type_to_search());
+            assert_eq!(
+                description_named(open.content.overlay(), "Typing in a file list"),
+                UNUSED_SUBTITLE
+            );
             close_settings(&open);
             open.content.browser.browser().focus_active();
             wait_until(|| open.content.browser.item_view_has_focus());
@@ -96,12 +89,11 @@ fn browsing_preferences_stay_saved_but_unused_until_exit() {
             );
             manager.set_tenxer_mode(false);
             settle();
-            assert!(manager.type_to_search());
+            assert_eq!(manager.typing(), Typing::Filter);
             assert!(open.content.browser.columns_mirror_selection_enabled());
             open.content.settings_button().emit_clicked();
             settle();
             for title in [
-                "Type to search",
                 "Keep arrows in file list",
                 "Include subfolders",
                 "Mirror columns selection",

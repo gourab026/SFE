@@ -205,6 +205,12 @@ impl ViewState {
         let title = completion.title();
         let validated_root = Rc::new(RefCell::new(None));
         let validate = destination_validator(completion.clone(), &validated_root);
+        let suggestions = match completion {
+            TransferDialogCompletion::CopyMove { .. } => {
+                crate::ui::habits::likely_destinations(&sources)
+            }
+            TransferDialogCompletion::SendTo { .. } => Vec::new(),
+        };
         let state = self.clone();
         crate::ui::chooser::present_destination_chooser(
             crate::ui::chooser::DestinationRequest {
@@ -218,6 +224,7 @@ impl ViewState {
                 initial_directory: base,
                 root_limit,
                 allow_create,
+                suggestions,
                 validate,
             },
             move |path| {

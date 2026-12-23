@@ -519,6 +519,7 @@ fn list_name_cell() -> gtk::Box {
     crate::ui::accessibility::set_label(&field, &crate::i18n::tr("Rename"));
     field.set_hexpand(true);
     field.set_visible(false);
+    name_cell.append(&super::tree_toggle::button());
     name_cell.append(&icon);
     name_cell.append(&name);
     name_cell.append(&field);

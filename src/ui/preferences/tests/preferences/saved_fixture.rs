@@ -251,6 +251,9 @@ fn assert_saved_previews(manager: &PreferenceManager) {
         (
             manager.watch_network_folders(),
             manager.verify_copies(),
+            manager.notify_when_finished(),
+            manager.watch_folder_rules(),
+            manager.learn_from_moves(),
             manager.free_up_space(),
             manager.send_to_phone(),
             manager.thumbnail_workers(),
@@ -258,12 +261,22 @@ fn assert_saved_previews(manager: &PreferenceManager) {
             manager.stl_thumbnails(),
             manager.network_thumbnails(),
         ),
-        (false, true, true, true, 6, false, true, true),
-        "(watch network folders, verify copies, free up space, thumbnail workers, thumbnails, STL thumbnails, network thumbnails)"
+        (
+            false, true, false, false, false, true, true, 6, false, true, true
+        ),
+        "(watch network folders, verify copies, notify when finished, free up space, thumbnail workers, thumbnails, STL thumbnails, network thumbnails)"
     );
 }
 
 fn assert_saved_list_and_drops(manager: &PreferenceManager) {
+    assert_eq!(
+        (
+            manager.swipe_navigation(),
+            manager.expand_folders(),
+            manager.welcomed()
+        ),
+        (false, false, true)
+    );
     assert_eq!(
         manager.list_column_order(),
         vec![

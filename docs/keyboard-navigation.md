@@ -166,7 +166,7 @@ pane's directory, including when a folder or multiple items are selected. The
 selected items stay in place. These actions are hidden in Trash, Recent, and
 recursive search results.
 
-Item menu → **New Folder with Selection** (or **Ctrl+Alt+N**) creates `new folder`
+Item menu → **More → New Folder with Selection** (or **Ctrl+Alt+N**) creates `new folder`
 in the same directory, moves the selected items into it, and names it in place.
 With nothing selected **Ctrl+Alt+N** falls back to a plain `new folder`. The item
 is hidden in Trash, Recent, and while a recursive search is open.
@@ -219,6 +219,34 @@ nonblank name, hidden-file prefixes, and Unicode. Name conflicts, names the
 location would store as another (see [Names the user
 types](filesystem-compatibility.md#names-the-user-types)), filesystem-specific
 limits, and permission errors retain the original item and report an error.
+
+## Undo history
+
+**Ctrl+Alt+Z**, or **Undo History…** in the menu of a folder's empty space, lists what
+Undo and Redo would take back, newest first, across every SFE window. Its **Undo** and
+**Redo** buttons work through the list in order; a change in the middle cannot be undone on
+its own, because later changes may build on it. SFE keeps the last 32 steps until it closes.
+
+## Swiping on a touchpad
+
+A sideways swipe with two fingers goes **Back** (content moves right) or **Forward**, once per
+swipe. A folder or preview that can still scroll that way scrolls first, and scrolling to its
+edge does not turn into a history step; lift the fingers and swipe again. Mouse wheels and
+swipes with a modifier key never go back. **Settings → Browsing → Swipe to go back and
+forward** (on by default) turns it off.
+
+## Typing in a file list
+
+Typing goes to the next item whose name starts with what you type, in the order the
+pane shows. Letters typed within a second of each other add up, a repeated letter walks
+through the names that start with it, and case does not matter. **Space** is
+part of the name while one is being typed, and the quick preview otherwise. When no name
+starts with the text, the pane filter opens with it, so nothing typed is lost. **/**
+always opens the filter.
+
+**Settings → General → Typing in a file list** chooses between **Goes to the file**,
+**Filters the list** (the first letter opens the filter) and **Does nothing**. The portal
+file chooser follows the same choice.
 
 ## Filename patterns while filtering
 
@@ -391,8 +419,8 @@ Context-menu hints use `x`, `y`, `p`, `d` / `D`, `r`, `i`, and `M` / `C` / `R`
 Until those verbs run, the menu keeps the shortcuts that still work and hides
 the unbound defaults (`y` for copy path, `Space` for preview, and `Ctrl+R` for
 rename). Planned commands are not shown as working. In the default map, the
-`y` (copy path) and `p` (pin) hints show only while **Type to search** is off,
-because type-to-search claims those letters otherwise.
+`y` (copy path) and `p` (pin) hints show only while **Typing in a file list** does nothing,
+because typing claims those letters otherwise.
 
 While a pane shows its search-results page (including filtered results), the footer
 shows the displayed result total in both default and 10xer mode, including
@@ -416,8 +444,8 @@ In Icons and List, plain arrows move interface focus rather than changing direct
 
 | Key | Icons | List |
 | --- | --- | --- |
-| Left | Move one tile left; at the left edge, focus the visible sidebar | Focus the visible sidebar |
-| Right | Move one tile right | Stay in the file list |
+| Left | Move one tile left; at the left edge, focus the visible sidebar | Close the open folder, else go to the folder the item is listed under, else focus the visible sidebar |
+| Right | Move one tile right | Open the folder in place, then step into it; on a file, stay in the file list |
 | Up / Down | Move by visual rows | Move through file rows |
 | Enter | Open the current item | Open the current item |
 

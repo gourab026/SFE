@@ -53,6 +53,8 @@ pub(crate) struct DestinationRequest {
     pub initial_directory: PathBuf,
     pub root_limit: Option<PathBuf>,
     pub allow_create: bool,
+    /// Folders to offer above the buttons, best first. Missing ones are left out.
+    pub suggestions: Vec<PathBuf>,
     pub validate: DestinationValidator,
 }
 
@@ -85,14 +87,20 @@ pub(crate) fn present_destination_chooser(
         filter: Rc::new(RefCell::new(None)),
         directory_only: Rc::new(Cell::new(true)),
     });
-    let host = DestinationHost {
+    let mut host = DestinationHost {
         parent: destination.parent,
         validate: destination.validate,
         allow_create: destination.allow_create,
         confined: destination.root_limit.is_some(),
+        suggestions: Vec::new(),
     };
     glib::MainContext::default().spawn_local(async move {
         crate::portal::prepare_chooser_placement().await;
+        for folder in destination.suggestions {
+            if let Ok(folder) = crate::adapters::probes::destination_folder(&folder).await {
+                host.suggestions.push(folder);
+            }
+        }
         if !host.parent.is_visible() {
             return;
         }
@@ -121,4 +129,34 @@ pub(super) struct DestinationHost {
     pub(super) validate: DestinationValidator,
     pub(super) allow_create: bool,
     pub(super) confined: bool,
+    pub(super) suggestions: Vec<PathBuf>,
+}
+
+/// The folders files like these usually go to; choosing one opens it in the dialog.
+pub(super) fn suggestion_row(view: &BrowserView, folders: &[PathBuf]) -> Option<gtk::Box> {
+    if folders.is_empty() {
+        return None;
+    }
+    let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    row.add_css_class("chooser-suggestions");
+    let label = gtk::Label::new(Some(&crate::i18n::tr("Often used")));
+    label.add_css_class("chooser-status");
+    row.append(&label);
+    for folder in folders {
+        let name = folder.file_name().map_or_else(
+            || folder.display().to_string(),
+            |name| name.to_string_lossy().into_owned(),
+        );
+        let button = gtk::Button::with_label(&name);
+        button.add_css_class("action-dialog-cancel");
+        crate::ui::accessibility::set_label(&button, &crate::ui::settings::abbreviate_home(folder));
+        let (view, folder) = (view.downgrade(), Location::local(folder));
+        button.connect_clicked(move |_| {
+            if let Some(view) = view.upgrade() {
+                view.navigate_location(folder.clone());
+            }
+        });
+        row.append(&button);
+    }
+    Some(row)
 }

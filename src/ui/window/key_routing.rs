@@ -42,12 +42,7 @@ pub(in crate::ui) enum TypeToSearchQuery {
 impl TypeToSearch {
     pub(in crate::ui) fn show(&self, query: TypeToSearchQuery) -> bool {
         self.preferences.type_to_search_active()
-            && match query {
-                TypeToSearchQuery::Empty => self.view.show_filter(),
-                TypeToSearchQuery::Character(character) => {
-                    self.view.show_filter_with_query(&character.to_string())
-                }
-            }
+            && self.view.type_in_listing(query, self.preferences.typing())
     }
 }
 

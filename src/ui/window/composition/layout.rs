@@ -28,6 +28,7 @@ use super::super::{
 pub(super) struct Header {
     widget: gtk::HeaderBar,
     pub(super) actions: gtk::Box,
+    pub(super) tools: gtk::Box,
     pub(super) new_tab: gtk::Button,
     pub(super) content: gtk::Box,
     pub(super) sidebar_toggle: SidebarToggle,
@@ -138,10 +139,16 @@ impl Header {
         );
         crate::ui::accessibility::set_label(&new_tab, &crate::i18n::tr("New tab"));
         actions.append(&new_tab);
-        actions.append(&split);
-        actions.append(&search);
-        actions.append(&appearance);
-        actions.append(&settings);
+        let tools = gtk::Box::new(gtk::Orientation::Horizontal, 4);
+        for tool in [
+            split.upcast_ref::<gtk::Widget>(),
+            search.upcast_ref(),
+            appearance.upcast_ref(),
+            settings.upcast_ref(),
+        ] {
+            tools.append(tool);
+        }
+        actions.append(&tools);
         let window_controls = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         window_controls.add_css_class("window-controls");
         window_controls.append(&minimize);
@@ -167,6 +174,7 @@ impl Header {
             maximize,
             close,
             actions,
+            tools,
             new_tab,
         }
     }

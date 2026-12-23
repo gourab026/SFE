@@ -11,10 +11,13 @@ mod batch;
 mod group;
 mod merge;
 mod moves;
+mod steps;
 
 pub(super) use batch::{in_replay_batch, new_undo_batch, next_batched_rename, replay_batch_of};
 
 pub(super) use merge::{MergeUndoState, retain_merge_records};
+pub use steps::{UndoAction, UndoStep, undo_steps};
+
 pub(super) use moves::{move_records, moved_target, record_replaced_originals, undo_move_parents};
 
 #[derive(Clone, Debug, Eq, PartialEq)]

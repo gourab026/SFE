@@ -220,12 +220,14 @@ impl Browser {
         if let Some(parent) = old.parent() {
             let depths = (0..)
                 .map_while(|depth| self.location_at(depth).map(|location| (depth, location)))
-                .filter_map(|(depth, location)| (location == parent).then_some(depth))
+                .filter(|(depth, location)| {
+                    *location == parent || self.state.borrow().has_open_folder(*depth, &parent)
+                })
                 .collect::<Vec<_>>();
-            for depth in depths {
+            for (depth, location) in depths {
                 self.handle_directory_change(
                     depth,
-                    &parent,
+                    &location,
                     DirectoryChange::Move {
                         from: old.clone(),
                         entry: entry.clone(),

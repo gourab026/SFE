@@ -108,6 +108,52 @@ pub(super) fn read_compressed_entries(
 }
 
 #[test]
+fn items_that_share_a_name_are_all_kept() -> Result<(), Box<dyn Error>> {
+    let root = tempfile::tempdir()?;
+    let mut entries = Vec::new();
+    for (folder, name) in [
+        ("one", "a.txt"),
+        ("two", "a.txt"),
+        ("two", "a (1).txt"),
+        ("one", "docs.d"),
+        ("two", "docs.d"),
+    ] {
+        let path = root.path().join(folder).join(name);
+        fs::create_dir_all(root.path().join(folder))?;
+        if name == "docs.d" {
+            fs::create_dir(&path)?;
+            fs::write(path.join("inner"), folder)?;
+        } else {
+            fs::write(&path, format!("{folder} {name}"))?;
+        }
+        entries.push(path);
+    }
+    let file = |name: &str, contents: &str| {
+        let contents = CompressedEntry::File(contents.as_bytes().to_vec());
+        (PathBuf::from(name), contents)
+    };
+    let expected = BTreeMap::from([
+        file("a.txt", "one a.txt"),
+        file("a (2).txt", "two a.txt"),
+        file("a (1).txt", "two a (1).txt"),
+        (PathBuf::from("docs.d"), CompressedEntry::Directory),
+        file("docs.d/inner", "one"),
+        (PathBuf::from("docs.d (1)"), CompressedEntry::Directory),
+        file("docs.d (1)/inner", "two"),
+    ]);
+    for format in [ArchiveFormat::Zip, ArchiveFormat::Tar] {
+        let archive = root.path().join("archive");
+        write_compression_fixture(&archive, &entries, format, None)?;
+        assert_eq!(
+            read_compressed_entries(&archive, format, None)?,
+            expected,
+            "{format:?}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
 fn compression_preserves_links_in_zip_and_tar() -> Result<(), Box<dyn Error>> {
     let root = tempfile::tempdir()?;
     let source = root.path().join("source");

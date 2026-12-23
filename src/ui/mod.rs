@@ -24,6 +24,7 @@ mod file_providers;
 mod focus_navigation;
 mod folder_picker;
 mod frame;
+mod habits;
 mod icons_cell;
 mod inline_search;
 mod input_ownership;
@@ -53,6 +54,7 @@ mod scrolling;
 mod search;
 mod search_session;
 mod settings;
+mod shelf;
 mod shortcut_footer;
 mod shortcut_reference;
 mod sidebar_toggle;
@@ -67,6 +69,7 @@ pub(crate) use crate::adapters::thumbnail_cache;
 mod top_bar_navigation;
 mod udiskie_preferences;
 mod virtual_preview;
+mod welcome;
 mod window;
 
 #[cfg(feature = "qa")]

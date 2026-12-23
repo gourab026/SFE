@@ -13,10 +13,7 @@ use crate::{
     ui::{
         browser::BrowserView,
         keys::{Map, SHORTCUT_MODIFIERS, bindings::*},
-        window::{
-            apply_browser_mode, browser_mode_for_digit, is_browser_navigation_key,
-            type_to_search_query,
-        },
+        window::{apply_browser_mode, browser_mode_for_digit, is_browser_navigation_key},
     },
 };
 
@@ -182,8 +179,16 @@ impl Dispatcher {
         if !event.text_has_focus() && event.press.is(REDO) && self.view.redo_last_operation() {
             return Some(Propagation::Stop);
         }
+        if !event.text_has_focus() && event.press.is(UNDO_HISTORY) {
+            self.view.show_undo_history();
+            return Some(Propagation::Stop);
+        }
+        if !event.text_has_focus() && event.press.is(SHELF_ADD) {
+            crate::ui::shelf::add(self.view.command_targets());
+            return Some(Propagation::Stop);
+        }
         if self.view.item_view_has_focus()
-            && let Some(query) = type_to_search_query(&event.press)
+            && let Some(query) = self.view.typed_query(&event.press)
             && self.type_to_search.show(query)
         {
             return Some(Propagation::Stop);

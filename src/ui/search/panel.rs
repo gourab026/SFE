@@ -4,6 +4,7 @@ use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
 use gtk::prelude::*;
 
+use super::filter_bar::FilterBar;
 use crate::ui::keys::{
     self,
     bindings::{DOWN, OPEN_CONTAINING_FOLDER, UP},
@@ -21,6 +22,8 @@ pub(super) struct SearchWidgets {
     pub(super) results: gtk::Stack,
     pub(super) status: gtk::Label,
     pub(super) truncated_hint: gtk::Box,
+    pub(super) filter_bar: FilterBar,
+    pub(super) saved: gtk::Box,
 }
 
 impl SearchWidgets {
@@ -29,6 +32,8 @@ impl SearchWidgets {
         let panel = search_panel();
         let (search_bar, field, indexing_spinner) = search_bar();
         panel.append(&search_bar);
+        let filter_bar = FilterBar::build();
+        panel.append(&filter_bar.root);
         let status = status_label();
         let (list, positions) = results_list();
         let scroller = gtk::ScrolledWindow::builder()
@@ -38,7 +43,10 @@ impl SearchWidgets {
             .child(&list)
             .build();
         scroller.add_css_class("search-results-scroll");
-        let results = results_stack(&status, &scroller);
+        let saved = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        saved.add_css_class("search-saved-list");
+        saved.set_visible(false);
+        let results = results_stack(&prompt_page(&status, &saved), &scroller);
         panel.append(&results);
         let (footer, truncated_hint) = search_footer();
         panel.append(&footer);
@@ -54,6 +62,8 @@ impl SearchWidgets {
             results,
             status,
             truncated_hint,
+            filter_bar,
+            saved,
         }
     }
 }
@@ -135,7 +145,19 @@ fn results_list() -> (gtk::ListBox, Rc<RefCell<HashMap<gtk::ListBoxRow, usize>>>
     (list, positions)
 }
 
-fn results_stack(status: &gtk::Label, scroller: &gtk::ScrolledWindow) -> gtk::Stack {
+/// The prompt or status, with the saved searches below it.
+fn prompt_page(status: &gtk::Label, saved: &gtk::Box) -> gtk::ScrolledWindow {
+    let page = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    page.set_valign(gtk::Align::Center);
+    page.append(status);
+    page.append(saved);
+    gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .child(&page)
+        .build()
+}
+
+fn results_stack(status: &gtk::ScrolledWindow, scroller: &gtk::ScrolledWindow) -> gtk::Stack {
     let results = gtk::Stack::new();
     results.add_css_class("search-results-stack");
     results.set_size_request(-1, 360);

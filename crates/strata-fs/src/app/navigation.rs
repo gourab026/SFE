@@ -33,6 +33,7 @@ mod monitored;
 mod ordering;
 mod preferences;
 mod selection;
+mod tree;
 mod type_groups;
 mod visual;
 
@@ -45,6 +46,8 @@ use monitored::insert_monitored_entry;
 pub use ordering::{compare_display_names, sort_entries};
 use ordering::{compare_entries, merge_entries};
 use selection::SelectedLocations;
+use tree::Tree;
+pub use tree::TreeRow;
 pub use type_groups::compare_type_groups;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -124,6 +127,7 @@ pub struct ColumnState {
     // Auto-selection must not redirect paste into the first folder.
     load_cursor: Option<Location>,
     type_grouping: bool,
+    tree: Tree,
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]

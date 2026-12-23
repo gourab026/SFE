@@ -35,6 +35,7 @@ impl Browser {
         while let Some(open_location) = state.location_at(depth) {
             if locations.iter().any(|location| {
                 &open_location == *location
+                    || state.has_open_folder(depth, location)
                     || (open_location.is_recent_root() && location.is_recent_root())
                     || open_location.contains_camera_photo_location(location)
             }) {
@@ -56,7 +57,7 @@ impl Browser {
             .is_some_and(|monitor| monitor.state.get() == MonitorState::Active)
     }
 
-    fn open_locations(&self) -> Vec<(usize, Location)> {
+    pub(super) fn open_locations(&self) -> Vec<(usize, Location)> {
         let state = self.state.borrow();
         let mut locations = Vec::new();
         let mut depth = 0;

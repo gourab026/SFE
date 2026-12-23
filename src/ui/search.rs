@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MIT
 
+mod filter_bar;
 mod panel;
+mod query;
 mod results;
+mod saved;
 
 use std::{
     cell::{Cell, RefCell},
@@ -20,9 +23,10 @@ use super::keys::{
 };
 use crate::app::Browser;
 use crate::services::{
-    NavigationHistory, SearchCoverage, SearchEvent, SearchHandle, SearchItem,
-    index_trees_with_exclusions,
+    NavigationHistory, ReadQuery, SearchCoverage, SearchEvent, SearchFilters, SearchHandle,
+    SearchItem, SearchPhrases, index_trees_with_exclusions,
 };
+use filter_bar::FilterBar;
 use panel::SearchWidgets;
 use results::{refresh_visible_thumbnails, render_results, scroll_row_into_view};
 
@@ -45,6 +49,11 @@ struct SearchState {
     results: gtk::Stack,
     status: gtk::Label,
     truncated_hint: gtk::Box,
+    filter_bar: FilterBar,
+    saved: gtk::Box,
+    phrases: SearchPhrases,
+    /// Filters chosen from the menus; typed ones are read from the field each time.
+    chosen_filters: RefCell<SearchFilters>,
     visible_results: RefCell<Vec<SearchItem>>,
     positions: Rc<RefCell<HashMap<gtk::ListBoxRow, usize>>>,
     requested_thumbnails: RefCell<HashSet<PathBuf>>,
@@ -88,6 +97,10 @@ impl SearchDialog {
             results: widgets.results,
             status: widgets.status,
             truncated_hint: widgets.truncated_hint,
+            filter_bar: widgets.filter_bar,
+            saved: widgets.saved,
+            phrases: filter_bar::phrases(),
+            chosen_filters: RefCell::default(),
             visible_results: RefCell::new(Vec::new()),
             positions: widgets.positions,
             requested_thumbnails: RefCell::new(HashSet::new()),
@@ -107,6 +120,7 @@ impl SearchDialog {
         });
 
         connect_field_and_list(&state);
+        query::connect(&state);
         install_keys(&state);
         install_backdrop_click(&state, &panel);
         install_wheel(&state);
@@ -160,6 +174,8 @@ impl SearchDialog {
             Some(&crate::i18n::tr("Folders previously visited in Strata")),
         );
         self.state.field.set_sensitive(true);
+        self.state.filter_bar.root.set_visible(false);
+        query::list_saved(&self.state, false);
         clear_results(&self.state);
         self.state.field.set_text("");
         self.state.status.set_visible(true);
@@ -227,6 +243,9 @@ fn install_keys(state: &Rc<SearchState>) {
 fn handle_key(state: &Rc<SearchState>, press: &KeyPress) -> glib::Propagation {
     record_interaction(state);
     let press = &press.untyped();
+    if state.filter_bar.menu_is_open() {
+        return glib::Propagation::Proceed;
+    }
     if press.is(ESCAPE_ANY) {
         hide(state);
         return glib::Propagation::Stop;
@@ -239,7 +258,9 @@ fn handle_key(state: &Rc<SearchState>, press: &KeyPress) -> glib::Propagation {
         move_selection(state, if press.is(DOWN) { 1 } else { -1 });
         return glib::Propagation::Stop;
     }
-    if press.is(ENTER_ANY_SHIFT) && activate_selected(state) {
+    let on_control = contains_keyboard_focus(state.filter_bar.root.upcast_ref())
+        || contains_keyboard_focus(state.saved.upcast_ref());
+    if press.is(ENTER_ANY_SHIFT) && !on_control && activate_selected(state) {
         return glib::Propagation::Stop;
     }
     glib::Propagation::Proceed
@@ -273,6 +294,9 @@ fn install_backdrop_click(state: &Rc<SearchState>, panel: &gtk::Box) {
             return;
         };
         record_interaction(&state);
+        if state.filter_bar.menu_is_open() {
+            return;
+        }
         let on_panel = click_panel
             .translate_coordinates(&state.layer, 0.0, 0.0)
             .is_some_and(|(px, py)| {
@@ -331,7 +355,7 @@ fn set_field_prompt(field: &gtk::Entry, prompt: &str) {
     crate::ui::accessibility::set_label(field, prompt);
 }
 
-fn reset_for_search(state: &SearchState, roots: &[PathBuf]) {
+fn reset_for_search(state: &Rc<SearchState>, roots: &[PathBuf]) {
     let prompt = match state.project.borrow().as_ref() {
         Some(name) => rust_i18n::t!("Search in “%{name}”…", name = name).into_owned(),
         None => crate::i18n::tr("Search files and folders…"),
@@ -352,7 +376,11 @@ fn reset_for_search(state: &SearchState, roots: &[PathBuf]) {
     state.field.set_sensitive(!roots.is_empty());
     clear_results(state);
     state.results.set_visible_child_name("status");
+    state.chosen_filters.take();
     state.field.set_text("");
+    state.filter_bar.root.set_visible(!roots.is_empty());
+    query::show_filters(state, &ReadQuery::default());
+    query::list_saved(state, !roots.is_empty());
     state.status.set_visible(true);
     state.status.set_text(&idle_message(
         state,
@@ -440,6 +468,7 @@ fn latest_event(receiver: &Receiver<SearchEvent>) -> Result<Option<SearchEvent>,
 fn apply_search_event(state: &Rc<SearchState>, event: SearchEvent, chooser: Option<&Browser>) {
     let SearchEvent::Results {
         query,
+        filters,
         items,
         indexing,
         coverage,
@@ -447,23 +476,20 @@ fn apply_search_event(state: &Rc<SearchState>, event: SearchEvent, chooser: Opti
         candidates,
     } = event;
     show_indexing(state, indexing);
-    let current = query == state.field.text().trim();
+    let request = query::request(state);
+    let current = query == request.text && filters == request.filters;
     if current {
         show_coverage(&state.truncated_hint, coverage);
     }
-    if current && !query.is_empty() {
+    if current && !query::is_idle(&request) {
         let items = if let Some(browser) = chooser {
             super::inline_search::eligible_results(
                 browser,
                 items,
                 has_more.then_some(candidates),
-                |count| {
-                    if let Some(handle) = state.search.borrow().as_ref() {
-                        handle.query_candidates(&query, count);
-                    }
-                },
+                |count| query::send(state, &request, Some(count)),
             )
-        } else if state.project.borrow().is_some() {
+        } else if state.project.borrow().is_some() || !request.filters.is_empty() {
             items
         } else {
             with_projects(&query, items)
@@ -493,20 +519,22 @@ fn begin_query(state: &Rc<SearchState>, query: &str) {
         );
         return;
     }
-    if query.trim().is_empty() {
+    let request = query::request(state);
+    let idle = query::is_idle(&request);
+    query::show_filters(state, &request);
+    query::list_saved(state, idle);
+    if idle {
         clear_results(state);
         state.results.set_visible_child_name("status");
         state.status.set_text(&idle_message(
             state,
-            "Type to search Home and mounted local drives\nFuzzy matching · try a name or path fragment",
+            "Type to search Home and mounted local drives\nTry a name, or “PDFs from last week over 10 MB”",
         ));
     } else if state.visible_results.borrow().is_empty() {
         state.results.set_visible_child_name("status");
         state.status.set_text(&crate::i18n::tr("Searching…"));
     }
-    if let Some(search) = state.search.borrow().as_ref() {
-        search.query(query);
-    }
+    query::send(state, &request, None);
 }
 
 fn close_result_menu(state: &SearchState) {

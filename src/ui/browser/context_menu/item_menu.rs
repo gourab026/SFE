@@ -31,7 +31,7 @@ use crate::ui::browser_modes::BrowserMode;
 use gtk::glib;
 use gtk::prelude::*;
 use std::cell::RefCell;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::{Rc, Weak};
 
 pub(in crate::ui) fn install_item_context_menu(
@@ -244,7 +244,7 @@ impl ItemMenu {
     fn connect_item_rows(&self, options: &ItemMenuOptions) {
         let single = &options.single;
         let depth = self.depth;
-        self.on_entry(&single.pin, |state, _, entry| {
+        self.on_entry(&single.more.pin, |state, _, entry| {
             if entry.is_directory()
                 && let Some(handler) = state.pin_handler.borrow().as_ref()
             {
@@ -252,7 +252,7 @@ impl ItemMenu {
             }
         });
         self.on_entry(&single.copy_path, |_, _, entry| copy_locations(&[entry]));
-        self.on_entry(&single.copy_name, |_, _, entry| copy_names(&[entry]));
+        self.on_entry(&single.more.copy_name, |_, _, entry| copy_names(&[entry]));
         self.on_entry(&single.rename, move |state, position, entry| {
             let weak = Rc::downgrade(state);
             glib::idle_add_local_once(move || {
@@ -273,16 +273,24 @@ impl ItemMenu {
         self.on_selection(&options.multiple.copy_paths, |_, entries| {
             copy_locations(&entries);
         });
-        self.on_selection(&options.multiple.copy_names, |_, entries| {
+        self.on_selection(&options.multiple.more.copy_name, |_, entries| {
             copy_names(&entries)
         });
-        self.on_entry(&options.single.recognize_text, |state, _, entry| {
+        self.on_entry(&options.single.more.recognize_text, |state, _, entry| {
             state.show_text_recognition(&entry);
         });
         self.on_selection(&options.multiple.compare, |state, entries| {
             state.show_comparison(&entries);
         });
-        for button in [&single.customize, &options.multiple.customize] {
+        self.on_selection(&options.multiple.compare_folders, |state, entries| {
+            if let Some(folders) = two_folders(&entries) {
+                state.show_folder_comparison(folders);
+            }
+        });
+        for button in [&single.more.shelf, &options.multiple.more.shelf] {
+            self.on_selection(button, |_, entries| crate::ui::shelf::add(entries));
+        }
+        for button in [&single.more.customize, &options.multiple.more.customize] {
             self.on_selection(button, |state, entries| customize_entries(state, &entries));
         }
     }
@@ -327,7 +335,7 @@ impl ItemMenu {
             });
         }
         self.connect_clipboard_rows(options);
-        for button in [&single_open.group, &multiple_open.group] {
+        for button in [&single.more.group, &multiple.more.group] {
             self.on_selection(button, move |state, entries| {
                 state.new_folder_with_selection(depth, &entries);
             });
@@ -359,13 +367,13 @@ impl ItemMenu {
                 state.copy_entries(&entries);
             });
         }
-        for button in [&single.duplicate, &multiple.duplicate] {
+        for button in [&single.more.duplicate, &multiple.more.duplicate] {
             self.on_selection(button, |state, entries| {
                 state.duplicate_entries(&entries);
             });
         }
         let depth = self.depth;
-        for button in [&single.create_link, &multiple.create_link] {
+        for button in [&single.more.create_link, &multiple.more.create_link] {
             self.on_selection(button, move |state, entries| {
                 if let Some(folder) = state.browser.location_at(depth) {
                     let targets: Vec<_> = entries.into_iter().map(|entry| entry.location).collect();
@@ -617,13 +625,11 @@ impl ItemMenuOptions {
             button.set_visible(removable);
         }
         let groupable = target.groupable(removable);
-        self.single_open.group.set_visible(groupable);
-        self.multiple_open.group.set_visible(groupable);
-        self.single_open.group_separator.set_visible(groupable);
-        self.multiple_open.group_separator.set_visible(groupable);
+        self.single.more.group.set_visible(groupable);
+        self.multiple.more.group.set_visible(groupable);
         let linkable = target.can_link_in_pane();
-        self.single.create_link.set_visible(linkable);
-        self.multiple.create_link.set_visible(linkable);
+        self.single.more.create_link.set_visible(linkable);
+        self.multiple.more.create_link.set_visible(linkable);
         let renameable = !is_trash_location(&target.entry.location);
         self.single.rename.set_visible(renameable);
         self.multiple
@@ -638,6 +644,9 @@ impl ItemMenuOptions {
         self.multiple
             .compare
             .set_visible(compares_two_files(target.entries));
+        self.multiple
+            .compare_folders
+            .set_visible(two_folders(target.entries).is_some());
     }
 
     fn refresh_delete_rows(&self, target: &MenuTarget, removable: bool) {
@@ -658,11 +667,14 @@ impl ItemMenuOptions {
 
     fn refresh_item_rows(&self, target: &MenuTarget) {
         let entry = target.entry;
+        self.multiple.more.pin.set_visible(false);
+        self.multiple.more.recognize_text.set_visible(false);
         self.single
+            .more
             .pin
             .set_visible(entry.is_directory() && !is_trash_location(&entry.location));
-        self.single.pin.set_sensitive(target.pin_available());
-        self.single.recognize_text.set_visible(
+        self.single.more.pin.set_sensitive(target.pin_available());
+        self.single.more.recognize_text.set_visible(
             !self.in_trash
                 && target.entries.len() == 1
                 && crate::ui::browser::text_recognition::offers_recognition(entry),
@@ -672,10 +684,13 @@ impl ItemMenuOptions {
                 .entries
                 .iter()
                 .all(|entry| entry.location.native_path().is_some());
-        for button in [&self.single.customize, &self.multiple.customize] {
+        for button in [&self.single.more.customize, &self.multiple.more.customize] {
             button.set_visible(customizable);
         }
-        for row in [&self.single.colour_tag, &self.multiple.colour_tag] {
+        for button in [&self.single.more.shelf, &self.multiple.more.shelf] {
+            button.set_visible(target.entries.iter().any(crate::ui::shelf::takes));
+        }
+        for row in [&self.single.more.colour_tag, &self.multiple.more.colour_tag] {
             super::colour_tags::refresh(row, target.entries, self.in_trash);
         }
     }
@@ -850,8 +865,8 @@ pub(in crate::ui) fn install_resolved_item_context_menu(
     menu.connect_creation_rows(&options.creation);
     menu.connect_open_rows(&options, &lookup);
     menu.connect_item_rows(&options);
-    menu.connect_colour_tags(&options.single.colour_tag);
-    menu.connect_colour_tags(&options.multiple.colour_tag);
+    menu.connect_colour_tags(&options.single.more.colour_tag);
+    menu.connect_colour_tags(&options.multiple.more.colour_tag);
     menu.connect_selection_rows(&options);
     mark_context_selection(&popover, widget);
 
@@ -884,4 +899,19 @@ fn compares_two_files(entries: &[FileEntry]) -> bool {
         && entries
             .iter()
             .all(|entry| !entry.is_directory() && entry.location.native_path().is_some())
+}
+
+/// Compare Folders takes exactly two local folders.
+fn two_folders(entries: &[FileEntry]) -> Option<[PathBuf; 2]> {
+    let [left, right] = entries else {
+        return None;
+    };
+    let folder = |entry: &FileEntry| {
+        entry
+            .location
+            .native_path()
+            .filter(|_| entry.is_directory())
+            .map(Path::to_path_buf)
+    };
+    Some([folder(left)?, folder(right)?])
 }

@@ -15,13 +15,14 @@ use crate::{
     i18n::tr,
     services::{
         ActionHandle,
+        habits::Habit,
         projects::{ActionLink, Project, Rule},
     },
     ui::{
         accessibility,
         actions::{DEFAULT_ACTION_ICON, action_icon},
         controls::{form_check_button, menu_action},
-        projects::{command_dialog, rule_dialog, start, tidy},
+        projects::{command_dialog, rule_dialog, start, suggestion, tidy},
         settings::WrapRow,
     },
 };
@@ -185,7 +186,7 @@ pub(super) fn append_rules(body: &gtk::Box, page: &Weak<Page>) -> gtk::Box {
     let buttons = WrapRow::new(8);
     let add = text_button("Add rule…");
     on_click(&add, page, |page, button| {
-        rule_dialog::show(button, &page.id)
+        rule_dialog::show(button, &page.id, None)
     });
     buttons.append(&add);
     content.append(&list);
@@ -201,6 +202,43 @@ pub(super) fn show_rules(page: &Rc<Page>, project: &Project) {
     for (index, rule) in project.rules.iter().enumerate() {
         page.rules.append(&rule_row(page, index, rule));
     }
+    for habit in crate::ui::habits::possible_rules() {
+        if project.contains(&habit.to)
+            && let Some(rule) = suggestion::rule_from(&habit)
+        {
+            page.rules.append(&suggested_rule_row(page, habit, rule));
+        }
+    }
+}
+
+/// A rule the user's own moves suggest. It becomes one only through the dialog.
+fn suggested_rule_row(page: &Rc<Page>, habit: Habit, rule: Rule) -> gtk::Box {
+    let weak = Rc::downgrade(page);
+    let row = row();
+    let icon = crate::assets::primary_icon(icons::FOLDER_INPUT, 18);
+    let moves = crate::i18n::count("moves_by_hand", habit.moves as usize);
+    let main = row_button(&icon, &rule_text(&rule), &moves);
+    on_click(&main, &weak, move |page, button| {
+        rule_dialog::show(button, &page.id, Some(&rule));
+    });
+    row.append(&main);
+    let add = text_button("Add rule…");
+    let clicked = main.downgrade();
+    on_click(&add, &weak, move |_, _| {
+        if let Some(main) = clicked.upgrade() {
+            main.emit_clicked();
+        }
+    });
+    row.append(&add);
+    let dismiss = remove_button("Dismiss suggestion");
+    on_click(&dismiss, &weak, move |page, _| {
+        crate::ui::habits::decline(&habit);
+        if let Some(project) = page.project() {
+            show_rules(page, &project);
+        }
+    });
+    row.append(&dismiss);
+    row
 }
 
 fn rule_row(page: &Rc<Page>, index: usize, rule: &Rule) -> gtk::Box {

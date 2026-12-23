@@ -221,3 +221,40 @@ fn compacting_the_sidebar_narrows_it_to_the_icon_rail() {
         },
     );
 }
+
+#[test]
+fn split_halves_share_one_toolbar_that_follows_the_focused_half() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::split_halves_share_one_toolbar_that_follows_the_focused_half",
+        || {
+            let (window, tabs) = open();
+            let toolbar_owners = || {
+                tabs.tabs
+                    .borrow()
+                    .iter()
+                    .filter(|tab| tab.content.header.search.is_mapped())
+                    .map(|tab| tab.id)
+                    .collect::<Vec<_>>()
+            };
+            let first = tabs.active.get();
+            wait_until(|| toolbar_owners() == [first]);
+            assert!(!window.is_action_enabled("compare-halves"));
+            tabs.toggle_split();
+            assert!(window.is_action_enabled("compare-halves"));
+            let second = tabs.active.get();
+            wait_until(|| toolbar_owners() == [second]);
+            tabs.select_pane(first);
+            wait_until(|| toolbar_owners() == [first]);
+            tabs.active_tab().content.header.split.emit_clicked();
+            assert!(
+                tabs.split.borrow().is_none(),
+                "the shared button closes the split"
+            );
+            assert!(!window.is_action_enabled("compare-halves"));
+            wait_until(|| toolbar_owners() == [first]);
+            tabs.select_pane(second);
+            wait_until(|| toolbar_owners() == [second]);
+            window.destroy();
+        },
+    );
+}

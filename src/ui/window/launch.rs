@@ -29,7 +29,8 @@ use crate::{
 use super::{SidebarView, composition};
 
 pub fn present(application: &gtk::Application) {
-    present_target(application, None, Vec::new(), false, true, true);
+    let view = present_target(application, None, Vec::new(), false, true, true);
+    crate::ui::welcome::show_once(&view);
 }
 
 /// Opens the requested directory with the named items selected.

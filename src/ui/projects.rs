@@ -32,13 +32,19 @@ mod page;
 mod picker;
 mod rule_dialog;
 mod start;
+mod suggestion;
 mod tidy;
+mod watcher;
 
 pub(crate) use edit_dialog::{Start, show_new};
 pub(crate) use look::{icon_name_of, show_icon};
 pub(crate) use page::build as build_page;
 pub(crate) use picker::{Purpose, choose};
 pub(crate) use start::start;
+pub(crate) use suggestion::{has_rule_for, offer_rule};
+pub(crate) use watcher::{
+    setting_changed as rule_setting_changed, start as watch_rules, waiting_in,
+};
 
 /// How long a "done" notice stays up.
 pub(crate) const NOTICE_TIME: Duration = Duration::from_secs(3);
@@ -82,6 +88,11 @@ pub(crate) fn load() {
 /// Calls `listener` after every change until the returned guard is dropped.
 pub(crate) fn connect_changed(listener: impl Fn() + 'static) -> Watch {
     HUB.with(|hub| hub.listeners.add(Rc::new(listener)))
+}
+
+fn notify_changed() {
+    let listeners = HUB.with(|hub| hub.listeners.clone());
+    listeners.notify(|listener| listener());
 }
 
 fn adopt(snapshot: Snapshot) {

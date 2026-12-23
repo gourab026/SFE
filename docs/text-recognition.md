@@ -22,7 +22,7 @@ their URLs stay stable, so a release may need new pins.
 
 ## Using it
 
-Right-click a local PNG, JPEG, WebP, BMP or GIF picture and choose **Recognize Text…**.
+Right-click a local PNG, JPEG, WebP, BMP or GIF picture and choose **More → Recognize Text…**.
 Recognition runs on this computer, off the interface thread, and nothing leaves it.
 Pictures larger than 4096 pixels on their longest side are scaled down first, and
 decoding is limited to 512 MB, so a crafted picture cannot exhaust memory. The text

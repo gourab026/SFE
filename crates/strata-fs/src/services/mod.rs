@@ -4,6 +4,7 @@ pub(crate) mod actions;
 pub mod background_index;
 pub mod cleanup;
 pub mod compare;
+pub mod disk_usage;
 mod dropped_content;
 pub mod duplicates;
 #[cfg(test)]
@@ -11,6 +12,8 @@ mod file_activity_tests;
 pub mod file_providers;
 mod file_source;
 pub mod file_tags;
+pub mod folder_compare;
+pub mod habits;
 mod item_identity;
 pub(crate) mod jobs;
 pub mod lan_share;
@@ -81,13 +84,14 @@ pub use remote_download::{
     RemoteDownload, download_remote, prune_stale_downloads, remote_file_name, remote_file_url,
 };
 pub use search::{
-    RESULT_LIMIT as SEARCH_RESULT_LIMIT, RenameScope, rebase_search_indexes,
-    refresh_search_indexes_for_directory, refresh_search_indexes_for_rename,
+    DateFilter, KindFilter, ReadQuery, RefusedFolders, SearchCoverage, SearchEvent,
+    SearchExclusions, SearchFilters, SearchHandle, SearchItem, SearchLimits, SearchPhrases,
+    SizeFilter, filter_name_matches, filter_query_allows_typos, fold_for_search, index_filter,
+    index_folder_paths, index_paths, index_trees_with_exclusions,
 };
 pub use search::{
-    RefusedFolders, SearchCoverage, SearchEvent, SearchExclusions, SearchHandle, SearchItem,
-    SearchLimits, filter_name_matches, filter_query_allows_typos, fold_for_search, index_filter,
-    index_folder_paths, index_paths, index_trees_with_exclusions,
+    RESULT_LIMIT as SEARCH_RESULT_LIMIT, RenameScope, rebase_search_indexes,
+    refresh_search_indexes_for_directory, refresh_search_indexes_for_rename,
 };
 pub use transfer_action::{
     CrossVolumeDropStrategy, DropActionInput, DropCommit, DropOverride, TransferKind,

@@ -26,7 +26,9 @@ pub(super) fn picture_text_matches(
         .iter()
         .map(|(_, item)| item.path.as_path())
         .collect();
-    let admits = |path: &Path| !named.contains(path) && scope.admits_path(path);
+    let filters = progress.filters.resolve();
+    let admits =
+        |path: &Path| !named.contains(path) && scope.admits_path(path) && filters.admits_file(path);
     store
         .search(
             &progress.normalized_query,
@@ -101,8 +103,10 @@ pub(super) fn rank_related(
             .total_cmp(&left.0)
             .then_with(|| left.1.path.cmp(&right.1.path))
     });
+    let filters = progress.filters.resolve();
     ranked
         .into_iter()
+        .filter(|(_, item)| filters.admits_file(&item.path))
         .take(meaning::MAX_RELATED)
         .map(|(_, item)| item.into_related())
         .collect()

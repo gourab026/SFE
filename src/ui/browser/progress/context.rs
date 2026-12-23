@@ -48,6 +48,7 @@ pub(in crate::ui::browser) struct FileProgressState {
     pub(super) task_description: RefCell<String>,
     pub(super) destination_description: RefCell<String>,
     pub(super) destination_label: RefCell<String>,
+    pub(super) running_task: RefCell<Option<super::notify::RunningTask>>,
 }
 
 impl FileProgressState {
@@ -78,6 +79,7 @@ impl FileProgressState {
             task_description: RefCell::new(String::new()),
             destination_description: RefCell::new(String::new()),
             destination_label: RefCell::new(String::new()),
+            running_task: RefCell::default(),
         }
     }
 }
@@ -304,6 +306,7 @@ impl ViewState {
             return;
         };
         let progress = &background.progress;
+        progress.notify_ending(event);
         let finished = match event {
             BrowserEvent::TransferProgress {
                 completed_items,
@@ -388,6 +391,8 @@ impl ViewState {
             BrowserEvent::TransferFinished { moved_locations } => {
                 if !moved_locations.is_empty() {
                     self.complete_cut_transfer(moved_locations);
+                    self.learn_from_move(moved_locations);
+                    crate::ui::shelf::forget(moved_locations);
                 }
                 self.prune_stale_search_results();
                 false
@@ -469,6 +474,7 @@ impl ViewState {
             self.background_file_progress
                 .borrow_mut()
                 .remove(&request_id);
+            self.copy_batch_ended(request_id, event);
         }
     }
 

@@ -368,7 +368,7 @@ fn typing_a_character_opens_the_filter_with_that_query() {
             std::fs::write(root.path().join("notes.txt"), "text").expect("file");
             for mode in [BrowserMode::Columns, BrowserMode::Icons, BrowserMode::List] {
                 PreferenceManager::shared().set_browser_mode(mode);
-                PreferenceManager::shared().set_type_to_search(true);
+                PreferenceManager::shared().set_typing(crate::ui::preferences::Typing::Filter);
                 let state = build_chooser(
                     ChooserRequest {
                         token: format!("type-to-search-{mode:?}"),

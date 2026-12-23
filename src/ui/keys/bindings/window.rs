@@ -12,6 +12,8 @@ catalog! {
         SELECT_ALL: Command "select_all" = Binding::ctrl(Key::a);
         UNDO: Command "undo" = Binding::ctrl(Key::z);
         REDO: Command "redo" => [Binding::ctrl_shift(Key::z), Binding::ctrl(Key::y)];
+        UNDO_HISTORY: Command "undo_history" = Binding::ctrl_alt(Key::z);
+        SHELF_ADD: Command "shelf_add" = Binding::ctrl_alt(Key::b);
 
         NEW_FOLDER: Command "new_folder" = Binding::ctrl_shift(Key::n);
         NEW_FOLDER_WITH_SELECTION: Command "new_folder_with_selection" =

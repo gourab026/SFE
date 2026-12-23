@@ -9,7 +9,7 @@ use super::super::{
     copy_engine,
     fs_ops::{Entry, EntryStat, OffMain, fs},
     mount_profile::{self, known_mount, name_limit, name_rules},
-    names::{fix::split_extension, numbered_name},
+    names::{fix::split_extension, numbered_name, numbered_names},
     native_fs::{
         LocalFileIdentity, Pinned, Recorded, local_directory_children, open_local_child_directory,
         open_local_parent_directory,
@@ -31,12 +31,13 @@ use super::{
     decoders::FILE_ATTRIBUTE_UNIX_EXTENSION, destination::process_umask,
 };
 use crate::{
-    adapters::volume::Family,
+    adapters::volume::{Family, NameLimit},
     model::hidden_names::HiddenName,
     services::{ItemIdentity, PlacedSnapshot, ReplacedOriginal, TransferConflict, error_detail},
 };
 use rustix::fs::AtFlags;
 use std::{
+    collections::HashSet,
     ffi::{OsStr, OsString},
     io::{self, Read, Seek, SeekFrom, Write},
     os::{
@@ -716,6 +717,27 @@ fn open_archive_source<Fd: AsFd>(parent: &Fd, name: &OsStr) -> Result<ArchiveSou
     }
 }
 
+/// The name each selected path gets in the archive. Items of different folders can
+/// share one, and extracting would then keep only the last of them.
+fn root_names(entries: &[PathBuf]) -> Vec<OsString> {
+    let names = || entries.iter().map(|entry| entry.file_name());
+    let mut reserved: HashSet<OsString> = names().flatten().map(OsStr::to_owned).collect();
+    let mut used = HashSet::new();
+    names()
+        .zip(entries)
+        .map(|(name, entry)| {
+            let name = name.unwrap_or_default();
+            if used.insert(name) {
+                return name.to_owned();
+            }
+            let folder = entry.symlink_metadata().is_ok_and(|found| found.is_dir());
+            let free = numbered_names(name, folder, NameLimit::default())
+                .find(|candidate| reserved.insert(candidate.clone()));
+            free.unwrap_or_else(|| name.to_owned())
+        })
+        .collect()
+}
+
 /// Walks each path in `entries` and its descendants, calling `visit` per member.
 ///
 /// Selected roots are opened from their parent directory via
@@ -735,7 +757,7 @@ fn visit_archive_entries(
     cancelled: &AtomicBool,
     visit: &mut impl FnMut(&Path, &ArchiveSource) -> Result<(), ArchiveError>,
 ) -> Result<(), ArchiveError> {
-    for entry in entries {
+    for (entry, member) in entries.iter().zip(root_names(entries)) {
         check_archive_cancelled(cancelled)?;
         let name = entry
             .file_name()
@@ -745,7 +767,7 @@ fn visit_archive_entries(
                 .parent()
                 .ok_or_else(|| crate::i18n::tr("Cannot compress the filesystem root"))?,
         )?;
-        visit_archive_entry(&parent, name, Path::new(name), cancelled, visit)?;
+        visit_archive_entry(&parent, name, Path::new(&member), cancelled, visit)?;
     }
     Ok(())
 }

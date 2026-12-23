@@ -5,12 +5,15 @@ pub mod bulk_rename;
 pub mod copy_turns;
 mod navigation;
 mod peek;
+pub mod type_ahead;
 
 pub use browser::{
     Browser, BrowserColumnSnapshot, BrowserEvent, CursorToggle, FreshnessInput, Presence,
     SelectionUpdate, VisibleDepths, VisualKind,
 };
+pub use browser::{UndoAction, UndoStep, undo_steps};
 pub use browser::{folder_destination_texts, trash_destination_texts, typed_location_uri};
 pub use navigation::{
-    EntryInsertion, EntrySplice, FolderSortResolver, compare_display_names, compare_type_groups,
+    EntryInsertion, EntrySplice, FolderSortResolver, TreeRow, compare_display_names,
+    compare_type_groups,
 };

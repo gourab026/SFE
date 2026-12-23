@@ -109,7 +109,9 @@ impl ViewState {
                 position: *position,
                 triggered_by_removal: *triggered_by_removal,
             }),
-            BrowserEvent::ColumnReloading { .. } | BrowserEvent::PreviewRequested { .. } => {}
+            BrowserEvent::ColumnReloading { .. }
+            | BrowserEvent::TreeChanged { .. }
+            | BrowserEvent::PreviewRequested { .. } => {}
             BrowserEvent::ExtractRequested { entry } => self.on_extract_requested(entry),
             BrowserEvent::OpenRequested { location } => self.on_open_requested(location),
             BrowserEvent::EntryCreated { location } => self.rename_created_entry(location),
@@ -280,6 +282,7 @@ impl ViewState {
 
     /// Shared effects after the columns consumed the event, then the alternate presentations.
     fn finish_handling(self: &Rc<Self>, event: &BrowserEvent) {
+        self.file_progress().notify_ending(event);
         if Self::event_refreshes_active_path(event) {
             self.refresh_active_path_rows();
         }

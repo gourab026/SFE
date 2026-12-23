@@ -130,6 +130,7 @@ impl ModeViews {
             BrowserEvent::EntriesSpliced { depth, splices, .. } => {
                 self.on_entries_spliced(*depth, splices, defer_empty);
             }
+            BrowserEvent::TreeChanged { depth } => self.refresh_tree(*depth),
             BrowserEvent::MetadataFilled { depth, updates } => {
                 self.on_metadata_filled(*depth, updates);
             }
@@ -160,6 +161,14 @@ impl ModeViews {
         if self.cursor_missing(depth) {
             self.suppress_focus_scroll();
             self.focus_visible_pane(depth);
+        }
+    }
+
+    pub(in crate::ui) fn refresh_tree(&self, depth: usize) {
+        if self.mode == BrowserMode::List {
+            self.update_panes(depth, |pane| {
+                super::list_factory::refresh_tree(&self.browser, pane);
+            });
         }
     }
 

@@ -142,6 +142,10 @@ impl Dispatcher {
         if !self.view.item_view_has_focus() {
             return None;
         }
+        let inwards = event.press.is(RIGHT);
+        if (inwards || event.press.is(LEFT)) && self.view.step_in_tree(inwards) {
+            return Some(Propagation::Stop);
+        }
         let action = single_pane_arrow_action(
             self.view.view_mode(),
             &event.press,

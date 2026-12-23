@@ -93,6 +93,18 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "browsing video playback position seek skip intro offset percent",
     },
     Target {
+        id: "expand-folders",
+        page: "browsing",
+        title: "Open folders in place",
+        aliases: "browsing list tree view expand collapse nested subfolders arrow",
+    },
+    Target {
+        id: "swipe-navigation",
+        page: "browsing",
+        title: "Swipe to go back and forward",
+        aliases: "browsing touchpad trackpad gesture two finger swipe history back forward",
+    },
+    Target {
         id: "render-documents",
         page: "browsing",
         title: "Render documents by default",
@@ -149,8 +161,8 @@ pub(super) const TARGETS: &[Target] = &[
     Target {
         id: "type-search",
         page: "search",
-        title: "Type to search",
-        aliases: "filter keyboard typing pane",
+        title: "Typing in a file list",
+        aliases: "type to search jump filter keyboard typing pane",
     },
     Target {
         id: "subfolders",
@@ -235,6 +247,24 @@ pub(super) const TARGETS: &[Target] = &[
         page: "files",
         title: "Copy one at a time",
         aliases: "file transfers queue wait turn pause resume parallel copy paste",
+    },
+    Target {
+        id: "notify-when-finished",
+        page: "files",
+        title: "Notify when long tasks finish",
+        aliases: "file transfers notification desktop alert copy move done complete",
+    },
+    Target {
+        id: "watch-folder-rules",
+        page: "files",
+        title: "Watch folder rules",
+        aliases: "tidy tidying projects automatic downloads move sort organize watch background",
+    },
+    Target {
+        id: "learn-from-moves",
+        page: "files",
+        title: "Suggest from past moves",
+        aliases: "tidying habits learn history suggestions move to privacy forget clear",
     },
     Target {
         id: "send-to-phone",

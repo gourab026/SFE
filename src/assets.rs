@@ -70,6 +70,7 @@ pub mod icons {
     pub const STRATA_LOGO: &str = "strata-logo";
     pub const BOX: &str = "strata-box";
     pub const SCALE: &str = "strata-scale";
+    pub const ELLIPSIS: &str = "strata-ellipsis";
     pub const CORNER_DOWN_RIGHT: &str = "strata-corner-down-right";
     pub const FUNNEL: &str = "strata-funnel";
     pub const COLUMNS: &str = "strata-columns";
@@ -322,9 +323,15 @@ pub fn register_icon_theme() {
 }
 
 pub fn primary_icon(name: &str, pixel_size: i32) -> gtk::Image {
+    let image = blank_icon(pixel_size);
+    set_primary_icon(&image, name);
+    image
+}
+
+/// Keeps the room of an icon that is set later, if at all.
+pub fn blank_icon(pixel_size: i32) -> gtk::Image {
     let image = gtk::Image::new();
     register_interface_icon(&image, pixel_size);
-    set_primary_icon(&image, name);
     image
 }
 

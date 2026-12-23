@@ -85,6 +85,11 @@ impl SidebarState {
                 Location::local(&drive.root),
                 None,
             );
+            super::device_menu::attach_system_drive_menu(
+                &row,
+                &self.view,
+                &Location::local(&drive.root),
+            );
             super::sidebar_rows::attach_usage_bar(&row, drive.root);
         }
     }

@@ -5,6 +5,9 @@
 {"wait":{"menu_items":{}},"message":"the context menu for 'todo.txt'","variants":["item-menu"]}
 {"click":{"background":true,"dir":"$root"},"button":3,"variants":["background-menu"]}
 {"wait":{"menu_items":{}},"message":"the pane context menu","variants":["background-menu"]}
+{"wait":{"present":{"menu_item":"More"}},"message":"the menu item 'More'","variants":["item-menu"]}
+{"settle":{"menu_item":"More"},"variants":["item-menu"]}
+{"click":{"menu_item":"More"},"variants":["item-menu"]}
 {"wait":{"present":{"menu_item":"Customize…"}},"message":"the menu item 'Customize…'"}
 {"settle":{"menu_item":"Customize…"}}
 {"click":{"menu_item":"Customize…"}}
@@ -25,6 +28,9 @@
 {"wait":{"focused":"todo.txt"},"message":"keyboard focus to reach 'todo.txt'","variants":["item-menu"]}
 {"click":{"entry":"todo.txt"},"button":3,"variants":["item-menu"]}
 {"wait":{"menu_items":{}},"message":"the context menu for 'todo.txt'","variants":["item-menu"]}
+{"wait":{"present":{"menu_item":"More"}},"message":"the menu item 'More'","variants":["item-menu"]}
+{"settle":{"menu_item":"More"},"variants":["item-menu"]}
+{"click":{"menu_item":"More"},"variants":["item-menu"]}
 {"wait":{"present":{"menu_item":"Customize…"}},"message":"the menu item 'Customize…'","variants":["item-menu"]}
 {"settle":{"menu_item":"Customize…"},"variants":["item-menu"]}
 {"click":{"menu_item":"Customize…"},"variants":["item-menu"]}

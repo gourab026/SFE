@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use gtk::glib;
+use gtk::{glib, prelude::*};
 
 /// Network folders mounted by GVfs can block a space query for a long time.
 pub(in crate::ui) fn is_network_mount(path: &Path) -> bool {
@@ -31,6 +31,25 @@ pub(in crate::ui) fn usage_for_path(path: &Path) -> Option<(u64, u64)> {
         stat.f_blocks.saturating_mul(block),
         stat.f_bavail.saturating_mul(block),
     ))
+}
+
+/// A thin bar for a share from 0 to 1, in the accent color at every level.
+pub(in crate::ui) fn usage_bar() -> gtk::LevelBar {
+    let bar = gtk::LevelBar::builder()
+        .min_value(0.0)
+        .max_value(1.0)
+        .mode(gtk::LevelBarMode::Continuous)
+        .build();
+    // The theme's own fill levels would recolour it.
+    for name in [
+        gtk::LEVEL_BAR_OFFSET_LOW,
+        gtk::LEVEL_BAR_OFFSET_HIGH,
+        gtk::LEVEL_BAR_OFFSET_FULL,
+    ] {
+        bar.remove_offset_value(Some(name));
+    }
+    bar.add_css_class("sidebar-usage");
+    bar
 }
 
 #[cfg(test)]

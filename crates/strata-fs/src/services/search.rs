@@ -363,6 +363,7 @@ impl SearchCoverage {
 pub enum SearchEvent {
     Results {
         query: String,
+        filters: SearchFilters,
         items: Vec<SearchItem>,
         indexing: bool,
         coverage: SearchCoverage,
@@ -371,8 +372,16 @@ pub enum SearchEvent {
     },
 }
 
+/// One search as asked for, numbered so a slow pass can tell when a newer one waits.
+struct QueryRequest {
+    text: String,
+    filters: SearchFilters,
+    limit: usize,
+    number: usize,
+}
+
 enum SearchCommand {
-    Query(String, usize),
+    Query(QueryRequest),
     IndexChanged,
 }
 
@@ -380,6 +389,8 @@ enum SearchCommand {
 struct WalkProgress {
     query: String,
     normalized_query: String,
+    filters: SearchFilters,
+    number: usize,
     matches: Vec<(i64, SearchItem)>,
     limit: usize,
     /// Pictures found by their text and not by their name.
@@ -542,7 +553,10 @@ impl SharedIndex {
 mod content;
 mod directory;
 pub(crate) mod exclusions;
+mod filtered;
+mod filters;
 mod pattern;
+mod phrases;
 mod refresh;
 mod scoring;
 mod session;
@@ -551,7 +565,9 @@ mod test_support;
 mod walk;
 
 pub use exclusions::SearchExclusions;
+pub use filters::{DateFilter, KindFilter, SearchFilters, SizeFilter};
 pub use pattern::{filter_name_matches, filter_query_allows_typos};
+pub use phrases::{ReadQuery, SearchPhrases};
 #[cfg(test)]
 use refresh::RefreshMode;
 use refresh::{RefreshTarget, start_indexer};
@@ -606,6 +622,7 @@ pub struct SearchHandle {
     commands: Sender<SearchCommand>,
     index: Arc<SharedIndex>,
     subscriber_id: usize,
+    newest: Arc<AtomicUsize>,
 }
 
 impl SearchHandle {
@@ -614,10 +631,18 @@ impl SearchHandle {
     }
 
     pub fn query_candidates(&self, query: &str, limit: usize) {
-        let _sent = self.commands.send(SearchCommand::Query(
-            query.trim().to_owned(),
-            limit.clamp(1, MAX_INDEX_ENTRIES),
-        ));
+        self.query_filtered(query, &SearchFilters::default(), limit);
+    }
+
+    /// Without text, everything that passes the filters, newest first.
+    pub fn query_filtered(&self, query: &str, filters: &SearchFilters, limit: usize) {
+        let number = self.newest.fetch_add(1, Ordering::AcqRel) + 1;
+        let _sent = self.commands.send(SearchCommand::Query(QueryRequest {
+            text: query.trim().to_owned(),
+            filters: filters.clone(),
+            limit: limit.clamp(1, MAX_INDEX_ENTRIES),
+            number,
+        }));
     }
 }
 

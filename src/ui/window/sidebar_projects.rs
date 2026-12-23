@@ -22,7 +22,7 @@ use crate::{
 
 /// What a row shows of its project; the sidebar is rebuilt when one changes.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub(super) struct Shown([String; 4]);
+pub(super) struct Shown([String; 5]);
 
 impl From<&Project> for Shown {
     fn from(project: &Project) -> Self {
@@ -31,7 +31,16 @@ impl From<&Project> for Shown {
             project.name.clone(),
             project.colour.clone(),
             project.icon.clone(),
+            projects::waiting_in(&project.id).to_string(),
         ])
+    }
+}
+
+/// "Invoices (3)" while three files wait for the project's rules.
+fn name_with_waiting(project: &Project) -> String {
+    match projects::waiting_in(&project.id) {
+        0 => project.name.clone(),
+        waiting => format!("{} ({waiting})", project.name),
     }
 }
 
@@ -70,7 +79,7 @@ impl SidebarState {
         let Some(location) = project.location() else {
             return;
         };
-        let row = sidebar_button(icons::FOLDER, &project.name);
+        let row = sidebar_button(icons::FOLDER, &name_with_waiting(project));
         if let Some(image) = row
             .child()
             .and_then(|content| content.first_child())
@@ -150,6 +159,12 @@ impl SidebarState {
 
 pub(super) fn follow_changes(state: &Rc<SidebarState>) {
     projects::load();
+    projects::watch_rules();
+    crate::ui::preferences::PreferenceManager::shared().bind_preference(
+        &state.widget,
+        crate::ui::preferences::PreferenceManager::watch_folder_rules,
+        |_, _| projects::rule_setting_changed(),
+    );
     let weak = Rc::downgrade(state);
     let watch = projects::connect_changed(move || {
         let Some(state) = weak.upgrade() else {

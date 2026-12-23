@@ -17,6 +17,9 @@ use gtk::prelude::*;
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 
+/// Installed by a window that can show two halves, and enabled while it does.
+const COMPARE_HALVES: &str = "win.compare-halves";
+
 type RecentApps = Rc<RefCell<Option<crate::ui::recent_apps::State>>>;
 
 fn hidden_files_toggle(shown: bool) -> (&'static str, &'static str) {
@@ -35,10 +38,13 @@ struct FolderMenuOptions {
     open_with: gtk::Button,
     open_terminal: gtk::Button,
     find_duplicates: gtk::Button,
+    disk_usage: gtk::Button,
+    compare_halves: gtk::Button,
     paste: gtk::Button,
     paste_link: gtk::Button,
     select_all: gtk::Button,
     refresh: gtk::Button,
+    undo_history: gtk::Button,
     toggle_hidden: gtk::Button,
     toggle_hidden_icon: gtk::Image,
     toggle_hidden_label: gtk::Label,
@@ -77,6 +83,12 @@ impl FolderMenuOptions {
                 "Find Duplicates…",
                 ContextHint::None,
             ),
+            disk_usage: context_menu_option(icons::HARD_DRIVE, "Disk Usage…", ContextHint::None),
+            compare_halves: context_menu_option(
+                icons::SCALE,
+                "Compare with the Other Half…",
+                ContextHint::None,
+            ),
             paste: context_menu_option(icons::CLIPBOARD_PASTE, "Paste", ContextHint::Paste),
             paste_link: context_menu_option(icons::LINK, "Paste as Link", ContextHint::None),
             select_all: context_menu_option(
@@ -85,6 +97,11 @@ impl FolderMenuOptions {
                 ContextHint::SelectAll,
             ),
             refresh: context_menu_option(icons::REFRESH, "Refresh", ContextHint::Refresh),
+            undo_history: context_menu_option(
+                icons::UNDO_2,
+                "Undo History…",
+                ContextHint::UndoHistory,
+            ),
             toggle_hidden,
             toggle_hidden_icon,
             toggle_hidden_label,
@@ -106,12 +123,23 @@ impl FolderMenuOptions {
         self.open_with
             .set_visible(directory_actions && !location.is_administrator());
         self.open_terminal.set_visible(directory_actions);
-        self.find_duplicates
-            .set_visible(directory_actions && location.native_path().is_some());
+        for option in [&self.find_duplicates, &self.disk_usage] {
+            option.set_visible(directory_actions && location.native_path().is_some());
+        }
         self.paste.set_visible(directory_actions);
         self.paste_link
             .set_visible(directory_actions && location.native_path().is_some());
         self.properties.set_visible(!location.is_collection());
+    }
+
+    /// Read on every opening, since the menu outlives a split.
+    fn sync_compare_halves(&self, anchor: &impl IsA<gtk::Widget>, location: &Location) {
+        let split = anchor
+            .root()
+            .and_downcast::<gtk::ApplicationWindow>()
+            .is_some_and(|window| window.is_action_enabled("compare-halves"));
+        self.compare_halves
+            .set_visible(split && self.directory_actions && location.native_path().is_some());
     }
 
     fn arrange(&self) {
@@ -124,10 +152,13 @@ impl FolderMenuOptions {
         self.content.append(&self.open_with);
         self.content.append(&self.open_terminal);
         self.content.append(&self.find_duplicates);
+        self.content.append(&self.disk_usage);
+        self.content.append(&self.compare_halves);
         self.content.set_visible(self.directory_actions);
         self.remaining.append(&self.select_all);
         self.remaining.append(&self.refresh);
         self.remaining.append(&self.toggle_hidden);
+        self.remaining.append(&self.undo_history);
         if self.customize.get_visible() || self.properties.get_visible() {
             self.remaining
                 .append(&gtk::Separator::new(gtk::Orientation::Horizontal));
@@ -203,6 +234,7 @@ impl FolderMenu {
             crate::adapters::trash_support::forget_all();
             state.browser.retry_column(menu.depth);
         });
+        self.on_click(&options.undo_history, |state, _| state.show_undo_history());
         self.on_click(&options.toggle_hidden, |state, _| {
             state.browser.toggle_hidden()
         });
@@ -232,6 +264,15 @@ impl FolderMenu {
         self.on_click(&options.find_duplicates, |state, menu| {
             if let Some(path) = menu.location.native_path() {
                 state.show_duplicates(path.to_path_buf());
+            }
+        });
+        self.on_click(&options.compare_halves, |state, _| {
+            let sent = state.overlay.activate_action(COMPARE_HALVES, None);
+            debug_assert!(sent.is_ok());
+        });
+        self.on_click(&options.disk_usage, |state, menu| {
+            if let Some(path) = menu.location.native_path() {
+                state.show_disk_usage(path.to_path_buf());
             }
         });
     }
@@ -336,6 +377,7 @@ pub(in crate::ui) fn install_folder_context_menu(
         if let Some(state) = menu.state.upgrade()
             && let Some(parent) = parent_for_trigger.upgrade()
         {
+            options.sync_compare_halves(&state.overlay, &menu.location);
             focus_context_column(&state, depth);
             action_section.rebuild_for_folder(&state, &menu.location);
             let folder = options.directory_actions.then(|| menu.location.clone());

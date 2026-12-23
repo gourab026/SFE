@@ -529,7 +529,7 @@ impl Dispatcher {
         if self.view.selected_search_results().is_none() || event.text_has_focus() {
             return false;
         }
-        !event.press.is_any(&[UNDO, REDO])
+        !event.press.is_any(&[UNDO, REDO, UNDO_HISTORY, SHELF_ADD])
             && !event.press.is(MOVE_TO_TRASH
                 .in_map(Map::Default)
                 .ignoring(SHORTCUT_MODIFIERS))

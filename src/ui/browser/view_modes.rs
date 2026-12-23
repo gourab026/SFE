@@ -181,10 +181,14 @@ impl BrowserView {
     /// Groups List entries under file-type headings. Icons and Columns keep the
     /// preference but do not apply it.
     pub fn set_group_by_type(&self, enabled: bool) {
+        if enabled {
+            self.state.browser.set_opens_in_place(false);
+        }
         self.state
             .mode_views
             .borrow_mut()
             .set_group_by_type(enabled);
+        self.state.sync_tree();
     }
 
     pub fn set_list_columns(&self) {

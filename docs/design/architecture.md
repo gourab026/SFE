@@ -320,7 +320,7 @@ Status key: **Has** = verified in Strata source/docs; **Has?** = README/summary 
 | # | Complaint | Status | Plan |
 |---|---|---|---|
 | 1 | No split / dual pane | Add (verified absent) | Dual-pane view in shared state; GUI + TUI |
-| 2 | Type-ahead find removed | Has? (Ctrl+F filter, Ctrl+K fuzzy) | Add "type to jump" as a setting, default on |
+| 2 | Type-ahead find removed | Has | Typing goes to a name, or filters when none matches |
 | 3 | No compact/tree view, no Backspace→parent | Has? (list/icons/columns; Alt+Up) | Add tree view; ship Backspace binding in default keymap |
 | 4 | No "Open terminal here" | Has? (via custom action) | Ship as a built-in default action |
 | 5 | Freeze on network shares / big copies | Has (no UI I/O, per-mount lanes) | Keep; hung-mount test in CI |

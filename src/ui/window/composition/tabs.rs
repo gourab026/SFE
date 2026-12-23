@@ -70,6 +70,7 @@ pub(in crate::ui::window) struct TabWindow {
     persist: bool,
     split: RefCell<Option<split::Split>>,
     projects_watch: RefCell<Option<crate::ui::projects::Watch>>,
+    shelf: RefCell<Option<Rc<crate::ui::shelf::Bar>>>,
 }
 
 impl TabWindow {
@@ -107,10 +108,12 @@ impl TabWindow {
             persist,
             split: RefCell::new(None),
             projects_watch: RefCell::new(None),
+            shelf: RefCell::default(),
             drag_token: glib::uuid_string_random().to_string(),
         });
         state.strip.install_drop(&state);
         state.install_snap();
+        state.install_shelf(&shell);
         state.add(None);
         state.install_actions(window);
         state.install_projects(window);
@@ -543,6 +546,7 @@ impl TabWindow {
                 header.actions.prepend(&header.new_tab);
                 &header.actions
             };
+            self.place_tools(tab);
             for control in [&header.minimize, &header.maximize, &header.close] {
                 controls.append(control);
             }
@@ -570,6 +574,14 @@ impl TabWindow {
         }
     }
 
+    /// One bar for all tabs, which acts on the tab in view.
+    fn install_shelf(self: &Rc<Self>, shell: &gtk::Box) {
+        let weak = Rc::downgrade(self);
+        let bar = crate::ui::shelf::Bar::new(move || Some(weak.upgrade()?.active_browser()));
+        shell.append(&bar.widget);
+        self.shelf.replace(Some(bar));
+    }
+
     fn install_actions(self: &Rc<Self>, window: &gtk::ApplicationWindow) {
         let sidebar_drag =
             gio::SimpleAction::new("sidebar-tab-drag", Some(&bool::static_variant_type()));
@@ -584,6 +596,7 @@ impl TabWindow {
         });
         window.add_action(&sidebar_drag);
 
+        self.install_compare_action(window);
         let create = gio::SimpleAction::new("new-tab", None);
         let weak = Rc::downgrade(self);
         create.connect_activate(move |_, _| {

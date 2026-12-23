@@ -15,7 +15,8 @@ use crate::ui::browser::inline_edit::{PendingEntryRename, PendingRename};
 use crate::ui::browser::location::{
     MountCredentials, PendingConnect, UnlockProgressSlot, is_breadcrumb_button_target,
 };
-use crate::ui::browser::paths::{can_pin_entry, is_trash_location};
+use crate::ui::browser::paths::can_pin_entry;
+pub(in crate::ui) use crate::ui::browser::paths::{compact_display_path, is_trash_location};
 use crate::ui::browser::peek::{PeekAnchor, PeekView};
 use crate::ui::browser::progress::{BackgroundProgress, FileProgressState};
 use crate::ui::browser::transfer::FinishedSendToCompletion;
@@ -42,6 +43,7 @@ mod clipboard;
 mod collection;
 mod columns;
 mod compare;
+mod compare_folders;
 mod content_drop;
 pub(super) mod context_menu;
 mod customization;
@@ -49,6 +51,7 @@ pub(in crate::ui) mod drag_card;
 pub(super) use customization::{Targets as CustomizeTargets, show_customize_modal};
 mod desktop;
 mod destination;
+mod disk_usage;
 mod dissolve_delete;
 mod duplicates;
 mod entry;
@@ -70,16 +73,20 @@ mod peek;
 mod preferences;
 mod presentation;
 mod preview;
-mod progress;
+pub(in crate::ui) mod progress;
 mod properties;
 mod result_selection;
 mod send_to_phone;
+mod swipe;
 mod tab_location;
 mod tab_stops;
 mod text_recognition;
 mod transfer;
 mod transfer_report;
 mod trash;
+mod tree_view;
+mod type_to_jump;
+mod undo_history;
 mod view_edit;
 mod view_filter;
 mod view_modes;
@@ -281,6 +288,9 @@ pub(super) struct ViewState {
     click_rename_generation: Cell<u64>,
     pending_new_entry: RefCell<Option<Rc<PendingEntryRename>>>,
     progress_state: RefCell<Rc<FileProgressState>>,
+    /// The move the user started last, until it ends.
+    moving_by_hand: RefCell<Option<(Location, Vec<Location>)>>,
+    copy_queue: RefCell<compare_folders::CopyQueue>,
     background_file_progress:
         RefCell<HashMap<crate::services::OperationRequestId, Rc<BackgroundProgress>>>,
     pending_send_to_completion: RefCell<Option<PendingSendToCompletion>>,
@@ -324,6 +334,7 @@ pub(super) struct ViewState {
     preparing_transfers: RefCell<Vec<PreparingTransfer>>,
     drop_active_depths: Cell<Option<(usize, usize)>>,
     find: RefCell<find::FindState>,
+    typing: RefCell<crate::app::type_ahead::TypeAhead>,
     listing_filter: listing_filter::FilterState,
     listing_search: listing_search::SearchState,
     result_selection: result_selection::ResultSelection,

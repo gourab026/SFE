@@ -39,6 +39,60 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn notify_when_finished(&self) -> bool {
+        self.preferences.borrow().notify_when_finished
+    }
+
+    pub fn set_notify_when_finished(&self, enabled: bool) {
+        self.preferences.borrow_mut().notify_when_finished = enabled;
+        self.save_preferences();
+    }
+
+    pub fn watch_folder_rules(&self) -> bool {
+        self.preferences.borrow().watch_folder_rules
+    }
+
+    pub fn set_watch_folder_rules(&self, enabled: bool) {
+        self.preferences.borrow_mut().watch_folder_rules = enabled;
+        self.save_preferences();
+    }
+
+    pub fn learn_from_moves(&self) -> bool {
+        self.preferences.borrow().learn_from_moves
+    }
+
+    pub fn set_learn_from_moves(&self, enabled: bool) {
+        self.preferences.borrow_mut().learn_from_moves = enabled;
+        self.save_preferences();
+    }
+
+    pub fn swipe_navigation(&self) -> bool {
+        self.preferences.borrow().swipe_navigation
+    }
+
+    pub fn set_swipe_navigation(&self, enabled: bool) {
+        self.preferences.borrow_mut().swipe_navigation = enabled;
+        self.save_preferences();
+    }
+
+    pub fn welcomed(&self) -> bool {
+        self.preferences.borrow().welcomed
+    }
+
+    pub fn set_welcomed(&self, enabled: bool) {
+        self.preferences.borrow_mut().welcomed = enabled;
+        self.save_preferences();
+    }
+
+    pub fn expand_folders(&self) -> bool {
+        self.preferences.borrow().expand_folders
+    }
+
+    pub fn set_expand_folders(&self, enabled: bool) {
+        self.preferences.borrow_mut().expand_folders = enabled;
+        self.save_preferences();
+    }
+
     pub fn copy_one_at_a_time(&self) -> bool {
         self.preferences.borrow().copy_one_at_a_time
     }

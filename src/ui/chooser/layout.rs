@@ -2,6 +2,7 @@
 
 use super::*;
 use super::{
+    destination::suggestion_row,
     options::{append_option, build_choices, chooser_options, labeled_row, portal_filters},
     shortcuts::{ShortcutParts, install_shortcuts},
     state::select_name_stem,
@@ -47,6 +48,12 @@ pub(super) fn build_chooser_hosted(
     let details_scroll = details_scroll(&details, &request, &filters);
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
     root.append(&header.bar);
+    if let Some(row) = host
+        .as_ref()
+        .and_then(|host| suggestion_row(&view, &host.suggestions))
+    {
+        root.append(&row);
+    }
     root.append(&panes.preview_split);
     root.append(&footer_holder);
     root.append(&details_scroll);

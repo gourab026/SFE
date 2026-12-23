@@ -148,6 +148,7 @@ impl NavigationState {
                 reload_cursor: None,
                 load_cursor: None,
                 type_grouping: self.type_grouping,
+                tree: Default::default(),
             })
             .collect();
         self.active_column = self.columns.len().checked_sub(1);
@@ -231,6 +232,7 @@ impl NavigationState {
             reload_cursor: None,
             load_cursor: None,
             type_grouping: self.type_grouping,
+            tree: Default::default(),
         });
     }
 }

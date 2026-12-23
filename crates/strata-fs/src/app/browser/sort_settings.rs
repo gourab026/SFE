@@ -168,6 +168,9 @@ impl Browser {
         self.state.borrow_mut().set_default_preferences(preferences);
         if previous.show_hidden != preferences.show_hidden {
             self.close_peek();
+            if !preferences.show_hidden {
+                self.close_hidden_folders();
+            }
             self.state
                 .borrow_mut()
                 .set_show_hidden(preferences.show_hidden);
@@ -192,6 +195,9 @@ impl Browser {
         self.notify_preferences_observers();
 
         self.close_peek();
+        if !preferences.show_hidden {
+            self.close_hidden_folders();
+        }
         self.state
             .borrow_mut()
             .set_show_hidden(preferences.show_hidden);
