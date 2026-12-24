@@ -195,6 +195,7 @@ fn append_security_scans(content: &gtk::Box, open_location: Option<super::OpenLo
         PreferenceManager::set_security_scans,
     );
     let group = settings_group(content, "");
+    group.set_margin_top(12);
     group.append(&row);
     let account = crate::ui::security_scan::account_row(open_location);
     search::tag(&account, "Security scans");

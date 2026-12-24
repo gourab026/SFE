@@ -16,7 +16,8 @@ use crate::{
     ui::desktop_integration::set_search_available,
 };
 
-const LOGO_SIZE: i32 = 32;
+/// As large as the logo tiles of the integrations listed below it.
+const LOGO_SIZE: i32 = 36;
 
 struct Row {
     row: glib::WeakRef<gtk::Box>,
@@ -27,19 +28,25 @@ struct Row {
 
 /// Without `open` no window hosts the page, and nothing can be connected from it.
 pub(crate) fn account_row(open: Option<Rc<dyn Fn(Location)>>) -> gtk::Box {
-    let row = gtk::Box::new(gtk::Orientation::Horizontal, 16);
+    let row = gtk::Box::new(gtk::Orientation::Vertical, 0);
     row.add_css_class("settings-option");
+    // One child keeps the logo and the buttons beside the text when a narrow page stacks rows.
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    line.set_hexpand(true);
+    row.append(&line);
     let logo = assets::blank_icon(LOGO_SIZE);
     logo.set_icon_name(Some(icons::SENTRINT));
-    row.append(&logo);
+    logo.set_valign(gtk::Align::Center);
+    line.append(&logo);
     let copy = gtk::Box::new(gtk::Orientation::Vertical, 2);
     copy.set_hexpand(true);
     copy.set_valign(gtk::Align::Center);
     copy.append(&widgets::text("Sentrint", "settings-option-title"));
     let status = widgets::text("", "settings-option-description");
     copy.append(&status);
-    row.append(&copy);
+    line.append(&copy);
     let connect = widgets::button("Connect…");
+    connect.add_css_class("primary");
     connect.set_sensitive(open.is_some());
     connect.connect_clicked(move |_| {
         if let (Some(open), Some(page)) = (&open, Location::for_scan_page(ScanPage::Connect(None)))
@@ -48,8 +55,11 @@ pub(crate) fn account_row(open: Option<Rc<dyn Fn(Location)>>) -> gtk::Box {
         }
     });
     let disconnect = widgets::button("Disconnect");
-    row.append(&connect);
-    row.append(&disconnect);
+    let actions = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    actions.set_valign(gtk::Align::Center);
+    actions.append(&connect);
+    actions.append(&disconnect);
+    line.append(&actions);
     let state = Rc::new(Row {
         row: row.downgrade(),
         status,
