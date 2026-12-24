@@ -142,6 +142,7 @@ impl Header {
         content.append(&sidebar_toggle);
         content.append(&toolbar.navigation);
         content.append(&toolbar.path_field);
+        content.append(&drag_gap());
         content.append(&actions);
         widget.set_title_widget(Some(&content));
         let home = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -228,6 +229,14 @@ fn strip_new_tab(row: &gtk::Button) -> gtk::Button {
         }
     });
     new_tab
+}
+
+/// Room to grab the window by, as a press on the path field edits the path.
+fn drag_gap() -> gtk::Box {
+    let gap = crate::ui::decoration::drag_space();
+    gap.set_hexpand(false);
+    gap.set_width_request(64);
+    gap
 }
 
 fn header_actions(
