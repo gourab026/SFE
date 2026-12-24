@@ -15,6 +15,7 @@ mod tests;
 
 mod presentation;
 mod projects;
+mod quick;
 mod send_to;
 mod templates;
 #[cfg(test)]

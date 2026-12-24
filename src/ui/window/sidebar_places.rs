@@ -186,7 +186,7 @@ impl SidebarState {
     }
 
     /// Pins the sidebar lists, with their index in the saved pins.
-    fn listed_pins(&self) -> Vec<(usize, Location, String)> {
+    pub(super) fn listed_pins(&self) -> Vec<(usize, Location, String)> {
         self.pinned_places
             .borrow()
             .iter()

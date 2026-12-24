@@ -131,7 +131,7 @@ drawer still open, and run there on the previewed item:
   (a document keeps **Ctrl+C**), **Ctrl+Shift+N**, **Alt+Enter**, and
   **Menu** / **Shift+F10**.
 
-Window commands (**Q**, **F1**, **F5**, **Ctrl+K**, **Ctrl+L**, **Ctrl+,**,
+Window commands (**Q**, **F1**, **F5**, **Ctrl+J**, **Ctrl+K**, **Ctrl+L**, **Ctrl+,**,
 **Ctrl+1**–**3**, **Ctrl+H**, **Ctrl+N**, **Ctrl+Shift+B**, **Ctrl+Shift+M**,
 undo / redo, and text size) work without moving the keys. Any other key is
 swallowed. Inside a text field only **F1** and **Ctrl+Shift+M** still work;
@@ -757,7 +757,7 @@ allow is refused when it is pressed, not only hidden:
 | **g** places, **g Space**, **z** / **Z** | Local folders and Recent only. Trash, Network, and remote pins flash `Only local folders can be opened here`; a typed remote location shows the unsupported-location error. |
 | **y**, **x**, **p** / **P**, **Y** / **X**, **M** / **C**, **R**, **g +** / **g -**, **Ctrl+C** / **Ctrl+X** / **Ctrl+V**, **O**, **;**, **i**, **Q** | `Not available in the file chooser`. The chooser does not copy, move, or restore files, change pins, open them with an application, run custom actions, peek folders, or open an extra Miller column, and only **Esc** or Cancel ends the request. |
 | **Ctrl+K** | Global search. Enter opens a result folder or reveals a file in the chooser without accepting. Unavailable in device-confined destination choosers. |
-| **Ctrl+Shift+K**, **Ctrl+,**, **Ctrl+Z** | Unbound. |
+| **Ctrl+J**, **Ctrl+Shift+K**, **Ctrl+,**, **Ctrl+Z** | Unbound. |
 
 The request takes the fill, or the cursor item when nothing is filled; the
 automatic first-row selection never counts. A Save request always saves in the
@@ -789,6 +789,7 @@ These GUI conventions stay available alongside the Yazi verbs:
 | **F5** | Refresh |
 | **Ctrl+L** | Edit the location bar |
 | **Ctrl+K** | Global search |
+| **Ctrl+J** | [Quick menu](keyboard-navigation.md#quick-menu) |
 | **Ctrl+1** / **2** / **3** | Columns / Icons / List |
 | **Ctrl+Shift+N** | New folder |
 | **Ctrl+Alt+N** | New folder containing the selection |

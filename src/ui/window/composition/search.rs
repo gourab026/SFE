@@ -73,6 +73,7 @@ pub(super) fn install(
     );
 
     install_project_search(window, content, &dialog);
+    install_text_search(window, content, &dialog);
 
     let jump = folder_jump_handler(dialog, content, history, preferences.clone());
     super::add_guarded_window_action(
@@ -108,6 +109,35 @@ fn install_project_search(
         }
         root.set_blurred(true);
         dialog.show_project(project.name.clone(), project.folders());
+    });
+    content.actions.add_action(&action);
+}
+
+/// `win.search-text` opens the search for files with the given text.
+fn install_text_search(
+    window: &gtk::ApplicationWindow,
+    content: &WindowContent,
+    dialog: &SearchDialog,
+) {
+    let action = gio::SimpleAction::new("search-text", Some(&String::static_variant_type()));
+    let window = window.downgrade();
+    let root = content.blurred_root.downgrade();
+    let button = content.header.search.downgrade();
+    let dialog = dialog.clone();
+    action.connect_activate(move |_, parameter| {
+        let text = parameter.and_then(|value| value.get::<String>());
+        let (Some(text), Some(window), Some(root)) = (text, window.upgrade(), root.upgrade())
+        else {
+            return;
+        };
+        if super::super::foreign_modal_visible(&window, None) {
+            return;
+        }
+        if let Some(button) = button.upgrade() {
+            button.add_css_class("active");
+        }
+        root.set_blurred(true);
+        dialog.show_global_with(&text);
     });
     content.actions.add_action(&action);
 }
@@ -198,7 +228,7 @@ fn folder_jump_handler(
     })
 }
 
-fn activate_result(
+pub(super) fn activate_result(
     browser: &BrowserView,
     preview: &PreviewDrawer,
     preferences: &PreferenceManager,

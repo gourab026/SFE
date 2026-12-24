@@ -129,6 +129,7 @@ pub mod icons {
     pub const VOLUME_2: &str = "strata-volume-2";
     pub const VOLUME_X: &str = "strata-volume-x";
     pub const WRAP_TEXT: &str = "strata-wrap-text";
+    pub const WRENCH: &str = "strata-wrench";
     pub const X: &str = "strata-x";
 }
 

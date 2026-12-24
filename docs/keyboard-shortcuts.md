@@ -347,7 +347,7 @@ its canonical key, and its other bindings are aliases: **h j k l** for the
 arrows in both maps. `on_press` reads a press that matches an alias exactly as
 the canonical key before calling the handler, so `press.is(DOWN)` matches **j**
 and every surface sees the same press; `modifiers()` reports what the canonical
-key holds, so **Ctrl+J** standing in for ↓ reads as plain ↓, while `text()`
+key holds, so **Ctrl+E** standing in for ↓ reads as plain ↓, while `text()`
 keeps what was typed. A canonical key, with any modifiers, is never read as
 another, and physical Escape matches `ESCAPE` even when a table leaves it out.
 A plain printable alias is not rewritten while a text field or popover has
@@ -546,7 +546,7 @@ and `xkeysym` duplicate types GDK already provides.
 
 ### Window actions
 
-Search (**Ctrl+K**), jump to folder (**Ctrl+Shift+K**), open terminal
+Search (**Ctrl+K**), the quick menu (**Ctrl+J**), jump to folder (**Ctrl+Shift+K**), open terminal
 (**Ctrl+Alt+T**), refresh (**F5**), and arrow scope (**Ctrl+\\**) are bindings in
 the window dispatcher, not GTK application accelerators. The dispatcher checks
 them after its own stages yield the key and activates the same guarded `win.*`

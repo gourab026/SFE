@@ -34,6 +34,7 @@ mod open_argument;
 mod overview_page;
 mod pinned_drop;
 mod places;
+mod quick_places;
 mod sidebar;
 mod sidebar_context_menu;
 mod sidebar_devices;

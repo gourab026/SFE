@@ -225,6 +225,11 @@ const KEYLESS: &[(&str, &str)] = &[
     ("%{keys} Shortcuts", "Shortcuts"),
     ("%{keys}  navigate", ""),
     ("%{keys}  open containing folder", ""),
+    ("%{keys}  run", ""),
+    ("%{keys}  switch", ""),
+    ("%{keys}  look inside", ""),
+    ("%{keys}  go back", ""),
+    ("%{keys}  close", ""),
     ("Press %{keys} to paste into a supported directory.", ""),
 ];
 

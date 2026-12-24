@@ -23,6 +23,7 @@ use crate::{
 use super::{WindowContent, layout, tenxer_splash};
 
 mod projects;
+mod quick;
 mod snap;
 mod split;
 mod strip;
@@ -160,6 +161,14 @@ impl TabWindow {
             }
             for name in [
                 "search",
+                "search-text",
+                "quick-menu",
+                "settings-at",
+                "next-tab",
+                "split-view",
+                "split-direction",
+                "split-copy",
+                "split-move",
                 "jump-folder",
                 "refresh",
                 "open-terminal",
@@ -565,6 +574,7 @@ impl TabWindow {
             }
         }
         self.strip.hints(self.hints.get());
+        self.refresh_quick_actions();
     }
 
     fn select_index(&self, index: usize) {
@@ -597,6 +607,7 @@ impl TabWindow {
         window.add_action(&sidebar_drag);
 
         self.install_compare_action(window);
+        self.install_quick_actions(window);
         let create = gio::SimpleAction::new("new-tab", None);
         let weak = Rc::downgrade(self);
         create.connect_activate(move |_, _| {

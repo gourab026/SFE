@@ -17,6 +17,7 @@ mod open_with;
 mod options;
 mod popover;
 mod presentation;
+mod quick;
 pub(in crate::ui::browser) use focus::{
     bind_column_context_owner, context_search_active, focus_context_column, focus_context_entry,
     preview_context_entry, rename_context_entry,
@@ -28,6 +29,7 @@ pub(in crate::ui::browser) use options::context_menu_danger_option;
 pub(in crate::ui) use options::{context_menu_app_option, context_menu_option};
 pub(in crate::ui) use popover::{context_menu_popover, show_context_popover};
 use popover::{install_secondary_release_retarget, show_model_context_popover};
+pub(in crate::ui) use quick::QuickActions;
 #[cfg(test)]
 use {
     crate::adapters::gio_file_for_location, crate::model::Location,

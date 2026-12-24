@@ -198,8 +198,9 @@ fn control_digits_select_each_browser_presentation() {
     assert_eq!(browser_mode_for_digit(&press(Key::_1, NONE)), None);
 }
 
-const WINDOW_SHORTCUTS: [(Key, ModifierType, &str); 10] = [
+const WINDOW_SHORTCUTS: [(Key, ModifierType, &str); 11] = [
     (Key::k, CONTROL, "search"),
+    (Key::j, CONTROL, "quick-menu"),
     (Key::K, CONTROL.union(SHIFT), "jump-folder"),
     (Key::t, CONTROL.union(ALT), "open-terminal"),
     (Key::F5, NONE, "refresh"),
@@ -380,6 +381,7 @@ fn assert_window_actions(
             || matches!(
                 action,
                 "search"
+                    | "quick-menu"
                     | "refresh"
                     | "go-to-project"
                     | "new-project"

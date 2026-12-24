@@ -8,7 +8,10 @@ use gtk::{gio, glib, prelude::*};
 use crate::{
     app::Browser,
     model::{FolderSort, SortDirection, SortKey, ViewPreferences},
-    ui::preferences::{ListColumnId, PreferenceManager},
+    ui::{
+        preferences::{ListColumnId, PreferenceManager},
+        quick_menu::{MenuRow, runnable_rows},
+    },
 };
 
 const FIELDS: [(&str, SortKey); 11] = [
@@ -543,6 +546,16 @@ fn self_contained_indicator(widget: &gtk::Widget) -> bool {
 
 pub(in crate::ui) fn column_sort_menu(browser: &Rc<Browser>, depth: usize) -> gtk::MenuButton {
     sort_menu_button(browser, depth, false)
+}
+
+/// The sort menu's rows for the quick menu.
+pub(in crate::ui) fn sort_rows(browser: &Rc<Browser>, depth: usize) -> Vec<MenuRow> {
+    let (_popover, menu) = SortMenu::build(browser, depth, true);
+    menu.sync(browser, depth);
+    runnable_rows(
+        menu.model.upcast_ref(),
+        &vec![("sorting", menu.group.clone())],
+    )
 }
 
 pub(in crate::ui) fn list_sort_menu(browser: &Rc<Browser>, depth: usize) -> gtk::MenuButton {

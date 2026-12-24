@@ -1266,6 +1266,6 @@ impl RoundedRectangle for gtk::cairo::Context {
     }
 }
 
-fn library_theme_selected(themes: &ThemeManager, id: &str) -> bool {
+pub(super) fn library_theme_selected(themes: &ThemeManager, id: &str) -> bool {
     !themes.follows_omarchy() && !themes.uses_desktop_colors() && themes.effective_theme_id() == id
 }

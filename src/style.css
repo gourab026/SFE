@@ -984,6 +984,53 @@ button.search-saved:focus-visible {
   opacity: 0.9;
 }
 
+/* The quick menu is as tall as its rows. */
+.search-dialog.quick-menu {
+  min-height: 0;
+  min-width: 640px;
+}
+
+.quick-menu .search-results-scroll {
+  min-height: 0;
+}
+
+.quick-menu .search-result {
+  border-bottom: none;
+}
+
+.quick-menu .search-result > box {
+  min-height: 20px;
+  padding: 6px 18px;
+}
+
+.quick-menu .search-results-heading {
+  padding: 10px 18px 4px 18px;
+}
+
+.quick-menu-path,
+.quick-menu-status,
+.quick-menu-value,
+.quick-menu-keys {
+  color: @strata_dim_text;
+}
+
+.quick-menu-status {
+  padding: 14px 18px;
+}
+
+.quick-menu-keys {
+  font-size: 0.84em;
+}
+
+.quick-menu .search-result:selected .quick-menu-value,
+.quick-menu .search-result:selected .quick-menu-keys {
+  color: @strata_text;
+}
+
+.quick-menu .search-result.danger .quick-menu-label {
+  color: @strata_danger;
+}
+
 .settings-backdrop {
   background: alpha(@strata_bg, 0.82);
 }

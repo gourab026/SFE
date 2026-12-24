@@ -117,6 +117,7 @@ pub(in crate::ui) use crate::ui::browser::collection::{FilterQueryBinding, bind_
 pub(crate) use crate::ui::browser::content_drop::{
     DropHandler, DropRequest, attach_drop_target, commit_dropped_value,
 };
+pub(in crate::ui) use crate::ui::browser::context_menu::QuickActions;
 pub(super) use crate::ui::browser::context_menu::{
     ContextMenuTarget, ContextMenuTrigger, ContextResolver, install_folder_context_menu,
     install_item_context_menu, install_resolved_item_context_menu,
@@ -142,7 +143,7 @@ pub(in crate::ui) use crate::ui::browser::overview::keeps_overview;
 pub(super) use crate::ui::browser::pane_header::{
     attach_back_history, column_sort_direction_toggle, column_sort_menu, empty_trash_button,
     leftovers_button, list_sort_menu, lists_back_history, pane_new_folder_button,
-    pane_refresh_button, sync_column_sort_direction, sync_list_sort_menu,
+    pane_refresh_button, sort_rows, sync_column_sort_direction, sync_list_sort_menu,
 };
 pub(super) use crate::ui::browser::paths::is_trash_root;
 pub use crate::ui::browser::peek::PeekBehavior;

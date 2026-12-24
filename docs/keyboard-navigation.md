@@ -205,7 +205,7 @@ new name. Switching to another window, or an input method switcher taking the
 keyboard, leaves the edit open. Escape keeps the original name. Finishing with
 an empty or invalid name also keeps the original. Cancelling the initial rename
 does **not** delete the new item: it remains under its allocated default name.
-File contents are preserved. While a name is being edited, **F5**, **Ctrl+K**,
+File contents are preserved. While a name is being edited, **F5**, **Ctrl+J**, **Ctrl+K**,
 **Ctrl+Shift+K**, **Ctrl+Alt+T** and **Ctrl+\\** do nothing; finish or cancel
 the edit first.
 
@@ -479,7 +479,7 @@ During a List heading drag, **Escape** cancels the reorder without clearing the 
 
 Closing an overlay or dialog by any route (Escape, its close or Cancel button, or a
 click outside it) returns keyboard focus to the control that opened it. This covers
-Ctrl+K search, Ctrl+Shift+K folder jump, Compress, archive conflicts, Customize, and
+Ctrl+K search, Ctrl+Shift+K folder jump, the quick menu, Compress, archive conflicts, Customize, and
 error dialogs. If that control is gone, for example after the view was rebuilt or an
 inline editor closed, focus goes to the file list cursor, or to the pane of an empty or
 loading folder. File-operation progress always returns focus to the file list cursor,
@@ -501,10 +501,39 @@ must not take keyboard focus from that dialog.
 Customize opens with focus on **Done**, so one **Escape** closes it. Closing its
 custom color dialog returns focus to the custom color button.
 
-While a dialog or Settings is open, **Ctrl+K**, **Ctrl+Shift+K**, **F5**,
+While a dialog or Settings is open, **Ctrl+J**, **Ctrl+K**, **Ctrl+Shift+K**, **F5**,
 **Ctrl+Alt+T**, **Ctrl+\\** and the project shortcuts do nothing and the dialog
 keeps focus. **Ctrl+K** and
-**Ctrl+Shift+K** still close the search palette they opened.
+**Ctrl+Shift+K** still close the search palette they opened, and **Ctrl+J** the
+quick menu.
+
+## Quick menu
+
+**Ctrl+J** opens a small panel from which places, commands and settings can be
+reached. It belongs to the browser window; the file chooser has none.
+
+- With an empty field it lists up to three commands for the selection and **All
+  actions for this file** (or **for this selection**), two recent folders, and
+  **Everything**: Places and drives, Tags once a file has one, Tools and Settings.
+  Nothing that deletes for good is listed here.
+- Typing searches commands, places, settings and file names at once, with at most
+  five rows of each. The last row opens the **Ctrl+K** search with the same text.
+- **Up** and **Down** choose a row and **Enter** runs it. **Right** at the end of
+  the text, or **Enter**, opens a row with an arrow; **Left** at the start of the
+  text, or **Backspace** in an empty field, goes back. **Escape** closes the panel
+  from anywhere.
+- A switch flips with **Enter** and a choice, such as the theme, lists its values;
+  the panel stays open for both. Any other setting opens Settings at its row, also
+  each switch whose text warns about what it does.
+- After any other row the panel closes, the focus returns to the files, and the
+  command runs as from its own menu. Only commands that can run now are listed,
+  with the checks of the [context menus](#opening-and-navigating-the-context-menu).
+
+File names come from the same index as **Ctrl+K**, which starts with the first
+typed letter. In code, `ui::quick_menu` holds the panel and
+`ui::window::composition::quick_menu` what a window lists in it; commands are read
+from the context menus' own models, so a row added there appears here too. A new
+plain switch is added to `SWITCHES` in `ui::settings::search::quick`.
 
 ## Opening and navigating the context menu
 

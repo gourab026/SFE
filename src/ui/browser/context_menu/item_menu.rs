@@ -757,14 +757,102 @@ fn location_path(state: &ViewState, depth: usize) -> Option<PathBuf> {
         .and_then(|location| location.native_path().map(PathBuf::from))
 }
 
-/// Resolves the row under a secondary click and opens the menu on it.
-struct ItemMenuTrigger {
-    widget: glib::WeakRef<gtk::Widget>,
+/// One pane's item menu without the widget it opens on.
+pub(super) struct ItemMenuParts {
     menu: ItemMenu,
-    resolve: ContextResolver,
     options: ItemMenuOptions,
     action_section: Rc<actions::ActionMenuSection>,
     lookup: OpenWithLookup,
+}
+
+impl ItemMenuParts {
+    pub(super) fn new(state: &Rc<ViewState>, depth: usize) -> Self {
+        let options = ItemMenuOptions::build(
+            location_is(state, depth, is_trash_location),
+            location_is(state, depth, Location::is_recent_location),
+        );
+        let action_section = actions::ActionMenuSection::new(
+            &options.content,
+            &options.remaining,
+            Some(options.header.header.upcast_ref()),
+            state.overlay.upcast_ref(),
+            Some([
+                options.single.copy_to.clone(),
+                options.multiple.copy_to.clone(),
+            ]),
+        );
+        let menu = ItemMenu {
+            state: Rc::downgrade(state),
+            popover: action_section.popover().downgrade(),
+            target: Rc::new(RefCell::new(None)),
+            depth,
+        };
+        let lookup = OpenWithLookup::default();
+        menu.connect_creation_rows(&options.creation);
+        menu.connect_open_rows(&options, &lookup);
+        menu.connect_item_rows(&options);
+        menu.connect_colour_tags(&options.single.more.colour_tag);
+        menu.connect_colour_tags(&options.multiple.more.colour_tag);
+        menu.connect_selection_rows(&options);
+        Self {
+            menu,
+            options,
+            action_section,
+            lookup,
+        }
+    }
+
+    /// Offers what can be done with `target` and the selection it is part of.
+    pub(super) fn prepare(&self, state: &Rc<ViewState>, (position, entry): ContextTarget) {
+        let depth = self.menu.depth;
+        self.menu.target.replace(Some((position, entry.clone())));
+        let entries = context_entries(state, &self.menu.target);
+        self.action_section
+            .rebuild_for_selection(state, &entries, location_path(state, depth));
+        let target = MenuTarget {
+            state,
+            depth,
+            entry: &entry,
+            entries: &entries,
+        };
+        self.options.refresh(&target, &self.lookup);
+        let folder = target
+            .can_create_in_pane()
+            .then(|| state.browser.location_at(depth));
+        self.action_section
+            .offer_templates(state, depth, folder.flatten());
+        let chosen = entries
+            .iter()
+            .map(|entry| (&entry.location, entry.is_directory()));
+        self.action_section.offer_projects(state, chosen, false);
+    }
+
+    pub(super) fn section(&self) -> &Rc<actions::ActionMenuSection> {
+        &self.action_section
+    }
+
+    /// The item's name, or how many are selected.
+    pub(super) fn heading(&self) -> String {
+        self.options.header.heading.text().into()
+    }
+
+    /// Runs `changed` once the applications for the selection are known.
+    pub(super) fn connect_applications(&self, changed: &Rc<dyn Fn()>) {
+        let buttons = self.options.open_with_buttons();
+        for button in [&buttons.single, &buttons.multiple] {
+            let changed = changed.clone();
+            button.connect_sensitive_notify(move |_| changed());
+        }
+        let changed = changed.clone();
+        buttons.open.connect_visible_notify(move |_| changed());
+    }
+}
+
+/// Resolves the row under a secondary click and opens the menu on it.
+struct ItemMenuTrigger {
+    widget: glib::WeakRef<gtk::Widget>,
+    resolve: ContextResolver,
+    parts: ItemMenuParts,
 }
 
 impl ItemMenuTrigger {
@@ -775,39 +863,19 @@ impl ItemMenuTrigger {
         let Some(picked) = widget.pick(x, y, gtk::PickFlags::DEFAULT) else {
             return false;
         };
-        let Some(state) = self.menu.state.upgrade() else {
+        let Some(state) = self.parts.menu.state.upgrade() else {
             return false;
         };
         let Some((position, entry)) = (self.resolve)(&picked) else {
             return false;
         };
-        let depth = self.menu.depth;
-        focus_context_entry(&state, depth, position, &entry);
-        self.menu.target.replace(Some((position, entry.clone())));
-        let entries = context_entries(&state, &self.menu.target);
-        self.action_section
-            .rebuild_for_selection(&state, &entries, location_path(&state, depth));
-        let target = MenuTarget {
-            state: &state,
-            depth,
-            entry: &entry,
-            entries: &entries,
-        };
-        self.options.refresh(&target, &self.lookup);
-        let folder = target
-            .can_create_in_pane()
-            .then(|| state.browser.location_at(depth));
-        self.action_section
-            .offer_templates(&state, depth, folder.flatten());
-        let chosen = entries
-            .iter()
-            .map(|entry| (&entry.location, entry.is_directory()));
-        self.action_section.offer_projects(&state, chosen, false);
+        focus_context_entry(&state, self.parts.menu.depth, position, &entry);
+        self.parts.prepare(&state, (position, entry));
         // Claim before popup() changes GTK's grab and pointer-focus state.
         if let Some(gesture) = gesture {
             gesture.set_state(gtk::EventSequenceState::Claimed);
         }
-        self.action_section.show(&widget, x, y);
+        self.parts.action_section.show(&widget, x, y);
         true
     }
 }
@@ -836,47 +904,17 @@ pub(in crate::ui) fn install_resolved_item_context_menu(
     if !state.interactive {
         return chooser_context::install_item(state, widget, resolve, depth);
     }
-    let options = ItemMenuOptions::build(
-        location_is(state, depth, is_trash_location),
-        location_is(state, depth, Location::is_recent_location),
-    );
-    let action_section = actions::ActionMenuSection::new(
-        &options.content,
-        &options.remaining,
-        Some(options.header.header.upcast_ref()),
-        state.overlay.upcast_ref(),
-        Some([
-            options.single.copy_to.clone(),
-            options.multiple.copy_to.clone(),
-        ]),
-    );
-    let popover = action_section.popover();
+    let parts = ItemMenuParts::new(state, depth);
+    let popover = parts.action_section.popover();
     bind_column_context_owner(state, &popover, depth);
-
-    let menu = ItemMenu {
-        state: Rc::downgrade(state),
-        popover: popover.downgrade(),
-        target: Rc::new(RefCell::new(None)),
-        depth,
-    };
-    let lookup = OpenWithLookup::default();
-    let closed_lookup = lookup.clone();
+    let closed_lookup = parts.lookup.clone();
     popover.connect_closed(move |_| closed_lookup.invalidate());
-    menu.connect_creation_rows(&options.creation);
-    menu.connect_open_rows(&options, &lookup);
-    menu.connect_item_rows(&options);
-    menu.connect_colour_tags(&options.single.more.colour_tag);
-    menu.connect_colour_tags(&options.multiple.more.colour_tag);
-    menu.connect_selection_rows(&options);
     mark_context_selection(&popover, widget);
 
     let trigger = ItemMenuTrigger {
         widget: widget.downgrade(),
-        menu,
         resolve,
-        options,
-        action_section,
-        lookup,
+        parts,
     };
     let open_at_resolved: ResolvedContextTrigger =
         Rc::new(move |x: f64, y: f64, gesture: Option<&gtk::GestureClick>| {

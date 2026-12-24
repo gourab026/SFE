@@ -13,6 +13,7 @@ use super::{SidebarView, TypeToSearch, keyboard};
 
 mod input;
 mod layout;
+mod quick_menu;
 mod search;
 mod settings;
 mod tabs;
@@ -95,6 +96,7 @@ impl WindowContent {
         search::install(window, self, preferences);
         install_browser_actions(window, &self.actions, &self.browser, preferences);
         let notice = settings::install(window, self, preferences);
+        quick_menu::install(window, self, preferences);
         let click_browser = self.browser.clone();
         let click = gtk::GestureClick::new();
         click.set_propagation_phase(gtk::PropagationPhase::Capture);

@@ -23,7 +23,7 @@ const GROUP: &str = "project";
 /// Holds the submenu while it is offered, after the custom actions.
 pub(super) struct ProjectRow {
     holder: gio::Menu,
-    actions: gio::SimpleActionGroup,
+    pub(super) actions: gio::SimpleActionGroup,
 }
 
 impl ProjectRow {

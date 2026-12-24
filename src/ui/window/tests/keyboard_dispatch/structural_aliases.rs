@@ -25,12 +25,12 @@ fn aliased_arrow_reaches_gtk_list() {
     crate::test_support::gtk_test(
         "ui::window::tests::keyboard_dispatch::structural_aliases::aliased_arrow_reaches_gtk_list",
         || {
-            let _keymap = use_keymap(with_extra(Keymap::defaults(), DOWN, Binding::ctrl(Key::j)));
+            let _keymap = use_keymap(with_extra(Keymap::defaults(), DOWN, Binding::ctrl(Key::e)));
             for tenxer in [false, true] {
                 let fixture = KeyboardFixture::new();
                 PreferenceManager::shared().set_tenxer_mode(tenxer);
                 wait_until(|| focused_widget_shows(&fixture.window, "a.txt"));
-                assert!(fixture.press(Key::j, ModifierType::CONTROL_MASK));
+                assert!(fixture.press(Key::e, ModifierType::CONTROL_MASK));
                 wait_until(|| focused_widget_shows(&fixture.window, "b.txt"));
                 assert!(fixture.view.item_view_has_focus(), "tenxer={tenxer}");
                 PreferenceManager::shared().set_tenxer_mode(false);

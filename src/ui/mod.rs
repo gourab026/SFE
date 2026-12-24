@@ -47,6 +47,7 @@ mod presence;
 mod preview;
 mod progress_dock;
 mod projects;
+mod quick_menu;
 mod raw_details;
 mod recent_apps;
 mod resize_feedback;
