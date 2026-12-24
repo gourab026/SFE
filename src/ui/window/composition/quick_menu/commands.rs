@@ -139,6 +139,8 @@ pub(super) fn window_rows(reading: &Rc<Reading>) -> Vec<Row> {
     rows
 }
 
+type ViewCommand = fn(&BrowserView);
+
 /// Commands that only have keys or a toolbar button.
 fn view_rows(reading: &Reading) -> Vec<Row> {
     let Some(view) = reading.reach.view.upgrade() else {
@@ -150,7 +152,7 @@ fn view_rows(reading: &Reading) -> Vec<Row> {
         .as_ref()
         .is_some_and(|folder| !folder.is_overview())
         && !PreferenceManager::shared().tenxer_mode();
-    let commands: [(Command, bool, fn(&BrowserView)); 8] = [
+    let commands: [(Command, bool, ViewCommand); 8] = [
         (HISTORY_BACK, browser.can_go_back(), |view| {
             view.browser().back();
         }),

@@ -8,8 +8,10 @@ use gtk::{gio, prelude::*};
 
 use super::{TabWindow, panes::PaneLayout};
 
+type TabCommand = fn(&Rc<TabWindow>);
+
 /// Runs only while the view is split; four panes have no direction.
-const SPLIT_ACTIONS: [(&str, fn(&Rc<TabWindow>)); 3] = [
+const SPLIT_ACTIONS: [(&str, TabCommand); 3] = [
     ("split-direction", |tabs| tabs.flip_split()),
     ("split-copy", |tabs| tabs.transfer_to_other_pane(false)),
     ("split-move", |tabs| tabs.transfer_to_other_pane(true)),
@@ -17,7 +19,7 @@ const SPLIT_ACTIONS: [(&str, fn(&Rc<TabWindow>)); 3] = [
 
 impl TabWindow {
     pub(super) fn install_quick_actions(self: &Rc<Self>, window: &gtk::ApplicationWindow) {
-        let general: [(&str, fn(&Rc<Self>)); 2] = [
+        let general: [(&str, TabCommand); 2] = [
             ("next-tab", |tabs| tabs.cycle(1)),
             ("split-view", Self::toggle_split),
         ];

@@ -45,11 +45,13 @@ pub(in crate::ui) struct Contents {
     pub all: Sections,
 }
 
+type Reread = Rc<dyn Fn()>;
+
 /// The window around the menu.
 pub(in crate::ui) struct Host {
     /// Reads the contents before the field takes the focus from the files. The
     /// given closure asks for the rows to be read again.
-    pub read: Box<dyn Fn(&Rc<dyn Fn()>) -> Contents>,
+    pub read: Box<dyn Fn(&Reread) -> Contents>,
     pub open_file: Rc<dyn Fn(SearchItem)>,
     /// Hands the typed text to the search for files.
     pub search_files: Rc<dyn Fn(String)>,
