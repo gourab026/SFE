@@ -230,6 +230,8 @@ impl PreviewState {
         self.current.borrow().is_none() && !self.reserves_empty_preview()
     }
 
+    /// Selecting files must not move them, so the empty panel stays beside a listing. A page
+    /// SFE draws itself has none.
     pub(super) fn reserves_empty_preview(&self) -> bool {
         self.is_enabled()
             && !self.child_pane.get()
@@ -240,10 +242,11 @@ impl PreviewState {
                 .as_ref()
                 .and_then(|binding| binding.browser.upgrade())
                 .is_some_and(|browser| {
-                    matches!(
-                        browser.view_mode(),
-                        BrowserMode::Columns | BrowserMode::Icons
-                    )
+                    !browser.overview_shown()
+                        && matches!(
+                            browser.view_mode(),
+                            BrowserMode::Columns | BrowserMode::Icons
+                        )
                 })
     }
 

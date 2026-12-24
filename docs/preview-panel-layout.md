@@ -159,7 +159,8 @@ Constants live in `src/ui/preview/layout.rs` and `src/ui/preview.rs`.
    reveals whatever takes its place, folder or file, even when the pointer
    started the deletion.
 4. **Files with no preview and empty selections** keep the "No preview for this
-   selection" placeholder in Columns and Icons. List hides the drawer instead.
+   selection" placeholder in Columns and Icons. List hides the drawer instead,
+   and so do SFE's own pages, such as the Overview, in every view.
 5. **When the focused column does move.** Only when the user descends or
    ascends with **Right**, **Left**, or **Enter**, or clicks a folder into its
    column, and that column does not fit beside the reserved slot, or when the

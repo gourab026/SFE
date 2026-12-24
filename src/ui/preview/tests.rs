@@ -446,3 +446,34 @@ fn only_a_docked_preview_offers_its_divider_for_resizing() {
         },
     );
 }
+
+#[test]
+fn a_page_without_files_has_no_empty_panel_beside_it() {
+    crate::test_support::gtk_test(
+        "ui::preview::tests::a_page_without_files_has_no_empty_panel_beside_it",
+        || {
+            use crate::ui::browser_modes::BrowserMode;
+            for mode in [BrowserMode::Icons, BrowserMode::Columns] {
+                crate::ui::preferences::PreferenceManager::shared().set_browser_mode(mode);
+                let view = crate::ui::browser::BrowserView::new(
+                    Rc::new(EmptySource),
+                    crate::ui::browser::PeekBehavior::default(),
+                );
+                view.set_overview_builder(|_| {
+                    gtk::Box::new(gtk::Orientation::Vertical, 0).upcast()
+                });
+                let drawer = PreviewDrawer::new(Rc::new(Provider::default()), false);
+                let split = gtk::Paned::new(gtk::Orientation::Horizontal);
+                let content = gtk::Paned::new(gtk::Orientation::Horizontal);
+                drawer.attach_split(&split, &content, &view, None);
+                view.navigate_location(Location::local("/tmp"));
+                drawer.state.toggle_panel(None, None);
+                assert!(drawer.state.reserves_empty_preview(), "{mode:?} folder");
+                view.navigate_location(Location::overview());
+                assert!(!drawer.state.preview_present(), "{mode:?} page");
+                view.navigate_location(Location::local("/tmp"));
+                assert!(drawer.state.reserves_empty_preview(), "{mode:?} back");
+            }
+        },
+    );
+}
