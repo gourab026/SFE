@@ -8476,6 +8476,10 @@ button.overview-link:disabled {
   color: @strata_dim_text;
 }
 
+.overview-problems {
+  color: @strata_danger;
+}
+
 button.overview-row:hover {
   background: @strata_highlight;
 }

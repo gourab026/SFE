@@ -176,7 +176,13 @@ impl Page {
                 page.show_projects();
             }
         });
-        let owned = RefCell::new(Some((self.clone(), drives, projects)));
+        let weak = Rc::downgrade(self);
+        let scans = security_scan::connect_changed(move || {
+            if let Some(page) = weak.upgrade() {
+                page.show_scan_changes();
+            }
+        });
+        let owned = RefCell::new(Some((self.clone(), drives, projects, scans)));
         widget.connect_destroy(move |_| {
             owned.borrow_mut().take();
         });

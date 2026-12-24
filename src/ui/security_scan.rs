@@ -129,7 +129,7 @@ fn hub<T>(read: impl FnOnce(&Hub) -> T) -> T {
 
 /// Calls `listener` after every change until the returned guard is dropped. Scans are
 /// only followed while there is one.
-fn connect_changed(listener: impl Fn() + 'static) -> Watch {
+pub(crate) fn connect_changed(listener: impl Fn() + 'static) -> Watch {
     hub(|hub| hub.listeners.add(Rc::new(listener)))
 }
 
@@ -163,6 +163,19 @@ pub(crate) fn build_page(view: &BrowserView, page: ScanPage<'_>) -> gtk::Widget 
         ScanPage::Connect(project) => connect_page::build(view, project),
         ScanPage::Results(project) => problems_page::build(view, project),
     }
+}
+
+/// The worst problems the project's last scan found, in a few words, when they are
+/// critical or high.
+pub(crate) fn worst_problems(project: &str) -> Option<String> {
+    let found = standing(project)?.last?.problems;
+    [
+        ("critical_problems", found.critical),
+        ("high_problems", found.high),
+    ]
+    .into_iter()
+    .find(|(_, count)| *count > 0)
+    .map(|(kind, count)| crate::i18n::count_u64(kind, count.into()))
 }
 
 fn is_enabled() -> bool {

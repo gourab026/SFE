@@ -3,7 +3,7 @@
 //! The projects, each with where its work stands.
 
 use std::{
-    cell::Cell,
+    cell::{Cell, RefCell},
     path::PathBuf,
     rc::Rc,
     sync::atomic::{AtomicBool, Ordering},
@@ -27,6 +27,7 @@ use crate::{
         disk_space::is_network_mount,
         latest::Latest,
         projects::{self, Start},
+        security_scan::worst_problems,
         settings::WrapRow,
     },
 };
@@ -39,6 +40,8 @@ pub(super) struct Projects {
     list: gtk::Box,
     links: gtk::Box,
     shows_all: Cell<bool>,
+    /// What the last scans found, in the order of the projects.
+    problems: RefCell<Vec<Option<String>>>,
     lookup: Latest,
 }
 
@@ -77,8 +80,15 @@ impl Page {
         button
     }
 
+    pub(super) fn show_scan_changes(self: &Rc<Self>) {
+        if *self.projects.problems.borrow() != problems(&projects::all()) {
+            self.show_projects();
+        }
+    }
+
     pub(super) fn show_projects(self: &Rc<Self>) {
         let all = projects::all();
+        self.projects.problems.replace(problems(&all));
         let list = &self.projects.list;
         clear(list);
         self.projects.links.set_visible(!all.is_empty());
@@ -125,6 +135,10 @@ impl Page {
         projects::show_icon(&icon, project);
         let row = item_row(&icon, &project.name, "");
         row.detail.set_visible(false);
+        if let Some(problems) = worst_problems(&project.id) {
+            row.trailing.set_text(&problems);
+            row.trailing.add_css_class("overview-problems");
+        }
         self.on_click(&row.button, move |page| page.open(location.clone()));
         self.projects.list.append(&row.button);
         let mounts = mount_watch::latest();
@@ -151,6 +165,13 @@ impl Page {
     }
 }
 
+fn problems(projects: &[Project]) -> Vec<Option<String>> {
+    projects
+        .iter()
+        .map(|project| worst_problems(&project.id))
+        .collect()
+}
+
 fn work_in(folders: &[PathBuf], cancel: &AtomicBool) -> Work {
     let repository = folders.iter().find_map(|folder| git::repository_of(folder));
     Work {
@@ -165,6 +186,9 @@ fn show_work(row: &ItemRow, work: &Work) {
     if let Some(status) = &work.git {
         row.detail.set_text(&projects::repository_state(status));
         row.detail.set_visible(true);
+    }
+    if !row.trailing.text().is_empty() {
+        return;
     }
     let seconds = work
         .changed

@@ -36,7 +36,8 @@ does not fetch, and changes that were not pushed are not scanned.
 
 The bottom bar shows the scan of the project you are in, left of the item count: its
 progress, the number of problems, or that it needs attention. A scan that is under way
-is shown everywhere.
+is shown everywhere. The [Overview](overview.md) names the critical or high problems of each
+project's last scan.
 
 ## The results
 

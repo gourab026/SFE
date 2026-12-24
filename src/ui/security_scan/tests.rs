@@ -577,9 +577,14 @@ fn turning_scans_off_drops_an_answer_and_keeps_what_was_known() {
             setting_changed(false);
             let_time_pass();
             assert_eq!(standing(PROJECT), None);
+            assert_eq!(worst_problems(PROJECT), None);
 
             setting_changed(true);
             wait_until("the saved state", || era().is_some());
+            assert_eq!(
+                worst_problems(PROJECT).as_deref(),
+                Some("2 critical problems")
+            );
             let standing = standing(PROJECT).expect("scans are on");
             assert_eq!(
                 (standing.step, standing.last),
