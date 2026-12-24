@@ -307,7 +307,7 @@ fn interface_font_applies_before_settings_open_and_live_while_previews_stay_mono
     gtk_test(
         "ui::theme::tests::live::interface_font_applies_before_settings_open_and_live_while_previews_stay_monospace",
         || {
-            seed_settings("interface_font = \"Fixture Sans\"\n");
+            seed_settings("interface_font = \"Fixture Sans\"\ninterface_text_size = 20\n");
             let preferences = PreferenceManager::shared();
             let manager = ThemeManager::shared();
             let parse_errors = Rc::new(Cell::new(0));
@@ -319,21 +319,27 @@ fn interface_font_applies_before_settings_open_and_live_while_previews_stay_mono
             let interface = gtk::Label::new(Some("Interface"));
             let preview = gtk::Label::new(Some("Preview"));
             preview.add_css_class("preview-text");
+            let command = gtk::Entry::new();
+            command.add_css_class("preview-command-entry");
             let menu = gtk::Label::new(Some("Menu item"));
             let popover = gtk::Popover::builder().child(&menu).build();
             let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
             content.append(&interface);
             content.append(&preview);
+            content.append(&command);
             popover.set_parent(&content);
             let window = gtk::Window::builder().child(&content).build();
             window.present();
-            // Interface labels, popovers (which follow the font), the GTK font name, and previews.
-            let expect_fonts = |expected: [&str; 4]| {
+            let command_text = command.first_child().expect("entry text node");
+            // Interface labels, popovers (which follow the font), the GTK font name,
+            // previews and the text inside a command entry.
+            let expect_fonts = |expected: [&str; 5]| {
                 let actual = [
                     font_family(&interface),
                     font_family(&menu),
                     gtk_font_name(),
                     font_family(&preview),
+                    font_family(&command_text),
                 ];
                 let matches = actual
                     .iter()
@@ -341,23 +347,49 @@ fn interface_font_applies_before_settings_open_and_live_while_previews_stay_mono
                     .all(|(actual, expected)| actual.starts_with(expected));
                 assert!(matches, "{actual:?} should start with {expected:?}");
             };
+            let expect_face = |text_px: &str, rendering: &str| {
+                let name = gtk_font_name();
+                assert!(name.ends_with(text_px), "{name} should end with {text_px}");
+                assert_eq!(font_rendering(), rendering, "{name}");
+            };
+            // A saved family that is not installed is drawn as the default face.
             expect_fonts([
-                "Fixture Sans,JetBrains Mono",
+                "Fixture Sans,Source Sans 3",
                 "Fixture Sans",
-                "Fixture Sans,JetBrains Mono",
-                "JetBrains Mono",
+                "Fixture Sans,Source Sans 3",
+                "Source Code Pro",
+                "Source Code Pro",
             ]);
+            expect_face("22px", "automatic");
 
             preferences.set_interface_font(Some("Other \"Quoted\" Sans".into()));
             expect_fonts([
-                "Other \"Quoted\" Sans,JetBrains Mono",
+                "Other \"Quoted\" Sans,Source Sans 3",
                 "Other \"Quoted\" Sans",
+                "",
                 "",
                 "",
             ]);
 
+            preferences.set_interface_font(Some("JetBrains Mono".into()));
+            expect_fonts([
+                "JetBrains Mono,JetBrains Mono",
+                "JetBrains Mono",
+                "JetBrains Mono,JetBrains Mono",
+                "JetBrains Mono",
+                "JetBrains Mono",
+            ]);
+            expect_face("20px", "manual");
+
             preferences.set_interface_font(None);
-            expect_fonts(["JetBrains Mono", "", "JetBrains Mono", "JetBrains Mono"]);
+            expect_fonts([
+                "Source Sans 3",
+                "",
+                "Source Sans 3",
+                "Source Code Pro",
+                "Source Code Pro",
+            ]);
+            expect_face("22px", "automatic");
             assert_eq!(parse_errors.get(), 0, "font stylesheet parses cleanly");
             popover.unparent();
             window.destroy();
@@ -408,13 +440,23 @@ fn seed_settings(contents: &str) {
     std::fs::write(&settings, contents).expect("seed settings");
 }
 
-fn font_family(label: &gtk::Label) -> String {
-    label.measure(gtk::Orientation::Horizontal, -1);
-    label
+fn font_family(widget: &impl IsA<gtk::Widget>) -> String {
+    widget.measure(gtk::Orientation::Horizontal, -1);
+    widget
         .pango_context()
         .font_description()
         .and_then(|description| description.family())
         .map(|family| family.to_string())
+        .unwrap_or_default()
+}
+
+fn font_rendering() -> String {
+    let Some(settings) = gtk::Settings::default() else {
+        return String::new();
+    };
+    let value = settings.property_value("gtk-font-rendering");
+    gtk::glib::EnumValue::from_value(&value)
+        .map(|(_, value)| value.nick().to_owned())
         .unwrap_or_default()
 }
 

@@ -54,7 +54,7 @@ The latest features, all in the current release:
 - **Rename many files at once.** Select several items and press F2: find and replace, add numbers, and check every new name in a live preview before anything changes. Names that would clash are refused.
 - **Tabs**, global search, custom actions, network shares and phones through GVfs.
 - **Every command has a key.** F1 lists them all, and Settings → Keyboard rebinds them.
-- **109 themes, and a Theme page to make your own.** A new install follows your desktop's theme. SFE Tide is its own look: deep navy, a cyan accent and a monospace face. Edit any theme's colors part by part, try another theme's accent in one click, import and export theme files, or add your own CSS.
+- **109 themes, and a Theme page to make your own.** A new install follows your desktop's theme. SFE Tide is its own look: deep navy and a cyan accent. Edit any theme's colors part by part, try another theme's accent in one click, import and export theme files, or add your own CSS.
 - **Fonts and icons on request.** Add font files for SFE alone, or download free fonts (interface, monospace, pixel and Noto). Swap the interface icons for Tabler, Phosphor or Iconoir. Nothing is fetched until you choose it, and every file is checked against a pinned fingerprint.
 
 ![A project page: the folders, files and link that belong to a master's thesis, what opens with it, and its notes](docs/assets/sfe-project-page.png)
@@ -131,7 +131,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **New from Template:** files in your Templates folder are offered in the right-click menu; the new file opens for renaming at once.
 - **Verify copies** (Settings → Files → File transfers): each copy is read back and compared with the original before it is kept.
 - **Thumbnails on network drives** is a setting, off by default, so remote folders stay fast.
-- **A new look:** a theme that follows your desktop, SFE Tide as its own, JetBrains Mono, theme-colored file icons, a logo of its own, and a drag card that names what you drag and where it will land.
+- **A new look:** a theme that follows your desktop, SFE Tide as its own, Source Sans 3 with Source Code Pro for code, theme-colored file icons, a logo of its own, and a drag card that names what you drag and where it will land.
 - **12 more palettes:** Kanagawa Lotus, Kanso (Zen, Ink, Mist, Pearl), Nightfox, Dayfox, Terafox, Mellow, Mellow Light and Zenbones (dark and light).
 - **A Theme page:** edit a theme's colors part by part with a readability warning, try another theme's accent, import and export theme files, and edit your own CSS.
 - **Fonts and icon packs:** font files for SFE alone, free font downloads, and the Tabler, Phosphor and Iconoir icon packs, each file pinned and checked.
@@ -274,7 +274,7 @@ Design notes live in [`docs/design/`](docs/design/) and [`docs/sfe-visual/design
 
 ## Credits
 
-SFE is a fork of [Strata](https://github.com/lgse/strata) by LGSE Ltd., released under the MIT licence; Strata's original README is kept in [`docs/upstream-strata-readme.md`](docs/upstream-strata-readme.md). Interface text uses JetBrains Mono, Red Hat Text and Red Hat Display (SIL Open Font License). The optional models are the Ocrs models (CC BY-SA 4.0) and all-MiniLM-L6-v2 by sentence-transformers (Apache 2.0), downloaded only on request and run with rten. Icons come from Lucide and Catppuccin; the optional icon packs come from Tabler, Phosphor and Iconoir, and the optional palettes from their own projects. Full notices are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+SFE is a fork of [Strata](https://github.com/lgse/strata) by LGSE Ltd., released under the MIT licence; Strata's original README is kept in [`docs/upstream-strata-readme.md`](docs/upstream-strata-readme.md). Interface text uses Source Sans 3 and code uses Source Code Pro; JetBrains Mono, Red Hat Text and Red Hat Display are bundled too (all SIL Open Font License). The optional models are the Ocrs models (CC BY-SA 4.0) and all-MiniLM-L6-v2 by sentence-transformers (Apache 2.0), downloaded only on request and run with rten. Icons come from Lucide and Catppuccin; the optional icon packs come from Tabler, Phosphor and Iconoir, and the optional palettes from their own projects. Full notices are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
 
 ## Licence
 

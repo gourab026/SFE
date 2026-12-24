@@ -100,7 +100,10 @@ pub(super) fn span_open(style: &DocumentSpanStyle) -> String {
         DocumentSpanStyle::Bold => "<b>".to_owned(),
         DocumentSpanStyle::Italic => "<i>".to_owned(),
         DocumentSpanStyle::Strikethrough => "<s>".to_owned(),
-        DocumentSpanStyle::Monospace => "<tt>".to_owned(),
+        DocumentSpanStyle::Monospace => format!(
+            "<span font_family=\"{}\">",
+            crate::ui::theme::code_span_family()
+        ),
         DocumentSpanStyle::Underline => "<u>".to_owned(),
         DocumentSpanStyle::Link(uri) => {
             format!("<a href=\"{}\">", glib::markup_escape_text(uri))
@@ -114,7 +117,7 @@ pub(super) fn span_close(style: &DocumentSpanStyle) -> &'static str {
         DocumentSpanStyle::Bold => "</b>",
         DocumentSpanStyle::Italic => "</i>",
         DocumentSpanStyle::Strikethrough => "</s>",
-        DocumentSpanStyle::Monospace => "</tt>",
+        DocumentSpanStyle::Monospace => "</span>",
         DocumentSpanStyle::Underline => "</u>",
         DocumentSpanStyle::Link(_) => "</a>",
     }

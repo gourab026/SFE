@@ -36,6 +36,28 @@ The font is distributed unmodified. Strata materializes the embedded font in its
 
 The fonts are distributed unmodified and materialized in SFE's private cache at runtime, like JetBrains Mono.
 
+## Source Sans 3
+
+- Project: <https://github.com/adobe-fonts/source-sans>
+- Revision: 272b22b02e097e8eff1372111f88b5ab6063499f, as built by <https://github.com/google/fonts> at 914ec116571b1162d886aa402e715552221f0b77
+- Copyright: Adobe
+- License: SIL Open Font License 1.1
+- Included asset: `data/fonts/SourceSans3[wght].ttf`
+- Full license: [`data/licenses/SourceSans3-OFL-1.1.txt`](data/licenses/SourceSans3-OFL-1.1.txt)
+
+The font is distributed unmodified and materialized in SFE's private cache at runtime, like JetBrains Mono.
+
+## Source Code Pro
+
+- Project: <https://github.com/adobe-fonts/source-code-pro>
+- Revision: 803b7e23ec97ae58b6232ea76519a76d428ba268, as built by <https://github.com/google/fonts> at bd62bd8b4715f007af6905b0c9fd030f8410b289
+- Copyright: Adobe Systems Incorporated
+- License: SIL Open Font License 1.1
+- Included asset: `data/fonts/SourceCodePro[wght].ttf`
+- Full license: [`data/licenses/SourceCodePro-OFL-1.1.txt`](data/licenses/SourceCodePro-OFL-1.1.txt)
+
+The font is distributed unmodified and materialized in SFE's private cache at runtime, like JetBrains Mono.
+
 ## Lucide
 
 - Project: <https://github.com/lucide-icons/lucide>
