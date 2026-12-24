@@ -55,7 +55,7 @@ fn close_filter_after_blur(
 
 /// Focus may be unset during transfer; inspect its destination at idle.
 fn install_filter_blur(state: &ViewState, shell: &gtk::Box, filter_button: &gtk::ToggleButton) {
-    let filter_button_for_blur = filter_button.clone();
+    let filter_button_for_blur = filter_button.downgrade();
     let shell_for_blur = shell.downgrade();
     let weak_browser_for_blur = Rc::downgrade(&state.browser);
     let filter_focus = gtk::EventControllerFocus::new();
@@ -67,10 +67,12 @@ fn install_filter_blur(state: &ViewState, shell: &gtk::Box, filter_button: &gtk:
         let filter_button_for_blur = filter_button_for_blur.clone();
         let weak_browser = weak_browser_for_blur.clone();
         glib::idle_add_local_once(move || {
-            let Some(shell) = shell_for_blur.upgrade() else {
+            let (Some(shell), Some(filter_button)) =
+                (shell_for_blur.upgrade(), filter_button_for_blur.upgrade())
+            else {
                 return;
             };
-            close_filter_after_blur(&widget, &shell, &filter_button_for_blur, &weak_browser);
+            close_filter_after_blur(&widget, &shell, &filter_button, &weak_browser);
         });
     });
     shell.add_controller(filter_focus);

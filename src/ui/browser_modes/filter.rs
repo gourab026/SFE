@@ -43,18 +43,21 @@ pub(crate) fn filter_controls(
         .child(&row)
         .build();
     let button = gtk::ToggleButton::new();
-    // The entry refers to the button, which nothing takes apart while it is in no window.
+    // In a window the button has no parent, so what follows a setting ends with the revealer.
+    let labelled_button = button.downgrade();
     let labelled_entry = entry.downgrade();
     // 10xer hides the button, so it names the default map's key.
-    crate::ui::shortcut_reference::follow_keys(&button, move |button| {
+    crate::ui::shortcut_reference::follow_keys(&revealer, move |_| {
         let keys = crate::ui::keys::label_in_map(
             &rust_i18n::locale(),
             &crate::ui::keys::Keys::One(crate::ui::keys::bindings::FILTER.shown()),
             crate::ui::keys::Map::Default,
         );
         let label = rust_i18n::t!(tooltip, keys = keys);
-        button.set_tooltip_text(Some(&label));
-        crate::ui::accessibility::set_label(button, &label);
+        if let Some(button) = labelled_button.upgrade() {
+            button.set_tooltip_text(Some(&label));
+            crate::ui::accessibility::set_label(&button, &label);
+        }
         if let Some(entry) = labelled_entry.upgrade() {
             crate::ui::accessibility::set_label(&entry, &label);
         }
