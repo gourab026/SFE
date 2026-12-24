@@ -19,6 +19,16 @@ The latest features, all in the current release:
 
 | Feature | What you get |
 |---|---|
+| **Search in plain words** | Type "PDFs from last week over 10 MB" and SFE turns it into type, date and size filters you can change and save. No AI, and nothing leaves your computer. See [docs/search.md](docs/search.md). |
+| **Folders open in place** | In List view, the arrow before a folder, or the Right key, shows its items below it. |
+| **Type to jump** | Press a letter to go to the next file that starts with it. |
+| **Compare two folders** | See what differs and copy only that. Nothing is deleted. See [docs/compare-folders.md](docs/compare-folders.md). |
+| **Shelf** | Collect files from several folders with Ctrl+Alt+B, then copy or move them together. See [docs/shelf.md](docs/shelf.md). |
+| **Disk Usage** | Right-click an empty space or a drive to see what fills it, largest first. See [docs/disk-usage.md](docs/disk-usage.md). |
+| **Undo history** | Ctrl+Alt+Z lists what Undo would take back. |
+| **Rules that keep watch** | A project's folder rules also run while its page is closed, and SFE suggests a rule after repeated moves. You still review every move. |
+| **Match desktop theme** | SFE uses the colors of your desktop's GTK theme and changes with it. |
+| **Swipes and notifications** | Swipe with two fingers to go back and forward, and get a desktop notification when a long copy ends. |
 | **Projects** | Keep the folders, files, apps and links of one project together, in its own color, without moving anything. Open project brings back its tabs, split view, apps and terminal in one click. Its page has notes, a checklist, snippets, recent files, Git status, its own actions, and rules that find new files for it. Ctrl+Shift+P jumps to a project and Ctrl+Alt+P starts one. See [docs/projects.md](docs/projects.md). |
 | **Recover deleted files** | Right-click a drive to search it for deleted photos, documents or anything else and save them on another drive. Uses PhotoRec; the drive is only read. Off until you turn it on. |
 | **Updates from Settings** | Settings → Updates tells you about a new version, then downloads, checks and installs it when you say yes and enter your password. For the Debian package. |
@@ -44,7 +54,7 @@ The latest features, all in the current release:
 - **Rename many files at once.** Select several items and press F2: find and replace, add numbers, and check every new name in a live preview before anything changes. Names that would clash are refused.
 - **Tabs**, global search, custom actions, network shares and phones through GVfs.
 - **Every command has a key.** F1 lists them all, and Settings → Keyboard rebinds them.
-- **109 themes, and a Theme page to make your own.** The default is SFE Tide: deep navy, a teal accent, amber folders and a monospace face. Edit any theme's colors part by part, try another theme's accent in one click, import and export theme files, or add your own CSS.
+- **109 themes, and a Theme page to make your own.** A new install follows your desktop's theme. SFE Tide is its own look: deep navy, a cyan accent and a monospace face. Edit any theme's colors part by part, try another theme's accent in one click, import and export theme files, or add your own CSS.
 - **Fonts and icons on request.** Add font files for SFE alone, or download free fonts (interface, monospace, pixel and Noto). Swap the interface icons for Tabler, Phosphor or Iconoir. Nothing is fetched until you choose it, and every file is checked against a pinned fingerprint.
 
 ![A project page: the folders, files and link that belong to a master's thesis, what opens with it, and its notes](docs/assets/sfe-project-page.png)
@@ -52,6 +62,14 @@ The latest features, all in the current release:
 ![Further down a project page: a checklist, a saved snippet to copy, and the files changed most recently in its folders](docs/assets/sfe-project-checklist.png)
 
 ![Ctrl+Shift+P: go to a project by typing part of its name](docs/assets/sfe-project-picker.png)
+
+![Searching for "PDFs from last week over 10 MB", with the type, date and size filters it became](docs/assets/sfe-search.png)
+
+![Compare Folders: what differs between two folders, with each file to copy checked](docs/assets/sfe-compare-folders.png)
+
+![The shelf: four files collected from a folder, ready to copy or move together](docs/assets/sfe-shelf.png)
+
+![Disk Usage: the largest items in a folder first, with their share of it](docs/assets/sfe-disk-usage.png)
 
 ![Folders with their own colors, shapes and symbols: a book, a safe, a record, an envelope and more](docs/assets/sfe-folder-styles.png)
 
@@ -113,7 +131,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **New from Template:** files in your Templates folder are offered in the right-click menu; the new file opens for renaming at once.
 - **Verify copies** (Settings → Files → File transfers): each copy is read back and compared with the original before it is kept.
 - **Thumbnails on network drives** is a setting, off by default, so remote folders stay fast.
-- **A new look:** SFE Tide by default, JetBrains Mono, theme-colored file icons, a logo of its own, and a drag card that names what you drag and where it will land.
+- **A new look:** a theme that follows your desktop, SFE Tide as its own, JetBrains Mono, theme-colored file icons, a logo of its own, and a drag card that names what you drag and where it will land.
 - **12 more palettes:** Kanagawa Lotus, Kanso (Zen, Ink, Mist, Pearl), Nightfox, Dayfox, Terafox, Mellow, Mellow Light and Zenbones (dark and light).
 - **A Theme page:** edit a theme's colors part by part with a readability warning, try another theme's accent, import and export theme files, and edit your own CSS.
 - **Fonts and icon packs:** font files for SFE alone, free font downloads, and the Tabler, Phosphor and Iconoir icon packs, each file pinned and checked.

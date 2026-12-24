@@ -105,7 +105,9 @@ The owner paused the 0.5.1 release: 0.6.0 is the next release and includes the 0
 | Shelf, touchpad swipes, welcome page | `docs/shelf.md`, `ui/browser/swipe.rs`, `ui/welcome.rs` |
 | Folders open in place in List view | `app/navigation/tree.rs` (order, no GTK), `app/browser/tree.rs` (listing, watching), `ui/browser/tree_view.rs` |
 
-Not verified: the QA container (pinned image unavailable, so changed scenarios are unproven), swipes on a real touchpad, notifications on a real desktop, CodeScene (no token). `docs/assets/sfe-split-view.png` still shows two toolbars. `scripts/icon_packs.py` fails since the folder-style icons, which have no pack mappings; the `ellipsis` entries were added with its own functions.
+Not verified: the QA container (pinned image unavailable, so changed scenarios are unproven), CodeScene (no token). `scripts/icon_packs.py` fails since the folder-style icons, which have no pack mappings; the `ellipsis` entries were added with its own functions.
+
+The owner checked swipes and notifications on a real laptop. 0.6.0 came out on 2026-12-24; 0.6.1 (issue #20) gives the split view button and the shelf's list their theme colors. A new button or popover needs its own color rule in `src/style.css`, or GTK's white default shows: look at it in a dark theme.
 
 Tree view, when changing it: a column with open folders keeps one flat entry list; every change goes through `ColumnState::settle_tree`, which restores the order and reports one splice. A reload closes the folders and opens them again after the listing is published.
 
