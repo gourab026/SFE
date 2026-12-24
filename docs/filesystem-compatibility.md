@@ -1605,9 +1605,9 @@ still recognises those names and classes them as possible originals.
 
 ### Where they show
 
-- **The pane header button**, icon-only, "Items left by an interrupted operation", in every column
-  in Columns and in the List and Icons pane, while the folder holds such names. It opens the
-  review.
+- **Review leftovers** in the pane's header, in every column in Columns and above the listing in
+  List and Icons, while the folder holds such names. It opens the review. File choosers show it as
+  an icon named "Items left by an interrupted operation".
 - **A dock card**, the first time in a session that a folder holding possible originals is shown:
   "“%{folder}” holds originals that an interrupted operation set aside." with Review. Like other
   cards it can be pinned and closes on its own after 15 s otherwise. Review opens the review, or,

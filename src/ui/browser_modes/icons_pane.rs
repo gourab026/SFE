@@ -19,7 +19,7 @@ use super::{
     icons_controls::{IconsControls, ThumbnailSizeMenu, icons_controls},
     icons_view::build_icons_view,
     pane::{
-        ModeClickOptions, Pane, PaneBuild, PaneChrome, PaneListing, PaneSection,
+        HeaderKind, ModeClickOptions, Pane, PaneBuild, PaneChrome, PaneListing, PaneSection,
         collection_with_marquee, pane_base, refresh_marquee_targets,
     },
     scroll_settle::install_scroll_refresh,
@@ -116,7 +116,7 @@ pub(super) fn build_icons_pane(inputs: &PaneBuild, options: IconsOptions) -> Pan
         mode: BrowserMode::Icons,
         class: "icons-pane",
         loading: icons_loading_skeleton(options.thumbnail_size.get(), options.density),
-        leading: controls.leading.clone().upcast(),
+        header: HeaderKind::new(&inputs.browser, &controls.content),
         actions: controls.actions.clone().upcast(),
     });
     base.prepare_listing(inputs, &controls.filter_revealer);
@@ -172,7 +172,8 @@ pub(super) fn build_icons_pane(inputs: &PaneBuild, options: IconsOptions) -> Pan
     pane.icons = Some(context);
     pane.date_groups = groups;
     pane.thumbnail_scale = Some(thumbnail.scale);
-    pane.sort_direction_button = Some(sort_direction_button);
+    pane.thumbnail_controls = Some(thumbnail.content);
+    pane.sort_direction_button = sort_direction_button;
     refresh_marquee_targets(&pane);
     pane
 }
@@ -590,6 +591,13 @@ impl ModeViews {
         let pane = self.icons_panes.first()?;
         let scale = pane.thumbnail_scale.clone()?;
         Some((scale, self.browser.location_at(pane.depth)))
+    }
+
+    pub(in crate::ui) fn icons_thumbnail_controls(&self) -> Option<gtk::Box> {
+        if self.mode != BrowserMode::Icons {
+            return None;
+        }
+        self.icons_panes.first()?.thumbnail_controls.clone()
     }
 
     pub fn apply_resolved_icons_size(&mut self, size: i32) {

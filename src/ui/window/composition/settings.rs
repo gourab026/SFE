@@ -49,7 +49,7 @@ pub(super) fn install(
         layer: RefCell::new(None),
         focus_restore: RefCell::new(None),
         browser: content.browser.downgrade(),
-        button: content.header.settings.clone(),
+        button: content.header.more.clone().upcast(),
         blurred_root: content.blurred_root.clone(),
         overlay: content.overlay.clone(),
         preferences: preferences.clone(),
@@ -118,7 +118,8 @@ struct SettingsLauncher {
     layer: RefCell<Option<settings::SettingsLayer>>,
     focus_restore: RefCell<Option<Rc<Cell<bool>>>>,
     browser: WeakBrowserView,
-    button: gtk::Button,
+    /// The More menu, which holds the Settings row.
+    button: gtk::Widget,
     blurred_root: BlurBin,
     overlay: gtk::Overlay,
     preferences: Rc<PreferenceManager>,
@@ -178,7 +179,7 @@ impl SettingsLauncher {
             return;
         }
         self.shortcuts.cancel_chord();
-        // Closing Settings returns focus to the file list, not to the gear or other chrome
+        // Closing Settings returns focus to the file list, not to the toolbar or other chrome
         // that opened it; only a focused filter session gets its field or results back.
         let filter_had_focus = self
             .browser

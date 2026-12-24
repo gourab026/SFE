@@ -6,11 +6,12 @@
 {"select_with_keyboard":"inner.txt"}
 {"key":"space"}
 {"wait":{"preview":"inner"},"message":"the nested preview"}
-{"click":{"role":"button","name":"Close preview (Space)","within":{"preview":true}}}
+{"open_menu":{"role":"toggle button","name":"More","within":{"preview":true}},"until":{"present":{"role":"menu item","name":"Close preview","within":{"preview":true}}},"message":"the preview's More menu to open"}
+{"click":{"role":"menu item","name":"Close preview","within":{"preview":true}}}
 {"wait":{"preview":null},"message":"the preview to close"}
 {"select":{"entry":"nested-notes.txt"}}
 {"expect":{"preview":null},"message":"closing the content must stop automatic previews"}
-{"open_menu":{"role":"toggle button","name":"Appearance"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the appearance menu to open"}
+{"open_menu":{"role":"toggle button","name":"View"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the View menu to open"}
 {"wait":{"present":{"role":"toggle button","name":"Preview panel"}},"message":"the preview toggle"}
 {"expect":{"state":{"target":{"role":"toggle button","name":"Preview panel"},"pressed":true}},"message":"closing a preview must keep its space reserved"}
 {"key":"Escape"}
@@ -20,12 +21,12 @@
 {"wait":{"preview":"inner"},"message":"the preview to reopen"}
 {"key":"space"}
 {"wait":{"preview":null},"message":"Space to dismiss the preview content"}
-{"open_menu":{"role":"toggle button","name":"Appearance"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the appearance menu to open"}
+{"open_menu":{"role":"toggle button","name":"View"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the View menu to open"}
 {"wait":{"present":{"role":"toggle button","name":"Preview panel"}},"message":"the retained preview toggle"}
 {"expect":{"state":{"target":{"role":"toggle button","name":"Preview panel"},"pressed":true}}}
 {"click":{"role":"toggle button","name":"Preview panel"}}
 {"wait":{"menu_items":null},"message":"the menu to close"}
-{"open_menu":{"role":"toggle button","name":"Appearance"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the appearance menu to open"}
+{"open_menu":{"role":"toggle button","name":"View"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the View menu to open"}
 {"wait":{"present":{"role":"toggle button","name":"Preview panel"}},"message":"the disabled preview toggle"}
 {"expect":{"state":{"target":{"role":"toggle button","name":"Preview panel"},"pressed":false}},"message":"Appearance explicitly releases the preview reservation"}
 {"key":"Escape"}

@@ -3,6 +3,7 @@
 use super::*;
 
 mod header;
+mod more_menu;
 mod open_with_menu;
 
 use header::Header;
@@ -48,7 +49,7 @@ impl PreviewDrawer {
         state.install_keyboard_ownership();
         state.install_find();
         let weak = Rc::downgrade(&state);
-        header.document_view_button.connect_clicked(move |_| {
+        header.more.document_view.connect_clicked(move |_| {
             if let Some(state) = weak.upgrade() {
                 state.toggle_document_view();
             }
@@ -62,7 +63,7 @@ impl PreviewDrawer {
                 state.stop();
             }
         });
-        bind_text_wrap(&header.wrap, &state);
+        bind_text_wrap(&header.more.wrap, &state);
         let weak = Rc::downgrade(&state);
         super::super::theme::ThemeManager::shared().bind_theme_preference(
             &state.pane,
@@ -74,7 +75,7 @@ impl PreviewDrawer {
             },
         );
         let weak = Rc::downgrade(&state);
-        header.close.connect_clicked(move |_| {
+        header.more.close.connect_clicked(move |_| {
             if let Some(state) = weak.upgrade() {
                 state.close();
             }
@@ -292,22 +293,23 @@ impl PreviewState {
             modified: header.metadata.modified.clone(),
             content_type: header.metadata.content_type.clone(),
             content: parts.content,
-            document_view_button: header.document_view_button.clone(),
-            document_view_icon: header.document_view_icon.clone(),
+            document_view_button: header.more.document_view.clone(),
+            document_view_label: header.more.document_view_label.clone(),
             document_view: Cell::new(DocumentView::Rendered),
             document_preview: RefCell::new(None),
             source_preview: SourcePreviewView::new(),
             rendered_text: RefCell::new(None),
             find: parts.find,
-            find_button: header.find_button.clone(),
+            find_button: header.more.find.clone(),
             metadata: header.metadata.row.clone(),
             raw_details: parts.raw_details,
             raw_details_scroll: parts.raw_details_scroll,
             raw_metadata_load: RefCell::new(None),
             open: header.open.clone(),
-            open_with: header.open_with.clone(),
+            more: header.more.button.clone(),
+            applications: header.more.applications.clone(),
             allow_external_open: parts.allow_external_open,
-            wrap: header.wrap.clone(),
+            wrap: header.more.wrap.clone(),
             text_view: RefCell::new(None),
             text_scroll: RefCell::new(None),
             archive_browser: RefCell::new(None),

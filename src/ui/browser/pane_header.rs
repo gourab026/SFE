@@ -2,7 +2,8 @@
 
 mod sort_menu;
 pub(in crate::ui) use sort_menu::{
-    column_sort_menu, icons_sort_menu, list_sort_menu, sync_list_sort_menu, sync_open_sort_menus,
+    SortRows, column_sort_menu, icons_sort_menu, list_sort_menu, sort_popover, sort_summary,
+    sync_list_sort_menu, sync_open_sort_menus,
 };
 
 use crate::app::Browser;
@@ -129,9 +130,6 @@ pub(in crate::ui) fn attach_back_history(browser: &Rc<Browser>, back: &gtk::Butt
         "Right-click, hold, or press %{keys} to list the back history",
         keys::Keys::One(CONTEXT_MENU.shown()),
     );
-    if !browser.can_go_back() {
-        return;
-    }
     let content = crate::ui::accessibility::menu_box();
     content.add_css_class("column-menu");
     content.add_css_class("history-menu");
@@ -166,8 +164,8 @@ pub(in crate::ui) fn attach_back_history(browser: &Rc<Browser>, back: &gtk::Butt
     let attached = popover.clone();
     back.connect_destroy(move |_| attached.unparent());
 
-    // The rows are built when the menu opens: the pane is rebuilt on every
-    // navigation, and a long history is listed only when asked for.
+    // The rows are built when the menu opens: a long history is listed only when
+    // asked for.
     let popup = {
         let popover = popover.downgrade();
         let content = content.downgrade();
@@ -178,6 +176,9 @@ pub(in crate::ui) fn attach_back_history(browser: &Rc<Browser>, back: &gtk::Butt
             else {
                 return;
             };
+            if !browser.can_go_back() {
+                return;
+            }
             fill_back_history(&content, &browser, &popover);
             popover.popup();
         }
@@ -345,6 +346,9 @@ pub(in crate::ui) fn empty_trash_button(browser: &Rc<Browser>) -> gtk::Button {
         crate::assets::icons::TRASH,
     )));
     crate::ui::controls::pane_header_action(&button);
+    if !browser.is_chooser_mode() {
+        show_as_text(&button, "Empty Trash");
+    }
     let weak_browser = Rc::downgrade(browser);
     button.connect_clicked(move |_| {
         if let Some(browser) = weak_browser.upgrade() {
@@ -352,6 +356,13 @@ pub(in crate::ui) fn empty_trash_button(browser: &Rc<Browser>) -> gtk::Button {
         }
     });
     button
+}
+
+/// A window's panes have room for the words the file chooser's icons stand for.
+fn show_as_text(button: &gtk::Button, label: &str) {
+    button.set_child(Some(&gtk::Label::new(Some(&crate::i18n::tr(label)))));
+    button.set_tooltip_text(None);
+    button.add_css_class("pane-notice");
 }
 
 pub(in crate::ui) fn leftovers_button(browser: &Rc<Browser>, depth: usize) -> gtk::Button {
@@ -366,6 +377,9 @@ pub(in crate::ui) fn leftovers_button(browser: &Rc<Browser>, depth: usize) -> gt
     crate::ui::controls::pane_header_action(&button);
     button.add_css_class("leftovers-button");
     crate::ui::accessibility::set_label(&button, &label);
+    if !browser.is_chooser_mode() {
+        show_as_text(&button, "Review leftovers");
+    }
     let weak_browser = Rc::downgrade(browser);
     button.connect_clicked(move |_| {
         if let Some(browser) = weak_browser.upgrade() {

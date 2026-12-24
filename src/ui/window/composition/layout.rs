@@ -24,6 +24,7 @@ use super::super::{
     MIN_SIDEBAR_WIDTH, SidebarView, animate_sidebar, build_appearance_menu, pin_status,
     sidebar_rail_width, sidebar_split,
 };
+use super::toolbar::{Toolbar, ToolbarState, toolbar_action};
 
 pub(super) struct Header {
     widget: gtk::HeaderBar,
@@ -35,9 +36,12 @@ pub(super) struct Header {
     pub(super) search: gtk::Button,
     pub(super) settings: gtk::Button,
     pub(super) split: gtk::Button,
+    pub(super) shortcuts: gtk::Button,
+    pub(super) more: gtk::MenuButton,
     pub(super) minimize: gtk::Button,
     pub(super) maximize: gtk::Button,
     pub(super) close: gtk::Button,
+    _toolbar_state: Rc<ToolbarState>,
 }
 
 impl Header {
@@ -49,6 +53,7 @@ impl Header {
     ) -> Self {
         let widget = gtk::HeaderBar::new();
         widget.add_css_class("browser-header");
+        widget.add_css_class("toolbar-row");
         widget.set_show_title_buttons(false);
         let sidebar_toggle = SidebarToggle::new();
         {
@@ -69,24 +74,10 @@ impl Header {
                 preferences.set_sidebar_expanded(toggle.is_active());
             });
         }
-        let location = browser.location_widget();
-        let search = header_action(icons::SEARCH, "");
-        let search_keys = crate::ui::keys::Keys::One(crate::ui::keys::bindings::SEARCH.shown());
-        crate::ui::shortcut_reference::follow_tooltip(&search, "Search (%{keys})", search_keys);
-        crate::ui::shortcut_reference::follow_label(&search, "Search (%{keys})", search_keys);
-        crate::ui::tenxer_mode::hide_while_enabled(&search);
-        let split = header_action(icons::COLUMNS_2, "");
-        crate::ui::shortcut_reference::follow_tooltip(
-            &split,
-            "Split the view (%{keys})",
-            crate::ui::keys::Keys::One(crate::ui::keys::bindings::SPLIT_VIEW.shown()),
-        );
-        crate::ui::accessibility::set_label(&split, &crate::i18n::tr("Split the view"));
+        let search = search_button();
         let appearance =
             build_appearance_menu(browser, &browser.browser(), preferences.clone(), preview);
-        let settings_label = crate::i18n::tr("Settings");
-        let settings = header_action(icons::SETTINGS, &settings_label);
-        crate::ui::accessibility::set_label(&settings, &settings_label);
+        let toolbar = Toolbar::new(browser, &search, &appearance);
         let minimize_label = crate::i18n::tr("Minimize window");
         let minimize = header_action(icons::MINUS, &minimize_label);
         crate::ui::accessibility::set_label(&minimize, &minimize_label);
@@ -129,38 +120,15 @@ impl Header {
             preferences
                 .bind_preference(button, read, |widget, visible| widget.set_visible(visible));
         }
-        let actions = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-        actions.add_css_class("header-actions");
-        let new_tab = header_action(icons::PLUS, "");
-        crate::ui::shortcut_reference::follow_tooltip(
-            &new_tab,
-            "New tab (%{keys})",
-            crate::ui::keys::Keys::One(crate::ui::keys::bindings::TAB_NEW.shown()),
-        );
-        crate::ui::accessibility::set_label(&new_tab, &crate::i18n::tr("New tab"));
-        actions.append(&new_tab);
-        let tools = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-        for tool in [
-            split.upcast_ref::<gtk::Widget>(),
-            search.upcast_ref(),
-            appearance.upcast_ref(),
-            settings.upcast_ref(),
-        ] {
-            tools.append(tool);
-        }
-        actions.append(&tools);
-        let window_controls = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-        window_controls.add_css_class("window-controls");
-        window_controls.append(&minimize);
-        window_controls.append(&maximize);
-        window_controls.append(&close);
-        actions.append(&window_controls);
-        let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        let new_tab = strip_new_tab(&toolbar.new_tab);
+        let window_buttons = [&minimize, &maximize, &close];
+        let actions = header_actions(&new_tab, &toolbar.tools, window_buttons);
+        let content = gtk::Box::new(gtk::Orientation::Horizontal, 2);
         content.set_hexpand(true);
         content.set_valign(gtk::Align::Center);
         content.append(&sidebar_toggle);
-        content.append(&location);
-        content.append(&crate::ui::decoration::drag_space());
+        content.append(&toolbar.navigation);
+        content.append(&toolbar.path_field);
         content.append(&actions);
         widget.set_title_widget(Some(&content));
         Self {
@@ -168,15 +136,94 @@ impl Header {
             content,
             sidebar_toggle,
             search,
-            settings,
-            split,
+            settings: toolbar.settings,
+            split: toolbar.split,
+            shortcuts: toolbar.shortcuts,
+            more: toolbar.more,
             minimize,
             maximize,
             close,
             actions,
-            tools,
+            tools: toolbar.tools,
             new_tab,
+            _toolbar_state: toolbar.state,
         }
+    }
+}
+
+fn search_button() -> gtk::Button {
+    let search = toolbar_action(icons::SEARCH);
+    let keys = crate::ui::keys::Keys::One(crate::ui::keys::bindings::SEARCH.shown());
+    crate::ui::shortcut_reference::follow_tooltip(&search, "Search (%{keys})", keys);
+    crate::ui::shortcut_reference::follow_label(&search, "Search (%{keys})", keys);
+    crate::ui::tenxer_mode::hide_while_enabled(&search);
+    search
+}
+
+/// The button the tab strip shows; `row` in the New menu does the same.
+fn strip_new_tab(row: &gtk::Button) -> gtk::Button {
+    let new_tab = header_action(icons::PLUS, "");
+    crate::ui::shortcut_reference::follow_tooltip(
+        &new_tab,
+        "New tab (%{keys})",
+        crate::ui::keys::Keys::One(crate::ui::keys::bindings::TAB_NEW.shown()),
+    );
+    crate::ui::accessibility::set_label(&new_tab, &crate::i18n::tr("New tab"));
+    let weak = new_tab.downgrade();
+    row.connect_clicked(move |_| {
+        if let Some(new_tab) = weak.upgrade() {
+            new_tab.emit_clicked();
+        }
+    });
+    new_tab
+}
+
+fn header_actions(
+    new_tab: &gtk::Button,
+    tools: &gtk::Box,
+    window_buttons: [&gtk::Button; 3],
+) -> gtk::Box {
+    let actions = gtk::Box::new(gtk::Orientation::Horizontal, 2);
+    actions.add_css_class("header-actions");
+    actions.append(new_tab);
+    actions.append(tools);
+    let separator = gtk::Separator::new(gtk::Orientation::Vertical);
+    separator.add_css_class("toolbar-separator");
+    actions.append(&separator);
+    for button in window_buttons {
+        button.add_css_class("window-button");
+        actions.append(button);
+    }
+    follow_window_buttons(&separator, &actions, window_buttons);
+    actions
+}
+
+/// Shows `separator` while a window button stands beside it: they can be turned
+/// off, and move to the tab row while there is one.
+fn follow_window_buttons(
+    separator: &gtk::Separator,
+    actions: &gtk::Box,
+    buttons: [&gtk::Button; 3],
+) {
+    let separator = separator.downgrade();
+    let actions = actions.downgrade();
+    let watched = buttons.map(|button| button.downgrade());
+    let update = Rc::new(move || {
+        let (Some(separator), Some(actions)) = (separator.upgrade(), actions.upgrade()) else {
+            return;
+        };
+        let any = watched
+            .iter()
+            .filter_map(glib::WeakRef::upgrade)
+            .any(|button| button.get_visible() && button.is_ancestor(&actions));
+        separator.set_visible(any);
+    });
+    update();
+    for button in buttons {
+        let shown = update.clone();
+        button.connect_visible_notify(move |_| shown());
+        let moved = update.clone();
+        button.connect_parent_notify(move |_| moved());
     }
 }
 
@@ -221,7 +268,6 @@ pub(super) fn preview(browser: &BrowserView, preferences: &Rc<PreferenceManager>
         }))),
         true,
     );
-    preview.bind_find_shortcut(preferences);
     preview.observe_browser(&browser.browser());
     preview
 }

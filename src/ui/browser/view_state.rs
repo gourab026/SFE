@@ -251,6 +251,7 @@ impl ViewState {
             let active = show_actions && self.accepts_drops_at(depth);
             set_css_class(&column.shell, "destination-column", active);
         }
+        self.notify_toolbar();
     }
 
     fn show_column_actions(&self, column: &ColumnView, show_actions: bool) {
@@ -273,7 +274,7 @@ impl ViewState {
     }
 
     /// Trash and Recent take no drops, so they never look like a destination.
-    fn accepts_drops_at(&self, depth: usize) -> bool {
+    pub(super) fn accepts_drops_at(&self, depth: usize) -> bool {
         self.browser
             .location_at(depth)
             .is_some_and(|location| !is_trash_location(&location) && !location.is_collection())

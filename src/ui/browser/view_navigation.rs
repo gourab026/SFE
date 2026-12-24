@@ -111,21 +111,36 @@ impl BrowserView {
                 .borrow()
                 .focus_header_from_top_item(!self.state.interactive);
         }
-        let Some((depth, position, _)) = self.state.browser.focused_item() else {
+        if !self.focus_is_at_top() {
+            return false;
+        }
+        let Some((depth, ..)) = self.state.browser.focused_item() else {
             return false;
         };
         let columns = self.state.columns.borrow();
         let Some(column) = columns.get(depth) else {
             return false;
         };
-        if column.map.view_position(position) != Some(0) {
-            return false;
-        }
         let focused = focus_header_action(&column.header_actions, gtk::DirectionType::Right);
         if focused {
             self.show_focus_visible();
         }
         focused
+    }
+
+    /// Whether Up has nowhere to go within the pane.
+    pub(in crate::ui) fn focus_is_at_top(&self) -> bool {
+        if self.view_mode() != BrowserMode::Columns {
+            return self.state.mode_views.borrow().pane_focus_is_at_top();
+        }
+        let Some((depth, position, _)) = self.state.browser.focused_item() else {
+            return false;
+        };
+        self.state
+            .columns
+            .borrow()
+            .get(depth)
+            .is_some_and(|column| column.map.view_position(position) == Some(0))
     }
 
     fn show_focus_visible(&self) {

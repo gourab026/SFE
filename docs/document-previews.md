@@ -44,7 +44,7 @@ Rendered parsing has fixed limits:
 - 4 MiB of escaped Pango markup;
 - 500 ms parser time.
 
-A truncated, malformed, contentless, timed-out, cancelled, or limit-exceeding document opens in **Source**. The view-switch control is hidden and the reason is shown above the source preview.
+A truncated, malformed, contentless, timed-out, cancelled, or limit-exceeding document opens in **Source**. The More menu then has no view switch and the reason is shown above the source preview.
 
 Small source previews up to 128 KiB and 512 lines retain the syntax-highlighted SourceView unless they contain a logical line over 2 KiB. Larger source previews and pathological lines use recycled plain-text rows; long logical lines are fully represented as contiguous 2 KiB virtual rows. The saved **Wrap lines** choice applies to source and rendered prose. DOCX, ODT, and OTT previews always wrap, since word processors store each paragraph as one line, and workbook tables never do. In wide previews the **Rendered** view stops growing at 1280 px and stays centered; **Source** views and standalone tables keep the full width. Selection and model-backed copy preserve the original line breaks. File reading remains limited to 1 MiB, and **Open** remains available for the complete file.
 
@@ -56,7 +56,7 @@ The virtual document's scrollbar follows document positions rather than GTK's ch
 
 Rendered prose and code support double-click word selection, triple-click line selection, Shift-click extension, and Shift with the arrow or Home/End keys. Ctrl+Shift+Left/Right extends by words; Ctrl+Home/End moves to the start/end of the loaded document. Selection and copy use document coordinates and survive recycled rows. Source previews also support native keyboard text selection and remain read-only.
 
-Use the header's **Find in preview** button, or **Ctrl+F** (**/** in 10xer mode) while the preview owns focus, to search loaded source text or rendered prose/code. Search is literal and case-insensitive. The selected match is revealed and can be copied; the find bar shows its position or **No matches**. **Enter** / **Shift+Enter** and the next/previous buttons navigate matches and wrap at either end. **Escape** dismisses find and returns focus to the document without closing its preview. The query follows Source/Rendered switching and is cleared when a different file is previewed or the drawer is closed.
+Use **More → Find in preview** in the header, or **Ctrl+F** (**/** in 10xer mode) while the preview owns focus, to search loaded source text or rendered prose/code. Search is literal and case-insensitive. The selected match is revealed and can be copied; the find bar shows its position or **No matches**. **Enter** / **Shift+Enter** and the next/previous buttons navigate matches and wrap at either end. **Escape** dismisses find and returns focus to the document without closing its preview. The query follows Source/Rendered switching and is cleared when a different file is previewed or the drawer is closed.
 
 Find does not read beyond the existing preview limits, search other files, or perform OCR. Rendered table cells, PDF pages, images, archives, and media are not searched. Textual tables can be searched in Source view. **Ctrl+F** still filters filenames when the file listing owns focus, and in 10xer mode it keeps paging the preview.
 

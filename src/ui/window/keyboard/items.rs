@@ -179,9 +179,24 @@ impl Dispatcher {
         self.native_arrow(event)
     }
 
-    /// Up from the top item reaches the header unless arrows stay in the content.
+    /// Up from the top item reaches the pane's header, or the toolbar where the pane
+    /// has none, unless arrows stay in the content.
     fn focus_header_from_top(&self) -> bool {
-        !self.arrows_scoped_to_content() && self.view.focus_header_from_top_item()
+        if self.arrows_scoped_to_content() {
+            return false;
+        }
+        self.view.focus_header_from_top_item()
+            || (!crate::ui::tenxer_mode::chrome_suppressed()
+                && self.view.focus_is_at_top()
+                && self.enter_toolbar())
+    }
+
+    fn enter_toolbar(&self) -> bool {
+        let entered = self.top_bar.enter_from_files();
+        if entered {
+            self.window.set_focus_visible(true);
+        }
+        entered
     }
 
     fn native_arrow(&self, event: &KeyEvent) -> Propagation {

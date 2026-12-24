@@ -65,20 +65,6 @@ fn return_to(fixture: &KeyboardFixture, location: &Location) {
     wait_loaded(&browser, 0);
 }
 
-fn mapped_with_class(widget: &gtk::Widget, class: &str) -> bool {
-    if widget.has_css_class(class) && widget.is_mapped() {
-        return true;
-    }
-    let mut child = widget.first_child();
-    while let Some(widget) = child {
-        if mapped_with_class(&widget, class) {
-            return true;
-        }
-        child = widget.next_sibling();
-    }
-    false
-}
-
 /// Records whether the pane surface took focus while its pane showed neither a status
 /// nor a loading page: a fast load must keep focus on the view.
 struct SurfaceFocusWatch {
@@ -185,16 +171,9 @@ fn default_map_tab_leaves_the_listing_in_one_press() {
                             focused.is::<gtk::Button>()
                                 && focused.has_css_class("list-heading-button")
                         }),
-                        BrowserMode::Icons => fixture.view.header_actions_have_focus(),
-                        BrowserMode::Columns
-                            if mapped_with_class(
-                                fixture.window.upcast_ref(),
-                                "column-header-action",
-                            ) =>
-                        {
-                            fixture.view.header_actions_have_focus()
+                        BrowserMode::Icons | BrowserMode::Columns => {
+                            !file_panes_have_focus(&fixture)
                         }
-                        BrowserMode::Columns => !file_panes_have_focus(&fixture),
                     };
                 assert!(
                     left,
@@ -248,8 +227,7 @@ fn columns_tab_from_outside_lands_on_the_active_column() {
                 describe_focus(&fixture)
             );
 
-            // An open filter is the stop between the rows and the header actions, in
-            // both directions.
+            // An open filter is the stop before the rows.
             assert!(fixture.view.show_filter_with_query("inner"));
             // The entry maps once its revealer has run a frame.
             wait_until(|| {
@@ -266,14 +244,14 @@ fn columns_tab_from_outside_lands_on_the_active_column() {
             );
             tab(&fixture, gtk::DirectionType::TabBackward);
             assert!(
-                settles(|| fixture.view.header_actions_have_focus()),
+                settles(|| !file_panes_have_focus(&fixture)),
                 "Shift+Tab from the filter moved focus to {}",
                 describe_focus(&fixture)
             );
             tab(&fixture, gtk::DirectionType::TabForward);
             assert!(
-                settles(|| fixture.view.filter_has_focus()),
-                "Tab from the header actions moved focus to {}",
+                settles(|| file_panes_have_focus(&fixture)),
+                "Tab back into the strip moved focus to {}",
                 describe_focus(&fixture)
             );
         },
@@ -335,7 +313,7 @@ fn empty_directory_focus_is_a_named_mapped_surface_and_tabs_out() {
                 if mode == BrowserMode::List {
                     fixture.press(Key::Up, ModifierType::empty());
                     assert!(
-                        settles(|| fixture.view.header_actions_have_focus()),
+                        settles(|| toolbar_has_focus(&fixture)),
                         "{mode:?}: Up from the empty surface moved focus to {}",
                         describe_focus(&fixture)
                     );

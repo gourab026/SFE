@@ -519,8 +519,10 @@ queued before navigation. Sidebar discovery remains deferred until after the fir
 
 `ui/window/composition.rs` coordinates the window's components. Its private `layout`
 module assembles the header, sidebar/browser/preview splits, and live shortcut footer;
+`toolbar` builds the one row of tools, whose buttons outlive every pane and look up the
+active one when used (`ui/browser/toolbar.rs`); pane headers keep buttons only in choosers;
 `input` installs pointer history and edit-cancellation gestures. `search` shares one
-toggle/dismissal path between the header button and window action, reading preferences
+toggle/dismissal path between the toolbar button and window action, reading preferences
 at dispatch. `settings` owns update notices and a single lazily created Settings layer
 per window; both Settings entry points reuse it and the process-wide install guard.
 Preferences take effect before Settings opens. Destruction disconnects the clipboard

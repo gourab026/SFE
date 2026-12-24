@@ -1,6 +1,7 @@
 {"scenario":"capture-refuses-a-taken-key","modes":["columns"],"cost":{"columns":1.8},"quality":{"impact":3,"coverage":2,"criticality":3,"diagnostic":4,"score":14,"note":"Ctrl+C on Rename refused naming Copy, capture stays armed, settings.toml untouched; error_finding_blocks_commit pins the page logic"}}
 {"fs":{"path":"$config/strata/settings.toml","keep_bytes":"before"}}
-{"click":{"role":"button","name":"Settings"}}
+{"open_menu":{"role":"toggle button","name":"More"},"until":{"present":{"role":"menu item","name":"Settings"}},"message":"the More menu to open"}
+{"click":{"role":"menu item","name":"Settings"}}
 {"wait":{"present":{"role":"button","name":"Keyboard settings"}},"message":"Settings to open"}
 {"click":{"role":"button","name":"Keyboard settings"}}
 {"wait":{"present":{"role":"text","name":"Search keybinds"}},"message":"the Keyboard settings page"}

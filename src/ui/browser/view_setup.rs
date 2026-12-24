@@ -432,6 +432,7 @@ fn new_view_state(parts: StateParts) -> Rc<ViewState> {
         pin_status_handler: RefCell::new(None),
         pane_links: RefCell::new(None),
         search_selection_handlers: RefCell::new(Vec::new()),
+        toolbar_handler: RefCell::new(None),
         pending_select: RefCell::new(Vec::new()),
         pending_properties: RefCell::new(None),
         pending_location_selection: RefCell::new(None),

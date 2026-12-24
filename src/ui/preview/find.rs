@@ -314,28 +314,6 @@ impl PreviewState {
 }
 
 impl PreviewDrawer {
-    pub(in crate::ui) fn bind_find_shortcut(
-        &self,
-        preferences: &super::super::preferences::PreferenceManager,
-    ) {
-        let button = self.state.find_button.downgrade();
-        preferences.bind_preference(
-            &self.state.find_button,
-            super::super::preferences::PreferenceManager::shown_keys,
-            move |_, _| {
-                let Some(button) = button.upgrade() else {
-                    return;
-                };
-                let label = rust_i18n::t!(
-                    "Find in preview (%{shortcut})",
-                    shortcut = keys::label(&keys::Keys::One(FIND_IN_PREVIEW.shown()))
-                );
-                button.set_tooltip_text(Some(&label));
-                super::super::accessibility::set_label(&button, &label);
-            },
-        );
-    }
-
     /// 10xer opens find with `/` so Ctrl+F keeps paging the document.
     pub(in crate::ui) fn handle_find_key(&self, press: &KeyPress, tenxer: bool) -> bool {
         let focused = self.state.pane.root().and_then(|root| root.focus());

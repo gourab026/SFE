@@ -29,7 +29,7 @@ use super::keys::{
     self, KeyPress,
     bindings::{
         COPY, MEDIA_MUTE, MEDIA_NEXT, MEDIA_PLAY_PAUSE, MEDIA_PREVIOUS, MEDIA_SEEK_BACK,
-        MEDIA_SEEK_FORWARD, MEDIA_VOLUME_DOWN, MEDIA_VOLUME_UP, PREVIEW, SELECT_ALL,
+        MEDIA_SEEK_FORWARD, MEDIA_VOLUME_DOWN, MEDIA_VOLUME_UP, SELECT_ALL,
     },
 };
 use super::{browser::format_file_size, controls::form_password_entry};
@@ -166,7 +166,7 @@ struct PreviewState {
     content_type: gtk::Label,
     content: gtk::Box,
     document_view_button: gtk::Button,
-    document_view_icon: gtk::Image,
+    document_view_label: gtk::Label,
     document_view: Cell<DocumentView>,
     document_preview: RefCell<Option<DocumentPreview>>,
     source_preview: SourcePreviewView,
@@ -178,7 +178,8 @@ struct PreviewState {
     raw_details_scroll: gtk::ScrolledWindow,
     raw_metadata_load: RefCell<Option<super::raw_details::MetadataLoad>>,
     open: gtk::Button,
-    open_with: gtk::MenuButton,
+    more: gtk::MenuButton,
+    applications: gtk::Box,
     allow_external_open: bool,
     wrap: gtk::ToggleButton,
     text_view: RefCell<Option<sourceview5::View>>,

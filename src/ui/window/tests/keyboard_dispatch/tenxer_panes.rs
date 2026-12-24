@@ -105,7 +105,9 @@ fn tenxer_keeps_keyboard_navigation_inside_the_file_panes() {
             fixture.view.browser().select(0, 0);
             focus_files(&fixture);
             fixture.press(Key::Up, NONE);
-            wait_until(|| fixture.view.header_actions_have_focus());
+            wait_until(|| toolbar_has_focus(&fixture));
+            fixture.press(Key::Down, NONE);
+            wait_until(|| file_panes_have_focus(&fixture));
         },
     );
 }

@@ -40,6 +40,7 @@ fn close_filter_after_blur(
         !focused.is_ancestor(shell)
             && focused != shell.clone().upcast::<gtk::Widget>()
             && focused.ancestor(gtk::Popover::static_type()).is_none()
+            && !crate::ui::controls::in_pane_tools(&focused)
     });
     // 10xer hides the filter with its state kept for leaving, so a focus
     // move while it is hidden must not switch the filter off.

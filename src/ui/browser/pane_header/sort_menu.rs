@@ -708,9 +708,20 @@ fn track_open_menu(popover: &gtk::PopoverMenu, menu: &Rc<SortMenu>) {
     );
 }
 
-fn sort_menu_button(browser: &Rc<Browser>, depth: usize, rows: SortRows) -> gtk::MenuButton {
+pub(in crate::ui) fn sort_popover(
+    browser: &Rc<Browser>,
+    depth: usize,
+    rows: SortRows,
+) -> gtk::PopoverMenu {
     let (popover, menu) = SortMenu::build(browser, depth, rows);
     let menu = Rc::new(menu);
+    menu.sync(browser, depth);
+    track_open_menu(&popover, &menu);
+    popover
+}
+
+fn sort_menu_button(browser: &Rc<Browser>, depth: usize, rows: SortRows) -> gtk::MenuButton {
+    let popover = sort_popover(browser, depth, rows);
     let button = gtk::MenuButton::builder().popover(&popover).build();
     button.set_child(Some(&crate::assets::chrome_icon(
         crate::assets::icons::SETTINGS_2,
@@ -719,8 +730,6 @@ fn sort_menu_button(browser: &Rc<Browser>, depth: usize, rows: SortRows) -> gtk:
     crate::ui::controls::pane_header_action(&button);
     button.add_css_class("sort-menu-button");
     crate::ui::tenxer_mode::hide_while_enabled(&button);
-    menu.sync(browser, depth);
-    track_open_menu(&popover, &menu);
     button
 }
 
@@ -731,7 +740,6 @@ pub(in crate::ui) fn sync_list_sort_menu(
 ) {
     let prefs = browser.column_preferences(depth).unwrap_or_default();
     let visible = PreferenceManager::shared().list_visible_columns();
-    let special_names = has_special_name_order(prefs);
     let labelled = needs_sort_label(prefs, &visible);
     if !labelled {
         button.set_child(Some(&crate::assets::chrome_icon(
@@ -741,8 +749,19 @@ pub(in crate::ui) fn sync_list_sort_menu(
         crate::ui::accessibility::set_label(button, &crate::i18n::tr("Choose sort field"));
         return;
     }
+    let label = sort_summary(prefs);
+    button.set_child(Some(&gtk::Label::new(Some(&label))));
+    button.set_tooltip_text(None);
+    crate::ui::accessibility::set_label(button, &label);
+}
+
+/// The active field and direction, such as "Sort: Name ↑".
+pub(in crate::ui) fn sort_summary(prefs: ViewPreferences) -> String {
+    if matches!(prefs.sort_key, SortKey::Unsorted | SortKey::DeviceOrder) {
+        return crate::i18n::tr("Choose sort field");
+    }
     let mut name = field_label(prefs.sort_key);
-    if prefs.sort_key == SortKey::Name && special_names {
+    if prefs.sort_key == SortKey::Name && has_special_name_order(prefs) {
         name = rust_i18n::t!(
             "%{field} · %{order}",
             field = name,
@@ -757,7 +776,7 @@ pub(in crate::ui) fn sync_list_sort_menu(
             name = rust_i18n::t!("%{field} · case-sensitive", field = name).to_string();
         }
     }
-    let label = rust_i18n::t!(
+    rust_i18n::t!(
         "Sort: %{field} %{direction}",
         field = name,
         direction = if prefs.sort_direction == SortDirection::Ascending {
@@ -765,10 +784,8 @@ pub(in crate::ui) fn sync_list_sort_menu(
         } else {
             "↓"
         }
-    );
-    button.set_child(Some(&gtk::Label::new(Some(&label))));
-    button.set_tooltip_text(None);
-    crate::ui::accessibility::set_label(button, &label);
+    )
+    .into_owned()
 }
 
 fn has_special_name_order(prefs: ViewPreferences) -> bool {

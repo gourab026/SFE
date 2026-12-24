@@ -17,6 +17,10 @@ mod search;
 mod settings;
 mod tabs;
 mod tenxer_splash;
+mod toolbar;
+
+#[cfg(test)]
+pub(super) use toolbar::history_buttons;
 
 pub(super) use tabs::{TabWindow, is_tab_shortcut, tab_index};
 
@@ -43,6 +47,10 @@ impl WindowContent {
         let sidebar = super::build_sidebar(browser.clone(), preferences.clone(), false);
         let root = layout::browser_layout(&browser, &preview, &sidebar, &header, preferences);
         let footer = layout::FooterBinding::new(window, &root, &browser, preferences);
+        let reference = footer.shortcuts.clone();
+        header
+            .shortcuts
+            .connect_clicked(move |_| reference.toggle_reference());
         input::install_mouse_history(&root, &browser);
         crate::ui::scrolling::install_autoscroll_stop(&root);
         let overlay = gtk::Overlay::new();
@@ -138,6 +146,16 @@ impl WindowContent {
     #[cfg(test)]
     pub(super) fn settings_button(&self) -> &gtk::Button {
         &self.header.settings
+    }
+
+    #[cfg(test)]
+    pub(super) fn more_button(&self) -> &gtk::MenuButton {
+        &self.header.more
+    }
+
+    #[cfg(test)]
+    pub(super) fn toolbar(&self) -> &gtk::Box {
+        &self.header.content
     }
 
     #[cfg(test)]

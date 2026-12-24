@@ -710,7 +710,7 @@ it as its `mutation` fails:
 ```
 
 Each patch breaks a single critical workflow: drop onto a folder, Ctrl+V
-paste, arrow-key selection, single-click activation, the appearance menu,
+paste, arrow-key selection, single-click activation, the View menu,
 filtered Space preview, filter-row updates, popover outside-wheel, the
 long-name editor staying in the viewport, a live click-mode preference, cut
 deferring its move to the paste, Return in the location editor, Keep Both

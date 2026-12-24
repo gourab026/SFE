@@ -137,8 +137,8 @@ Constants live in `src/ui/preview/layout.rs` and `src/ui/preview.rs`.
 ## The right pane in Columns
 
 1. **Reservation.** Columns reserves the slot from startup. **Space**, **i**,
-   **Esc**, and the close button dismiss the content without reclaiming the
-   space. **Appearance → Preview panel** off releases it; any explicit preview
+   **Esc**, and **More → Close preview** dismiss the content without reclaiming the
+   space. **View → Preview panel** off releases it; any explicit preview
    reserves it again. The reservation is window-local, is not a saved
    preference, does not enable automatic previews by itself, and never yields
    to a narrow window (the slot just gets as narrow as the space allows).
@@ -199,8 +199,8 @@ below is immediate.
 
 | Input | Effect on the drawer |
 | --- | --- |
-| **Space** / **i** / close button / **Esc** | Closes and marks it dismissed. Columns keeps the slot. |
-| **Appearance → Preview panel** off | Closes, marks it dismissed, releases the Columns reservation. |
+| **Space** / **i** / **More → Close preview** / **Esc** | Closes and marks it dismissed. Columns keeps the slot. |
+| **View → Preview panel** off | Closes, marks it dismissed, releases the Columns reservation. |
 | **Space** / **i** / **l** / **Right** on a previewable file, context menu Preview | Explicit open: clears dismissal, follows the selection again. |
 | Pointer single click with **Single-click file previews** on | Explicit open, same as above. |
 | Keyboard mirror onto a previewable file (**Up/Down**, 10xer cursor) | Opens the preview unless it is dismissed. Dismissal lasts until an explicit open, including across folder changes. |
@@ -249,7 +249,7 @@ instead.
 | Reopening during the drawer's slide out turns it back | `src/ui/preview/tests.rs::reopening_during_the_slide_out_turns_the_drawer_back` |
 | Only a shown preview offers its grip and divider | `src/ui/preview/tests.rs::only_a_docked_preview_offers_its_divider_for_resizing` |
 | Narrowing a filled preview outlines the minimum and keeps the panel | `src/ui/preview/tests.rs::keyboard_divider_moves_lower_the_columns_session_minimum_without_moving_the_panel` |
-| Reservation survives closing; Appearance releases it | `tests/qa/scenarios/quick_preview/columns-preview-reopens-after-closing.jsonl` |
+| Reservation survives closing; the View menu releases it | `tests/qa/scenarios/quick_preview/columns-preview-reopens-after-closing.jsonl` |
 | Narrow windows shrink then hide the preview | `tests/qa/scenarios/quick_preview/narrow-window-keeps-last-column.jsonl` |
 | Peek strips reveal clipped columns | `tests/qa/scenarios/preview_session/peek-click-reveals-column.jsonl` |
 | Default overflow appearance | `tests/qa/scenarios/visual_baselines/columns-overflow-baseline.jsonl` |
@@ -257,7 +257,7 @@ instead.
 | Disabled controls are rejected like enabled ones on every chrome origin | `src/ui/marquee/tests.rs::disabled_controls_are_rejected_like_enabled_ones` |
 
 Scenarios that need several parent columns visible at once opt out of the
-reservation by switching **Appearance → Preview panel** off through the UI in
+reservation by switching **View → Preview panel** off through the UI in
 their first steps, without changing saved preferences; preview lifecycle
 scenarios and the default overflow baseline keep the reservation. See
 [testing](testing.md).

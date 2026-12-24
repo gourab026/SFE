@@ -22,8 +22,9 @@ use crate::{
 };
 
 pub(super) use super::pane_shell::{
-    CollectionActivation, ModeClickOptions, PaneBase, PaneBuild, PaneChrome, PaneListing,
-    focus_pane_surface, install_pane_surface, install_tab_landing, pane_base, pane_directory_name,
+    CollectionActivation, HeaderKind, ModeClickOptions, PaneBase, PaneBuild, PaneChrome,
+    PaneListing, focus_pane_surface, install_pane_surface, install_tab_landing, pane_base,
+    pane_directory_name,
 };
 pub(super) use super::pane_state::{
     apply_snapshot, clear_box, deactivate_pane_models, detach_pane_models, reconnect_pane_model,
@@ -102,6 +103,7 @@ pub(super) struct Pane {
     /// Splits an Icons pane's sections by month.
     pub(super) date_groups: Option<Rc<DateGroups>>,
     pub(super) thumbnail_scale: Option<gtk::Scale>,
+    pub(super) thumbnail_controls: Option<gtk::Box>,
     pub(super) targets: marquee::MarqueeTargets,
     /// Set while a reload has detached the pane's models from their views.
     pub(super) detached: Rc<Cell<bool>>,
@@ -235,6 +237,7 @@ impl Pane {
             icons: None,
             date_groups: None,
             thumbnail_scale: None,
+            thumbnail_controls: None,
             targets: listing.targets,
             detached: Rc::new(Cell::new(false)),
             loading: loading_skeleton::DelayedLoading::new(&base.stack),

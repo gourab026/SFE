@@ -93,7 +93,6 @@ pub mod icons {
     pub const NETWORK: &str = "strata-network";
     pub const PALETTE: &str = "strata-palette";
     pub const PANEL_LEFT: &str = "strata-panel-left-symbolic";
-    pub const PANEL_RIGHT_CLOSE: &str = "strata-panel-right-close";
     pub const PAUSE: &str = "strata-pause";
     pub const PACKAGE_OPEN: &str = "strata-package-open";
     pub const PACKAGE_PLUS: &str = "strata-package-plus";
@@ -131,7 +130,6 @@ pub mod icons {
     pub const VIDEOS: &str = "strata-video";
     pub const VOLUME_2: &str = "strata-volume-2";
     pub const VOLUME_X: &str = "strata-volume-x";
-    pub const WRAP_TEXT: &str = "strata-wrap-text";
     pub const X: &str = "strata-x";
 }
 
@@ -224,6 +222,7 @@ const SOURCE_CODE: &[u8] = include_bytes!("../data/fonts/SourceCodePro[wght].ttf
 pub const STATUS_ICON_PX: i32 = 14;
 pub const CHROME_ICON_PX: i32 = 16;
 pub const NAV_ICON_PX: i32 = 18;
+pub const TOOLBAR_ICON_PX: i32 = 20;
 
 struct PrimaryIcon {
     image: glib::WeakRef<gtk::Image>,
@@ -412,9 +411,18 @@ pub fn set_text_icon_color(color: &str) {
 }
 
 pub fn chrome_icon(name: &str) -> gtk::Image {
+    button_icon(name, CHROME_ICON_PX)
+}
+
+/// The larger icons of the window's one row of tools.
+pub fn toolbar_icon(name: &str) -> gtk::Image {
+    button_icon(name, TOOLBAR_ICON_PX)
+}
+
+fn button_icon(name: &str, pixel_size: i32) -> gtk::Image {
     let image = gtk::Image::new();
     image.add_css_class("chrome-icon");
-    register_interface_icon(&image, CHROME_ICON_PX);
+    register_interface_icon(&image, pixel_size);
     set_primary_icon(&image, name);
     // Fill stretches paintables when desktop themes allocate extra button space.
     image.set_halign(gtk::Align::Center);

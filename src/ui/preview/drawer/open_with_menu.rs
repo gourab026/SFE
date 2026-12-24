@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! The chevron beside the preview's open button: installed applications for
-//! the previewed file, so a video can move to another player at the same time.
+//! The end of the preview's More menu: installed applications for the previewed
+//! file, so a video can move to another player at the same time.
 
 use std::{
     cell::Cell,
@@ -17,39 +17,16 @@ use crate::model::Location;
 use crate::ui::browser::context_menu::{context_menu_app_option, context_menu_option};
 use crate::ui::shortcut_reference::ContextHint;
 
-const OPEN_WITH: &str = "Open With…";
-
-pub(super) fn button(open: &gtk::Button) -> gtk::MenuButton {
-    let menu = gtk::MenuButton::builder()
-        .valign(gtk::Align::Center)
-        .tooltip_text(crate::i18n::tr(OPEN_WITH))
-        .build();
-    crate::ui::accessibility::set_label(&menu, &crate::i18n::tr(OPEN_WITH));
-    menu.set_child(Some(&crate::assets::chrome_icon(
-        crate::assets::icons::CHEVRON_DOWN,
-    )));
-    menu.add_css_class("preview-header-action");
-    open.bind_property("visible", &menu, "visible")
-        .sync_create()
-        .build();
-    open.bind_property("sensitive", &menu, "sensitive")
-        .sync_create()
-        .build();
-    menu
-}
-
 /// Lists the applications each time the menu opens, for the file shown then.
 // Not `set_create_popup_func`: GTK 4.24 frees that callback's data on every dispose
 // without clearing it, so a button disposed twice frees it twice.
 pub(super) fn wire(drawer: &PreviewDrawer, browser: &Rc<Browser>) {
-    let content = crate::ui::accessibility::menu_box();
-    content.add_css_class("folder-context-menu");
-    let (popover, _) = crate::ui::browser::context_menu::context_menu_popover(&content);
-    popover.add_css_class("folder-context-popover");
-    drawer.state.open_with.set_popover(Some(&popover));
+    let Some(popover) = drawer.state.more.popover() else {
+        return;
+    };
     let state = Rc::downgrade(&drawer.state);
     let browser = Rc::downgrade(browser);
-    let content = content.downgrade();
+    let content = drawer.state.applications.downgrade();
     let opened = Rc::new(Cell::new(0_u64));
     popover.connect_show(move |popover| {
         let Some(content) = content.upgrade() else {

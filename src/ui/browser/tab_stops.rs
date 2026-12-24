@@ -94,6 +94,12 @@ impl ViewState {
         let backward = direction == gtk::DirectionType::TabBackward;
         let strip = self.scroller.upcast_ref::<gtk::Widget>();
         let leave = || crate::ui::focus_navigation::focus_beyond(strip, direction);
+        let header_or_leave = || {
+            (column.header_actions_stack.visible_child_name().as_deref() == Some("actions")
+                && column.header_actions.is_mapped()
+                && focus_header_action(&column.header_actions, gtk::DirectionType::Left))
+                || leave()
+        };
         let surface = column.presentation.stack.upcast_ref::<gtk::Widget>();
         let moved = if focused.is_ancestor(&column.header_actions) {
             if !backward {
@@ -107,14 +113,13 @@ impl ViewState {
                     || (column.presentation.action_has_focus(&focused) && surface.grab_focus())
                     // An open filter sits between the header and the rows, as on Tab.
                     || (column.filter_entry.is_mapped() && column.filter_entry.grab_focus())
-                    || (column.header_actions_stack.visible_child_name().as_deref()
-                        == Some("actions")
-                        && column.header_actions.is_mapped()
-                        && focus_header_action(&column.header_actions, gtk::DirectionType::Left))
-                    || leave()
+                    || header_or_leave()
             } else {
                 column.presentation.focus_next_action(&focused, surface) || leave()
             }
+        } else if backward && focused.is_ancestor(&column.filter_entry) {
+            // GTK would go on to the rows of the column before this one.
+            header_or_leave()
         } else {
             return false;
         };

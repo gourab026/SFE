@@ -60,10 +60,7 @@ fn saved_tenxer_mode_applies_before_settings_and_to_lazy_views() {
                 assert!(open.content.close_button().is_sensitive());
             }
             open_child_column(&first);
-            assert!(
-                !controls_in_shown_pane(&first.content.browser.widget(), "Close this pane")
-                    .is_empty()
-            );
+            assert!(first.content.browser.toolbar_pane_closes());
             assert_controls(&first, false);
             first.content.browser.set_view_mode(BrowserMode::Icons);
             wait_until(|| !column_loading(&first, 0));
@@ -400,17 +397,9 @@ fn entering_tenxer_hides_an_open_filter_and_leaving_restores_it() {
             let manager = PreferenceManager::shared();
             let open = OpenWindow::open();
             let directory = load_folder(&open);
-            let filter =
-                controls_in_shown_pane(&open.content.browser.widget(), "Filter this pane (Ctrl+F)")
-                    .into_iter()
-                    .next()
-                    .expect("filter button");
-            filter
-                .downcast_ref::<gtk::ToggleButton>()
-                .expect("filter toggle")
-                .emit_clicked();
+            assert!(open.content.browser.show_filter());
             settle();
-            let revealer = revealer_for_filter(&filter);
+            let revealer = first_filter_revealer(&open);
             assert!(revealer.reveals_child());
             manager.set_tenxer_mode(true);
             settle();
@@ -442,7 +431,7 @@ fn ctrl_f_cannot_activate_hidden_filter_or_displace_existing_column_filter() {
                 .into_iter()
                 .next()
                 .expect("first filter");
-            let first_revealer = revealer_for_filter(first.upcast_ref());
+            let first_revealer = first_filter_revealer(&open);
             manager.set_tenxer_mode(true);
             press(
                 &open.window,
