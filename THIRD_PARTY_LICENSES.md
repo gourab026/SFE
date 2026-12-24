@@ -36,6 +36,39 @@ The font is distributed unmodified. Strata materializes the embedded font in its
 
 The fonts are distributed unmodified and materialized in SFE's private cache at runtime, like JetBrains Mono.
 
+## Source Sans 3
+
+- Project: <https://github.com/adobe-fonts/source-sans>
+- Revision: 272b22b02e097e8eff1372111f88b5ab6063499f, as built by <https://github.com/google/fonts> at 914ec116571b1162d886aa402e715552221f0b77
+- Copyright: Adobe
+- License: SIL Open Font License 1.1
+- Included asset: `data/fonts/SourceSans3[wght].ttf`
+- Full license: [`data/licenses/SourceSans3-OFL-1.1.txt`](data/licenses/SourceSans3-OFL-1.1.txt)
+
+The font is distributed unmodified and materialized in SFE's private cache at runtime, like JetBrains Mono.
+
+## Source Code Pro
+
+- Project: <https://github.com/adobe-fonts/source-code-pro>
+- Revision: 803b7e23ec97ae58b6232ea76519a76d428ba268, as built by <https://github.com/google/fonts> at bd62bd8b4715f007af6905b0c9fd030f8410b289
+- Copyright: Adobe Systems Incorporated
+- License: SIL Open Font License 1.1
+- Included asset: `data/fonts/SourceCodePro[wght].ttf`
+- Full license: [`data/licenses/SourceCodePro-OFL-1.1.txt`](data/licenses/SourceCodePro-OFL-1.1.txt)
+
+The font is distributed unmodified and materialized in SFE's private cache at runtime, like JetBrains Mono.
+
+## Cozette
+
+- Project: <https://github.com/slavfox/Cozette>
+- Version: 1.30.0
+- Copyright: 2020 Ines
+- License: MIT
+- Included asset: `data/fonts/CozetteVector.ttf`, the font of the 8-bit themes
+- Full license: [`data/licenses/Cozette-MIT.txt`](data/licenses/Cozette-MIT.txt)
+
+The font is distributed unmodified and materialized in SFE's private cache at runtime, like JetBrains Mono.
+
 ## Lucide
 
 - Project: <https://github.com/lucide-icons/lucide>
@@ -78,6 +111,32 @@ Downloaded icons are unmodified; at render time `currentColor` becomes the accen
 
 No icons from either pack are in the source tree or packages. `data/icons/packs.toml` pins the regular-weight icons SFE downloads when one of these packs is chosen, and they are used unmodified apart from drawing `currentColor` in the accent.
 
+## Pixelarticons
+
+- Project: <https://github.com/halfmage/pixelarticons>
+- Revision: `c9ecc2da61afde85dbe539025e3d931c6152ad75`
+- Copyright: 2019 Gerrit Halfmann
+- License: MIT
+- Included assets: the icons of the pixel themes, `data/icons/pixelarticons/strata-px-*.svg`, copied and renamed from the free upstream `svg/` set by `scripts/pixel_icons.py`
+- Full license: [`data/licenses/Pixelarticons-MIT.txt`](data/licenses/Pixelarticons-MIT.txt)
+
+The SVG files are unchanged. At render time each drawing is read from its 24-unit grid and painted in the theme's color on whole screen pixels.
+
+## IBM Carbon icons
+
+- Project: <https://github.com/carbon-design-system/carbon>
+- Version: `@carbon/icons` 11.94.0
+- Copyright: IBM Corp.
+- License: Apache License 2.0
+- Included assets: `strata-scan-attention-symbolic.svg` (upstream `warning--alt--filled`), `strata-scan-clean-symbolic.svg` (`checkmark--filled`), `strata-scan-problem-symbolic.svg` (`warning--filled`), `strata-scan-running-symbolic.svg` (`in-progress`) and `strata-scan-waiting-symbolic.svg` (`circle-dash`) under `data/icons/scalable/actions/`
+- Full license: [`data/licenses/Carbon-Icons-Apache-2.0.txt`](data/licenses/Carbon-Icons-Apache-2.0.txt)
+
+The visible geometry is unchanged. The invisible inner paths were removed, and the foreground color was set to GTK's symbolic foreground color so GTK can recolor the icons according to the active theme.
+
+## Sentrint logo
+
+`data/icons/scalable/actions/strata-sentrint.svg` is the logo of the Sentrint service, taken from its website and used only to name that service. It is not covered by SFE's license.
+
 ## Tinted Theming schemes
 
 - Project: <https://github.com/tinted-theming/schemes>
@@ -114,6 +173,14 @@ interface text, it was moved toward the text color; each case is noted in the ca
 The experimental patch kit preserves upstream source notices and identifies pinned
 source archives. It does not bundle toolkit binaries or alter Strata's release
 artifacts. See its [build and redistribution requirements](packaging/media-runtime/README.md).
+
+## AppImage runtime
+
+- Project: <https://github.com/AppImage/type2-runtime>
+- Version: release `20251108`, added unchanged to the front of SFE's AppImage only
+- Copyright: probonopd
+- License: MIT, with statically linked musl, libfuse (LGPL-2.1), squashfuse, zstd and zlib
+- Full license and notices: [`packaging/appimage/RUNTIME-LICENSE`](packaging/appimage/RUNTIME-LICENSE), also shipped inside the AppImage
 
 ## UnRAR
 

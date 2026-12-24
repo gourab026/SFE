@@ -1,0 +1,75 @@
+name: Screen checks
+
+# Drives the app through every scenario in tests/qa. Slow, and not a required check.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  STRATA_CONTAINER_ENGINE: docker
+
+jobs:
+  scenarios:
+    name: Scenarios ${{ matrix.part }} of 4
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Let the preview sandbox create namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - name: Test image
+        run: python3 scripts/image_base.py ensure || python3 scripts/image_base.py build
+      - name: Run
+        env:
+          PART: ${{ matrix.part }}
+          STRATA_QA_KEEP_ARTIFACTS: 1
+        run: |
+          mapfile -t names < <(basename -a -s .jsonl tests/qa/scenarios/*/*.jsonl | grep -v -- '-baseline$' | sort | awk -v part="$PART" 'NR % 4 == part % 4')
+          scripts/qa.sh "${names[@]}"
+
+  pictures:
+    name: Pictures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Let the preview sandbox create namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+      - name: Test image
+        run: python3 scripts/image_base.py ensure || python3 scripts/image_base.py build
+      - name: Compare
+        run: |
+          mapfile -t names < <(basename -a -s .jsonl tests/qa/scenarios/visual_baselines/*.jsonl)
+          scripts/qa.sh "${names[@]}"
+      - name: Take new ones
+        if: failure()
+        env:
+          STRATA_QA_UPDATE_BASELINES: 1
+        run: |
+          mapfile -t names < <(basename -a -s .jsonl tests/qa/scenarios/visual_baselines/*.jsonl)
+          scripts/qa.sh "${names[@]}"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: baselines
+          path: tests/qa/baselines/

@@ -422,7 +422,10 @@ fn page_keys_set_the_anchor(
 ) {
     let mode = case.mode;
     assert!(fixture.press(Key::Home, NONE), "{mode:?}");
-    assert!(fixture.press(Key::Page_Down, NONE), "{mode:?} Page Down");
+    // Twice, as a page of Icons may hold a single file.
+    for _ in 0..2 {
+        assert!(fixture.press(Key::Page_Down, NONE), "{mode:?} Page Down");
+    }
     assert_eq!(fill_names(browser), ["c.txt"], "{mode:?} Page Down");
     wait_until(|| focused_widget_shows(&fixture.window, "c.txt"));
     press_then_native_binding(fixture, case.previous, SHIFT);

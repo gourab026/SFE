@@ -119,7 +119,7 @@ impl RowWidgets {
 fn show_progress(progress: &gtk::ProgressBar, snapshot: &JobSnapshot) {
     match snapshot.progress.fraction(snapshot.mode) {
         Some(fraction) => progress.set_fraction(fraction),
-        None => progress.pulse(),
+        None => super::block_bar::pulse(progress),
     }
 }
 
@@ -741,7 +741,7 @@ fn job_progress(content: &gtk::Box, snapshot: &JobSnapshot) -> gtk::ProgressBar 
     progress.add_css_class("job-progress");
     progress.set_show_text(false);
     show_progress(&progress, snapshot);
-    content.append(&progress);
+    content.append(&super::block_bar::with_blocks(&progress));
     progress
 }
 

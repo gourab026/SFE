@@ -51,8 +51,9 @@ type KeyResult = Option<Propagation>;
 /// Window actions that run once every other stage yields the key, wherever
 /// the active table binds them. 10xer runs its terminal key only from the file
 /// list and sidebar, so it is left out here in that map.
-const WINDOW_ACTIONS: [(Command, &str); 10] = [
+const WINDOW_ACTIONS: [(Command, &str); 11] = [
     (SEARCH, "search"),
+    (QUICK_MENU, "quick-menu"),
     (JUMP_TO_FOLDER, "jump-folder"),
     (TERMINAL, "open-terminal"),
     (REFRESH, "refresh"),
@@ -444,6 +445,9 @@ impl Dispatcher {
                 .set(self.bookmark_revision.get().wrapping_add(1));
         }
         if let Some(result) = self.rename_tab(press) {
+            return result;
+        }
+        if let Some(result) = self.own_section_keys(press) {
             return result;
         }
         if let Some(result) = self.zoom_shortcut(press) {

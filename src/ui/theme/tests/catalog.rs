@@ -77,6 +77,7 @@ fn custom_themes_replace_bundled_themes_with_the_same_id() {
         id: "dracula".to_owned(),
         tokens: azure_tokens(),
         custom: false,
+        look: None,
     };
     let mut custom = builtin.clone();
     custom.tokens.name = "My Dracula".to_owned();

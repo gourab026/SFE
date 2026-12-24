@@ -19,7 +19,7 @@ press **Stop** or release the drive.
   installed to counts as **Apps and games**.
 - Sizes are the space taken on disk, by the same rules as [Disk Usage](disk-usage.md).
 - **This week** compares with a count made six to eight days before. When the closest one is
-  older or newer, the heading gives its date instead. There is nothing to compare with after
+  older or newer, or the last count is more than a day old, the heading gives a date instead. There is nothing to compare with after
   the first count.
 - One count a day is kept, up to ten for a drive.
 

@@ -10,7 +10,10 @@ use std::{
 
 use crate::{
     media::{self, AUDIO_BYTES, FRAME_TIMEOUT, Frame, Header, TimedReader},
-    sandbox::{Cancellation, MediaPreviewBackend, gpu_devices, numbered_name, runtime},
+    sandbox::{
+        Cancellation, MediaPreviewBackend, decoders, gpu_devices, media::MISSING_DECODER,
+        numbered_name, runtime,
+    },
     services::{
         MediaPreviewSize,
         webp_animation::{WebpAnimation, read_webp_animation},
@@ -73,7 +76,51 @@ pub(super) fn run(
     audio_only: bool,
 ) -> Result<(), String> {
     let mut writer = std::fs::File::create(output).map_err(|error| error.to_string())?;
-    stream(input, size, policy, start_tick, audio_only, &mut writer)
+    stream(input, size, policy, start_tick, audio_only, &mut writer).map_err(|error| {
+        if lacks_decoder(input, audio_only) {
+            MISSING_DECODER.to_owned()
+        } else {
+            error
+        }
+    })
+}
+
+/// Explains a failure only, so playable files never pay for the extra run.
+fn lacks_decoder(input: &Path, audio_only: bool) -> bool {
+    let codecs = probe_json(input).map(|bytes| played_codecs(&bytes, audio_only));
+    let Some(codecs) = codecs.ok().filter(|codecs| !codecs.is_empty()) else {
+        return false;
+    };
+    let mut command = Command::new("ffmpeg");
+    command.args(decoders::LISTING_ARGUMENTS);
+    let Ok(Some(output)) = bounded_output_with_timeout(&mut command, 256 * 1024, PROBE_TIMEOUT)
+    else {
+        return false;
+    };
+    let listing = String::from_utf8_lossy(&output.stdout);
+    output.status.success()
+        && codecs
+            .iter()
+            .any(|codec| decoders::decodes_codec(&listing, codec) == Some(false))
+}
+
+/// The codecs of the video and audio streams a preview plays.
+fn played_codecs(bytes: &[u8], audio_only: bool) -> Vec<String> {
+    let value: serde_json::Value = serde_json::from_slice(bytes).unwrap_or_default();
+    let streams = value["streams"].as_array().map_or(&[][..], Vec::as_slice);
+    let first = |kind: &str| {
+        streams
+            .iter()
+            .find(|stream| stream["codec_type"] == kind && !is_cover(stream))
+    };
+    let video = first("video").filter(|_| !audio_only);
+    [video, first("audio")]
+        .into_iter()
+        .flatten()
+        .filter_map(|stream| stream["codec_name"].as_str())
+        .filter(|codec| !matches!(*codec, "none" | "unknown"))
+        .map(str::to_owned)
+        .collect()
 }
 
 fn stream(
@@ -171,7 +218,7 @@ struct ProbeRequest {
 fn probe_json(path: &Path) -> io::Result<Vec<u8>> {
     let output = bounded_output_with_timeout(Command::new("ffprobe").args([
         "-v", "error", "-show_entries",
-        "stream=index,codec_type,width,height,sample_aspect_ratio:stream_disposition=attached_pic:stream_tags=comment,title:stream_side_data=rotation:format=duration,format_name",
+        "stream=index,codec_type,codec_name,width,height,sample_aspect_ratio:stream_disposition=attached_pic:stream_tags=comment,title:stream_side_data=rotation:format=duration,format_name",
         "-of", "json",
     ]).arg(path), 64 * 1024, PROBE_TIMEOUT)?
         .filter(|output| output.status.success()).ok_or_else(|| io::Error::other("Unable to inspect media inside the sandbox"))?;

@@ -243,7 +243,11 @@ fn main() -> gtk::glib::ExitCode {
         LaunchMode::PreviewHelper => {
             if let Err(error) = run_preview_helper(&arguments[2..]) {
                 eprintln!("Preview helper failed: {error}");
-                return gtk::glib::ExitCode::FAILURE;
+                return if error == sandbox::media::MISSING_DECODER {
+                    gtk::glib::ExitCode::new(sandbox::media::MISSING_DECODER_EXIT)
+                } else {
+                    gtk::glib::ExitCode::FAILURE
+                };
             }
             return gtk::glib::ExitCode::SUCCESS;
         }

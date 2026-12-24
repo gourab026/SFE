@@ -7,9 +7,8 @@ use std::rc::Rc;
 use gtk::prelude::*;
 
 use super::{
-    MAX_ICONS_THUMBNAIL_SIZE, MIN_ICONS_THUMBNAIL_SIZE,
-    filter::filter_controls,
-    pane_header::{ContentActions, list_navigation},
+    MAX_ICONS_THUMBNAIL_SIZE, MIN_ICONS_THUMBNAIL_SIZE, filter::filter_controls,
+    pane_header::ContentActions,
 };
 use crate::{
     app::Browser,
@@ -18,8 +17,8 @@ use crate::{
 };
 
 pub(super) struct IconsControls {
-    pub(super) sort_direction_button: gtk::Button,
-    pub(super) leading: gtk::Box,
+    /// Only in a file chooser; a window sorts from its toolbar.
+    pub(super) sort_direction_button: Option<gtk::Button>,
     pub(super) actions: gtk::Box,
     pub(super) filter_entry: gtk::Entry,
     pub(super) filter_revealer: gtk::Revealer,
@@ -33,22 +32,25 @@ pub(super) fn icons_controls(
     depth: usize,
     thumbnail_size: i32,
 ) -> IconsControls {
-    let leading = list_navigation(browser);
     let actions = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     actions.add_css_class("icons-header-actions");
     let thumbnail = ThumbnailSizeMenu::new(browser, depth, thumbnail_size);
     let content = ContentActions::append(&actions, browser, depth);
-    actions.append(&browser::pane_refresh_button(browser, depth));
-    actions.append(&thumbnail.menu);
-    let sort_direction_button = browser::column_sort_direction_toggle(browser, depth);
-    actions.append(&sort_direction_button);
-    actions.append(&browser::column_sort_menu(browser, depth));
+    let sort_direction_button = browser.is_chooser_mode().then(|| {
+        actions.append(&browser::pane_refresh_button(browser, depth));
+        actions.append(&thumbnail.menu_button());
+        let direction = browser::column_sort_direction_toggle(browser, depth);
+        actions.append(&direction);
+        actions.append(&browser::icons_sort_menu(browser, depth));
+        direction
+    });
 
     let (filter_entry, filter_revealer, filter_button) = filter_controls("Filter icons (%{keys})");
-    actions.append(&filter_button);
+    if browser.is_chooser_mode() {
+        actions.append(&filter_button);
+    }
     IconsControls {
         sort_direction_button,
-        leading,
         actions,
         filter_entry,
         filter_revealer,
@@ -58,12 +60,12 @@ pub(super) fn icons_controls(
     }
 }
 
-/// The header button whose popover sizes thumbnails.
+/// Sizes thumbnails: behind a header button in a file chooser, in the View menu of a window.
 pub(super) struct ThumbnailSizeMenu {
     pub(super) scale: gtk::Scale,
     pub(super) value: gtk::Label,
     pub(super) popover: gtk::Popover,
-    menu: gtk::MenuButton,
+    pub(super) content: gtk::Box,
 }
 
 impl ThumbnailSizeMenu {
@@ -85,10 +87,19 @@ impl ThumbnailSizeMenu {
             scale: scale.downgrade(),
         };
         size_actions.append(&content, &popover, &scale);
-        popover.set_child(Some(&content));
+        Self {
+            scale,
+            value,
+            popover,
+            content,
+        }
+    }
+
+    fn menu_button(&self) -> gtk::MenuButton {
+        self.popover.set_child(Some(&self.content));
         let menu = gtk::MenuButton::builder()
             .tooltip_text(crate::i18n::tr("Thumbnail size"))
-            .popover(&popover)
+            .popover(&self.popover)
             .build();
         crate::ui::accessibility::set_label(&menu, &crate::i18n::tr("Thumbnail size"));
         crate::ui::controls::pane_header_action(&menu);
@@ -96,12 +107,7 @@ impl ThumbnailSizeMenu {
         menu.set_child(Some(&crate::assets::chrome_icon(
             crate::assets::icons::PICTURES,
         )));
-        Self {
-            scale,
-            value,
-            popover,
-            menu,
-        }
+        menu
     }
 }
 
@@ -210,7 +216,7 @@ impl SizeActions {
         sync();
         {
             let sync = sync.clone();
-            popover.connect_map(move |_| sync());
+            content.connect_map(move |_| sync());
         }
         scale.connect_value_changed(move |_| sync());
     }

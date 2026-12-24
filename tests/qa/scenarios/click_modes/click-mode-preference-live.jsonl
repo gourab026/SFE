@@ -2,7 +2,8 @@
 {"click":{"entry":"documents"}}
 {"wait":{"selected":["documents"]},"message":"double-click mode to only select"}
 {"expect":{"pane":"$root"}}
-{"click":{"header":"Settings"}}
+{"open_menu":{"role":"toggle button","name":"More"},"until":{"present":{"role":"menu item","name":"Settings"}},"message":"the More menu to open"}
+{"click":{"role":"menu item","name":"Settings"}}
 {"activate":{"role":"toggle button","name":"List view Folders Single"},"message":"the List single-click option in Settings"}
 {"wait":{"pref":{"key":"explorer_folder_clicks","value":1}},"message":"the single-click choice to be saved"}
 {"key":"Escape"}

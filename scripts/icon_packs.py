@@ -23,7 +23,7 @@ ICON_DIR = REPO / "data/icons/scalable/actions"
 CATALOG = REPO / "data/icons/packs.toml"
 SIZE_LIMIT = 64 * 1024
 # Icons GTK recolors itself or that carry SFE's own artwork are never replaced.
-KEPT = {"caret", "check-on-primary", "settings-active"}
+KEPT = {"caret", "check-on-primary", "settings-active", "sentrint"}
 
 PACKS = [
     {
@@ -60,7 +60,6 @@ PACKS = [
             "music-2": "music",
             "package-open": "package-export",
             "package-plus": "package-import",
-            "panel-right-close": "layout-sidebar-right-collapse",
             "pause": "player-pause",
             "play": "player-play",
             "send-horizontal": "send",
@@ -72,7 +71,6 @@ PACKS = [
             "undo-2": "arrow-back-up",
             "unplug": "plug-connected-x",
             "volume-x": "volume-off",
-            "wrap-text": "text-wrap",
         },
     },
     {
@@ -116,7 +114,6 @@ PACKS = [
             "music-2": "music-notes",
             "package-open": "box-arrow-up",
             "package-plus": "box-arrow-down",
-            "panel-right-close": None,
             "pin": "push-pin",
             "refresh": "arrow-clockwise",
             "route": "path",
@@ -132,7 +129,6 @@ PACKS = [
             "unplug": "plugs",
             "volume-2": "speaker-high",
             "volume-x": "speaker-x",
-            "wrap-text": None,
         },
     },
     {
@@ -190,7 +186,6 @@ PACKS = [
             "music-2": "music-double-note",
             "package-open": None,
             "package-plus": None,
-            "panel-right-close": "sidebar-collapse",
             "pencil": "edit-pencil",
             "route": None,
             "scale": None,

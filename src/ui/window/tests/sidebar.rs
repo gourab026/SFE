@@ -254,12 +254,51 @@ fn tags_section_lists_colours_in_use_and_opens_their_listing() {
     );
 }
 
+/// Saves a count of the home drive that found one folder, and gives that folder back.
+fn save_a_count_with_videos() -> std::path::PathBuf {
+    use crate::services::drive_summary::{
+        Count, FileKind, FolderUse, KindUse, change, day_of, drive_key,
+    };
+    let home = gtk::glib::home_dir();
+    let videos = home.join("Videos");
+    std::fs::create_dir_all(&videos).expect("Videos folder");
+    let drives = super::super::system_drives::system_drives(&home);
+    let root = drives.last().expect("home drive").root.clone();
+    let key = std::thread::spawn(move || drive_key(&root))
+        .join()
+        .expect("drive key");
+    let now = gtk::glib::DateTime::now_local().expect("the time");
+    let count = Count {
+        at: now.to_unix(),
+        day: day_of(&now),
+        files: 3,
+        bytes: 5_000_000,
+        folders: vec![FolderUse {
+            uri: gio::File::for_path(&videos).uri().to_string(),
+            bytes: 4_000_000,
+        }],
+        kinds: vec![KindUse {
+            kind: FileKind::Pictures,
+            files: 3,
+            bytes: 4_000_000,
+        }],
+        ..Count::default()
+    };
+    gtk::glib::MainContext::default()
+        .block_on(change(move |saved| {
+            saved.drives.entry(key).or_default().add_count(count);
+        }))
+        .expect("saved count");
+    videos
+}
+
 #[test]
-fn the_overview_shows_places_drives_and_tools_until_a_card_opens_a_folder() {
+fn the_overview_shows_what_fills_a_drive_until_a_folder_is_opened() {
     gtk_test_with_env(
-        "ui::window::tests::sidebar::the_overview_shows_places_drives_and_tools_until_a_card_opens_a_folder",
+        "ui::window::tests::sidebar::the_overview_shows_what_fills_a_drive_until_a_folder_is_opened",
         [("GIO_USE_VFS", "local")],
         || {
+            let videos = save_a_count_with_videos();
             let view = browser_for_window();
             let sidebar = build_sidebar(view.clone(), PreferenceManager::shared(), false);
             let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
@@ -290,39 +329,38 @@ fn the_overview_shows_places_drives_and_tools_until_a_card_opens_a_folder() {
                 "the Overview page",
             );
             let page = page().expect("overview page");
-            for name in ["Home", "This computer", "Connect to server…"] {
+            for name in ["This computer", "Projects"] {
                 assert!(find_label(&page, name), "the Overview shows {name}");
             }
-            let cards = || {
-                descendants(&page)
-                    .into_iter()
-                    .filter_map(|widget| widget.downcast::<gtk::Button>().ok())
-                    .filter(|button| button.has_css_class("overview-card"))
-                    .collect::<Vec<_>>()
-            };
-            assert!(
-                cards().iter().all(|card| card.is_focusable()),
-                "cards take the keyboard"
-            );
-            let computer = cards()
-                .into_iter()
-                .find(|card| find_label(card.upcast_ref(), "This computer"))
-                .expect("This computer card");
-            let bar = find::<gtk::LevelBar>(&computer, |bar| bar.has_css_class("sidebar-usage"));
-            wait_until(|| bar.is_visible(), "the system drive's usage");
+            wait_until(|| find_label(&page, "Videos"), "the counted folder");
+            let row = find::<gtk::Button>(&page, |button| {
+                button.has_css_class("overview-fill-row")
+                    && find_label(button.upcast_ref(), "Videos")
+            });
+            assert!(row.is_focusable(), "rows take the keyboard");
+
+            let types = find::<gtk::ToggleButton>(&page, |button| {
+                button.label().as_deref() == Some("Types")
+            });
+            types.set_active(true);
+            assert!(find_label(&page, "Pictures") && !find_label(&page, "Videos"));
+            let folders = find::<gtk::ToggleButton>(&page, |button| {
+                button.label().as_deref() == Some("Folders")
+            });
+            folders.set_active(true);
 
             view.set_view_mode(crate::ui::browser_modes::BrowserMode::Icons);
             assert!(page.is_drawable(), "a view switch keeps the Overview");
 
-            let home = cards()
-                .into_iter()
-                .find(|card| find_label(card.upcast_ref(), "Home"))
-                .expect("Home card");
-            home.emit_clicked();
-            let home = Location::local(gtk::glib::home_dir());
+            let row = find::<gtk::Button>(&page, |button| {
+                button.has_css_class("overview-fill-row")
+                    && find_label(button.upcast_ref(), "Videos")
+            });
+            row.emit_clicked();
+            let videos = Location::local(&videos);
             wait_until(
-                || view.browser().active_location().as_ref() == Some(&home),
-                "Home to open",
+                || view.browser().active_location().as_ref() == Some(&videos),
+                "the counted folder to open",
             );
             wait_until(
                 || page.parent().is_none(),

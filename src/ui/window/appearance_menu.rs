@@ -19,20 +19,23 @@ use crate::{
         preferences::PreferenceManager,
         preview::PreviewDrawer,
         shortcut_reference::with_keys,
+        theme::save_picked_text_size,
     },
 };
 
 use super::{apply_browser_mode, density_slider};
 
 /// The menu button, its popover and the column the sections are appended to.
-struct MenuShell {
-    content: gtk::Box,
-    popover: gtk::Popover,
+pub(super) struct MenuShell {
+    pub(super) content: gtk::Box,
+    pub(super) popover: gtk::Popover,
     button: gtk::MenuButton,
 }
 
 impl MenuShell {
-    fn new() -> Self {
+    /// `label` is the untranslated name of the menu's icon-only button.
+    pub(super) fn new(label: &str) -> Self {
+        let label = crate::i18n::tr(label);
         let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
         content.add_css_class("appearance-menu");
         let popover = gtk::Popover::builder()
@@ -43,12 +46,12 @@ impl MenuShell {
         popover.add_css_class("appearance-popover");
         crate::ui::scrolling::popover::dismiss_on_outside_scroll(&popover);
         let button = gtk::MenuButton::builder()
-            .tooltip_text(crate::i18n::tr("Appearance"))
+            .tooltip_text(&label)
             .popover(&popover)
             .build();
         // Without an explicit name GTK builds one from the whole open popover, so
         // a screen reader reads the entire menu back as the button's label.
-        crate::ui::accessibility::set_label(&button, &crate::i18n::tr("Appearance"));
+        crate::ui::accessibility::set_label(&button, &label);
         Self {
             content,
             popover,
@@ -56,11 +59,11 @@ impl MenuShell {
         }
     }
 
-    fn popover(&self) -> glib::WeakRef<gtk::Popover> {
+    pub(super) fn popover(&self) -> glib::WeakRef<gtk::Popover> {
         self.popover.downgrade()
     }
 
-    fn append_separator(&self) {
+    pub(super) fn append_separator(&self) {
         self.content
             .append(&gtk::Separator::new(gtk::Orientation::Horizontal));
     }
@@ -70,7 +73,7 @@ impl MenuShell {
     }
 
     /// Fits the popover to the window with its contents scrolling.
-    fn finish(self, button_icon: &gtk::Image) -> gtk::MenuButton {
+    pub(super) fn finish(self, button_icon: &gtk::Image) -> gtk::MenuButton {
         let scroll = gtk::ScrolledWindow::builder()
             .hscrollbar_policy(gtk::PolicyType::Automatic)
             .vscrollbar_policy(gtk::PolicyType::Automatic)
@@ -97,7 +100,7 @@ impl MenuShell {
     }
 }
 
-fn popdown(popover: &glib::WeakRef<gtk::Popover>) {
+pub(super) fn popdown(popover: &glib::WeakRef<gtk::Popover>) {
     if let Some(popover) = popover.upgrade() {
         popover.popdown();
     }
@@ -123,11 +126,16 @@ pub(in crate::ui) fn build_appearance_menu(
     preferences: Rc<PreferenceManager>,
     preview: &PreviewDrawer,
 ) -> gtk::MenuButton {
-    let shell = MenuShell::new();
+    let shell = MenuShell::new("View");
     let popover = shell.popover();
     shell.append_heading("VIEW");
     let current_mode = view.view_mode();
-    let button_icon = crate::assets::chrome_icon(browser_mode_icon(current_mode));
+    let mode_icon = browser_mode_icon(current_mode);
+    let button_icon = if controller.is_chooser_mode() {
+        crate::assets::chrome_icon(mode_icon)
+    } else {
+        crate::assets::toolbar_icon(mode_icon)
+    };
     let modes = mode_options(current_mode);
     let listing = listing_options(view, &preferences, &popover, current_mode);
     connect_mode_buttons(&modes, view, &preferences, &popover);
@@ -139,6 +147,11 @@ pub(in crate::ui) fn build_appearance_menu(
         .content
         .append(&preview_toggle(preview, &preferences, &popover));
 
+    if !controller.is_chooser_mode() {
+        shell
+            .content
+            .append(&thumbnail_section(view, &shell.popover));
+    }
     shell.append_separator();
     append_density_section(&shell, &preferences);
     shell.append_separator();
@@ -146,12 +159,38 @@ pub(in crate::ui) fn build_appearance_menu(
 
     shell.append_separator();
     shell.content.append(&listing.group_by_type);
-    shell.content.append(&listing.customize_columns);
+    // A window has it in the toolbar's More menu.
+    if controller.is_chooser_mode() {
+        shell.content.append(&listing.customize_columns);
+    }
     shell.content.append(&listing.column_sizes);
     shell
         .content
         .append(&hidden_files_option(controller, &preferences, &popover));
     shell.finish(&button_icon)
+}
+
+/// Shows the Icons pane's own thumbnail controls while the menu is open.
+fn thumbnail_section(view: &BrowserView, popover: &gtk::Popover) -> gtk::Box {
+    let section = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    section.add_css_class("appearance-thumbnails");
+    section.set_visible(false);
+    let weak_section = section.downgrade();
+    let view = view.downgrade();
+    popover.connect_show(move |_| {
+        let (Some(section), Some(view)) = (weak_section.upgrade(), view.upgrade()) else {
+            return;
+        };
+        while let Some(child) = section.first_child() {
+            section.remove(&child);
+        }
+        let controls = view.icons_thumbnail_controls();
+        section.set_visible(controls.is_some());
+        if let Some(controls) = controls {
+            section.append(&controls);
+        }
+    });
+    section
 }
 
 fn mode_options(current_mode: BrowserMode) -> [ModeOption; 3] {
@@ -443,7 +482,9 @@ fn append_text_size_section(shell: &MenuShell, preferences: &Rc<PreferenceManage
     text_controls.append(&stepper);
     for (button, delta) in [(decrease, -1), (increase, 1)] {
         let manager = preferences.clone();
-        button.connect_clicked(move |_| manager.set_text_size(manager.text_size().stepped(delta)));
+        button.connect_clicked(move |_| {
+            save_picked_text_size(manager.text_size().stepped(delta));
+        });
     }
     preferences.bind_preference(&reset_size, PreferenceManager::text_size, |widget, size| {
         widget
@@ -451,9 +492,8 @@ fn append_text_size_section(shell: &MenuShell, preferences: &Rc<PreferenceManage
             .expect("text size reset")
             .set_label(&format!("{} px", size.root_font_px()));
     });
-    let manager = preferences.clone();
     reset_size.connect_clicked(move |_| {
-        manager.set_text_size(crate::ui::preferences::desktop_text_size());
+        save_picked_text_size(crate::ui::preferences::desktop_text_size());
     });
     shell.content.append(&text_controls);
 }
@@ -577,23 +617,9 @@ fn appearance_option_with_shortcut(spec: OptionSpec<'_>, keys: Keys) -> OptionWi
     button.set_has_frame(false);
     let name = crate::i18n::tr(spec.label);
     crate::ui::accessibility::set_label(&button, &name);
-    let shown = gtk::Label::new(None);
-    shown.add_css_class("folder-context-shortcut");
+    let shown = crate::ui::controls::menu_shortcut_label(&button, name, keys);
     row.append(&shown);
     row.reorder_child_after(&check, Some(&shown));
-    let described = button.downgrade();
-    crate::ui::shortcut_reference::follow_keys(&shown, move |shown| {
-        let text = crate::ui::keys::label(&keys);
-        shown.set_text(&text);
-        shown.set_visible(!text.is_empty());
-        if let Some(button) = described.upgrade() {
-            if text.is_empty() {
-                crate::ui::accessibility::set_label(&button, &name);
-            } else {
-                crate::ui::accessibility::describe_menu_item(&button, &name, &text);
-            }
-        }
-    });
     crate::ui::accessibility::sync_checked_with_icon(&button, &check);
     OptionWidgets {
         button,

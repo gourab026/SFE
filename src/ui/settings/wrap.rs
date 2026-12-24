@@ -3,6 +3,15 @@
 use gtk::{glib, prelude::*, subclass::prelude::*};
 use std::cell::Cell;
 
+/// What children of different heights do in a line.
+#[derive(Clone, Copy, Default, Eq, PartialEq)]
+enum Heights {
+    #[default]
+    Middle,
+    Top,
+    Equal,
+}
+
 mod imp {
     use super::*;
 
@@ -10,6 +19,13 @@ mod imp {
     pub struct WrapRow {
         pub spacing: Cell<i32>,
         pub end_align: Cell<bool>,
+        pub(super) heights: Cell<Heights>,
+    }
+
+    impl WrapRow {
+        pub(super) fn aligns(&self) -> (bool, Heights) {
+            (self.end_align.get(), self.heights.get())
+        }
     }
 
     #[glib::object_subclass]
@@ -103,6 +119,18 @@ impl WrapRow {
         self.imp().spacing.get()
     }
 
+    /// Lines up children of different heights at their top instead of their middle.
+    pub(in crate::ui) fn aligned_to_top(self) -> Self {
+        self.imp().heights.set(Heights::Top);
+        self
+    }
+
+    /// Makes the children of a line as tall as the tallest one.
+    pub(in crate::ui) fn with_equal_heights(self) -> Self {
+        self.imp().heights.set(Heights::Equal);
+        self
+    }
+
     pub(super) fn set_end_align(&self, end: bool) {
         if self.imp().end_align.replace(end) != end {
             self.queue_allocate();
@@ -130,11 +158,7 @@ impl WrapRow {
             // Let ellipsizing labels yield width before wrapping their metadata.
             let width = if child.hexpands() { minimum } else { natural }.min(available);
             if x > 0 && x + width > available {
-                let height = align_line(
-                    &mut layout[line_start..],
-                    available,
-                    self.imp().end_align.get(),
-                );
+                let height = align_line(&mut layout[line_start..], available, self.imp().aligns());
                 line_start = layout.len();
                 x = 0;
                 y += height + self.spacing();
@@ -142,16 +166,16 @@ impl WrapRow {
             layout.push((child, x, y, width, 0));
             x += width + self.spacing();
         }
-        align_line(
-            &mut layout[line_start..],
-            available,
-            self.imp().end_align.get(),
-        );
+        align_line(&mut layout[line_start..], available, self.imp().aligns());
         layout
     }
 }
 
-fn align_line(line: &mut [(gtk::Widget, i32, i32, i32, i32)], width: i32, end: bool) -> i32 {
+fn align_line(
+    line: &mut [(gtk::Widget, i32, i32, i32, i32)],
+    width: i32,
+    (end, heights): (bool, Heights),
+) -> i32 {
     let spare = line
         .last()
         .map(|(_, x, _, w, _)| width - x - w)
@@ -172,7 +196,11 @@ fn align_line(line: &mut [(gtk::Widget, i32, i32, i32, i32)], width: i32, end: b
         height = height.max(*child_height);
     }
     for (_, _, y, _, child_height) in line {
-        *y += (height - *child_height) / 2;
+        match heights {
+            Heights::Middle => *y += (height - *child_height) / 2,
+            Heights::Top => {}
+            Heights::Equal => *child_height = height,
+        }
     }
     height
 }

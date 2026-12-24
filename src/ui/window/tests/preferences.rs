@@ -13,6 +13,7 @@ mod folder_views;
 mod item_customizations;
 mod sidebar_prefs;
 mod tenxer_prefs;
+mod toolbar;
 
 struct OpenWindow {
     window: gtk::ApplicationWindow,
@@ -75,13 +76,7 @@ fn folder_views_file() -> String {
 }
 
 fn icons_scale(open: &OpenWindow) -> Option<gtk::Scale> {
-    let mut scale = None;
-    walk(open.window.upcast_ref(), &mut |widget| {
-        if widget.has_css_class("icons-thumbnail-scale") {
-            scale = widget.clone().downcast::<gtk::Scale>().ok();
-        }
-    });
-    scale
+    open.content.browser.icons_thumbnail_scale()
 }
 
 fn icons_size(open: &OpenWindow) -> Option<i32> {
@@ -113,17 +108,6 @@ fn column_loading(open: &OpenWindow, depth: usize) -> bool {
         .is_none_or(|column| column.loading)
 }
 
-fn assert_operable(control: &gtk::Widget, operable: bool, what: &str) {
-    assert_eq!(
-        control.is_visible() && control.is_sensitive(),
-        operable,
-        "{what}"
-    );
-    if !operable {
-        assert!(!control.is_sensitive(), "{what}");
-    }
-}
-
 fn hidden_search_does_not_open(open: &OpenWindow) {
     open.content.search_button().emit_clicked();
     assert!(
@@ -132,34 +116,31 @@ fn hidden_search_does_not_open(open: &OpenWindow) {
     );
 }
 
-fn assert_pane_toolbar(open: &OpenWindow, operable: bool) {
-    let mut required = vec!["Refresh (F5)"];
-    if open.content.browser.view_mode() != BrowserMode::List {
-        required.push("Choose sort field");
-    }
-    for tooltip in required {
-        let controls = controls_in_shown_pane(&open.content.browser.widget(), tooltip);
-        assert!(!controls.is_empty(), "{tooltip}");
-        for control in controls {
-            assert_operable(&control, operable, tooltip);
-        }
-    }
+fn sort_button(open: &OpenWindow) -> gtk::Widget {
+    first_in(open.content.toolbar().upcast_ref(), |widget| {
+        widget
+            .tooltip_text()
+            .is_some_and(|text| text.starts_with("Sort: ") || text == "Choose sort field")
+            .then(|| widget.clone())
+    })
+    .expect("Sort button")
 }
 
-fn assert_filter_controls(open: &OpenWindow, operable: bool) {
-    let filters = [
-        "Filter this pane (Ctrl+F)",
-        "Filter icons (Ctrl+F)",
-        "Filter list (Ctrl+F)",
-    ];
-    let mut found_filter = false;
-    for tooltip in filters {
-        for control in controls_in_shown_pane(&open.content.browser.widget(), tooltip) {
-            found_filter = true;
-            assert_operable(&control, operable, tooltip);
-        }
-    }
-    assert!(found_filter, "shown pane has a filter control");
+/// The More menu's row named `label`, as the menu shows it when opened now.
+fn more_row(open: &OpenWindow, label: &str) -> gtk::Button {
+    let more = open.content.more_button();
+    more.popup();
+    let popover = more.popover().expect("More menu");
+    let row = first_in(popover.upcast_ref(), |widget| {
+        widget
+            .downcast_ref::<gtk::Label>()
+            .filter(|text| text.text() == label)?
+            .ancestor(gtk::Button::static_type())
+            .and_downcast::<gtk::Button>()
+    })
+    .unwrap_or_else(|| panic!("{label} row"));
+    more.popdown();
+    row
 }
 
 fn assert_controls(open: &OpenWindow, operable: bool) {
@@ -168,17 +149,10 @@ fn assert_controls(open: &OpenWindow, operable: bool) {
     if !operable {
         hidden_search_does_not_open(open);
     }
-    if !operable && open.content.browser.view_mode() != BrowserMode::Columns {
-        return;
-    }
-    assert_pane_toolbar(open, operable);
-    assert_filter_controls(open, operable);
-    let browser = open.content.browser.widget();
-    for control in class_in_shown_pane(&browser, "tenxer-sort-direction") {
-        assert_operable(&control, operable, "tenxer-sort-direction");
-    }
-    for control in controls_in_shown_pane(&browser, "Close this pane") {
-        assert_operable(&control, operable, "Close this pane");
+    // Leaving 10xer mode shows the button again; the pane decides its sensitivity.
+    assert_eq!(sort_button(open).get_visible(), operable, "Sort");
+    for label in ["Refresh", "Filter this folder"] {
+        assert_eq!(more_row(open, label).get_visible(), operable, "{label}");
     }
 }
 
@@ -298,10 +272,7 @@ fn sidebar_report(windows: &[&OpenWindow], manager: &PreferenceManager) -> Strin
 }
 
 fn filter_buttons(open: &OpenWindow) -> Vec<gtk::ToggleButton> {
-    controls_in_shown_pane(&open.content.browser.widget(), "Filter this pane (Ctrl+F)")
-        .into_iter()
-        .filter_map(|widget| widget.downcast::<gtk::ToggleButton>().ok())
-        .collect()
+    open.content.browser.column_filter_buttons()
 }
 
 fn assert_icon_only_tooltips(root: &gtk::Widget) {
@@ -353,11 +324,11 @@ fn widgets_in_shown_pane(
     found
 }
 
-fn revealer_for_filter(button: &gtk::Widget) -> gtk::Revealer {
-    nearest_around(Some(button.clone()), |child| {
-        child
+fn first_filter_revealer(open: &OpenWindow) -> gtk::Revealer {
+    first_in(&open.content.browser.widget(), |widget| {
+        widget
             .has_css_class("tenxer-filter-revealer")
-            .then(|| child.clone().downcast::<gtk::Revealer>().ok())
+            .then(|| widget.clone().downcast::<gtk::Revealer>().ok())
             .flatten()
     })
     .expect("filter revealer")

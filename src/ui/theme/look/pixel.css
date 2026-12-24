@@ -1,0 +1,608 @@
+/* Shapes of the pixel themes, laid over every other stylesheet. `look.rs` expands each
+   `$name`: outlines are two pixels wide, and dotted lines are tiles of two pixel dots. */
+
+* { border-radius: 0; }
+
+/* Shrinking a pressed control or a closing dialog would blur its text and icons. */
+button:active, modelbutton:active, row:active, flowboxchild:active, .breadcrumb:active,
+.modal-hidden .action-dialog, .modal-hidden .search-dialog { transform: none; }
+
+/* Symbols that GTK draws itself. */
+dropdown > button arrow, menubutton > button arrow.down {
+  -gtk-icon-source: -gtk-recolor(url("resource:///io/github/lgse/Strata/icons/pixelarticons/strata-px-chevron-down-symbolic.svg"));
+  -gtk-icon-size: 24px;
+}
+spinbutton > button > image { -gtk-icon-size: 24px; }
+dropdown popover row image {
+  -gtk-icon-size: 24px;
+  color: transparent;
+  background-image: $menu-tick;
+  background-size: 2px 2px;
+  background-repeat: no-repeat;
+  background-position: 4px 12px, 6px 14px, 8px 16px, 10px 14px, 12px 12px, 14px 10px, 16px 8px, 18px 6px;
+}
+
+/* A live row only grows with its icon when its slot asks for the room. */
+.file-thumbnail { min-width: 24px; min-height: 24px; }
+
+/* Bars and the lines between areas. */
+headerbar, headerbar.browser-header, .mode-pane-header, .preview-header, .tab-strip,
+.preview-pane.preview-keyboard-owner .preview-header, .peek-popover .column-header,
+.column-header, .list-headings, .action-dialog-header, .settings-titlebar, .search-bar,
+.search-filter-bar, .shortcut-reference-header, .jobs-header, .column-filter, .listing-notice,
+.preview-find, .chooser-suggestions, .action-library-search, .action-library-filters,
+.settings-action-tabs > header, .type-group-heading {
+  border-bottom: none;
+  box-shadow: none;
+  $dotted-bottom;
+}
+.list-headings { padding-bottom: 2px; }
+.list-heading-cell { border-right: none; }
+.preview-pane.preview-keyboard-owner .preview-header { box-shadow: inset 0 2px @strata_accent; }
+
+.shortcut-footer, .action-dialog-actions, window.dialog.colorchooser .dialog-action-box,
+.search-footer, .shortcut-reference-footer, .chooser-actions,
+.chooser-details, .theme-library-footer, .action-library-footer, .shelf-bar,
+.path-completion-shortcuts, .custom-css-confirm,
+.settings-group .settings-option + .settings-option,
+.settings-group > box + box > .settings-option:first-child,
+.settings-group .diagnostics-row + .diagnostics-row,
+.settings-group .integration-row + .integration-row, .click-activation-row,
+.settings-exclusion-row + .settings-exclusion-row, .about-detail-row + .about-detail-row,
+.about-repository + .about-repository {
+  border-top: none;
+  $dotted-top;
+}
+
+.sidebar-split > separator, .sidebar-split > separator.wide, .split-view > separator,
+.preview-split > separator, .preview-split > separator.wide {
+  min-width: 2px;
+  background-color: @strata_surface;
+  $dotted-left;
+}
+.column-resize-handle, .settings-navigation, .shortcut-reference-sidebar {
+  border-right: none;
+  $dotted-right;
+}
+.column-resize-handle:hover, .column-resize-handle.resize-hover,
+.preview-split > separator:hover, .preview-split > separator.resize-hover {
+  background-image: linear-gradient(@strata_accent, @strata_accent);
+}
+.sidebar-separator, .sidebar-drive-separator, .sidebar-heading-rule,
+.sidebar-rail .sidebar-section-separator, .appearance-menu separator, .column-menu separator,
+.actions-context-popover separator, .folder-context-menu separator,
+.item-context-menu separator, text > popover.menu separator,
+textview > popover.menu separator, .shortcut-reference-results separator {
+  min-height: 2px;
+  background-color: transparent;
+  $dotted-top;
+}
+.actions-context-popover separator, .folder-context-menu separator,
+.item-context-menu separator, text > popover.menu separator,
+textview > popover.menu separator { margin: 4px 6px; }
+
+/* Panels that lie over the window. */
+.action-dialog, .search-dialog, .settings-dialog, .file-operation-card,
+.file-operation-card:focus-within, .shortcut-reference-panel, .overlay-notice, .overlay-offer,
+.leftover-card, .settings-group, .settings-option, .theme-editor, .settings-exclusions-list {
+  margin: 2px;
+  border: none;
+  background-color: @strata_surface;
+  box-shadow: $outline-line;
+}
+.settings-group .settings-option { margin: 0; background-color: transparent; box-shadow: none; }
+.action-dialog-header { padding: 12px 12px 12px 14px; }
+.action-dialog-body { padding: 14px; }
+.action-dialog-actions { padding: 8px 10px; }
+.action-dialog-symbol, .action-dialog-symbol.danger, .job-icon-bezel {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+}
+
+popover > contents, .appearance-popover contents, .breadcrumb-popover contents,
+.column-popover contents, .shelf-popover contents, dropdown.form-control popover > contents,
+.path-completion-popover contents, .folder-context-popover contents,
+text > popover.menu > contents, textview > popover.menu > contents,
+.icons-thumbnail-popover contents, .shortcut-popover > contents,
+.settings-search-popover > contents, .jobs-popover > contents,
+.peek-popover {
+  border: none;
+  background-color: @strata_raised;
+  box-shadow: $outline-line;
+}
+dropdown.form-control popover listview, .font-choice-list, .path-completion-list,
+.peek-popover .column-header, .peek-popover scrolledwindow, .peek-popover viewport,
+.peek-popover listview { background-color: transparent; }
+
+/* Lines of a menu. */
+.folder-context-menu, .item-context-menu, dropdown.form-control popover listview,
+text > popover.menu > contents > scrolledwindow > viewport > stack,
+textview > popover.menu > contents > scrolledwindow > viewport > stack { padding: 4px 0; }
+.actions-context-popover modelbutton, .actions-context-popover button.model { margin: 0; }
+.actions-context-popover modelbutton, .actions-context-popover button.model,
+.item-context-option, .folder-context-option, .column-menu-option, .appearance-option,
+.font-choice-list > row, dropdown.form-control popover row,
+text > popover.menu modelbutton, textview > popover.menu modelbutton,
+text > popover.menu button.model, textview > popover.menu button.model {
+  min-height: 32px;
+  padding: 0 10px 0 6px;
+}
+.actions-context-popover modelbutton:hover, .actions-context-popover modelbutton:selected,
+.actions-context-popover modelbutton:focus-visible, .actions-context-popover button.model:hover,
+.actions-context-popover button.model:selected,
+.actions-context-popover button.model:focus-visible, .item-context-option:hover,
+.item-context-option:focus-visible, .folder-context-option:hover,
+.folder-context-option:focus-visible, .column-menu-option:hover, .appearance-option:hover,
+.font-choice-list > row:hover, dropdown.form-control popover row:hover,
+dropdown.form-control popover row:selected, text > popover.menu modelbutton:hover,
+textview > popover.menu modelbutton:hover, text > popover.menu button.model:hover,
+textview > popover.menu button.model:hover { background-color: @strata_selection; }
+.actions-context-popover modelbutton image, .actions-context-popover button.model image,
+.item-context-icon, .list-navigation-button image,
+.preview-header-action image { opacity: 1; }
+
+/* Buttons with an icon only. */
+headerbar .sidebar-toggle, button.header-action, menubutton.header-action > button,
+button.column-header-action, menubutton.column-header-action > button,
+.preview-header-action, menubutton.preview-header-action > button,
+.mode-pane-header .list-navigation-button, menubutton.icons-thumbnail-menu > button,
+.settings-close, .action-dialog-close, .theme-search-clear, colorchooser button.circular,
+.settings-action-button.settings-action-icon-button,
+.settings-action-button.settings-action-icon-button.danger, .preview-media-button {
+  min-width: $control;
+  min-height: $control;
+  margin: 2px;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  box-shadow: none;
+}
+.tab-strip button.header-action, .tab-strip menubutton.header-action > button,
+headerbar.browser-header .sidebar-toggle, headerbar.browser-header button.header-action,
+headerbar.browser-header menubutton.header-action > button {
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+headerbar.toolbar-row .sidebar-toggle, headerbar.toolbar-row button.header-action,
+headerbar.toolbar-row menubutton.header-action > button {
+  min-width: $toolbar-control;
+  min-height: $toolbar-control;
+}
+headerbar.toolbar-row .path-field button.header-action { margin: 0; }
+.toolbar-separator {
+  min-width: 2px;
+  background-color: transparent;
+  $dotted-left;
+}
+menubutton.preview-header-action { margin: 0; box-shadow: none; }
+.theme-search-clear, .settings-dialog .settings-navigation button.theme-search-clear {
+  min-width: 24px;
+  min-height: 24px;
+}
+.file-operation-card button.progress-card-action, .file-operation-card button.column-header-action {
+  min-width: 24px;
+  min-height: 24px;
+}
+headerbar .sidebar-toggle:hover, button.header-action:hover, button.header-action.active,
+menubutton.header-action > button:hover, menubutton.header-action > button:checked,
+button.column-header-action:hover, button.column-header-action:checked,
+menubutton.column-header-action > button:hover, menubutton.column-header-action > button:checked,
+.preview-header-action:hover, .preview-header-action:checked,
+menubutton.preview-header-action > button:hover,
+menubutton.preview-header-action > button:checked,
+.mode-pane-header .list-navigation-button:hover:not(:disabled),
+menubutton.icons-thumbnail-menu > button:hover, .settings-close:hover,
+.action-dialog-close:hover, .theme-search-clear:hover, colorchooser button.circular:hover,
+.settings-action-button.settings-action-icon-button:hover,
+.settings-action-button.settings-action-icon-button.danger:hover, .preview-media-button:hover {
+  background-color: @strata_raised;
+  box-shadow: $outline-raised;
+}
+headerbar .sidebar-toggle:focus-visible, button.header-action:focus-visible,
+menubutton.header-action > button:focus-visible, button.column-header-action:focus-visible,
+menubutton.column-header-action > button:focus-visible, .preview-header-action:focus-visible,
+menubutton.preview-header-action > button:focus-visible,
+.mode-pane-header .list-navigation-button:focus-visible,
+menubutton.icons-thumbnail-menu > button:focus-visible, .settings-close:focus-visible,
+.action-dialog-close:focus-visible, .theme-search-clear:focus-visible,
+colorchooser button.circular:focus-visible,
+.settings-action-button.settings-action-icon-button:focus-visible,
+.settings-action-button.settings-action-icon-button.danger:focus-visible,
+.preview-media-button:focus-visible {
+  outline: none;
+  background-color: @strata_bg;
+  box-shadow: $outline-accent;
+}
+
+headerbar .sidebar-toggle:disabled,
+button.header-action:disabled,
+menubutton.header-action > button:disabled,
+button.column-header-action:disabled,
+menubutton.column-header-action > button:disabled,
+.preview-header-action:disabled,
+menubutton.preview-header-action > button:disabled,
+.mode-pane-header .list-navigation-button:disabled,
+menubutton.icons-thumbnail-menu > button:disabled,
+.settings-action-button.settings-action-icon-button:disabled,
+.preview-media-button:disabled {
+  opacity: 1;
+  background-color: transparent;
+  box-shadow: none;
+  $dotted-edges;
+}
+headerbar .sidebar-toggle:disabled image,
+button.header-action:disabled image,
+menubutton.header-action > button:disabled image,
+button.column-header-action:disabled image,
+menubutton.column-header-action > button:disabled image,
+.preview-header-action:disabled image,
+menubutton.preview-header-action > button:disabled image,
+.mode-pane-header .list-navigation-button:disabled image,
+menubutton.icons-thumbnail-menu > button:disabled image,
+.settings-action-button.settings-action-icon-button:disabled image,
+.preview-media-button:disabled image { opacity: 0.6; }
+
+/* Buttons with a label. */
+.action-dialog-cancel, .action-dialog-actions button, .retry-button, .settings-action-button,
+.settings-action-library-button > button, .action-dialog-confirm,
+window.dialog.colorchooser button.text-button, dropdown.form-control > button,
+menubutton.form-control > button, .settings-dialog menubutton > button,
+.settings-dialog .add-theme-card, .settings-dialog .theme-library-action,
+button.server-suggestion, .settings-dialog button.sidebar-place-chip,
+menubutton.search-filter > button, button.search-save, button.search-saved,
+.settings-action-more-icons > button {
+  min-height: 28px;
+  margin: 2px;
+  padding: 0 12px;
+  border: none;
+  background-color: @strata_raised;
+  color: @strata_text;
+  box-shadow: $outline-line;
+}
+dropdown.form-control > button, menubutton.form-control > button { padding-right: 4px; }
+dropdown.form-control, menubutton.form-control, .settings-dialog dropdown.form-control,
+.settings-dialog menubutton.form-control {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+.settings-action-button.danger { color: @strata_danger; }
+.action-dialog-cancel:hover, .action-dialog-actions button:hover, .retry-button:hover,
+.settings-action-button:hover, .settings-action-library-button > button:hover,
+window.dialog.colorchooser button.text-button:hover, dropdown.form-control > button:hover,
+menubutton.form-control > button:hover, .settings-dialog menubutton > button:hover,
+.settings-dialog .add-theme-card:hover, .settings-dialog .theme-library-action:hover,
+button.server-suggestion:hover, .settings-dialog button.sidebar-place-chip:hover,
+menubutton.search-filter > button:hover, button.search-save:hover, button.search-saved:hover,
+.settings-action-more-icons > button:hover {
+  background-color: @strata_raised;
+  box-shadow: $outline-text;
+}
+.action-dialog-cancel:focus-visible, .action-dialog-actions button:focus-visible,
+.retry-button:focus-visible, .settings-action-button:focus-visible,
+.settings-action-library-button > button:focus-visible,
+window.dialog.colorchooser button.text-button:focus-visible,
+dropdown.form-control:focus > button, dropdown.form-control > button:focus-visible,
+menubutton.form-control > button:focus-visible,
+.settings-dialog menubutton > button:focus-visible, .settings-dialog .add-theme-card:focus-visible,
+.settings-dialog .theme-library-action:focus-visible, button.server-suggestion:focus-visible,
+.settings-dialog button.sidebar-place-chip:focus-visible,
+.settings-dialog button.sidebar-place-chip:checked, menubutton.search-filter > button:focus-visible,
+menubutton.search-filter.active-filter > button, button.search-save:focus-visible,
+button.search-saved:focus-visible,
+.settings-action-more-icons > button:focus-visible, .settings-action-more-icons.selected > button {
+  outline: none;
+  background-color: @strata_selection;
+  box-shadow: $outline-accent;
+}
+
+.settings-action-button.primary, .action-dialog-confirm, .action-dialog-actions button.action-dialog-confirm,
+window.dialog.colorchooser button.text-button.suggested-action {
+  background-color: @strata_accent;
+  color: @strata_on_accent;
+  box-shadow: $outline-accent;
+}
+.action-dialog-confirm.danger, .action-dialog-actions button.action-dialog-confirm.danger {
+  background-color: @strata_danger;
+  color: @strata_on_accent;
+  box-shadow: $outline-danger;
+}
+.settings-action-button.primary:hover, .action-dialog-confirm:hover,
+.action-dialog-actions button.action-dialog-confirm:hover,
+window.dialog.colorchooser button.text-button.suggested-action:hover {
+  background-color: @strata_accent;
+  box-shadow: $outline-text;
+}
+.action-dialog-confirm.danger:hover, .action-dialog-actions button.action-dialog-confirm.danger:hover {
+  background-color: @strata_danger;
+}
+.settings-action-button.primary:focus-visible, .action-dialog-confirm:focus-visible,
+.action-dialog-actions button.action-dialog-confirm:focus-visible,
+window.dialog.colorchooser button.text-button.suggested-action:focus-visible {
+  outline: 2px solid @strata_bg;
+  outline-offset: -2px;
+  background-color: @strata_accent;
+  box-shadow: $outline-accent;
+}
+.action-dialog-confirm.danger:focus-visible,
+.action-dialog-actions button.action-dialog-confirm.danger:focus-visible {
+  background-color: @strata_danger;
+  box-shadow: $outline-danger;
+}
+
+.action-dialog-cancel:disabled, .action-dialog-actions button:disabled, .retry-button:disabled,
+.settings-action-button:disabled, .settings-action-library-button > button:disabled,
+.action-dialog-confirm:disabled, .action-dialog-actions button.action-dialog-confirm:disabled,
+.settings-action-button.primary:disabled, window.dialog.colorchooser button.text-button:disabled,
+dropdown.form-control:disabled > button, menubutton.form-control:disabled > button,
+.settings-value-locked {
+  margin: 0;
+  min-height: 32px;
+  padding: 0 14px;
+  opacity: 1;
+  background-color: transparent;
+  color: @strata_dim_text;
+  box-shadow: none;
+  $dotted-edges;
+}
+
+/* Fields. */
+entry.form-control, colorchooser entry, .location-entry, entry.preview-command-entry,
+.settings-dialog entry.form-control, spinbutton.form-control, colorchooser spinbutton,
+.settings-dialog spinbutton.form-control, .settings-dialog spinbutton.text-size-control,
+.appearance-text-stepper {
+  min-height: 28px;
+  margin: 2px;
+  border: none;
+  background-color: @strata_raised;
+  box-shadow: $outline-line;
+}
+entry.form-control, colorchooser entry, .location-entry, .settings-dialog entry.form-control {
+  padding: 0 8px;
+}
+entry.theme-search, entry.preview-command-entry { padding-right: 38px; }
+.location-entry { min-height: 24px; }
+.path-field {
+  margin: 2px 8px;
+  border: none;
+  background-color: @strata_raised;
+  box-shadow: $outline-line;
+}
+.path-field:focus-within { box-shadow: $outline-accent; }
+.path-field .location-entry, .path-field .location-entry:focus-within {
+  margin: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+entry.form-control.shortcut-footer-prompt { min-height: 20px; box-shadow: none; }
+spinbutton.form-control, colorchooser spinbutton, .settings-dialog spinbutton.form-control { padding: 0; }
+spinbutton.form-control button, colorchooser spinbutton button, .appearance-text-stepper button,
+.settings-dialog spinbutton.text-size-control button.down,
+.settings-dialog spinbutton.text-size-control button.up,
+.appearance-text-stepper button.appearance-text-value {
+  min-width: 32px;
+  min-height: 28px;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: @strata_text;
+}
+spinbutton.form-control button:hover, colorchooser spinbutton button:hover,
+.appearance-text-stepper button:hover { background-color: @strata_selection; }
+spinbutton.form-control button image, colorchooser spinbutton button image { color: @strata_text; }
+entry.form-control:hover, colorchooser entry:hover, entry.preview-command-entry:hover,
+spinbutton.form-control:hover { box-shadow: $outline-text; }
+entry.form-control:focus-within, colorchooser entry:focus-within, .location-entry:focus-within,
+entry.preview-command-entry:focus-within, spinbutton.form-control:focus-within,
+colorchooser spinbutton:focus-within, .settings-dialog spinbutton:focus-within {
+  outline: none;
+  box-shadow: $outline-accent;
+}
+entry.form-control.error, entry.form-control.error:focus-within, colorchooser entry.error {
+  outline: none;
+  box-shadow: $outline-danger;
+}
+
+/* Switches, checkboxes and choices. */
+switch {
+  min-width: 36px;
+  min-height: 16px;
+  margin: 2px;
+  border: none;
+  background-color: @strata_bg;
+  box-shadow: $outline-line;
+}
+switch slider {
+  min-width: 12px;
+  min-height: 12px;
+  margin: 2px;
+  background-color: @strata_dim_text;
+}
+switch:checked { background-color: @strata_accent; box-shadow: $outline-accent; }
+switch:checked slider { background-color: @strata_on_accent; }
+switch:focus-visible { outline: none; box-shadow: $outline-text; }
+
+checkbutton > check, .form-check check {
+  min-width: 16px;
+  min-height: 16px;
+  margin: 2px;
+  padding: 0;
+  border: none;
+  background-color: @strata_bg;
+  box-shadow: $outline-line;
+  -gtk-icon-source: none;
+}
+checkbutton:checked > check, .form-check:checked check {
+  background-color: @strata_accent;
+  background-image: $tick;
+  background-size: 2px 2px;
+  background-repeat: no-repeat;
+  background-position: 0 8px, 2px 10px, 4px 12px, 6px 10px, 8px 8px, 10px 6px, 12px 4px, 14px 2px;
+  box-shadow: $outline-accent;
+}
+checkbutton:focus-visible > check, .form-check:focus-visible check { box-shadow: $outline-text; }
+checkbutton:focus-visible, .form-check:focus-visible { outline: none; }
+
+.segmented-control {
+  margin: 2px;
+  padding: 0;
+  border: none;
+  background-color: @strata_bg;
+  box-shadow: $outline-line;
+}
+.segmented-control-option { min-height: 28px; padding: 0 12px; color: @strata_text; }
+.segmented-control-option:checked { background-color: @strata_accent; color: @strata_on_accent; }
+.segmented-control-option:checked:focus-visible { outline-color: @strata_bg; }
+
+/* Sliders. */
+.icons-thumbnail-scale trough, .appearance-density-scale trough,
+.preview-media-seek trough, .preview-media-volume trough {
+  min-height: 4px;
+  border: none;
+  background-color: @strata_border;
+}
+.icons-thumbnail-scale slider, .appearance-density-scale slider,
+.preview-media-seek slider, .preview-media-volume slider,
+.preview-media-seek:hover slider, .preview-media-volume:hover slider {
+  min-width: 12px;
+  min-height: 12px;
+  margin: -4px 0;
+  border: none;
+  background-color: @strata_accent;
+  box-shadow: none;
+}
+
+/* Bars: the row of blocks is drawn over the ordinary bar, which only keeps the room. */
+levelbar.sidebar-usage trough, .modal-progress trough, .job-progress trough,
+.update-dialog-progress trough, .settings-update-progress trough { opacity: 0; }
+levelbar.sidebar-usage trough, levelbar.sidebar-usage block.filled { min-height: 8px; }
+.modal-progress trough, .modal-progress progress, .file-operation-card .modal-progress trough,
+.job-progress trough, .job-progress progress, .update-dialog-progress trough,
+.update-dialog-progress progress, .settings-update-progress trough,
+.settings-update-progress progress { min-height: 10px; border: none; }
+.job-progress, .job-progress + .block-bar, .settings-update-progress,
+.settings-update-progress + .block-bar { margin: 4px 0 0; }
+.block-bar { color: @strata_accent; }
+.overview-rest + .block-bar { color: @strata_dim_text; }
+
+/* The Overview keeps its layout and loses its round corners. */
+.overview-storage, button.overview-fill-row, button.overview-row, .overview-day-bar { border-radius: 0; }
+.nearly-full + .block-bar, .error + .block-bar { color: @strata_danger; }
+
+/* Tabs. */
+.browser-tab { margin: 4px 4px 8px 2px; padding: 0; color: @strata_dim_text; }
+.browser-tab.hovered, .browser-tab.drag-hovered { color: @strata_text; }
+.browser-tab.active {
+  color: @strata_text;
+  background-color: @strata_selection;
+  box-shadow: $outline-accent;
+}
+.tab-strip .tab-select { min-height: 28px; padding: 0 2px 0 12px; opacity: 1; }
+.tab-strip .tab-close { min-width: 24px; min-height: 24px; margin: 2px 0; padding: 0; opacity: 1; }
+.tab-strip .tab-close:hover { background-color: @strata_raised; }
+
+/* Places and paths. */
+.breadcrumb.current, .breadcrumb.current:disabled, .breadcrumb.current:hover,
+.mode-pane-header, .column-header { color: @strata_text; }
+.sidebar-row:hover, .sidebar-device:hover, .sidebar-heading-toggle:hover {
+  background-color: @strata_raised;
+}
+.sidebar-device:hover > .sidebar-row { background-color: transparent; }
+.sidebar-row.active, .sidebar-row.active:hover, .sidebar-device.active,
+.sidebar-device.active:hover { $selected-inside; }
+.sidebar-device.active > .sidebar-row, .sidebar-device.active > .sidebar-row:hover {
+  background: none;
+}
+.sidebar-row.active image, .sidebar-device.active .sidebar-row image { color: @strata_text; }
+.sidebar-row:focus-visible, .sidebar-device.focused, .sidebar-heading-toggle:focus-visible {
+  outline: 2px solid @strata_accent;
+  outline-offset: -2px;
+}
+.sidebar-eject, .sidebar-device-action, .sidebar-heading-toggle image { opacity: 1; }
+.sidebar-heading-toggle image, .settings-dialog .settings-navigation image,
+.settings-dialog .settings-close image { -gtk-icon-filter: none; }
+
+/* The security page. */
+.security-panel, .security-card, .security-table {
+  margin: 2px;
+  border: none;
+  box-shadow: $outline-line;
+}
+.security-panel-footer { border-top: none; $dotted-top; }
+.security-table-header { border-bottom: none; $dotted-bottom; }
+
+/* File lists. */
+.date-heading.sticky { border-bottom: none; $dotted-bottom; }
+.date-groups-limit { border-bottom: none; $dotted-bottom; }
+.date-months-scroll { border-left: none; $dotted-left; }
+.date-months row.activatable:hover { background-color: @strata_raised; }
+.file-list row, .file-list-mode row { margin: 2px 10px; }
+.file-list row { margin-left: 6px; margin-right: 6px; }
+.file-list row:hover:not(:selected), .file-list-mode row:hover:not(:selected) {
+  background-color: @strata_raised;
+}
+.file-list row:selected, .file-list-mode row:selected, .preview-archive-list row:selected,
+.file-list row:selected:hover, .file-list-mode row:selected:hover {
+  background-color: @strata_selection;
+  box-shadow: $outline-accent;
+}
+.directory-column:not(:focus-within) .file-list:not(.context-selection) row:selected,
+.directory-column:not(:focus-within) .file-list:not(.context-selection) row:selected:hover,
+.file-list-mode:not(:focus-within):not(.context-selection) row:selected,
+.file-list-mode:not(:focus-within):not(.context-selection) row:selected:hover {
+  background-color: @strata_selection;
+  box-shadow: $outline-line;
+}
+.keyboard-navigation .file-list:focus-within .file-row.keyboard-cursor:not(.filter-result),
+.file-list row:focus-within .file-row.filter-result,
+.keyboard-navigation .file-list-mode row:focus-within, .file-list-mode row:focus-visible,
+.file-row.drop-destination, .list-row.drop-destination, .file-row.enter-target,
+.list-row.enter-target, .icons-card.enter-target { outline-width: 2px; outline-offset: -2px; }
+.file-marquee, .file-icons rubberband, .file-list-mode rubberband { border-width: 2px; }
+
+.icons-card-icon-frame { margin: 2px; }
+.file-icons > child .icons-card.content-hover .icons-card-icon-frame {
+  background-color: @strata_raised;
+}
+.file-icons > child:selected .icons-card-icon-frame,
+.file-icons > child:selected .icons-card.content-hover .icons-card-icon-frame,
+.keyboard-navigation .file-icons > child:focus-visible .icons-card-icon-frame {
+  outline: none;
+  background-color: @strata_selection;
+  box-shadow: $outline-accent;
+}
+.file-icons > child:selected .icons-card-label,
+.file-icons > child:selected .icons-card.content-hover .icons-card-label {
+  background-color: @strata_accent;
+  color: @strata_on_accent;
+}
+
+/* Settings. */
+.settings-navigation button { margin: 2px; color: @strata_text; }
+.settings-navigation button:hover { background-color: @strata_raised; }
+.settings-navigation button.settings-nav-active, .settings-navigation button.settings-nav-active:hover,
+.shortcut-reference-category.selected {
+  background-color: @strata_selection;
+  box-shadow: $outline-accent;
+}
+.shortcut-reference-category, .shortcut-reference-category.selected { margin: 2px; border-left: none; }
+.settings-dialog .theme-card { padding: 10px 14px; }
+.settings-dialog .theme-card:hover { background-color: @strata_raised; }
+.settings-dialog .theme-card.selected { $selected-inside; }
+.theme-grid > flowboxchild { border-bottom: none; }
+.settings-dialog .theme-preview, .theme-preview {
+  min-width: 76px;
+  min-height: 24px;
+  margin: 2px;
+  border: none;
+  outline: none;
+  box-shadow: $outline-line;
+}
+.settings-keycap, .sidebar-keycap, .shortcut-reference-key, .keymap-chip, .properties-tag {
+  border-width: 2px;
+}

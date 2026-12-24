@@ -291,6 +291,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "performance network share nfs smb sftp remote changes check refresh reload monitor",
     },
     Target {
+        id: "folder-sizes",
+        page: "files",
+        title: "Folder sizes in the list",
+        aliases: "folder size total space column disk usage directory large sort by size",
+    },
+    Target {
         id: "video",
         page: "files",
         title: "Hardware-accelerated video previews",
@@ -360,7 +366,7 @@ pub(super) const TARGETS: &[Target] = &[
         id: "themes",
         page: "theme",
         title: "Theme library",
-        aliases: "appearance colors custom themes add edit light dark import export file parts contrast",
+        aliases: "appearance colors custom themes add edit light dark import export file parts contrast pixel 8-bit retro",
     },
     Target {
         id: "custom-css",
@@ -487,6 +493,12 @@ pub(super) const TARGETS: &[Target] = &[
         page: "integrations",
         title: "Integrations",
         aliases: "add-ons addons plugins extensions providers catalog install kde connect localsend nextcloud dropbox cloud devices phone",
+    },
+    Target {
+        id: "security-scans",
+        page: "integrations",
+        title: "Security scans",
+        aliases: "security vulnerabilities secrets leaked passwords github repository sentrint key account",
     },
     Target {
         id: "diagnostics",

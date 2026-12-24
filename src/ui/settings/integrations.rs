@@ -16,10 +16,11 @@ use super::{
 };
 use crate::{
     assets::{self, icons},
+    model::Location,
     services::integration_catalog::{
         self, Category, Entry, Installation, Installers, RequirementResult, Status,
     },
-    ui::accessibility,
+    ui::{accessibility, preferences::PreferenceManager},
 };
 
 mod setup;
@@ -40,8 +41,8 @@ pub(super) struct Source {
     pub catalog: Box<dyn Fn() -> Vec<Entry>>,
     pub root: Option<PathBuf>,
     pub check: Checker,
-    /// Shows the registration directory in the browser, when a window hosts the page.
-    pub open_folder: Option<super::OpenFolder>,
+    /// Shows a folder or page in the browser, when a window hosts this page.
+    pub open_location: Option<super::OpenLocation>,
     pub reload: Rc<dyn Fn()>,
 }
 
@@ -51,15 +52,15 @@ impl Default for Source {
             catalog: Box::new(integration_catalog::catalog),
             root: crate::services::file_providers::config_root(),
             check: Arc::new(integration_catalog::check_requirements),
-            open_folder: None,
+            open_location: None,
             reload: Rc::new(crate::ui::file_providers::reload),
         }
     }
 }
 
-pub(super) fn integrations_page(open_folder: Option<super::OpenFolder>) -> gtk::Widget {
+pub(super) fn integrations_page(open_location: Option<super::OpenLocation>) -> gtk::Widget {
     integrations_page_with(Source {
-        open_folder,
+        open_location,
         ..Source::default()
     })
 }
@@ -91,6 +92,7 @@ pub(super) fn integrations_page_with(source: Source) -> gtk::Widget {
     copy.append(&actions);
     row.append(&copy);
     settings_group(&content, "").append(&row);
+    append_security_scans(&content, source.open_location.clone());
 
     let installed = gtk::Box::new(gtk::Orientation::Vertical, 0);
     search::tag(&installed, TITLE);
@@ -161,11 +163,13 @@ pub(super) fn integrations_page_with(source: Source) -> gtk::Widget {
         }
     });
     actions.append(&refresh);
-    if let (Some(root), Some(open_folder)) = (&page.source.root, page.source.open_folder.clone()) {
+    if let (Some(root), Some(open_location)) =
+        (&page.source.root, page.source.open_location.clone())
+    {
         let open = icon_label_button(icons::FOLDER_OPEN, "Open folder", false);
         open.set_widget_name("integrations-open-folder");
         let root = root.clone();
-        open.connect_clicked(move |_| open_folder(root.clone()));
+        open.connect_clicked(move |_| open_location(Location::local(&root)));
         actions.append(&open);
     }
     // The registry can change outside this page, so every visit rescans it.
@@ -175,6 +179,27 @@ pub(super) fn integrations_page_with(source: Source) -> gtk::Widget {
         page.rebuild();
     });
     scrollable_page(&content, None)
+}
+
+fn append_security_scans(content: &gtk::Box, open_location: Option<super::OpenLocation>) {
+    let manager = PreferenceManager::shared();
+    let (row, toggle) = super::settings_option(
+        "Security scans",
+        "Check projects that are on GitHub",
+        manager.security_scans(),
+    );
+    super::bindings::bind_switch(
+        &manager,
+        &toggle,
+        PreferenceManager::security_scans,
+        PreferenceManager::set_security_scans,
+    );
+    let group = settings_group(content, "");
+    group.set_margin_top(12);
+    group.append(&row);
+    let account = crate::ui::security_scan::account_row(open_location);
+    search::tag(&account, "Security scans");
+    group.append(&account);
 }
 
 /// The catalog's category filter; cards are keyed by widget name.
@@ -1042,7 +1067,7 @@ fn logo_tile(icon: Option<&[u8]>, category: Category) -> gtk::Widget {
         Some(texture) => gtk::Image::from_paintable(Some(&texture)),
         None => assets::primary_icon(crate::ui::file_providers::category_icon(Some(category)), 20),
     };
-    image.set_pixel_size(20);
+    image.set_pixel_size(assets::fixed_icon_px(20));
     image.set_halign(gtk::Align::Center);
     image.set_valign(gtk::Align::Center);
     image.set_hexpand(true);

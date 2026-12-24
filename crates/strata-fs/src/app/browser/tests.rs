@@ -18,6 +18,7 @@ mod deferred;
 mod directory_changes;
 mod events;
 mod folder_counts;
+mod folder_sizes;
 mod folder_sorts;
 mod leftovers;
 #[path = "live_changes/tests.rs"]
@@ -37,6 +38,7 @@ mod selection;
 #[path = "sorting/tests.rs"]
 mod staged_sort;
 mod staging;
+mod subfolder_photos;
 mod undo;
 mod undo_refresh;
 use crate::{

@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
 
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::{Cell, RefCell},
+    rc::Rc,
+};
 
 use gtk::{glib, prelude::*};
 
@@ -10,6 +13,7 @@ pub(super) struct TopBarNavigation {
     sidebar: gtk::Widget,
     toggle: gtk::ToggleButton,
     sidebar_entry: Rc<RefCell<Option<glib::WeakRef<gtk::Widget>>>>,
+    entered_from_files: Rc<Cell<bool>>,
 }
 
 impl TopBarNavigation {
@@ -19,6 +23,7 @@ impl TopBarNavigation {
             sidebar: sidebar.clone(),
             toggle: toggle.clone(),
             sidebar_entry: Rc::new(RefCell::new(None)),
+            entered_from_files: Rc::default(),
         }
     }
 
@@ -27,7 +32,22 @@ impl TopBarNavigation {
     }
 
     pub fn focus_first(&self) -> bool {
+        self.entered_from_files.set(false);
         self.header.child_focus(gtk::DirectionType::TabForward)
+    }
+
+    /// Focuses the first control after the sidebar toggle; `return_to_sidebar` then
+    /// leaves the way back to the files.
+    pub fn enter_from_files(&self) -> bool {
+        let mut next = self.toggle.next_sibling();
+        while let Some(control) = next {
+            if control.child_focus(gtk::DirectionType::TabForward) {
+                self.entered_from_files.set(true);
+                return true;
+            }
+            next = control.next_sibling();
+        }
+        false
     }
 
     pub fn has_focus(&self) -> bool {
@@ -51,6 +71,7 @@ impl TopBarNavigation {
         }
         if self.toggle.grab_focus() {
             self.sidebar_entry.replace(Some(focused.downgrade()));
+            self.entered_from_files.set(false);
             return true;
         }
         false
@@ -66,7 +87,7 @@ impl TopBarNavigation {
     }
 
     pub fn return_to_sidebar(&self) -> bool {
-        if !self.sidebar.is_mapped() {
+        if self.entered_from_files.take() || !self.sidebar.is_mapped() {
             return false;
         }
         if self

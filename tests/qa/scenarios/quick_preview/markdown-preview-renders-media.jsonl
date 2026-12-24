@@ -9,9 +9,11 @@
 {"wait":{"present":{"role":"image","within":{"preview":true},"description":"Local SVG"}},"message":"the sandboxed Markdown media to render: Local SVG"}
 {"wait":{"present":{"role":"image","within":{"preview":true},"description":"Mermaid diagram"}},"message":"the sandboxed Markdown media to render: Mermaid diagram"}
 {"wait":{"preview":"Missing fixture"},"message":"missing-image fallback"}
-{"click":{"role":"button","name":"View source","within":{"preview":true}}}
+{"open_menu":{"role":"toggle button","name":"More","within":{"preview":true}},"until":{"present":{"role":"menu item","name":"View source","within":{"preview":true}}},"message":"the preview's More menu to open"}
+{"click":{"role":"menu item","name":"View source","within":{"preview":true}}}
 {"wait":{"preview":"flowchart LR"},"message":"original Mermaid source"}
-{"click":{"role":"button","name":"View rendered","within":{"preview":true}}}
+{"open_menu":{"role":"toggle button","name":"More","within":{"preview":true}},"until":{"present":{"role":"menu item","name":"View rendered","within":{"preview":true}}},"message":"the preview's More menu to open"}
+{"click":{"role":"menu item","name":"View rendered","within":{"preview":true}}}
 {"wait":{"present":{"role":"image","within":{"preview":true},"description":"Mermaid diagram"}},"message":"the cached diagram after switching back to rendered view"}
 {"select":{"entry":"notes.txt"}}
 {"wait":{"preview":"the quick brown fox"},"message":"next preview"}

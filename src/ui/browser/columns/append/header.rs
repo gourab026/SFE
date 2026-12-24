@@ -21,7 +21,7 @@ pub(super) struct ColumnHeader {
     pub(super) leftovers: gtk::Button,
     pub(super) empty_trash: gtk::Button,
     pub(super) is_trash: bool,
-    pub(super) sort_direction_button: gtk::Button,
+    pub(super) sort_direction_button: Option<gtk::Button>,
     pub(super) header_actions_stack: gtk::Stack,
     pub(super) filter_entry: gtk::Entry,
     pub(super) filter_revealer: gtk::Revealer,
@@ -124,13 +124,14 @@ impl ViewState {
         empty_trash.set_visible(is_trash);
         empty_trash.set_sensitive(false);
         header_actions.append(&empty_trash);
-        if !self.interactive {
+        let sort_direction_button = (!self.interactive).then(|| {
             header_actions.append(&pane_new_folder_button(Rc::downgrade(self), depth));
-        }
-        header_actions.append(&pane_refresh_button(&self.browser, depth));
-        let sort_direction_button = column_sort_direction_toggle(&self.browser, depth);
-        header_actions.append(&sort_direction_button);
-        header_actions.append(&column_sort_menu(&self.browser, depth));
+            header_actions.append(&pane_refresh_button(&self.browser, depth));
+            let direction = column_sort_direction_toggle(&self.browser, depth);
+            header_actions.append(&direction);
+            header_actions.append(&column_sort_menu(&self.browser, depth));
+            direction
+        });
 
         let (filter_entry, filter_revealer, filter_button) =
             crate::ui::browser_modes::filter_controls("Filter this pane (%{keys})");
@@ -144,9 +145,12 @@ impl ViewState {
                 close_other_filters(&state, depth);
             }
         });
-        header_actions.append(&filter_button);
-        if depth > 0 {
-            header_actions.append(&close_pane_button(self, depth));
+        // In a window the toolbar has these; the toggle then only holds the filter's state.
+        if !self.interactive {
+            header_actions.append(&filter_button);
+            if depth > 0 {
+                header_actions.append(&close_pane_button(self, depth));
+            }
         }
         let header_actions_stack = header_actions_stack(&header_actions);
         header.append(&header_actions_stack);

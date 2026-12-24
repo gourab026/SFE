@@ -40,8 +40,8 @@ The regular-mode terminal shortcut is **Ctrl+Alt+T**; 10xer keeps **;**, then **
 Each tab retains its location, selection, navigation history, preview and search
 state. Tab locations persist across restarts: a plain launch (no folder
 argument, reveal request, or unlock target) reopens the previous tabs in order
-with the previously active tab selected, and split view with its direction when
-both halves are restored, when **Settings → General → Startup → Restore open
+with the previously active tab selected, and split view with its layout and moved
+dividers when all its panes are restored, when **Settings → General → Startup → Restore open
 tabs** is on (the default). Credential-bearing URIs and transient
 locations such as trashed-item children, non-root Recent entries, and camera
 roots are skipped; with nothing restorable the window opens at the default
@@ -59,9 +59,9 @@ Tab names follow the active directory, not a child column shown only as a keyboa
 preview. A pending single-click folder activation keeps the previous tab name until
 navigation resolves; cancelled clicks and drags restore normal focus-based naming.
 
-The Material-style strip appears when there is more than one tab. The plus and
-window-close controls move into it and return to the normal header when only
-one tab remains. Scroll the strip horizontally (or use the wheel) when it
+The Material-style strip appears when there is more than one tab. It holds the
+plus and window-close controls; with one tab, **New** in the toolbar opens
+another and the window-close control is in the toolbar too. Scroll the strip horizontally (or use the wheel) when it
 outgrows the window; selecting a tab brings it into view without a scrollbar.
 Drag a tab label to reorder tabs; an accent-colored insertion line shows where
 it will land. Sidebar locations offer **Open in New Tab** in their context menu
@@ -78,7 +78,9 @@ Drop files or folders from a listing onto an existing tab to transfer them into
 its current directory, or hover there during the drag to switch tabs and choose
 a folder in its listing. Files, folders, and mixed selections use the same
 transfer behavior. Existing copy/move modifiers, conflict handling, and undo
-apply. Escape cancels a drag before it dismisses anything else: nothing transfers
+apply. In List and Icons, holding files over a folder for a moment lists its
+subfolders in a small panel: drop on one, or hold over it to go deeper. Moving away
+closes the panels, and holding on longer opens the folder itself. Escape cancels a drag before it dismisses anything else: nothing transfers
 on release, and the selection, preview, and filter stay as they were.
 On X11, Escape may not cancel after a drag hover switches tabs
 ([#2091](https://github.com/lgse/strata/issues/2091)); move away from drop targets
@@ -120,7 +122,7 @@ Icons, at the same width), otherwise the cursor is scrolled into view. This is
 temporary browsing state, not a saved preference. New input in the file view cancels
 an in-progress restoration. Back, Forward and Up move keyboard focus into the restored
 listing only when focus was inside the pane being left, its Ctrl+F field included:
-from a header button or with the sidebar focused, they restore the selection and
+from a toolbar button or with the sidebar focused, they restore the selection and
 leave focus where it is. Sidebar places, breadcrumbs and typed paths focus the
 listing, as on a first visit.
 
@@ -141,7 +143,7 @@ A typed file path also opens Quick Preview on the file once it is selected.
 
 ## Refreshing a directory
 
-F5, the pane's Refresh button, the rescan after a burst of external changes, and
+F5, **More → Refresh**, the rescan after a burst of external changes, and
 the re-read that a check of a network folder starts when it finds a change keep
 the selection, the keyboard cursor and the keyboard focus in
 every view: a focused row stays focused, and a focused Ctrl+F field keeps focus and
@@ -205,7 +207,7 @@ new name. Switching to another window, or an input method switcher taking the
 keyboard, leaves the edit open. Escape keeps the original name. Finishing with
 an empty or invalid name also keeps the original. Cancelling the initial rename
 does **not** delete the new item: it remains under its allocated default name.
-File contents are preserved. While a name is being edited, **F5**, **Ctrl+K**,
+File contents are preserved. While a name is being edited, **F5**, **Ctrl+J**, **Ctrl+K**,
 **Ctrl+Shift+K**, **Ctrl+Alt+T** and **Ctrl+\\** do nothing; finish or cancel
 the edit first.
 
@@ -449,27 +451,34 @@ In Icons and List, plain arrows move interface focus rather than changing direct
 | Up / Down | Move by visual rows | Move through file rows |
 | Enter | Open the current item | Open the current item |
 
+With [Group by date taken](preferences.md#photos-by-date) on, Icons arrows go from one
+month to the next as if the months were one grid.
+
 Enter on a previewed video, from the listing or inside the preview, pauses the
 preview and asks the default player to start where it stopped. mpv, VLC,
 Celluloid and MPlayer take the position on their command line; other players
 open the file from the beginning, as does a position inside the first or last
 second.
 
-Up from the first Icons row or first List item focuses the navigation header, including in empty directories, where the pane itself holds focus. Left/Right traverse its enabled controls without triggering navigation; Enter/Space activates a control. Down returns to the item you left without changing selection. Left from the header's first control can reach the visible sidebar.
+The window has one row of tools: the sidebar toggle, Back and Forward, the path with Search, then **New**, **View**, **Sort** and **More**. It acts on the active pane; in Columns that is the active column. With two or four panes the row stands above all of them, and each pane keeps a line with its name; the active one has the accent line. The icons have no words beside them, so each one's tooltip gives its name and shortcut. **More** holds what is needed less often: Split the view (one, two or four panes), Filter this folder, Refresh, Customize columns (List), Close this pane (Columns), Settings and Keyboard shortcuts.
 
-From the sidebar, Right returns to the item you left (or the current file view if navigation replaced it, or if you entered the sidebar from the header rather than from a file). Up/Down move between places. Up from Home, the first sidebar row, continues into the **top navigation bar** instead of stopping. Left/Right traverse its enabled controls without activating them; Down returns to the sidebar row you left. If the sidebar is hidden from the top bar, Down returns to the files instead. Empty file views also support these round trips. If the sidebar is hidden, Left in the file view does not change directories.
+Up from the first row in any view focuses the window's toolbar, including in empty directories, where the pane itself holds focus. An open filter field comes first. Left/Right traverse the enabled controls without activating them; Enter/Space activates one. Down returns to the item you left without changing selection. 10xer mode keeps the arrows in the files.
 
-In the default map each file listing is one **Tab** stop; arrows move inside it. **Tab** from the listing goes to the next interface control (the open preview's controls, then **F1 Shortcuts**), and **Shift+Tab** goes back through the List sort headings, an open filter and the pane header actions, then the sidebar. **Tab** or **Shift+Tab** into a listing lands on the keyboard cursor, so **Enter**, **Space** and **Ctrl+C** act on the item that shows focus. In Columns the whole strip is one stop: **Tab** into it lands on the active column's cursor without changing the active column, **Tab** from any column leaves the strip, and **Shift+Tab** reaches the active column's open filter, then its header actions, then the control before the strip.
+From the sidebar, Right returns to the item you left (or the current file view if navigation replaced it, or if you entered the sidebar from the toolbar rather than from a file). Up/Down move between places. Up from Home, the first sidebar row, continues into the **toolbar** instead of stopping. Left/Right traverse its enabled controls without activating them; Down returns to the sidebar row you left. If the sidebar is hidden from the toolbar, Down returns to the files instead. Empty file views also support these round trips. If the sidebar is hidden, Left in the file view does not change directories.
+
+In the default map each file listing is one **Tab** stop; arrows move inside it. **Tab** from the listing goes to the next interface control (the open preview's controls, then **F1 Shortcuts**), and **Shift+Tab** goes back through the List sort headings and an open filter, then the sidebar. **Tab** or **Shift+Tab** into a listing lands on the keyboard cursor, so **Enter**, **Space** and **Ctrl+C** act on the item that shows focus. In Columns the whole strip is one stop: **Tab** into it lands on the active column's cursor without changing the active column, **Tab** from any column leaves the strip, and **Shift+Tab** reaches the active column's open filter, then the control before the strip. The file chooser keeps its pane header actions, which come between the filter and that control.
 
 An empty, unreadable or still-loading directory has no rows to focus, so the pane itself takes focus. It draws the accent focus ring, is named after the directory, and is described by what it shows ("This directory is empty", the error, or "Loading"). **Tab** and **Shift+Tab** leave it as they leave a listing. In Columns, an unreadable directory's **Retry** button is the next **Tab** stop inside it. When the entries appear, focus moves back to the keyboard cursor.
+
+**Your own sidebar sections:** right-click the sidebar, or press the **Menu** key on a section heading, and choose **New section**. Pinned folders move in by dragging them onto the section or its heading, or with **Move to section** in their menu. With a section's heading focused, **F2** renames it and **Alt+Up** / **Alt+Down** moves it; dragging the heading does the same. **Remove section** moves its folders back to Pinned and deletes nothing.
 
 **Settings → Browsing → Keep arrows in file list** (off by default) stops arrow keys from leaving the file list. Use **Ctrl+Shift+B** to focus the sidebar, or use the mouse. **Ctrl+\\** toggles it live. The file chooser respects the same preference.
 
 **Alt+Left / Alt+Right / Alt+Up** remain Back / Forward / Parent in every mode. In Columns, **Alt+Down** makes the focused column the first one: the columns to its left close, the columns to its right stay open, and the focus, the cursor and any multi-selection stay on the same items. It is a history step, so Back restores the whole strip. In the first column, in Icons, List and 10xer mode, and in file choosers, it does nothing. In the default map, List/Columns retain Miller-column navigation: **Right enters folders or moves into an existing pane to the right**. On a focused file with no pane to the right, Right does nothing; it never opens or previews the file. **Enter** opens files. With **Type to search** off, `h` / `j` / `k` / `l` act as the arrow keys in every view, and Backspace still goes up a level. In [10xer mode](10xer-mode.md), arrows stay in the Columns, List, and Icons panes. **Tab** moves from the file list to the window header, where **Enter** / **Space** activate the focused control and **h** / **j** return to the files. **Ctrl+Shift+B** focuses a visible sidebar; a hidden sidebar stays hidden until the header toggle shows it. In the sidebar, **j** / **k** and **Up** / **Down** move between places and device controls, **l** / **Enter** / **Space** activate the focused one, and **h** / **Left** / **Backspace** return to the files without changing the selection. A **Tab** or arrow key from the footer still returns to the file list. List and Columns **l** / **→** open a directory or enter a file's preview when possible. Icons **h** / **j** / **k** / **l** and arrows always move to the next icon in that direction, including across search-result icons; they never preview or change location. On a file, **i** toggles the preview without moving focus. On a directory it opens the next Miller column without focusing it, or toggles the folder-peek popover in List and Icons.
 
-Columns reserves preview space from startup, even before a file is previewed. **Space**, **i**, and the preview's close button dismiss the content without reclaiming that space, so opening or closing a preview does not move the columns under the pointer. Switch **Appearance → Preview panel** off to explicitly reclaim it. This reservation is window-local and does not enable automatic previews on its own. In narrow windows the preview content hides, but the reserved slot keeps the remaining width beside the focused column, down to zero. The complete sizing, reservation, and dismissal rules are in [Preview panel and column layout](preview-panel-layout.md).
+Columns reserves preview space from startup, even before a file is previewed. **Space**, **i**, and the preview's **More → Close preview** dismiss the content without reclaiming that space, so opening or closing a preview does not move the columns under the pointer. Switch **View → Preview panel** off to explicitly reclaim it. This reservation is window-local and does not enable automatic previews on its own. In narrow windows the preview content hides, but the reserved slot keeps the remaining width beside the focused column, down to zero. The complete sizing, reservation, and dismissal rules are in [Preview panel and column layout](preview-panel-layout.md).
 
-In Columns, the pane to the right mirrors keyboard selection like Finder: moving with **Up/Down**, **Page Up/Page Down**, **Home/End** or **Ctrl+Up/Ctrl+Down** onto a folder shows its contents in a child column that takes the reserved preview space, onto a previewable file closes that child column and opens Quick Preview in the same space, and onto any other file closes the child pane. The focused column stays where it is throughout. The breadcrumbs and **Ctrl+L** name the deepest open column; after a switch to List or Icons they name the folder that view shows. On the switch back to Columns, the child column follows the selection that view left: an empty selection opens no child column, and with mirroring on, a single selected folder opens as the child column without taking focus. Shift-extended ranges do not mirror. A preview closed with **Space**, **i**, **Esc**, the close button, or **Appearance → Preview panel** stays closed while mirroring until it is opened explicitly again. Pointer selection keeps the configured click behavior. A plain click on a file ends the open path at its column, closing deeper columns, whether or not the file previews; a press that turns into a drag does not. Clicking a folder whose column is already open focuses that column rather than closing it, and a double-click ends exactly where a single-click open does; a slow click on a selected folder's name still renames it. In every view, a plain click on an item that is part of a multi-selection collapses the selection to that item and then applies its single-click behavior: a folder set to open on one click opens (in Columns, as its child column), and a previewable file is previewed when **Single-click previews** is on. Pressing a member and dragging still drags the whole selection. **Settings → Browsing → Mirror columns selection** (on by default) toggles the mirroring. 10xer mode follows the same preference for its cursor in Columns; see [10xer mode](10xer-mode.md). **l** / **→** enters a directory or a file preview, and **i** toggles a file's preview or opens the next column / toggles folder peek for a directory.
+In Columns, the pane to the right mirrors keyboard selection like Finder: moving with **Up/Down**, **Page Up/Page Down**, **Home/End** or **Ctrl+Up/Ctrl+Down** onto a folder shows its contents in a child column that takes the reserved preview space, onto a previewable file closes that child column and opens Quick Preview in the same space, and onto any other file closes the child pane. The focused column stays where it is throughout. The breadcrumbs and **Ctrl+L** name the deepest open column; after a switch to List or Icons they name the folder that view shows. On the switch back to Columns, the child column follows the selection that view left: an empty selection opens no child column, and with mirroring on, a single selected folder opens as the child column without taking focus. Shift-extended ranges do not mirror. A preview closed with **Space**, **i**, **Esc**, the close button, or **View → Preview panel** stays closed while mirroring until it is opened explicitly again. Pointer selection keeps the configured click behavior. A plain click on a file ends the open path at its column, closing deeper columns, whether or not the file previews; a press that turns into a drag does not. Clicking a folder whose column is already open focuses that column rather than closing it, and a double-click ends exactly where a single-click open does; a slow click on a selected folder's name still renames it. In every view, a plain click on an item that is part of a multi-selection collapses the selection to that item and then applies its single-click behavior: a folder set to open on one click opens (in Columns, as its child column), and a previewable file is previewed when **Single-click previews** is on. Pressing a member and dragging still drags the whole selection. **Settings → Browsing → Mirror columns selection** (on by default) toggles the mirroring. 10xer mode follows the same preference for its cursor in Columns; see [10xer mode](10xer-mode.md). **l** / **→** enters a directory or a file preview, and **i** toggles a file's preview or opens the next column / toggles folder peek for a directory.
 
 Switching views with **Ctrl+1**, **Ctrl+2**, or **Ctrl+3** keeps keyboard focus in the visible tab. Hidden tabs follow the saved view preference without taking focus. A newer keyboard navigation action supersedes any queued cursor-focus restoration.
 
@@ -479,7 +488,7 @@ During a List heading drag, **Escape** cancels the reorder without clearing the 
 
 Closing an overlay or dialog by any route (Escape, its close or Cancel button, or a
 click outside it) returns keyboard focus to the control that opened it. This covers
-Ctrl+K search, Ctrl+Shift+K folder jump, Compress, archive conflicts, Customize, and
+Ctrl+K search, Ctrl+Shift+K folder jump, the quick menu, Compress, archive conflicts, Customize, and
 error dialogs. If that control is gone, for example after the view was rebuilt or an
 inline editor closed, focus goes to the file list cursor, or to the pane of an empty or
 loading folder. File-operation progress always returns focus to the file list cursor,
@@ -501,10 +510,39 @@ must not take keyboard focus from that dialog.
 Customize opens with focus on **Done**, so one **Escape** closes it. Closing its
 custom color dialog returns focus to the custom color button.
 
-While a dialog or Settings is open, **Ctrl+K**, **Ctrl+Shift+K**, **F5**,
+While a dialog or Settings is open, **Ctrl+J**, **Ctrl+K**, **Ctrl+Shift+K**, **F5**,
 **Ctrl+Alt+T**, **Ctrl+\\** and the project shortcuts do nothing and the dialog
 keeps focus. **Ctrl+K** and
-**Ctrl+Shift+K** still close the search palette they opened.
+**Ctrl+Shift+K** still close the search palette they opened, and **Ctrl+J** the
+quick menu.
+
+## Quick menu
+
+**Ctrl+J** opens a small panel from which places, commands and settings can be
+reached. It belongs to the browser window; the file chooser has none.
+
+- With an empty field it lists up to three commands for the selection and **All
+  actions for this file** (or **for this selection**), two recent folders, and
+  **Everything**: Places and drives, Tags once a file has one, Tools and Settings.
+  Nothing that deletes for good is listed here.
+- Typing searches commands, places, settings and file names at once, with at most
+  five rows of each. The last row opens the **Ctrl+K** search with the same text.
+- **Up** and **Down** choose a row and **Enter** runs it. **Right** at the end of
+  the text, or **Enter**, opens a row with an arrow; **Left** at the start of the
+  text, or **Backspace** in an empty field, goes back. **Escape** closes the panel
+  from anywhere.
+- A switch flips with **Enter** and a choice, such as the theme, lists its values;
+  the panel stays open for both. Any other setting opens Settings at its row, also
+  each switch whose text warns about what it does.
+- After any other row the panel closes, the focus returns to the files, and the
+  command runs as from its own menu. Only commands that can run now are listed,
+  with the checks of the [context menus](#opening-and-navigating-the-context-menu).
+
+File names come from the same index as **Ctrl+K**, which starts with the first
+typed letter. In code, `ui::quick_menu` holds the panel and
+`ui::window::composition::quick_menu` what a window lists in it; commands are read
+from the context menus' own models, so a row added there appears here too. A new
+plain switch is added to `SWITCHES` in `ui::settings::search::quick`.
 
 ## Opening and navigating the context menu
 

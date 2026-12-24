@@ -23,6 +23,7 @@ impl SidebarState {
         let place = PlaceMenu {
             location,
             extra: None,
+            movable: false,
         };
         self.attach_place_context_menu_with(row, place, on_unpin);
     }
@@ -44,6 +45,15 @@ impl SidebarState {
         });
         let unpin = sidebar_context_option(crate::assets::icons::PIN, "Unpin", false);
         let properties = sidebar_context_option(crate::assets::icons::INFO, "Properties", false);
+        let sections = (place.movable && !self.local_only).then(|| {
+            let option = sidebar_context_option(
+                crate::assets::icons::FOLDER_INPUT,
+                "Move to section",
+                false,
+            );
+            menu.append(&option);
+            option
+        });
         menu.append(&unpin);
         let customize = place.location.native_path().map(|path| {
             let button = sidebar_context_option(crate::assets::icons::PALETTE, "Customize…", false);
@@ -58,6 +68,9 @@ impl SidebarState {
         }
         if let Some((customize, path)) = customize {
             connect_customize(&customize, &popover, row, path);
+        }
+        if let Some(option) = sections {
+            self.connect_section_choices(&option, &popover, place.location.clone());
         }
         self.connect_state_item(&unpin, &popover, on_unpin);
         connect_properties(&properties, &popover, &self.view, place.location);
@@ -125,6 +138,8 @@ fn connect_properties(
 pub(super) struct PlaceMenu {
     pub(super) location: Location,
     pub(super) extra: Option<PlaceMenuExtra>,
+    /// A pinned folder, which can move to one of the user's sections.
+    pub(super) movable: bool,
 }
 
 /// Extra context-menu action placed above the standard place items.
@@ -137,8 +152,12 @@ pub(super) struct PlaceMenuExtra {
 }
 
 pub(super) fn sidebar_context_option(icon: &str, label: &str, danger: bool) -> gtk::Button {
-    let translated = crate::i18n::tr(label);
-    let label = translated.as_str();
+    titled_context_option(icon, &crate::i18n::tr(label), danger)
+}
+
+/// Like [`sidebar_context_option`] for text that is not a message, such as a
+/// name the user gave.
+pub(super) fn titled_context_option(icon: &str, label: &str, danger: bool) -> gtk::Button {
     let button = crate::ui::accessibility::menu_item_button();
     crate::ui::accessibility::describe_menu_item(&button, label, "");
     button.add_css_class("item-context-option");

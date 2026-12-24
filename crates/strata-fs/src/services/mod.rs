@@ -6,6 +6,7 @@ pub mod cleanup;
 pub mod compare;
 pub mod disk_usage;
 pub mod download_agent;
+pub mod drive_summary;
 mod dropped_content;
 pub mod duplicates;
 #[cfg(test)]
@@ -14,6 +15,7 @@ pub mod file_providers;
 mod file_source;
 pub mod file_tags;
 pub mod folder_compare;
+pub mod folder_sizes;
 pub mod git;
 pub mod habits;
 mod item_identity;
@@ -28,11 +30,13 @@ mod navigation_history;
 pub mod network_error;
 mod operations;
 mod path_match;
+pub mod photo_dates;
 pub mod picture_text;
 pub mod projects;
 pub mod recovery;
 mod remote_download;
 mod search;
+pub mod sentrint;
 pub mod templates;
 mod transfer_action;
 pub mod zoxide;
@@ -51,8 +55,9 @@ pub use dropped_content::{
 pub use file_source::{
     DirectoryChange, DirectoryEvent, DirectoryRequest, DirectoryStamp, FileSource, LoadHandle,
     LocationValidationError, MetadataOutcome, MetadataRequest, MetadataUpdate, MountToken,
-    RequestId, Responsiveness, StampAnswer, UriCredentials, WatchRequest, Watching,
-    backend_unavailable_message, sanitize_uri_credentials, validate_uri_credentials,
+    RequestId, Responsiveness, StampAnswer, SubfolderListing, SubfolderRequest, UriCredentials,
+    WatchRequest, Watching, backend_unavailable_message, sanitize_uri_credentials,
+    validate_uri_credentials,
 };
 pub use file_source::{
     INVALID_NAME_REASON, UNEXPECTED_SYSTEM_ERROR, describes_refused_credentials, error_detail,

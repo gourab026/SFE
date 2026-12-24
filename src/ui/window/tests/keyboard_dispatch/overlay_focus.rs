@@ -142,7 +142,7 @@ fn press_escape_on(layer: &gtk::Widget) {
 #[derive(Clone, Copy, Debug)]
 enum SettingsOpener {
     Shortcut,
-    Gear,
+    MoreMenu,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -161,7 +161,7 @@ fn closing_settings_returns_focus_to_the_file_list_cursor() {
             for mode in MODES {
                 for (opener, close) in [
                     (SettingsOpener::Shortcut, SettingsClose::Escape),
-                    (SettingsOpener::Gear, SettingsClose::CloseButton),
+                    (SettingsOpener::MoreMenu, SettingsClose::CloseButton),
                 ] {
                     fixture.focus_cursor_row(mode);
                     match opener {
@@ -173,8 +173,9 @@ fn closing_settings_returns_focus_to_the_file_list_cursor() {
                                 ModifierType::CONTROL_MASK,
                             ));
                         }
-                        SettingsOpener::Gear => {
-                            // A pointer click focuses the gear before it opens Settings.
+                        SettingsOpener::MoreMenu => {
+                            // A pointer click focuses the row before it opens Settings.
+                            fixture.content.more_button().popup();
                             fixture.content.settings_button().grab_focus();
                             fixture.content.settings_button().emit_clicked();
                         }

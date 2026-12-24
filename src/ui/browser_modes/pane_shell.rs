@@ -21,6 +21,7 @@ use crate::{
         browser::{ClipboardMarks, ViewState},
         inline_search::{InlineSearch, SearchSelectionHandlers},
         loading_skeleton, marquee,
+        preferences::PreferenceManager,
     },
 };
 
@@ -65,8 +66,50 @@ pub(super) struct PaneChrome<'a> {
     pub(super) mode: BrowserMode,
     pub(super) class: &'static str,
     pub(super) loading: gtk::Box,
-    pub(super) leading: gtk::Widget,
+    pub(super) header: HeaderKind,
     pub(super) actions: gtk::Widget,
+}
+
+pub(super) enum HeaderKind {
+    /// A file chooser: navigation, the folder's name and its actions.
+    Full { navigation: gtk::Widget },
+    /// A window, whose toolbar has all that: shown only while a notice is.
+    Notices(Vec<gtk::Widget>),
+}
+
+impl HeaderKind {
+    pub(super) fn new(browser: &Rc<Browser>, content: &super::pane_header::ContentActions) -> Self {
+        if browser.is_chooser_mode() {
+            Self::Full {
+                navigation: super::pane_header::list_navigation(browser).upcast(),
+            }
+        } else {
+            Self::Notices(content.widgets())
+        }
+    }
+}
+
+fn show_with_notices(header: &gtk::Box, notices: &[gtk::Widget]) {
+    let weak_header = header.downgrade();
+    let shown: Vec<_> = notices.iter().map(gtk::Widget::downgrade).collect();
+    let update = Rc::new(move || {
+        if let Some(header) = weak_header.upgrade() {
+            let any = shown
+                .iter()
+                .filter_map(gtk::glib::WeakRef::upgrade)
+                .any(|notice| notice.get_visible());
+            header.set_visible(any && !crate::ui::tenxer_mode::chrome_suppressed());
+        }
+    });
+    for notice in notices {
+        let update = update.clone();
+        notice.connect_visible_notify(move |_| update());
+    }
+    PreferenceManager::shared().bind_preference(
+        header,
+        PreferenceManager::tenxer_mode,
+        move |_, _| update(),
+    );
 }
 
 /// The shell widgets and directory model a mode pane is assembled around.
@@ -176,7 +219,6 @@ pub(super) fn pane_base(chrome: PaneChrome) -> PaneBase {
 fn pane_header(chrome: &PaneChrome) -> (gtk::Box, gtk::Spinner, gtk::Image) {
     let header = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     header.add_css_class("mode-pane-header");
-    crate::ui::tenxer_mode::hide_while_enabled(&header);
     let heading_box = gtk::Box::new(gtk::Orientation::Horizontal, 4);
     heading_box.set_hexpand(true);
     heading_box.set_valign(gtk::Align::Center);
@@ -199,8 +241,18 @@ fn pane_header(chrome: &PaneChrome) -> (gtk::Box, gtk::Spinner, gtk::Image) {
     truncated_hint.set_visible(false);
     heading_box.append(&heading);
     heading_box.append(&truncated_hint);
-    chrome.leading.set_valign(gtk::Align::Center);
-    header.append(&chrome.leading);
+    match &chrome.header {
+        HeaderKind::Full { navigation } => {
+            crate::ui::tenxer_mode::hide_while_enabled(&header);
+            navigation.set_valign(gtk::Align::Center);
+            header.append(navigation);
+        }
+        HeaderKind::Notices(notices) => {
+            let mut notices = notices.clone();
+            notices.push(truncated_hint.clone().upcast());
+            show_with_notices(&header, &notices);
+        }
+    }
     header.append(&heading_box);
     header.append(&spinner);
     chrome.actions.set_valign(gtk::Align::Center);

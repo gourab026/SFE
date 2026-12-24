@@ -13,10 +13,13 @@ use gtk::{gio, prelude::*};
 #[cfg(test)]
 mod tests;
 
+mod panes;
 mod presentation;
 mod projects;
+mod quick;
 mod send_to;
 mod templates;
+use panes::PaneRows;
 #[cfg(test)]
 use presentation::collect_presentations;
 pub(super) use presentation::refresh_presentation;
@@ -53,6 +56,7 @@ pub(super) struct ActionMenuSection {
     _commands: super::commands::CommandMenus,
     templates: TemplateRow,
     projects: ProjectRow,
+    panes: PaneRows,
     navigation: Rc<super::keyboard::NativeMenuNavigation>,
     removable_watch: RefCell<Option<crate::ui::RemovableWatch>>,
     refresh_pending: Cell<bool>,
@@ -152,6 +156,7 @@ impl ActionMenuSection {
             offset.get()
         });
         advance_epoch_after_close(&popover, &provider_epoch);
+        let panes = PaneRows::new(&popover, &root);
         for section in &commands.after {
             root.append_section(None, section);
         }
@@ -182,6 +187,7 @@ impl ActionMenuSection {
             _commands: commands,
             templates,
             projects,
+            panes,
             navigation,
             removable_watch: RefCell::new(None),
             refresh_pending: Cell::new(false),

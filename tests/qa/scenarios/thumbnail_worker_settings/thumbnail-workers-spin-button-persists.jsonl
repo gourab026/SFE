@@ -1,5 +1,6 @@
 {"scenario":"thumbnail-workers-spin-button-persists","modes":["columns"],"prefs":{"thumbnail_workers":16},"layout":"us","mutation":null,"known_bug":null,"cost":{"columns":1.4},"quality":{"impact":2,"coverage":3,"criticality":3,"diagnostic":4,"score":23,"note":"Settings spin button writes thumbnail_workers live from its steps, holds at the maximum, and saves a typed value; GUI route unique, unit tests pin only the preference"}}
-{"activate":{"role":"button","name":"Settings"}}
+{"open_menu":{"role":"toggle button","name":"More"},"until":{"present":{"role":"menu item","name":"Settings"}},"message":"the More menu to open"}
+{"activate":{"role":"menu item","name":"Settings"}}
 {"wait":{"present":{"role":"text","name":"Search settings"}},"message":"settings search"}
 {"click":{"role":"text","name":"Search settings"}}
 {"type":"thumbnail workers"}

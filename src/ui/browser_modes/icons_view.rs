@@ -64,6 +64,7 @@ pub(super) fn build_icons_view(
         scrolling: context.scrolling.clone(),
         filter_query: context.filter_query.clone(),
         enter_target: context.enter_target.clone(),
+        sections: context.sections.clone(),
         bound_items: bound_items.clone(),
     }
     .build();
@@ -139,6 +140,7 @@ struct IconsCardFactory {
     scrolling: Rc<Cell<bool>>,
     filter_query: Rc<RefCell<String>>,
     enter_target: Option<EnterTarget>,
+    sections: Weak<RefCell<Vec<PaneSection>>>,
     bound_items: BoundItems,
 }
 
@@ -210,6 +212,7 @@ impl IconsCardFactory {
             depth: self.depth,
             positions: self.positions.clone(),
             slow_click: slow_click.clone(),
+            sections: self.sections.clone(),
         }
         .install(card, item);
         activation_click.group_with(&content_click);

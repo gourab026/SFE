@@ -330,6 +330,7 @@ impl VideoView {
     fn glow_allowed(&self) -> bool {
         self.band.get() > 0
             && crate::ui::preferences::PreferenceManager::shared().element_glow()
+            && crate::ui::theme::Look::active().is_none()
             && crate::ui::motion::animations_enabled()
             && !self.software_rendered()
     }

@@ -9,6 +9,7 @@ thread_local! {
     static REFRESH_PENDING: Cell<bool> = const { Cell::new(false) };
     static HOOKS: RefCell<Vec<glib::WeakRef<gtk::ScrolledWindow>>> = const { RefCell::new(Vec::new()) };
     static METADATA: RefCell<HashMap<usize, MetadataTarget>> = RefCell::new(HashMap::new());
+    static MEASURING: RefCell<Vec<(Weak<Browser>, usize)>> = const { RefCell::new(Vec::new()) };
 }
 
 struct MetadataTarget {
@@ -110,6 +111,7 @@ pub(in crate::ui) fn schedule_refresh() {
     }
     glib::idle_add_local_once(|| {
         REFRESH_PENDING.with(|pending| pending.set(false));
+        measure_visible_folders();
         let ready = METADATA.with(|pending| {
             let mut pending = pending.borrow_mut();
             let mut ready = Vec::new();
@@ -162,6 +164,58 @@ pub(in crate::ui) fn schedule_refresh() {
         start_thumbnail_jobs();
         start_render_jobs();
     });
+}
+
+/// Also tells listings with no folder in view any more, which stops their measurements.
+fn measure_visible_folders() {
+    type Listing = (Rc<Browser>, Vec<(i32, usize, Location)>);
+    let mut listings: HashMap<(usize, usize), Listing> = HashMap::new();
+    METADATA.with(|pending| {
+        for target in pending.borrow_mut().values_mut() {
+            let Some(item) = target.item.upgrade() else {
+                continue;
+            };
+            let Some((browser, entry)) = target
+                .resolve()
+                .filter(|(browser, _)| browser.measures_folder_sizes())
+            else {
+                continue;
+            };
+            let listing = (Rc::as_ptr(&browser) as usize, target.depth);
+            let (_, visible) = listings
+                .entry(listing)
+                .or_insert_with(|| (browser, Vec::new()));
+            let unmeasured = entry.is_directory() && entry.size == MetadataValue::Unknown;
+            if unmeasured && !Browser::operation_touches(&entry.location) {
+                hook_ancestors(&item);
+                let (rank, row, _) = visibility(&item);
+                if rank == 0 {
+                    visible.push((row, target.position, target.location.clone()));
+                }
+            }
+        }
+    });
+    for (browser, depth) in MEASURING.take() {
+        if let Some(browser) = browser.upgrade() {
+            let listing = (Rc::as_ptr(&browser) as usize, depth);
+            listings
+                .entry(listing)
+                .or_insert_with(|| (browser, Vec::new()));
+        }
+    }
+    for ((_, depth), (browser, mut visible)) in listings {
+        if !visible.is_empty() {
+            MEASURING.with_borrow_mut(|measuring| {
+                measuring.push((Rc::downgrade(&browser), depth));
+            });
+        }
+        visible.sort_by_key(|(row, ..)| *row);
+        let visible = visible
+            .into_iter()
+            .map(|(_, position, location)| (position, location))
+            .collect();
+        browser.measure_visible_folders(depth, visible);
+    }
 }
 
 pub(super) fn hook_ancestors(widget: &impl IsA<gtk::Widget>) {

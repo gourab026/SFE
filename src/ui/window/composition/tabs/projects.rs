@@ -163,15 +163,7 @@ impl TabWindow {
     }
 
     fn current_project(&self) -> Option<String> {
-        let location = self.active_browser().browser().active_location()?;
-        if let Some(id) = location.project_id() {
-            return Some(id.to_owned());
-        }
-        let path = location.native_path()?;
-        projects::all()
-            .iter()
-            .find(|project| project.contains(path))
-            .map(|project| project.id.clone())
+        projects::at(&self.active_browser().browser().active_location()?)
     }
 
     fn open_project(&self, id: &str) {
@@ -201,7 +193,7 @@ impl TabWindow {
     /// Keeps the open tabs and split view in the project, without its own page.
     fn save_project_tabs(&self, id: &str) {
         let (mut locations, mut active, mut split) =
-            self.open_locations(|location| location.project_id() != Some(id));
+            self.open_locations(|location| location.project_shown() != Some(id));
         if locations.is_empty() {
             (locations, active, split) = self.open_locations(|_| true);
         }
@@ -229,7 +221,7 @@ impl TabWindow {
             .borrow()
             .iter()
             .filter_map(|tab| Some((tab.id, tab.location()?, tab.content.browser.clone())))
-            .filter(|(_, location, _)| location.project_id().is_some())
+            .filter(|(_, location, _)| location.project_shown().is_some())
             .collect();
         for (id, location, browser) in shown {
             self.relabel(id, Some(&location));

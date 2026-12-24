@@ -263,24 +263,30 @@ impl Browser {
             .column_preferences(depth)
             .map(|preferences| preferences.sort_key)
             .unwrap_or_else(|| self.preferences.get().sort_key);
-        let include_metadata = sort_key.uses_file_stat();
+        let photos = self.photo_listing(&location);
+        let include_metadata = sort_key.uses_file_stat() || photos.dates;
         let (max_entries, time_budget) = if location.is_camera_photo_root() {
             (usize::MAX, Duration::MAX)
         } else {
             (MAX_DIRECTORY_ENTRIES, DIRECTORY_LOAD_TIME_BUDGET)
         };
-        self.source.enumerate(
-            DirectoryRequest {
-                id: request_id,
-                location,
-                batch_size,
-                include_metadata,
-                max_entries,
-                time_budget,
-                background,
-            },
-            emit,
-        )
+        let request = DirectoryRequest {
+            id: request_id,
+            location,
+            batch_size,
+            include_metadata,
+            max_entries,
+            time_budget,
+            background,
+        };
+        self.state
+            .borrow_mut()
+            .set_gathers(depth, photos.subfolders);
+        if photos.subfolders {
+            return self.enumerate_with_subfolders(request, emit);
+        }
+        self.forget_photo_folders(depth);
+        self.source.enumerate(request, emit)
     }
 }
 

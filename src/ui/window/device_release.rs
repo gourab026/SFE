@@ -281,6 +281,9 @@ fn update_release(key: &ReleaseKey, update: impl FnOnce(&mut PendingRelease)) {
 }
 
 pub(super) fn enter_releasing(key: &ReleaseKey) {
+    if let Some(mount) = &key.mount_root {
+        crate::ui::drive_summary::release(mount);
+    }
     update_release(key, |entry| entry.phase = ReleasePhase::Releasing);
 }
 

@@ -91,7 +91,7 @@ pub(in crate::ui) fn context_menu_app_option(app: &gtk::gio::AppInfo) -> gtk::Bu
     let icon = app
         .icon()
         .map_or_else(gtk::Image::new, |icon| gtk::Image::from_gicon(&icon));
-    icon.set_pixel_size(15);
+    icon.set_pixel_size(crate::assets::fixed_icon_px(15));
     let (row, _) = option_row(
         &icon,
         &app.display_name(),

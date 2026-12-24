@@ -1,0 +1,12 @@
+{"scenario":"held-folder-offers-its-subfolders","modes":["list","icons"],"layout":"us","mutation":null,"known_bug":null,"tree":{"note.txt":"note\n","work":{"plans":{"old":{}},"drafts":{}}}}
+{"wait":{"entries":{"contains":["note.txt","work"]},"dir":"$root"},"message":"the file and the folder to be listed"}
+{"drag":{"from":{"entry":"note.txt"},"to":{"entry":"work","part":"icon"}},"release":false}
+{"wait":{"present":{"role":"grouping","name":"Folders in work"}},"message":"the held folder to show its subfolders"}
+{"move":{"role":"label","name":"plans"}}
+{"wait":{"present":{"role":"grouping","name":"Folders in plans"}},"message":"the held subfolder to show its own"}
+{"move":{"role":"label","name":"drafts"}}
+{"button_up":1}
+{"fs":{"path":"work/drafts/note.txt","text":"note\n"},"message":"the file to land in the chosen subfolder"}
+{"fs":{"path":"note.txt","exists":false},"message":"the moved file to leave its folder"}
+{"wait":{"absent":{"role":"grouping","name":"Folders in work"}},"message":"the panels to close after the drop"}
+{"expect":{"directory":"$root"},"message":"the listing to stay where it was"}

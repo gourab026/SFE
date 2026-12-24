@@ -37,9 +37,18 @@ pub enum Operation {
     PreviewRaw = 13,
     RawMetadata = 14,
     GcodeThumbnail = 15,
+    TakenDate = 16,
 }
 
 impl Operation {
+    /// Answers with details instead of a picture.
+    pub(super) fn is_metadata(self) -> bool {
+        matches!(
+            self,
+            Self::ImageMetadata | Self::MediaMetadata | Self::RawMetadata | Self::TakenDate
+        )
+    }
+
     pub(super) fn parse(value: u8) -> io::Result<Self> {
         match value {
             1 => Ok(Self::Image),
@@ -57,6 +66,7 @@ impl Operation {
             13 => Ok(Self::PreviewRaw),
             14 => Ok(Self::RawMetadata),
             15 => Ok(Self::GcodeThumbnail),
+            16 => Ok(Self::TakenDate),
             _ => Err(io::Error::other("Unknown browser operation")),
         }
     }

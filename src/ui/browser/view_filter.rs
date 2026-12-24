@@ -137,7 +137,9 @@ impl BrowserView {
                 return;
             };
             let inside = picked.as_ref().is_some_and(|p| {
-                p == column.shell.upcast_ref::<gtk::Widget>() || p.is_ancestor(&column.shell)
+                p == column.shell.upcast_ref::<gtk::Widget>()
+                    || p.is_ancestor(&column.shell)
+                    || crate::ui::controls::in_pane_tools(p)
             });
             if inside {
                 return;

@@ -97,11 +97,9 @@ impl PreviewState {
     }
 
     pub(super) fn update_document_view_action(&self) {
-        let (label, icon) = document_view_action(self.document_view.get());
-        let label = crate::i18n::tr(label);
-        self.document_view_button.set_tooltip_text(Some(&label));
+        let label = crate::i18n::tr(document_view_action(self.document_view.get()));
+        self.document_view_label.set_label(&label);
         super::super::accessibility::set_label(&self.document_view_button, &label);
-        crate::assets::set_primary_icon(&self.document_view_icon, icon);
     }
 
     pub(super) fn apply_text_wrap(&self, wrapped: bool) {
@@ -147,10 +145,10 @@ pub(super) fn document_view_name(view: DocumentView) -> &'static str {
     }
 }
 
-pub(super) fn document_view_action(view: DocumentView) -> (&'static str, &'static str) {
+pub(super) fn document_view_action(view: DocumentView) -> &'static str {
     match view {
-        DocumentView::Rendered => ("View source", crate::assets::icons::FILE_CODE),
-        DocumentView::Source => ("View rendered", crate::assets::icons::DOCUMENTS),
+        DocumentView::Rendered => "View source",
+        DocumentView::Source => "View rendered",
     }
 }
 

@@ -11,7 +11,8 @@ use crate::{app::BrowserEvent, model::Location};
 use super::{
     SidebarState,
     launch::home_directory,
-    network_location, pinned_drop,
+    network_location,
+    pinned_drop::{self, PinPlace},
     places::{
         is_standard_place_location, pin_keycap, should_show_standard_place,
         sidebar_standard_place_visible, standard_place, standard_place_chord_key,
@@ -19,7 +20,19 @@ use super::{
     sidebar::PlaceNavigation,
     sidebar_context_menu::PlaceMenu,
     sidebar_rows::{set_sidebar_row_active, sidebar_button, sync_keycap},
+    sidebar_sections::SidebarSection,
 };
+
+/// A pin the sidebar shows.
+#[derive(Clone)]
+pub(super) struct ListedPin {
+    /// Its place in the saved pins.
+    pub(super) index: usize,
+    pub(super) location: Location,
+    pub(super) name: String,
+    /// The own section that lists it, or `None` for Pinned.
+    pub(super) section: Option<u32>,
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub(super) struct RecentAvailability {
@@ -100,6 +113,7 @@ impl SidebarState {
                 let place_menu = PlaceMenu {
                     location,
                     extra: Some(extra),
+                    movable: false,
                 };
                 self.attach_place_context_menu_with(&row, place_menu, |state| {
                     state.preference_manager.set_sidebar_show_network(false);
@@ -157,22 +171,25 @@ impl SidebarState {
         }
     }
 
+    /// The user's own sections, then the folders in none of them.
     pub(super) fn append_pinned_places(self: &Rc<Self>) {
-        let pinned = self.listed_pins();
+        let listed = self.listed_pins();
+        let cache = Rc::new(pinned_drop::FolderDragCache::new(self.local_only));
+        self.append_own_sections(&listed, &cache);
+        let pinned: Vec<_> = listed
+            .into_iter()
+            .filter(|pin| pin.section.is_none())
+            .collect();
         let empty = pinned.is_empty();
         let before_section = self.widget.last_child();
         if self.widget.first_child().is_some() {
             self.append_separator();
         }
-        let section = self.append_pinned_section(pinned.len());
-        let drag_cache = Rc::new(pinned_drop::FolderDragCache::new(self.local_only));
-        let mut previous = None;
-        for (ordinal, pin) in pinned.into_iter().enumerate() {
-            pinned_drop::append_gap(self, previous, Some(pin.1.clone()), &drag_cache);
-            previous = Some(pin.1.clone());
-            self.append_numbered_pin(ordinal, pin);
+        let section = self.append_pin_section(SidebarSection::Pinned, pinned.len());
+        if !self.sections_shown.borrow().is_empty() {
+            self.accept_folders_on_heading(&section.header.toggle, None, &pinned, &cache);
         }
-        pinned_drop::append_gap(self, previous, None, &drag_cache);
+        self.append_pin_rows(None, &pinned, &cache);
         section.collect_items(&self.widget);
         self.pinned_section.replace(Some(section));
         self.sync_pinned_section_partition();
@@ -185,25 +202,52 @@ impl SidebarState {
         self.sync_empty_pinned_section();
     }
 
-    /// Pins the sidebar lists, with their index in the saved pins.
-    fn listed_pins(&self) -> Vec<(usize, Location, String)> {
+    /// One section's rows with the drop gaps around them.
+    pub(super) fn append_pin_rows(
+        self: &Rc<Self>,
+        section: Option<u32>,
+        pins: &[ListedPin],
+        cache: &Rc<pinned_drop::FolderDragCache>,
+    ) {
+        let mut after = None;
+        for pin in pins {
+            let place = PinPlace {
+                section,
+                after: after.replace(pin.location.clone()),
+                before: Some(pin.location.clone()),
+            };
+            pinned_drop::append_gap(self, place, cache);
+            self.append_numbered_pin(pin);
+        }
+        let place = PinPlace {
+            section,
+            after,
+            before: None,
+        };
+        pinned_drop::append_gap(self, place, cache);
+    }
+
+    /// Pins the sidebar lists, in the order of the saved pins.
+    pub(super) fn listed_pins(&self) -> Vec<ListedPin> {
         self.pinned_places
             .borrow()
             .iter()
             .enumerate()
             .filter(|(_, (location, _))| !is_standard_place_location(location))
             .filter(|(_, (location, _))| !self.local_only || location.native_path().is_some())
-            .map(|(index, (location, name))| (index, location.clone(), name.clone()))
+            .map(|(index, (location, name))| ListedPin {
+                index,
+                location: location.clone(),
+                name: name.clone(),
+                section: self.section_of(location),
+            })
             .collect()
     }
 
-    fn append_numbered_pin(
-        self: &Rc<Self>,
-        ordinal: usize,
-        (index, location, name): (usize, Location, String),
-    ) {
-        self.visible_pins.borrow_mut().push(location.clone());
-        let row = self.append_pinned_place(index, &name, location);
+    fn append_numbered_pin(self: &Rc<Self>, pin: &ListedPin) {
+        let ordinal = self.visible_pins.borrow().len();
+        self.visible_pins.borrow_mut().push(pin.location.clone());
+        let row = self.append_pinned_place(pin.index, &pin.name, pin.location.clone());
         if let Some(keycap) = pin_keycap(ordinal).and_then(|keycap| self.add_keycap(&row, &keycap))
         {
             sync_keycap(&keycap, self.keycaps_shown.get() && !self.rail.get());
@@ -264,7 +308,12 @@ impl SidebarState {
         row.add_css_class("sidebar-pinned-row");
         self.make_pinned_row_reorderable(&row, index);
         let unpinned_location = location.clone();
-        self.attach_place_context_menu(&row, location, move |state| {
+        let place_menu = PlaceMenu {
+            location,
+            extra: None,
+            movable: true,
+        };
+        self.attach_place_context_menu_with(&row, place_menu, move |state| {
             state.unpin_location(&unpinned_location);
         });
         row

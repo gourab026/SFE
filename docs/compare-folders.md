@@ -1,6 +1,6 @@
 # Compare folders
 
-Select two folders and choose **Compare Folders**, or, in split view, choose **Compare with the
+Select two folders and choose **Compare Folders**, or, in split view with two panes, choose **Compare with the
 Other Half…** from the menu of a folder's empty space. SFE lists what differs and copies only
 what you leave checked, from the first folder to the second. **Swap** turns the direction around.
 

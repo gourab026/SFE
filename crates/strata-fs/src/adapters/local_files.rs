@@ -37,9 +37,9 @@ use crate::{
         DirectoryChange, DirectoryEvent, DirectoryRequest, DirectoryStamp, Evidence, FileSource,
         IdentityTraits, ItemIdentity, LoadHandle, LocationValidationError, MetadataOutcome,
         MetadataRequest, MetadataUpdate, MountToken, Proof, RequestId, Responsiveness, StampAnswer,
-        WatchRequest, Watching, backend_unavailable_message, bytes_support_named_family,
-        file_activity, is_hidden_name, is_image_path, is_media_path, link_target_kind, listed_kind,
-        native_hidden_names, sanitize_failure_message, symlink_kind,
+        SubfolderListing, SubfolderRequest, WatchRequest, Watching, backend_unavailable_message,
+        bytes_support_named_family, file_activity, is_hidden_name, is_image_path, is_media_path,
+        link_target_kind, listed_kind, native_hidden_names, sanitize_failure_message, symlink_kind,
     },
 };
 use futures_channel::oneshot;
@@ -53,6 +53,7 @@ mod native;
 mod recent;
 mod remote;
 mod stamps;
+mod subfolders;
 mod tag_views;
 
 use fill::*;
@@ -505,6 +506,14 @@ impl FileSource for LocalFileSource {
         }
 
         enumerate_remote(request, emit, started)
+    }
+
+    fn enumerate_below(
+        &self,
+        request: SubfolderRequest,
+        emit: Rc<dyn Fn(SubfolderListing)>,
+    ) -> LoadHandle {
+        subfolders::enumerate(request, emit)
     }
 
     fn offers_administrator_access(&self) -> bool {

@@ -33,6 +33,7 @@ mod clicks;
 mod column_options;
 mod context_menu;
 mod cursor;
+mod date_groups;
 mod density;
 mod drag_drop;
 mod events;
@@ -86,7 +87,7 @@ use pane::{
 };
 pub(super) use search_options::{FilteredFileClick, filtered_file_click};
 use selection::{reset_native_range_origin, scroll_collection_to, set_selections};
-use source_index::{PanePositions, SourceIndexMap, view_position_for_source};
+use source_index::{PanePositions, SourceIndexMap};
 pub(super) use thumbnail_size::ThumbnailResize;
 #[cfg(test)]
 use {
@@ -298,6 +299,17 @@ impl ModeViews {
 
     pub fn widget(&self) -> gtk::Stack {
         self.stack.clone()
+    }
+
+    pub(in crate::ui) fn shows_listing_page(&self) -> bool {
+        self.stack
+            .visible_child_name()
+            .is_some_and(|page| ["columns", "icons", "list"].contains(&page.as_str()))
+    }
+
+    pub(in crate::ui) fn pane_is_loading(&self) -> bool {
+        self.single_pane()
+            .is_some_and(|pane| pane.spinner.is_spinning())
     }
 
     pub fn set_show_hidden(&self, show_hidden: bool) {

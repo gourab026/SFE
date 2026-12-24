@@ -301,3 +301,17 @@ fn animated_webps_loop_only_within_the_frame_budget_and_never_seek_the_source() 
         );
     }
 }
+
+#[test]
+fn only_the_codecs_a_preview_plays_need_a_decoder() {
+    let probe = br#"{"streams":[
+        {"codec_type":"video","codec_name":"mjpeg","disposition":{"attached_pic":1}},
+        {"codec_type":"video","codec_name":"hevc"},
+        {"codec_type":"audio","codec_name":"aac"},
+        {"codec_type":"audio","codec_name":"ac3"}]}"#;
+    assert_eq!(super::super::played_codecs(probe, false), ["hevc", "aac"]);
+    assert_eq!(super::super::played_codecs(probe, true), ["aac"]);
+    let unnamed = br#"{"streams":[{"codec_type":"video","codec_name":"unknown"}]}"#;
+    assert!(super::super::played_codecs(unnamed, false).is_empty());
+    assert!(super::super::played_codecs(b"", false).is_empty());
+}

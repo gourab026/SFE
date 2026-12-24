@@ -8,7 +8,10 @@ use gtk::{gio, glib, prelude::*};
 use crate::{
     app::Browser,
     model::{FolderSort, SortDirection, SortKey, ViewPreferences},
-    ui::preferences::{ListColumnId, PreferenceManager},
+    ui::{
+        preferences::{ListColumnId, PhotoView, PreferenceManager},
+        quick_menu::{MenuRow, runnable_rows},
+    },
 };
 
 const FIELDS: [(&str, SortKey); 11] = [
@@ -42,6 +45,14 @@ fn field_label(key: SortKey) -> String {
     )
 }
 
+/// The rows a sort menu has beside the fields and the name order.
+#[derive(Clone, Copy, Default)]
+pub(in crate::ui) struct SortRows {
+    pub(in crate::ui) direction: bool,
+    /// Grouping by the date photos were taken, which only Icons shows.
+    pub(in crate::ui) photos: bool,
+}
+
 struct SortMenu {
     popover: glib::WeakRef<gtk::PopoverMenu>,
     group: gio::SimpleActionGroup,
@@ -51,8 +62,8 @@ struct SortMenu {
 }
 
 impl SortMenu {
-    fn build(browser: &Rc<Browser>, depth: usize, list: bool) -> (gtk::PopoverMenu, Self) {
-        let root = menu_model(browser, depth, list);
+    fn build(browser: &Rc<Browser>, depth: usize, rows: SortRows) -> (gtk::PopoverMenu, Self) {
+        let root = menu_model(browser, depth, rows);
         let popover = gtk::PopoverMenu::from_model_full(&root, gtk::PopoverMenuFlags::NESTED);
         popover.set_has_arrow(false);
         popover.set_halign(gtk::Align::End);
@@ -112,7 +123,34 @@ impl SortMenu {
         });
         self.install_direction(prefs);
         self.install_toggles(prefs);
+        self.install_photos();
         self.install_defaults();
+    }
+
+    fn install_photos(&self) {
+        for name in ["dates", "subfolders"] {
+            let action = gio::SimpleAction::new_stateful(name, None, &false.to_variant());
+            let popover = self.popover.clone();
+            self.connect(&action, move |browser, depth, _| {
+                let Some(location) = browser.location_at(depth) else {
+                    return;
+                };
+                let mut photos = PreferenceManager::shared().photo_view(&location);
+                if name == "subfolders" {
+                    photos.subfolders = !photos.subfolders;
+                    PreferenceManager::shared().set_photo_view(&location, photos);
+                    return;
+                }
+                photos.by_date = !photos.by_date;
+                // The pane is built again with this menu in it, so the menu closes first.
+                if let Some(popover) = popover.upgrade() {
+                    popover.popdown();
+                }
+                glib::idle_add_local_once(move || {
+                    PreferenceManager::shared().set_photo_view(&location, photos);
+                });
+            });
+        }
     }
 
     fn install_direction(&self, prefs: ViewPreferences) {
@@ -190,6 +228,10 @@ impl SortMenu {
 
     fn sync(&self, browser: &Browser, depth: usize) {
         let prefs = browser.column_preferences(depth).unwrap_or_default();
+        let photos = browser
+            .location_at(depth)
+            .map(|location| PreferenceManager::shared().photo_view(&location))
+            .unwrap_or_default();
         for (name, value) in [
             ("field", field_id(prefs.sort_key).to_variant()),
             (
@@ -202,9 +244,12 @@ impl SortMenu {
                 prefs.name_comparison.case_sensitive.to_variant(),
             ),
             ("folders", prefs.folders_first.to_variant()),
+            ("dates", photos.by_date.to_variant()),
+            ("subfolders", photos.subfolders.to_variant()),
         ] {
             self.action(name).set_state(&value);
         }
+        self.action("subfolders").set_enabled(photos.by_date);
         let editable = !matches!(
             prefs.sort_key,
             SortKey::Unsorted | SortKey::DeviceOrder | SortKey::Recency
@@ -227,7 +272,7 @@ impl SortMenu {
             FolderSort::Saved(..)
         ));
         if let Some(popover) = self.popover.upgrade() {
-            self.present(popover.upcast_ref(), prefs);
+            self.present(popover.upcast_ref(), prefs, photos);
         }
     }
 
@@ -238,7 +283,7 @@ impl SortMenu {
             .expect("installed sort action")
     }
 
-    fn present(&self, widget: &gtk::Widget, prefs: ViewPreferences) {
+    fn present(&self, widget: &gtk::Widget, prefs: ViewPreferences, photos: PhotoView) {
         let children = children(widget);
         if let Some(popover) = widget.downcast_ref::<gtk::PopoverMenu>() {
             popover.add_css_class("actions-context-popover");
@@ -248,20 +293,26 @@ impl SortMenu {
             hide_native_indicators(&children);
             keep_sort_menu_open(widget, &self.group, self.model.upcast_ref());
         }
-        present_check(widget, &children, prefs);
+        present_check(widget, &children, prefs, photos);
         for child in children {
-            self.present(&child, prefs);
+            self.present(&child, prefs, photos);
         }
     }
 }
 
-fn menu_model(browser: &Browser, depth: usize, list: bool) -> gio::Menu {
+fn menu_model(browser: &Browser, depth: usize, rows: SortRows) -> gio::Menu {
     let root = gio::Menu::new();
     let fields = gio::Menu::new();
     append_fields(&fields, browser.location_at(depth).as_ref());
     root.append_section(Some(&crate::i18n::tr("SORT BY")), &fields);
-    if list {
+    if rows.direction {
         root.append_section(None, &direction_model());
+    }
+    let dated = browser
+        .location_at(depth)
+        .is_some_and(|location| PreferenceManager::shared().can_group_by_date(&location));
+    if rows.photos && dated {
+        root.append_section(None, &photos_model(!browser.is_chooser_mode()));
     }
     root.append_section(Some(&crate::i18n::tr("NAME ORDER")), &names_model());
     let folders = gio::Menu::new();
@@ -318,6 +369,21 @@ fn direction_model() -> gio::Menu {
     model
 }
 
+fn photos_model(subfolders: bool) -> gio::Menu {
+    let photos = gio::Menu::new();
+    photos.append(
+        Some(&crate::i18n::tr("Group by date taken")),
+        Some("sorting.dates"),
+    );
+    if subfolders {
+        photos.append(
+            Some(&crate::i18n::tr("Include subfolders")),
+            Some("sorting.subfolders"),
+        );
+    }
+    photos
+}
+
 fn default_model() -> gio::Menu {
     let defaults = gio::Menu::new();
     for (label, action) in [
@@ -344,7 +410,11 @@ fn children(widget: &gtk::Widget) -> Vec<gtk::Widget> {
     children
 }
 
-fn checked_choice(text: &str, prefs: ViewPreferences) -> Option<(bool, gtk::AccessibleRole)> {
+fn checked_choice(
+    text: &str,
+    prefs: ViewPreferences,
+    photos: PhotoView,
+) -> Option<(bool, gtk::AccessibleRole)> {
     FIELDS
         .iter()
         .find(|(name, _)| crate::i18n::tr(name) == text)
@@ -381,6 +451,16 @@ fn checked_choice(text: &str, prefs: ViewPreferences) -> Option<(bool, gtk::Acce
                     prefs.folders_first,
                     gtk::AccessibleRole::MenuItemCheckbox,
                 ),
+                (
+                    "Group by date taken",
+                    photos.by_date,
+                    gtk::AccessibleRole::MenuItemCheckbox,
+                ),
+                (
+                    "Include subfolders",
+                    photos.subfolders,
+                    gtk::AccessibleRole::MenuItemCheckbox,
+                ),
             ]
             .into_iter()
             .find(|(name, _, _)| crate::i18n::tr(name) == text)
@@ -388,7 +468,12 @@ fn checked_choice(text: &str, prefs: ViewPreferences) -> Option<(bool, gtk::Acce
         })
 }
 
-fn present_check(widget: &gtk::Widget, children: &[gtk::Widget], prefs: ViewPreferences) {
+fn present_check(
+    widget: &gtk::Widget,
+    children: &[gtk::Widget],
+    prefs: ViewPreferences,
+    photos: PhotoView,
+) {
     if ![
         gtk::AccessibleRole::MenuItem,
         gtk::AccessibleRole::MenuItemRadio,
@@ -405,7 +490,7 @@ fn present_check(widget: &gtk::Widget, children: &[gtk::Widget], prefs: ViewPref
         return;
     };
     let text = label.text();
-    let choice = checked_choice(&text, prefs);
+    let choice = checked_choice(&text, prefs, photos);
     let Some((checked, role)) = choice else {
         return;
     };
@@ -542,11 +627,37 @@ fn self_contained_indicator(widget: &gtk::Widget) -> bool {
 }
 
 pub(in crate::ui) fn column_sort_menu(browser: &Rc<Browser>, depth: usize) -> gtk::MenuButton {
-    sort_menu_button(browser, depth, false)
+    sort_menu_button(browser, depth, SortRows::default())
+}
+
+/// The sort menu's rows for the quick menu.
+pub(in crate::ui) fn sort_rows(
+    browser: &Rc<Browser>,
+    depth: usize,
+    rows: SortRows,
+) -> Vec<MenuRow> {
+    let (_popover, menu) = SortMenu::build(browser, depth, rows);
+    menu.sync(browser, depth);
+    runnable_rows(
+        menu.model.upcast_ref(),
+        &vec![("sorting", menu.group.clone())],
+    )
 }
 
 pub(in crate::ui) fn list_sort_menu(browser: &Rc<Browser>, depth: usize) -> gtk::MenuButton {
-    sort_menu_button(browser, depth, true)
+    let rows = SortRows {
+        direction: true,
+        photos: false,
+    };
+    sort_menu_button(browser, depth, rows)
+}
+
+pub(in crate::ui) fn icons_sort_menu(browser: &Rc<Browser>, depth: usize) -> gtk::MenuButton {
+    let rows = SortRows {
+        direction: false,
+        photos: true,
+    };
+    sort_menu_button(browser, depth, rows)
 }
 
 thread_local! {
@@ -589,11 +700,19 @@ fn track_open_menu(popover: &gtk::PopoverMenu, menu: &Rc<SortMenu>) {
     let observed = Rc::downgrade(menu);
     PreferenceManager::shared().bind_preference(
         popover,
-        |manager| {
-            (
-                manager.default_sort_options(),
-                manager.folder_sorts_revision(),
-            )
+        {
+            let observed = observed.clone();
+            move |manager| {
+                let photos = observed.upgrade().and_then(|menu| {
+                    let location = menu.browser.upgrade()?.location_at(menu.depth)?;
+                    Some(manager.photo_view(&location))
+                });
+                (
+                    manager.default_sort_options(),
+                    manager.folder_sorts_revision(),
+                    photos,
+                )
+            }
         },
         move |popover, _| {
             if popover.is_visible()
@@ -606,9 +725,20 @@ fn track_open_menu(popover: &gtk::PopoverMenu, menu: &Rc<SortMenu>) {
     );
 }
 
-fn sort_menu_button(browser: &Rc<Browser>, depth: usize, list: bool) -> gtk::MenuButton {
-    let (popover, menu) = SortMenu::build(browser, depth, list);
+pub(in crate::ui) fn sort_popover(
+    browser: &Rc<Browser>,
+    depth: usize,
+    rows: SortRows,
+) -> gtk::PopoverMenu {
+    let (popover, menu) = SortMenu::build(browser, depth, rows);
     let menu = Rc::new(menu);
+    menu.sync(browser, depth);
+    track_open_menu(&popover, &menu);
+    popover
+}
+
+fn sort_menu_button(browser: &Rc<Browser>, depth: usize, rows: SortRows) -> gtk::MenuButton {
+    let popover = sort_popover(browser, depth, rows);
     let button = gtk::MenuButton::builder().popover(&popover).build();
     button.set_child(Some(&crate::assets::chrome_icon(
         crate::assets::icons::SETTINGS_2,
@@ -617,8 +747,6 @@ fn sort_menu_button(browser: &Rc<Browser>, depth: usize, list: bool) -> gtk::Men
     crate::ui::controls::pane_header_action(&button);
     button.add_css_class("sort-menu-button");
     crate::ui::tenxer_mode::hide_while_enabled(&button);
-    menu.sync(browser, depth);
-    track_open_menu(&popover, &menu);
     button
 }
 
@@ -629,7 +757,6 @@ pub(in crate::ui) fn sync_list_sort_menu(
 ) {
     let prefs = browser.column_preferences(depth).unwrap_or_default();
     let visible = PreferenceManager::shared().list_visible_columns();
-    let special_names = has_special_name_order(prefs);
     let labelled = needs_sort_label(prefs, &visible);
     if !labelled {
         button.set_child(Some(&crate::assets::chrome_icon(
@@ -639,8 +766,19 @@ pub(in crate::ui) fn sync_list_sort_menu(
         crate::ui::accessibility::set_label(button, &crate::i18n::tr("Choose sort field"));
         return;
     }
+    let label = sort_summary(prefs);
+    button.set_child(Some(&gtk::Label::new(Some(&label))));
+    button.set_tooltip_text(None);
+    crate::ui::accessibility::set_label(button, &label);
+}
+
+/// The active field and direction, such as "Sort: Name ↑".
+pub(in crate::ui) fn sort_summary(prefs: ViewPreferences) -> String {
+    if matches!(prefs.sort_key, SortKey::Unsorted | SortKey::DeviceOrder) {
+        return crate::i18n::tr("Choose sort field");
+    }
     let mut name = field_label(prefs.sort_key);
-    if prefs.sort_key == SortKey::Name && special_names {
+    if prefs.sort_key == SortKey::Name && has_special_name_order(prefs) {
         name = rust_i18n::t!(
             "%{field} · %{order}",
             field = name,
@@ -655,7 +793,7 @@ pub(in crate::ui) fn sync_list_sort_menu(
             name = rust_i18n::t!("%{field} · case-sensitive", field = name).to_string();
         }
     }
-    let label = rust_i18n::t!(
+    rust_i18n::t!(
         "Sort: %{field} %{direction}",
         field = name,
         direction = if prefs.sort_direction == SortDirection::Ascending {
@@ -663,10 +801,8 @@ pub(in crate::ui) fn sync_list_sort_menu(
         } else {
             "↓"
         }
-    );
-    button.set_child(Some(&gtk::Label::new(Some(&label))));
-    button.set_tooltip_text(None);
-    crate::ui::accessibility::set_label(button, &label);
+    )
+    .into_owned()
 }
 
 fn has_special_name_order(prefs: ViewPreferences) -> bool {

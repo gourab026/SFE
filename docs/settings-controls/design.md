@@ -13,7 +13,7 @@ The Settings window works, but its controls look assembled rather than designed.
 - **Harsh hover.** A hovered outline button turns its border to full text colour.
 - **Duplicate rules.** `.settings-navigation` is defined twice in `src/style.css`, and the second block silently overrides the first.
 
-The owner chose to **refine the terminal look**, not replace it. The Tide palette, JetBrains Mono and framed buttons stay. The premium feel comes from consistency, one clear primary action per row, calm states and precise icon sizes. The new button system applies to the shared button classes, so dialogs that use them (Cancel and Confirm, Retry, the colour chooser) match Settings.
+The owner chose to **refine the terminal look**, not replace it. The Tide palette and framed buttons stay; the default interface face later changed from JetBrains Mono to Source Sans 3, with Source Code Pro for code. The premium feel comes from consistency, one clear primary action per row, calm states and precise icon sizes. The new button system applies to the shared button classes, so dialogs that use them (Cancel and Confirm, Retry, the colour chooser) match Settings.
 
 Constraints:
 
@@ -106,7 +106,7 @@ The change is CSS rules and class names on existing widgets. The rule count goes
 Side by side with a GTK 3 file manager, SFE's text read thinner and smaller. GTK 4 draws text with grey antialiasing only, so the coloured subpixel look of GTK 3 is out of reach. Three causes are in SFE's control:
 
 - **Size.** The default was a fixed 13 px, while desktops commonly use 11 pt, about 15 px. With no size chosen, SFE now uses the desktop's interface font size, read once at startup from `gtk-font-name` before SFE replaces it. A chosen size is stored as `interface_text_size`. The old `text_size` key is read once, where 13, the old default, reads as unset, and the next save drops it; so existing settings follow the desktop too. Ctrl+0 and the Appearance size button return to the desktop size, and choosing the desktop size stores nothing. Cost: a user who deliberately chose 13 px before this change follows the desktop until they choose a size again.
-- **Hinting.** SFE forced GTK's automatic font rendering, which ignores the desktop's hinting. Monospace interface faces, including the bundled default, now use manual rendering, which follows the desktop's hinting and keeps whole-pixel advances. Proportional faces keep automatic rendering, because manual rendering squeezes their spacing.
+- **Hinting.** SFE forced GTK's automatic font rendering, which ignores the desktop's hinting. Monospace interface faces, such as JetBrains Mono, now use manual rendering, which follows the desktop's hinting and keeps whole-pixel advances. Proportional faces keep automatic rendering, because manual rendering squeezes their spacing.
 - **Contrast.** Setting descriptions move a third of the way from the dim text colour toward the main text colour.
 
 ## 4. Acceptance and proof

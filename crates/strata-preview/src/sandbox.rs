@@ -26,9 +26,10 @@ pub mod metadata;
 mod model;
 pub mod raw_metadata;
 pub mod runtime;
+pub mod taken_date;
 
 mod command;
-mod decoders;
+pub(crate) mod decoders;
 mod operation;
 mod output;
 mod pipe;
@@ -40,7 +41,7 @@ use command::polaris_gpu_available_at;
 use command::sandbox_input_path;
 use command::{SandboxCommand, runtime_command, sandbox_command};
 pub use command::{gpu_devices, numbered_name, polaris_gpu_available, sandbox_tool};
-pub use decoders::decodes_animated_webp;
+pub use decoders::{decodes_animated_webp, decodes_hevc};
 pub use operation::{
     CoverFormat, DocumentFormat, MediaPreviewBackend, PDF_PASSWORD_PROTECTED, ParseOperation,
     PdfPreviewError, PdfRenderSize,
@@ -330,6 +331,7 @@ fn renderer_failure(operation: &ParseOperation, output: &Path) -> String {
 fn output_limit(operation: &ParseOperation) -> u64 {
     match operation {
         ParseOperation::InspectImage => 32,
+        ParseOperation::TakenDate => taken_date::MAX_BYTES,
         ParseOperation::MediaMetadata | ParseOperation::AudioTags | ParseOperation::RawMetadata => {
             metadata::MAX_METADATA_BYTES
         }

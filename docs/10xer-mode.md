@@ -2,12 +2,12 @@
 
 > This document is the target product specification, not a completion report.
 
-10xer mode is an opt-in Yazi-style browsing map. In **Settings → Browsing** the row is titled **10xer mode** and its subtitle is **Opinionated keyboard-centric mode with Yazi-style navigation. Disables some features. Toggle with Ctrl+Shift+M.** The footer shows a compact **10X** pill in its far right corner, after the item count, while the mode is on. It hides window Search, pane
-Close/filter/refresh/sort chrome, and the List and Icons pane header (back,
-forward, and up buttons with the folder title) in interactive browsers, disables
+10xer mode is an opt-in Yazi-style browsing map. In **Settings → Browsing** the row is titled **10xer mode** and its subtitle is **Opinionated keyboard-centric mode with Yazi-style navigation. Disables some features. Toggle with Ctrl+Shift+M.** The footer shows a compact **10X** pill in its far right corner, after the item count, while the mode is on. It hides window Search, Sort,
+and the More menu's Filter, Refresh, Customize columns and Close rows, disables
 type-to-search, and uses the footer as the typed-command surface. List column
 headings stay clickable. The portal file chooser follows the same preference:
-it hides the same pane chrome, uses this keymap and the footer
+it hides its panes' Close, filter, refresh and sort buttons and the List and
+Icons pane header, uses this keymap and the footer
 prompt, and keeps Accept, Cancel, and the header close control. **Enter** / **o**
 confirm a file. **Esc** is the way out: it cancels the dialog after dismissing
 a prompt, filter, or preview. The chooser
@@ -131,7 +131,7 @@ drawer still open, and run there on the previewed item:
   (a document keeps **Ctrl+C**), **Ctrl+Shift+N**, **Alt+Enter**, and
   **Menu** / **Shift+F10**.
 
-Window commands (**Q**, **F1**, **F5**, **Ctrl+K**, **Ctrl+L**, **Ctrl+,**,
+Window commands (**Q**, **F1**, **F5**, **Ctrl+J**, **Ctrl+K**, **Ctrl+L**, **Ctrl+,**,
 **Ctrl+1**–**3**, **Ctrl+H**, **Ctrl+N**, **Ctrl+Shift+B**, **Ctrl+Shift+M**,
 undo / redo, and text size) work without moving the keys. Any other key is
 swallowed. Inside a text field only **F1** and **Ctrl+Shift+M** still work;
@@ -757,7 +757,7 @@ allow is refused when it is pressed, not only hidden:
 | **g** places, **g Space**, **z** / **Z** | Local folders and Recent only. Trash, Network, and remote pins flash `Only local folders can be opened here`; a typed remote location shows the unsupported-location error. |
 | **y**, **x**, **p** / **P**, **Y** / **X**, **M** / **C**, **R**, **g +** / **g -**, **Ctrl+C** / **Ctrl+X** / **Ctrl+V**, **O**, **;**, **i**, **Q** | `Not available in the file chooser`. The chooser does not copy, move, or restore files, change pins, open them with an application, run custom actions, peek folders, or open an extra Miller column, and only **Esc** or Cancel ends the request. |
 | **Ctrl+K** | Global search. Enter opens a result folder or reveals a file in the chooser without accepting. Unavailable in device-confined destination choosers. |
-| **Ctrl+Shift+K**, **Ctrl+,**, **Ctrl+Z** | Unbound. |
+| **Ctrl+J**, **Ctrl+Shift+K**, **Ctrl+,**, **Ctrl+Z** | Unbound. |
 
 The request takes the fill, or the cursor item when nothing is filled; the
 automatic first-row selection never counts. A Save request always saves in the
@@ -789,6 +789,7 @@ These GUI conventions stay available alongside the Yazi verbs:
 | **F5** | Refresh |
 | **Ctrl+L** | Edit the location bar |
 | **Ctrl+K** | Global search |
+| **Ctrl+J** | [Quick menu](keyboard-navigation.md#quick-menu) |
 | **Ctrl+1** / **2** / **3** | Columns / Icons / List |
 | **Ctrl+Shift+N** | New folder |
 | **Ctrl+Alt+N** | New folder containing the selection |

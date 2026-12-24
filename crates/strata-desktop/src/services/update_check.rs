@@ -471,7 +471,7 @@ fn request_failure_message(failure: &NetworkError) -> String {
     }
 }
 
-fn release_page_url(tag: &str) -> String {
+pub fn release_page_url(tag: &str) -> String {
     format!("{}/tag/{tag}", deb::RELEASES_URL)
 }
 

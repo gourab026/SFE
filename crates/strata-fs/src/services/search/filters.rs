@@ -3,8 +3,10 @@
 //! What a search may be limited to besides its text: type, date and size.
 
 use std::{
+    collections::HashMap,
     fs::Metadata,
     path::Path,
+    sync::LazyLock,
     time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -79,6 +81,31 @@ impl KindFilter {
             Self::Archives => &[ARCHIVES],
             Self::Code => &[CODE],
         }
+    }
+
+    /// The kind of the file called `name`; every office file is a document.
+    pub fn of_file(name: &str) -> Option<Self> {
+        static KINDS: LazyLock<HashMap<&'static str, KindFilter>> = LazyLock::new(|| {
+            [
+                KindFilter::Images,
+                KindFilter::Videos,
+                KindFilter::Audio,
+                KindFilter::Documents,
+                KindFilter::Archives,
+                KindFilter::Code,
+            ]
+            .into_iter()
+            .flat_map(|kind| {
+                let extensions = kind.extensions().iter().flat_map(|group| group.iter());
+                extensions.map(move |extension| (*extension, kind))
+            })
+            .collect()
+        });
+        let (stem, extension) = name.rsplit_once('.')?;
+        if stem.is_empty() {
+            return None;
+        }
+        KINDS.get(extension.to_ascii_lowercase().as_str()).copied()
     }
 
     fn admits(self, name: &str, is_directory: bool) -> bool {

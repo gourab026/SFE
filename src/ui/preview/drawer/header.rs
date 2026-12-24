@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use super::*;
+use super::{more_menu::MoreMenu, *};
 
 /// The preview header: file identity on the drag handle, then the actions.
 pub(super) struct Header {
@@ -10,13 +10,8 @@ pub(super) struct Header {
     pub(super) title: gtk::Label,
     pub(super) metadata: Metadata,
     pub(super) open: gtk::Button,
-    pub(super) open_with: gtk::MenuButton,
+    pub(super) more: MoreMenu,
     pub(super) model_spinner: gtk::Spinner,
-    pub(super) document_view_icon: gtk::Image,
-    pub(super) document_view_button: gtk::Button,
-    pub(super) wrap: gtk::ToggleButton,
-    pub(super) close: gtk::Button,
-    pub(super) find_button: gtk::Button,
 }
 
 pub(super) struct Metadata {
@@ -33,12 +28,8 @@ impl Header {
         let icon = crate::assets::chrome_icon(crate::assets::icons::DOCUMENTS);
         let title = title_label();
         let open = open_button(allow_external_open);
-        let open_with = super::open_with_menu::button(&open);
+        let more = MoreMenu::new(&open);
         let model_spinner = model_spinner();
-        let document_view_icon = crate::assets::primary_icon(crate::assets::icons::FILE_CODE, 16);
-        let document_view_button = document_view_button(&document_view_icon);
-        let wrap = wrap_button();
-        let close = close_button();
         let handle = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         handle.add_css_class("preview-header-handle");
         handle.set_hexpand(true);
@@ -53,15 +44,9 @@ impl Header {
         heading.append(&metadata.row);
         handle.append(&heading);
         row.append(&handle);
-        let find_button = find::icon_button("Find in preview", crate::assets::icons::SEARCH);
-        find_button.set_visible(false);
-        row.append(&document_view_button);
-        row.append(&find_button);
         row.append(&model_spinner);
         row.append(&open);
-        row.append(&open_with);
-        row.append(&wrap);
-        row.append(&close);
+        row.append(&more.button);
         Self {
             row,
             handle,
@@ -69,13 +54,8 @@ impl Header {
             title,
             metadata,
             open,
-            open_with,
+            more,
             model_spinner,
-            document_view_icon,
-            document_view_button,
-            wrap,
-            close,
-            find_button,
         }
     }
 }
@@ -136,52 +116,4 @@ fn model_spinner() -> gtk::Spinner {
     model_spinner.add_css_class("preview-spinner");
     model_spinner.add_css_class("preview-header-spinner");
     model_spinner
-}
-
-fn document_view_button(icon: &gtk::Image) -> gtk::Button {
-    let button = gtk::Button::builder()
-        .tooltip_text(crate::i18n::tr("View source"))
-        .valign(gtk::Align::Center)
-        .visible(false)
-        .build();
-    button.set_child(Some(icon));
-    button.add_css_class("preview-header-action");
-    super::super::super::accessibility::set_label(&button, &crate::i18n::tr("View source"));
-    button
-}
-
-fn wrap_button() -> gtk::ToggleButton {
-    let wrap = gtk::ToggleButton::builder()
-        .tooltip_text(crate::i18n::tr("Toggle word wrap"))
-        .valign(gtk::Align::Center)
-        .build();
-    super::super::super::accessibility::set_label(&wrap, &crate::i18n::tr("Toggle word wrap"));
-    wrap.set_child(Some(&crate::assets::chrome_icon(
-        crate::assets::icons::WRAP_TEXT,
-    )));
-    wrap.add_css_class("preview-header-action");
-    wrap.set_visible(false);
-    wrap
-}
-
-fn close_button() -> gtk::Button {
-    let close = gtk::Button::builder().valign(gtk::Align::Center).build();
-    super::super::super::preferences::PreferenceManager::shared().bind_preference(
-        &close,
-        super::super::super::preferences::PreferenceManager::shown_keys,
-        |close, _| {
-            let label = crate::ui::shortcut_reference::with_keys(
-                "Close preview (%{keys})",
-                keys::Keys::One(PREVIEW.shown()),
-            );
-            close.set_tooltip_text(Some(&label));
-            super::super::super::accessibility::set_label(close, &label);
-        },
-    );
-    close.set_child(Some(&crate::assets::chrome_icon(
-        crate::assets::icons::PANEL_RIGHT_CLOSE,
-    )));
-    close.add_css_class("preview-close");
-    close.add_css_class("preview-header-action");
-    close
 }

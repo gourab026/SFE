@@ -2,6 +2,7 @@
 
 mod filter;
 mod matching;
+pub(super) mod quick;
 mod targets;
 
 use gtk::{glib, prelude::*};
@@ -13,6 +14,7 @@ use matching::{Matches, find_matches, normalized};
 use targets::TARGETS;
 
 pub(super) use filter::{State, apply};
+pub(in crate::ui) use matching::score_label;
 
 pub(super) fn tag(widget: &impl IsA<gtk::Widget>, title: &str) {
     if let Some(target) = TARGETS.iter().find(|target| target.title == title) {

@@ -36,9 +36,10 @@ mod suggestion;
 mod tidy;
 mod watcher;
 
+pub(in crate::ui) use dialogs::{Close, present as present_dialog};
 pub(crate) use edit_dialog::{Start, show_new};
 pub(crate) use look::{icon_name_of, show_icon};
-pub(crate) use page::build as build_page;
+pub(crate) use page::{build as build_page, repository_state};
 pub(crate) use picker::{Purpose, choose};
 pub(crate) use start::start;
 pub(crate) use suggestion::{has_rule_for, offer_rule};
@@ -70,6 +71,18 @@ pub(crate) fn all() -> Rc<Vec<Project>> {
 
 pub(crate) fn find(id: &str) -> Option<Project> {
     all().iter().find(|project| project.id == id).cloned()
+}
+
+/// The project whose page, or one of whose folders, `location` is in.
+pub(crate) fn at(location: &Location) -> Option<String> {
+    if let Some(id) = location.project_shown() {
+        return Some(id.to_owned());
+    }
+    let path = location.native_path()?;
+    all()
+        .iter()
+        .find(|project| project.contains(path))
+        .map(|project| project.id.clone())
 }
 
 /// Reads the saved projects the first time any window asks for them.

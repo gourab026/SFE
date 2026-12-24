@@ -22,7 +22,7 @@ fn custom_text_size_loads_and_updates_two_windows_and_new_content_with_desktop_s
             std::fs::create_dir_all(&directory).expect("isolated preferences directory");
             std::fs::write(
                 directory.join("settings.toml"),
-                "mode = \"theme\"\ntheme = \"tokyo-night\"\ntext_size = 24\n",
+                "mode = \"theme\"\ntheme = \"tokyo-night\"\ninterface_font = \"JetBrains Mono\"\ntext_size = 24\n",
             )
             .expect("persist text size fixture");
             ThemeManager::shared();

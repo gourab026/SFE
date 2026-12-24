@@ -29,6 +29,7 @@ pub(super) const GNOME_COLOR_SCHEME_KEY: &str = "color-scheme";
 
 /// `(dark, light)` bundled theme families; unlisted themes look the same in both modes.
 pub(super) const SYSTEM_THEME_PAIRS: &[(&str, &str)] = &[
+    ("8bit-dark", "8bit-light"),
     ("atelier-cave", "atelier-cave-light"),
     ("atelier-dune", "atelier-dune-light"),
     ("atelier-forest", "atelier-forest-light"),
@@ -57,6 +58,7 @@ pub(super) const SYSTEM_THEME_PAIRS: &[(&str, &str)] = &[
     ("onedark-dark", "one-light"),
     ("oxocarbon-dark", "oxocarbon-light"),
     ("papercolor-dark", "papercolor-light"),
+    ("pixel-dark", "pixel-light"),
     ("rose-pine", "rose-pine-dawn"),
     ("solarized-dark", "solarized-light"),
     ("tomorrow-night", "tomorrow"),

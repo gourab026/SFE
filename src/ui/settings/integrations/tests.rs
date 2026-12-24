@@ -151,7 +151,7 @@ fn the_page_installs_updates_and_removes_catalog_entries() {
                 }),
                 root: Some(root.clone()),
                 check: checker(&daemon),
-                open_folder: None,
+                open_location: None,
                 reload: Rc::new({
                     let reloads = reloads.clone();
                     move || reloads.set(reloads.get() + 1)
@@ -375,7 +375,7 @@ fn the_catalog_filters_by_category() {
                 }),
                 root: Some(config.path().join("providers")),
                 check: checker(&daemon),
-                open_folder: None,
+                open_location: None,
                 reload: Rc::new(|| {}),
             });
             let window = window_with(&page);
@@ -418,7 +418,7 @@ fn an_empty_catalog_explains_itself() {
                 catalog: Box::new(Vec::new),
                 root: Some(config.path().join("providers")),
                 check: Arc::new(|_| Vec::new()),
-                open_folder: None,
+                open_location: None,
                 reload: Rc::new(|| {}),
             });
             let window = window_with(&page);

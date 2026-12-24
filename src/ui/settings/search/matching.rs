@@ -71,13 +71,43 @@ fn is_near_miss(query: &str, word: &str) -> bool {
 }
 
 pub(super) fn score(query: &str, target: &Target) -> Option<i32> {
-    let aliases = format!(
+    score_text(
+        query,
+        &Candidate::new(target.title, &target_aliases(target)),
+    )
+}
+
+/// Scores a text that is not a setting, such as an action's name, in the same way.
+pub(in crate::ui) fn score_label(query: &str, label: &str, aliases: &str) -> Option<i32> {
+    let query = normalized(query);
+    if query.is_empty() {
+        return None;
+    }
+    let title = normalized(label);
+    let candidate = Candidate {
+        source_title: title.clone(),
+        localized_title: title,
+        aliases: normalized(aliases),
+    };
+    score_text(&query, &candidate)
+}
+
+/// Everything besides its shown title that finds `target`.
+pub(super) fn search_words(target: &Target) -> String {
+    format!(
+        "{} {}",
+        translated_in("en", target.title),
+        target_aliases(target)
+    )
+}
+
+fn target_aliases(target: &Target) -> String {
+    format!(
         "{} {} {}",
         target.aliases,
         localized_keywords(target),
         page_aliases(target.page)
-    );
-    score_text(query, &Candidate::new(target.title, &aliases))
+    )
 }
 
 fn page_aliases(page: &str) -> String {

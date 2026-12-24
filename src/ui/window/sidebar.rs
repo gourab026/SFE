@@ -14,8 +14,8 @@ use crate::{
 
 use super::{
     RailPolicy, RecentAvailability, SIDEBAR_WIDTH, SidebarState, SidebarView, TrashContents,
-    event_changes_trash_contents, install_sidebar_file_drop, resolve_place_order,
-    select_sidebar_row,
+    event_changes_trash_contents, install_sidebar_file_drop, pinned_drop::Dragged,
+    resolve_place_order, select_sidebar_row,
 };
 
 pub(super) fn install_open_in_tab(
@@ -29,9 +29,8 @@ pub(super) fn install_open_in_tab(
     }
     install_drag(
         row,
-        (location.clone(), location.display_path()),
+        Dragged::Place((location.clone(), location.display_path())),
         format!("strata-sidebar-{}", glib::uuid_string_random()),
-        false,
         feedback.clone(),
     );
     let location = location.clone();
@@ -84,9 +83,8 @@ fn open_in_tab(widget: &gtk::Widget, location: &Location) {
 
 pub(super) fn install_drag(
     row: &gtk::Button,
-    folder: (Location, String),
+    item: Dragged,
     payload: String,
-    pinned: bool,
     feedback: Rc<super::sidebar_drop_feedback::SidebarDropFeedback>,
 ) {
     let controllers = row.observe_controllers();
@@ -99,6 +97,8 @@ pub(super) fn install_drag(
     let source = gtk::DragSource::builder()
         .actions(gtk::gdk::DragAction::MOVE)
         .build();
+    // A place can also become a tab; a section only moves within the sidebar.
+    let opens_tab = !matches!(item, Dragged::Section(_));
     source.connect_prepare(move |source, _, _| {
         if let Some(row) = source.widget().and_downcast::<gtk::Button>()
             && let Some(content) = row.child()
@@ -107,12 +107,14 @@ pub(super) fn install_drag(
             source.set_icon(Some(&icon), 0, 0);
         }
         let content = gtk::gdk::ContentProvider::for_value(&payload.to_value());
-        super::pinned_drop::start_drag(source, folder.clone(), pinned);
+        super::pinned_drop::start_drag(source, item.clone());
         Some(content)
     });
     source.connect_drag_begin(move |source, _| {
         if let Some(row) = source.widget() {
-            let _ = row.activate_action("win.sidebar-tab-drag", Some(&true.to_variant()));
+            if opens_tab {
+                let _ = row.activate_action("win.sidebar-tab-drag", Some(&true.to_variant()));
+            }
             row.add_css_class("dragging");
             row.set_cursor_from_name(Some("grabbing"));
         }
@@ -121,7 +123,9 @@ pub(super) fn install_drag(
         super::pinned_drop::clear_reorder();
         feedback.reset();
         if let Some(row) = source.widget() {
-            let _ = row.activate_action("win.sidebar-tab-drag", Some(&false.to_variant()));
+            if opens_tab {
+                let _ = row.activate_action("win.sidebar-tab-drag", Some(&false.to_variant()));
+            }
             row.remove_css_class("dragging");
             row.set_cursor_from_name(Some("pointer"));
         }
@@ -148,6 +152,7 @@ pub(in crate::ui) fn build_sidebar(
     let (handlers, mount_handler) = connect_device_changes(&state);
     let recent_setting_handler = connect_recent_setting_changes(&state);
     reveal_empty_pins_during_file_drags(&state, &shell.widget);
+    super::own_sections::install(&state, &shell.widget);
     super::sidebar_tags::follow_tag_changes(&state);
     if !local_only {
         super::sidebar_projects::follow_changes(&state);
@@ -183,14 +188,16 @@ fn reveal_empty_pins_during_file_drags(state: &Rc<SidebarState>, sidebar: &gtk::
     let motion = gtk::DropControllerMotion::new();
     let weak = Rc::downgrade(state);
     motion.connect_enter(move |motion, _, _| {
-        let offers_files = motion.drop().is_some_and(|drop| {
-            drop.formats()
-                .union_deserialize_types()
-                .contains_type(gtk::gdk::FileList::static_type())
+        let Some(state) = weak.upgrade() else { return };
+        // A pin in one of the user's sections can go back to an empty Pinned.
+        let offers_folders = motion.drop().is_some_and(|drop| {
+            super::pinned_drop::drags_pin(&drop)
+                || drop
+                    .formats()
+                    .union_deserialize_types()
+                    .contains_type(gtk::gdk::FileList::static_type())
         });
-        if let Some(state) = weak.upgrade() {
-            state.set_file_drag_over(offers_files);
-        }
+        state.set_file_drag_over(offers_folders);
     });
     let weak = Rc::downgrade(state);
     motion.connect_leave(move |_| {
@@ -334,6 +341,10 @@ impl SidebarState {
             view,
             volume_monitor,
             mount_monitor: gio_unix::MountMonitor::get(),
+            sections_shown: RefCell::new(preference_manager.sidebar_sections()),
+            section_draft: RefCell::default(),
+            blank_menu: RefCell::new(None),
+            focus_section: Cell::new(None),
             preference_manager,
             place_order: RefCell::new(place_order),
             places_visibility: RefCell::new(places_visibility),
@@ -358,6 +369,7 @@ impl SidebarState {
             keycaps_shown: Cell::new(false),
             visible_pins: RefCell::new(Vec::new()),
             pinned_section: RefCell::new(None),
+            own_sections: RefCell::default(),
             devices_section: RefCell::new(None),
             projects_section: RefCell::new(None),
             projects_shown: RefCell::default(),
@@ -415,6 +427,7 @@ impl SidebarState {
                 }
             },
         );
+        self.follow_own_sections();
     }
 
     fn observe_navigation_and_trash(self: &Rc<Self>) {

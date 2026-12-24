@@ -10,6 +10,7 @@ pub(super) fn choice_menu<T: Copy + PartialEq + 'static>(
     read: fn(&PreferenceManager) -> T,
     write: fn(&PreferenceManager, T),
 ) -> gtk::MenuButton {
+    super::search::quick::offer_choice(title, choices, read, write);
     let menu = gtk::Box::new(gtk::Orientation::Vertical, 2);
     menu.add_css_class("column-menu");
     let popover = gtk::Popover::builder()

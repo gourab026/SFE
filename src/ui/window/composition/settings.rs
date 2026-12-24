@@ -2,14 +2,12 @@
 
 use std::{
     cell::{Cell, RefCell},
-    path::PathBuf,
     rc::Rc,
 };
 
-use gtk::{glib, prelude::*};
+use gtk::{gio, glib, prelude::*};
 
 use crate::{
-    model::Location,
     services::{InstallRequest, ReleaseMetadata},
     ui::{
         blur::BlurBin,
@@ -49,7 +47,7 @@ pub(super) fn install(
         layer: RefCell::new(None),
         focus_restore: RefCell::new(None),
         browser: content.browser.downgrade(),
-        button: content.header.settings.clone(),
+        button: content.header.more.clone().upcast(),
         blurred_root: content.blurred_root.clone(),
         overlay: content.overlay.clone(),
         preferences: preferences.clone(),
@@ -58,6 +56,7 @@ pub(super) fn install(
         shortcuts: content.footer.shortcuts.clone(),
     });
     prepare_after_first_paint(&launcher);
+    install_action(content, &launcher);
     let clicked_settings = Rc::downgrade(&launcher);
     content.header.settings.connect_clicked(move |_| {
         if let Some(launcher) = clicked_settings.upgrade() {
@@ -82,6 +81,23 @@ pub(super) fn install(
     );
     content.key_controllers.borrow_mut().push(controller);
     notice
+}
+
+/// `win.settings-at` opens Settings, at the setting with the given id unless it is empty.
+fn install_action(content: &WindowContent, launcher: &Rc<SettingsLauncher>) {
+    let action = gio::SimpleAction::new("settings-at", Some(&String::static_variant_type()));
+    let launcher = Rc::downgrade(launcher);
+    action.connect_activate(move |_, parameter| {
+        let id = parameter.and_then(|value| value.get::<String>());
+        if let (Some(launcher), Some(id)) = (launcher.upgrade(), id) {
+            launcher.show();
+            let layer = launcher.layer();
+            if !id.is_empty() && layer.widget.is_visible() {
+                layer.show_setting(&id);
+            }
+        }
+    });
+    content.actions.add_action(&action);
 }
 
 /// Most of the first open's cost is paid once per process, so only the first tab shown
@@ -118,7 +134,8 @@ struct SettingsLauncher {
     layer: RefCell<Option<settings::SettingsLayer>>,
     focus_restore: RefCell<Option<Rc<Cell<bool>>>>,
     browser: WeakBrowserView,
-    button: gtk::Button,
+    /// The More menu, which holds the Settings row.
+    button: gtk::Widget,
     blurred_root: BlurBin,
     overlay: gtk::Overlay,
     preferences: Rc<PreferenceManager>,
@@ -133,9 +150,9 @@ impl SettingsLauncher {
             return layer;
         }
         let browser = self.browser.clone();
-        let open_folder: settings::OpenFolder = Rc::new(move |path: PathBuf| {
+        let open_location: settings::OpenLocation = Rc::new(move |location| {
             if let Some(browser) = browser.upgrade() {
-                browser.navigate_location(Location::local(path));
+                browser.navigate_location(location);
             }
         });
         let layer = settings::build_layer(
@@ -144,7 +161,7 @@ impl SettingsLauncher {
             self.preferences.clone(),
             self.notice.clone(),
             self.guard.clone(),
-            open_folder,
+            open_location,
         );
         self.overlay.add_overlay(&layer.widget);
         self.focus_restore
@@ -178,7 +195,7 @@ impl SettingsLauncher {
             return;
         }
         self.shortcuts.cancel_chord();
-        // Closing Settings returns focus to the file list, not to the gear or other chrome
+        // Closing Settings returns focus to the file list, not to the toolbar or other chrome
         // that opened it; only a focused filter session gets its field or results back.
         let filter_had_focus = self
             .browser

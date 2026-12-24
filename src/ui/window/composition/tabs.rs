@@ -22,7 +22,11 @@ use crate::{
 
 use super::{WindowContent, layout, tenxer_splash};
 
+mod layout_choice;
+mod pane_transfer;
+mod panes;
 mod projects;
+mod quick;
 mod snap;
 mod split;
 mod strip;
@@ -58,6 +62,8 @@ pub(in crate::ui::window) struct TabWindow {
     window: glib::WeakRef<gtk::ApplicationWindow>,
     preferences: Rc<PreferenceManager>,
     stack: gtk::Stack,
+    /// Holds the active pane's row of tools while the view is split.
+    shared_row: gtk::Box,
     drag_token: String,
     strip: TabStrip,
     tabs: RefCell<Vec<Rc<Tab>>>,
@@ -69,6 +75,8 @@ pub(in crate::ui::window) struct TabWindow {
     restoring: Cell<bool>,
     persist: bool,
     split: RefCell<Option<split::Split>>,
+    /// A moved divider is waiting to be saved with the session.
+    divider_save: Cell<bool>,
     projects_watch: RefCell<Option<crate::ui::projects::Watch>>,
     shelf: RefCell<Option<Rc<crate::ui::shelf::Bar>>>,
 }
@@ -88,6 +96,8 @@ impl TabWindow {
         let strip = TabStrip::new();
         let shell = gtk::Box::new(gtk::Orientation::Vertical, 0);
         shell.append(strip.widget());
+        let shared_row = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        shell.append(&shared_row);
         shell.append(&stack);
         let overlay = gtk::Overlay::new();
         overlay.add_css_class("tab-window");
@@ -97,6 +107,7 @@ impl TabWindow {
             window: window.downgrade(),
             preferences: preferences.clone(),
             stack,
+            shared_row,
             strip,
             tabs: RefCell::new(Vec::new()),
             closed_tabs: RefCell::new(Vec::new()),
@@ -107,12 +118,14 @@ impl TabWindow {
             restoring: Cell::new(false),
             persist,
             split: RefCell::new(None),
+            divider_save: Cell::new(false),
             projects_watch: RefCell::new(None),
             shelf: RefCell::default(),
             drag_token: glib::uuid_string_random().to_string(),
         });
         state.strip.install_drop(&state);
         state.install_snap();
+        state.guard_shared_row();
         state.install_shelf(&shell);
         state.add(None);
         state.install_actions(window);
@@ -160,6 +173,14 @@ impl TabWindow {
             }
             for name in [
                 "search",
+                "search-text",
+                "quick-menu",
+                "settings-at",
+                "next-tab",
+                "split-view",
+                "split-direction",
+                "split-copy",
+                "split-move",
                 "jump-folder",
                 "refresh",
                 "open-terminal",
@@ -316,14 +337,26 @@ impl TabWindow {
             }
         });
         let weak = Rc::downgrade(self);
+        let more = content.header.more.downgrade();
         content.header.split.connect_clicked(move |_| {
-            if let Some(state) = weak.upgrade() {
-                state.toggle_split();
-            }
+            let (weak, more) = (weak.clone(), more.clone());
+            // The More menu closes first and gives the focus back.
+            glib::idle_add_local_once(move || {
+                if let (Some(state), Some(more)) = (weak.upgrade(), more.upgrade()) {
+                    state.open_layout_menu(more.upcast_ref());
+                }
+            });
         });
+        self.link_panes(id, &content.browser);
         self.tabs.borrow_mut().push(tab);
         self.strip.add(self, id, &content.browser);
-        strip::install_new_tab_drop(self, &content.header.new_tab);
+        for target in [
+            content.header.new_tab.upcast_ref::<gtk::Widget>(),
+            content.header.new.upcast_ref(),
+        ] {
+            strip::install_new_tab_drop(self, target);
+        }
+        content.header.pane_name.set_text(&tab_label(None));
         let weak = Rc::downgrade(self);
         content.browser.observe_tab_location(move |location| {
             if let Some(state) = weak.upgrade() {
@@ -407,7 +440,7 @@ impl TabWindow {
         self.persist_session();
     }
 
-    fn close(&self, id: u64) {
+    fn close(self: &Rc<Self>, id: u64) {
         if self.blocked() {
             return;
         }
@@ -443,7 +476,7 @@ impl TabWindow {
         self.discard(id);
     }
 
-    fn discard(&self, id: u64) {
+    fn discard(self: &Rc<Self>, id: u64) {
         let tabs = self.tabs.borrow();
         let Some(index) = tabs.iter().position(|tab| tab.id == id) else {
             return;
@@ -456,17 +489,18 @@ impl TabWindow {
         }]
         .id;
         drop(tabs);
-        if self.split_contains(id) {
-            self.leave_split();
-        }
+        let remaining = self.drop_pane(id);
         if self.active.get() == id {
-            self.select(next);
+            self.select(remaining.as_ref().map_or(next, |panes| panes.next));
         }
         self.tabs.borrow_mut().retain(|tab| tab.id != id);
         self.stack.remove(&tab.content.overlay);
         tab.content.destroy();
         self.strip.remove(id);
         self.refresh_chrome();
+        if let Some(remaining) = remaining {
+            self.show_panes(remaining.layout, &remaining.panes);
+        }
         self.persist_session();
     }
 
@@ -488,6 +522,9 @@ impl TabWindow {
         let shown = location.or(awaited.as_ref());
         let label = tab_label(shown);
         self.strip.label(id, &label);
+        if let Some(tab) = self.tabs.borrow().iter().find(|tab| tab.id == id) {
+            tab.content.header.pane_name.set_text(&label);
+        }
         self.set_folder(id, shown.map(|_| label));
     }
 
@@ -538,33 +575,32 @@ impl TabWindow {
                     parent.remove(control);
                 }
             }
+            let active = tab.id == self.active.get();
             // With tabs, minimize, maximize and close sit together at the end of the tab row.
-            let controls = if multiple && tab.id == self.active.get() {
+            let controls = if multiple && active {
                 self.strip.actions.append(&header.new_tab);
                 &self.strip.end
             } else {
                 header.actions.prepend(&header.new_tab);
                 &header.actions
             };
-            self.place_tools(tab);
+            header.place_row(match (self.split_contains(tab.id), active) {
+                (false, _) => layout::RowPlace::InPane,
+                (true, true) => layout::RowPlace::Shared(&self.shared_row),
+                (true, false) => layout::RowPlace::Hidden,
+            });
             for control in [&header.minimize, &header.maximize, &header.close] {
                 controls.append(control);
             }
             self.show_window_buttons(tab, true);
-            if !(multiple && tab.id == self.active.get()) {
-                header.new_tab.set_visible(!multiple);
-                header
-                    .close
-                    .set_visible(!multiple && self.preferences.window_show_close());
-            }
-            if tab.id == self.active.get() {
-                header.new_tab.set_visible(true);
-                header
-                    .close
-                    .set_visible(self.preferences.window_show_close());
-            }
+            // A lone tab has New in its row of tools for this.
+            header.new_tab.set_visible(multiple && active);
+            header
+                .close
+                .set_visible((!multiple || active) && self.preferences.window_show_close());
         }
         self.strip.hints(self.hints.get());
+        self.refresh_quick_actions();
     }
 
     fn select_index(&self, index: usize) {
@@ -663,6 +699,8 @@ impl TabWindow {
             }
         });
         window.add_action(&open_window);
+        // Last, because it also turns off commands added above.
+        self.install_quick_actions(window);
     }
 
     fn cycle(&self, delta: i32) {

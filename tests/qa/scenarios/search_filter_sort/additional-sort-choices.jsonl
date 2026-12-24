@@ -1,6 +1,6 @@
 {"scenario":"additional-sort-choices","modes":["columns","icons","list"],"prefs":{"remember_folder_views":false},"tree":{"folder":{},"a.rs":"rs","file2.md":"two","file10.md":"ten","z.csv":"csv","Z.md":"upper"}}
 {"wait":{"entries":["folder","a.rs","file2.md","file10.md","z.csv","Z.md"],"dir":"$root"},"message":"the natural default order"}
-{"click":{"header":"Choose sort field"}}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"click":{"role":"radio menu item","name":"Size"}}
 {"wait":{"state":{"target":{"role":"radio menu item","name":"Size"},"checked":true}},"message":"the menu to stay open and update its checked sort"}
 {"key":"Return"}
@@ -21,57 +21,54 @@
 {"wait":{"state":{"target":{"role":"radio menu item","name":"Name"},"checked":true}},"message":"Name sorting to be restored while the menu stays open"}
 {"key":"Escape"}
 {"wait":{"menu_items":null},"message":"Escape to explicitly dismiss the sort menu"}
-{"click":{"header":"Choose sort field"}}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"click":{"point":[{"extent":{"window":true},"plus":-4},{"extent":{"window":true},"plus":-4}]}}
 {"wait":{"menu_items":null},"message":"clicking outside to explicitly dismiss the sort menu"}
-{"click":{"header":"Choose sort field"}}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"click":{"role":"radio menu item","name":"Name"}}
 {"key":"Escape"}
 {"wait":{"pref":{"key":"sort_key","value":"unsorted"}},"message":"selecting the active Name sort to turn sorting off"}
-{"click":{"header":"Choose sort field"}}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"wait":{"state":{"target":{"role":"radio menu item","name":"Name"},"checked":false}},"message":"Name to be unchecked after toggling it off"}
 {"click":{"role":"radio menu item","name":"Name"}}
 {"key":"Escape"}
 {"wait":{"pref":{"key":"sort_key","value":"name"}},"message":"Name to be selectable again after toggling off"}
 {"wait":{"entries":["folder","a.rs","file2.md","file10.md","z.csv","Z.md"],"dir":"$root"},"message":"selecting Name again to restore natural sorting"}
-{"click":{"header":"Choose sort field"}}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"wait":{"present":{"role":"radio menu item","name":"Extension"}},"message":"Extension listed beside the standard fields"}
 {"click":{"role":"radio menu item","name":"Extension"}}
 {"key":"Escape"}
 {"wait":{"entries":["folder","z.csv","file2.md","file10.md","Z.md","a.rs"],"dir":"$root"},"message":"extension groups with natural name order"}
-{"wait":{"present":{"header":"Sort: Extension ↑"}},"message":"List view to explain Extension sorting","modes":["list"]}
-{"click":{"header":"Choose sort field"},"modes":["columns","icons"]}
-{"click":{"header":"Sort: Extension ↑"},"modes":["list"]}
+{"wait":{"present":{"header":"Sort: Extension ↑"}},"message":"the Sort button to name Extension sorting"}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"click":{"role":"radio menu item","name":"Extension"}}
 {"key":"Escape"}
 {"wait":{"pref":{"key":"sort_key","value":"unsorted"}},"message":"selecting the checked Extension sort to turn sorting off"}
-{"wait":{"absent":{"header":"Sort: Extension ↑"}},"message":"the List indicator to clear when Extension is toggled off","modes":["list"]}
-{"click":{"header":"Choose sort field"}}
+{"wait":{"absent":{"header":"Sort: Extension ↑"}},"message":"the Sort button's name to clear when Extension is toggled off"}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"wait":{"state":{"target":{"role":"radio menu item","name":"Extension"},"checked":false}},"message":"no field to be checked while unsorted"}
 {"wait":{"absent":{"role":"radio menu item","name":"Unsorted"}},"message":"Unsorted to have no row of its own"}
 {"key":"Escape"}
-{"click":{"header":"Choose sort field"}}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"click":{"role":"radio menu item","name":"Extension"}}
 {"key":"Escape"}
 {"wait":{"pref":{"key":"sort_key","value":"extension"}},"message":"Extension to be selectable again after toggling off"}
-{"click":{"header":"Sort: Extension ↑"},"modes":["list"]}
-{"wait":{"present":{"role":"radio menu item","name":"Descending"}},"message":"a direction choice for sorts without a column header","modes":["list"]}
-{"click":{"role":"radio menu item","name":"Descending"},"modes":["list"]}
-{"key":"Escape","modes":["list"]}
-{"wait":{"entries":["folder","a.rs","file2.md","file10.md","Z.md","z.csv"],"dir":"$root"},"message":"reversing Extension sorting through the List menu","modes":["list"]}
-{"click":{"header":"Sort: Extension ↓"},"modes":["list"]}
-{"click":{"role":"radio menu item","name":"Ascending"},"modes":["list"]}
-{"key":"Escape","modes":["list"]}
-{"wait":{"entries":["folder","z.csv","file2.md","file10.md","Z.md","a.rs"],"dir":"$root"},"message":"restoring ascending Extension sorting","modes":["list"]}
-{"click":{"header":"Choose sort field"},"modes":["columns","icons"]}
-{"click":{"header":"Sort: Extension ↑"},"modes":["list"]}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
+{"wait":{"present":{"role":"radio menu item","name":"Descending"}},"message":"a direction choice"}
+{"click":{"role":"radio menu item","name":"Descending"}}
+{"key":"Escape"}
+{"wait":{"entries":["folder","a.rs","file2.md","file10.md","Z.md","z.csv"],"dir":"$root"},"message":"reversing Extension sorting through the menu"}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
+{"click":{"role":"radio menu item","name":"Ascending"}}
+{"key":"Escape"}
+{"wait":{"entries":["folder","z.csv","file2.md","file10.md","Z.md","a.rs"],"dir":"$root"},"message":"restoring ascending Extension sorting"}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"wait":{"present":{"role":"radio menu item","name":"Alphabetical"}},"message":"the name-order choices in the shared sort menu"}
 {"wait":{"state":{"target":{"role":"radio menu item","name":"Extension"},"checked":true}},"message":"the menu to show the active Extension sort"}
 {"click":{"role":"radio menu item","name":"Alphabetical"}}
 {"key":"Escape"}
 {"wait":{"entries":["folder","z.csv","file10.md","file2.md","Z.md","a.rs"],"dir":"$root"},"message":"alphabetical tie-breaking within the extension group"}
-{"click":{"header":"Choose sort field"},"modes":["columns","icons"]}
-{"click":{"header":"Sort: Extension ↑"},"modes":["list"]}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"wait":{"state":{"target":{"role":"radio menu item","name":"Alphabetical"},"checked":true}},"message":"the menu to show the saved alphabetical name order"}
 {"click":{"role":"check menu item","name":"Case-sensitive names"}}
 {"key":"Escape"}
@@ -81,33 +78,21 @@
 {"wait":{"pref":{"key":"sort_key","value":"extension"}},"message":"Extension to be saved"}
 {"restart":true}
 {"wait":{"entries":["folder","z.csv","Z.md","file10.md","file2.md","a.rs"],"dir":"$root"},"message":"the saved sort and name comparison after restart"}
-{"click":{"header":"Choose sort field"},"modes":["columns","icons"]}
-{"click":{"header":"Sort: Extension ↑"},"modes":["list"]}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"wait":{"state":{"target":{"role":"radio menu item","name":"Extension"},"checked":true}},"message":"the restored Extension sort to be checked"}
 {"click":{"role":"radio menu item","name":"Extension"}}
 {"key":"Escape"}
 {"wait":{"pref":{"key":"sort_key","value":"unsorted"}},"message":"turning Extension off to save Unsorted"}
 {"wait":{"entries":{"contains":["folder","a.rs","file2.md","file10.md","z.csv","Z.md"]},"dir":"$root"},"message":"Unsorted to keep all discovered entries"}
-{"wait":{"absent":{"header":"Sort: Extension ↑"}},"message":"the List sort label to clear for Unsorted","modes":["list"]}
-{"click":{"header":"Choose sort field"}}
+{"wait":{"absent":{"header":"Sort: Extension ↑"}},"message":"the Sort button's name to clear for Unsorted"}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"wait":{"present":{"role":"radio menu item","name":"Size"}},"message":"sort choices to remain reachable when the label is hidden"}
 {"wait":{"state":{"target":{"role":"check menu item","name":"Case-sensitive names"},"sensitive":false}},"message":"name comparison to be disabled for Unsorted"}
 {"click":{"role":"radio menu item","name":"Size"}}
 {"key":"Escape"}
 {"wait":{"pref":{"key":"sort_key","value":"size"}},"message":"a standard sort to replace Unsorted"}
-{"wait":{"absent":{"header":"Sort: Size ↑"}},"message":"a visible Size column to explain its sort without a toolbar label","modes":["list"]}
-{"click":{"header":"Columns"},"modes":["list"]}
-{"wait":{"present":{"role":"check menu item","name":"Size"}},"message":"the column visibility choices","modes":["list"]}
-{"click":{"role":"check menu item","name":"Size"},"modes":["list"]}
-{"key":"Escape","modes":["list"]}
-{"key":"Escape","modes":["list"]}
-{"wait":{"present":{"header":"Sort: Size ↑"}},"message":"a hidden active column to reveal the sort label immediately","modes":["list"]}
-{"click":{"header":"Columns"},"modes":["list"]}
-{"click":{"role":"check menu item","name":"Size"},"modes":["list"]}
-{"key":"Escape","modes":["list"]}
-{"key":"Escape","modes":["list"]}
-{"wait":{"absent":{"header":"Sort: Size ↑"}},"message":"restoring the active column to clear the label","modes":["list"]}
-{"click":{"header":"Choose sort field"}}
+{"wait":{"present":{"header":"Sort: Size ↑"}},"message":"the Sort button to name the active sort"}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"wait":{"state":{"target":{"role":"radio menu item","name":"Size"},"checked":true}},"message":"Size to be the only checked field"}
 {"wait":{"state":{"target":{"role":"radio menu item","name":"Extension"},"checked":false}},"message":"Extension to clear when Size is active"}
 {"key":"Escape"}
@@ -118,7 +103,7 @@
 {"key":"alt+Up"}
 {"wait":{"directory":"$root"},"message":"returning from the folder without menu teardown warnings"}
 {"wait":{"entries":{"contains":["a.rs","file10.md","file2.md","z.csv","Z.md"]},"dir":"$root"},"message":"the rebuilt listing to keep its files"}
-{"click":{"header":"Choose sort field"}}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"click":{"role":"radio menu item","name":"Duration"}}
 {"wait":{"state":{"target":{"role":"radio menu item","name":"Duration"},"checked":true}},"message":"the active media sort to be visible in every view"}
 {"click":{"role":"radio menu item","name":"Duration"}}

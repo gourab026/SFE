@@ -7,7 +7,10 @@ use std::{path::PathBuf, rc::Rc};
 
 use gtk::prelude::*;
 
-use super::downloads::{self, RowActions, Running};
+use super::{
+    downloads::{self, RowActions, Running},
+    look_lock::{Setting, follow_lock, lock_row},
+};
 use crate::{
     services::icon_packs::{self, IconPack},
     ui::preferences::PreferenceManager,
@@ -45,10 +48,14 @@ fn icon_pack_rows(
         false,
     );
     heading.remove(&placeholder);
+    lock_row(&heading, Setting::IconPack);
     group.append(&heading);
     let list = gtk::Box::new(gtk::Orientation::Vertical, 2);
     list.add_css_class("font-download-list");
     super::super::search::tag(&list, "Icon pack");
+    follow_lock(&list, Setting::IconPack, |list, locked| {
+        super::super::search::set_available(list, !locked);
+    });
     group.append(&list);
     let directory = Rc::new(directory);
     let widths = gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal);

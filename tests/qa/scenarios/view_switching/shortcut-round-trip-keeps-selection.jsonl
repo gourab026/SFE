@@ -7,7 +7,7 @@
 {"expect":{"panes":{"first":"$root"}}}
 {"expect":{"entries":{"contains":["documents"]}}}
 {"wait":{"all_selected":{"contains":["todo.txt"]}},"message":"the selection to survive the switch to Icons"}
-{"open_menu":{"role":"toggle button","name":"Appearance"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the appearance menu to open"}
+{"open_menu":{"role":"toggle button","name":"View"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the View menu to open"}
 {"expect":{"present":{"role":"radio menu item","name":"Columns"}}}
 {"expect":{"state":{"target":{"role":"radio menu item","name":"Columns"},"checked":false}},"message":"('Icons', 'Columns')"}
 {"expect":{"present":{"role":"radio menu item","name":"Icons"}}}
@@ -25,7 +25,7 @@
 {"expect":{"panes":{"first":"$root"}}}
 {"expect":{"entries":{"contains":["documents"]}}}
 {"wait":{"all_selected":{"contains":["todo.txt"]}},"message":"the selection to survive the switch to List"}
-{"open_menu":{"role":"toggle button","name":"Appearance"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the appearance menu to open"}
+{"open_menu":{"role":"toggle button","name":"View"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the View menu to open"}
 {"expect":{"present":{"role":"radio menu item","name":"Columns"}}}
 {"expect":{"state":{"target":{"role":"radio menu item","name":"Columns"},"checked":false}},"message":"('List', 'Columns')"}
 {"expect":{"present":{"role":"radio menu item","name":"Icons"}}}
@@ -43,7 +43,7 @@
 {"expect":{"panes":{"first":"$root"}}}
 {"expect":{"entries":{"contains":["documents"]}}}
 {"wait":{"all_selected":{"contains":["todo.txt"]}},"message":"the selection to survive the switch to Columns"}
-{"open_menu":{"role":"toggle button","name":"Appearance"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the appearance menu to open"}
+{"open_menu":{"role":"toggle button","name":"View"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the View menu to open"}
 {"expect":{"present":{"role":"radio menu item","name":"Columns"}}}
 {"expect":{"state":{"target":{"role":"radio menu item","name":"Columns"},"checked":true}},"message":"('Columns', 'Columns')"}
 {"expect":{"present":{"role":"radio menu item","name":"Icons"}}}

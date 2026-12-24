@@ -3,6 +3,8 @@
 #![cfg(test)]
 
 pub(crate) mod parked;
+pub(crate) mod scan_server;
+pub(crate) mod secret_service;
 pub(crate) mod widgets;
 
 use std::time::Duration;

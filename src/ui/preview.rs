@@ -21,6 +21,7 @@ use crate::{
         SecretString,
         file_activity::{self, Notice},
         normalize_preview_text,
+        package_manager::PackageManager,
     },
 };
 
@@ -28,7 +29,7 @@ use super::keys::{
     self, KeyPress,
     bindings::{
         COPY, MEDIA_MUTE, MEDIA_NEXT, MEDIA_PLAY_PAUSE, MEDIA_PREVIOUS, MEDIA_SEEK_BACK,
-        MEDIA_SEEK_FORWARD, MEDIA_VOLUME_DOWN, MEDIA_VOLUME_UP, PREVIEW, SELECT_ALL,
+        MEDIA_SEEK_FORWARD, MEDIA_VOLUME_DOWN, MEDIA_VOLUME_UP, SELECT_ALL,
     },
 };
 use super::{browser::format_file_size, controls::form_password_entry};
@@ -90,8 +91,8 @@ const PDF_PAGE_GAP: i32 = 6;
 const HANDOFF_MARGIN_US: u64 = 1_000_000;
 const PDF_MIN_ZOOM: f64 = 1.0;
 const PDF_MAX_ZOOM: f64 = 4.0;
-const MEDIA_PLUGIN_INSTALL_COMMAND: &str =
-    "sudo pacman -S --needed gst-plugins-base gst-plugins-good";
+/// Fedora's `ffmpeg-free` conflicts with RPM Fusion's `ffmpeg`, so installing fails.
+const FEDORA_FULL_FFMPEG_COMMAND: &str = "sudo dnf swap ffmpeg-free ffmpeg --allowerasing";
 const MEDIA_SEEK_STEP_US: i64 = 5_000_000;
 const MEDIA_SEEK_PAGE_US: i64 = 30_000_000;
 const MEDIA_VOLUME_STEP: f64 = 0.1;
@@ -152,6 +153,9 @@ struct PreviewState {
     // Dismissing content stops selection-following without reclaiming its column slot.
     enabled: Cell<bool>,
     dismissed: Cell<bool>,
+    /// Set while the window has no room for previews; called when one is asked for.
+    withheld: RefCell<Option<Rc<dyn Fn()>>>,
+    reopen_when_released: Cell<bool>,
     child_pane: Cell<bool>,
     pane: gtk::Box,
     header_handle: gtk::Box,
@@ -162,7 +166,7 @@ struct PreviewState {
     content_type: gtk::Label,
     content: gtk::Box,
     document_view_button: gtk::Button,
-    document_view_icon: gtk::Image,
+    document_view_label: gtk::Label,
     document_view: Cell<DocumentView>,
     document_preview: RefCell<Option<DocumentPreview>>,
     source_preview: SourcePreviewView,
@@ -174,7 +178,8 @@ struct PreviewState {
     raw_details_scroll: gtk::ScrolledWindow,
     raw_metadata_load: RefCell<Option<super::raw_details::MetadataLoad>>,
     open: gtk::Button,
-    open_with: gtk::MenuButton,
+    more: gtk::MenuButton,
+    applications: gtk::Box,
     allow_external_open: bool,
     wrap: gtk::ToggleButton,
     text_view: RefCell<Option<sourceview5::View>>,
@@ -257,6 +262,9 @@ impl PreviewDrawer {
     }
 
     pub fn show(&self, entry: FileEntry, depth: Option<usize>) {
+        if self.state.refuses() {
+            return;
+        }
         self.state.reserve_columns.set(true);
         self.state.set_enabled(true);
         if let Some(entry) = preview_target(Some(entry)) {

@@ -107,6 +107,30 @@ fn decoder_failure_and_trailing_output_are_not_successful_end_of_stream() {
 }
 
 #[test]
+fn a_helper_that_ends_before_its_first_frame_reports_a_missing_decoder() {
+    let source = SandboxedMedia {
+        path: "/unused".into(),
+        size: crate::services::MediaPreviewSize::new(16, 16),
+        backend: MediaPreviewBackend::Software,
+        input_owner: None,
+        audio_only: false,
+    };
+    for (code, missing) in [(MISSING_DECODER_EXIT, true), (1, false)] {
+        let mut child = spawn_renderer(
+            Command::new("sh")
+                .args(["-c", &format!("exit {code}")])
+                .stdout(Stdio::piped()),
+        )
+        .expect("worker");
+        let (sender, _receiver) = mpsc::sync_channel(1);
+        let error = consume(&mut child, &source, 0, &Cancellation::default(), &sender)
+            .expect_err("no frame arrived");
+        assert_eq!(error.to_string() == MISSING_DECODER, missing, "exit {code}");
+        terminate(&mut child);
+    }
+}
+
+#[test]
 fn waveform_streams_forward_levels_and_reject_failed_or_trailing_output() {
     let mut bytes = Vec::new();
     crate::media::peaks::write_header(&mut bytes, 2_000_000).expect("header");

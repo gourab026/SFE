@@ -18,7 +18,7 @@ use super::{
     },
     install::{
         FINALIZING_STATUS, InstallCallbacks, InstallGuard, InstallLauncher, InstallProgress,
-        default_install_launcher, start_install,
+        default_install_launcher, offer_label, open_download_page, start_install, updates_by_hand,
     },
     release_notes::{set_release_note_blocks, set_release_notes_message},
     restart::{restart, restart_application},
@@ -147,6 +147,8 @@ struct DialogOffer {
     install: InstallRequest,
     install_guard: InstallGuard,
     launcher: InstallLauncher,
+    /// Set where the user replaces SFE by hand.
+    download_page: Option<String>,
 }
 
 /// The action button's flow, from the offer through the install to restart.
@@ -201,6 +203,7 @@ pub(super) fn build_update_dialog(
             install,
             install_guard,
             launcher,
+            download_page: updates_by_hand().then(|| release.url.clone()),
         },
         application: parent.application(),
     };
@@ -228,7 +231,7 @@ fn dialog_layout(release: &ReleaseMetadata) -> ModalLayout {
         icons::DOWNLOADS,
         &title,
         &subtitle,
-        &crate::i18n::tr("Download update"),
+        &offer_label("Download update"),
     );
     layout.content.add_css_class("update-dialog");
     layout.content.set_size_request(560, -1);
@@ -249,9 +252,14 @@ fn append_dialog_body(
     fallback.set_has_tooltip(false);
     fallback.add_css_class("release-notes-fallback");
     fallback.set_halign(gtk::Align::Start);
-    let status = gtk::Label::new(Some(&crate::i18n::tr(
-        "SFE downloads the update and checks it, then asks for an administrator password to install it.",
-    )));
+    let by_hand = updates_by_hand();
+    // The dialog's own button opens the same page.
+    fallback.set_visible(!by_hand);
+    let status = gtk::Label::new(Some(&crate::i18n::tr(if by_hand {
+        "SFE is running from an AppImage, which it cannot replace by itself. Download the new one and use it instead of this file."
+    } else {
+        "SFE downloads the update and checks it, then asks for an administrator password to install it."
+    })));
     status.add_css_class("update-dialog-status");
     status.set_xalign(0.0);
     status.set_wrap(true);
@@ -263,7 +271,7 @@ fn append_dialog_body(
     body.append(&notes_scroll);
     body.append(&fallback);
     body.append(&status);
-    body.append(&progress);
+    body.append(&crate::ui::block_bar::with_blocks(&progress));
     (status, progress)
 }
 
@@ -322,6 +330,12 @@ impl DialogFlow {
             }
             UpdateDialogPhase::Downloading | UpdateDialogPhase::Finalizing => return,
             UpdateDialogPhase::Ready => {}
+        }
+        if let Some(page) = &self.offer.download_page {
+            if open_download_page(button, page, &self.core.view.status) {
+                self.dismiss(button);
+            }
+            return;
         }
         self.start_download(button);
     }
@@ -451,7 +465,7 @@ fn download_status(progress: &gtk::ProgressBar, downloaded: u64, total: Option<u
         )
         .into_owned()
     } else {
-        progress.pulse();
+        crate::ui::block_bar::pulse(progress);
         rust_i18n::t!(
             "Downloading… %{value1} MB",
             value1 = crate::i18n::decimal(downloaded as f64 / 1_048_576.0, 1)

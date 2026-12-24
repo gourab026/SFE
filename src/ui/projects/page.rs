@@ -24,6 +24,7 @@ use crate::{
         accessibility,
         browser::{BrowserView, WeakBrowserView},
         controls::pane_header_action,
+        security_scan::Panel,
         settings::WrapRow,
     },
 };
@@ -36,11 +37,9 @@ mod recent;
 mod summary;
 
 pub(super) use automations::rule_text;
+pub(crate) use summary::repository_state;
 #[cfg(test)]
-pub(super) use {
-    items::git_status,
-    summary::{repository_state, shown_types},
-};
+pub(super) use {items::git_status, summary::shown_types};
 
 const TICK: Duration = Duration::from_secs(1);
 /// How often a missing item is looked for again while the page is shown.
@@ -55,6 +54,7 @@ pub(super) struct Page {
     icon: gtk::Image,
     title: gtk::Label,
     summary: summary::Section,
+    security: Rc<Panel>,
     items: items::Section,
     opening: gtk::Box,
     notes: notes::Notes,
@@ -103,6 +103,7 @@ impl Page {
         let page = Rc::new_cyclic(|weak: &std::rc::Weak<Self>| {
             let (icon, title) = append_header(&body, weak);
             let summary = summary::Section::new(&body);
+            let security = Panel::new(section, &body, view, id);
             let items = items::Section::new(&body, weak);
             let opening = section(&body, "When it opens");
             let notes = notes::Notes::new(&section(&body, "Notes"), weak);
@@ -120,6 +121,7 @@ impl Page {
                 icon,
                 title,
                 summary,
+                security,
                 items,
                 opening,
                 notes,
@@ -176,6 +178,7 @@ impl Page {
             items::show(self, &project);
             items::check(self);
             summary::refresh(self);
+            self.security.refresh();
             recent::refresh(self);
         }
         if changed(|a, b| (&a.items, &a.tabs, a.terminal) == (&b.items, &b.tabs, b.terminal)) {
@@ -202,6 +205,7 @@ impl Page {
     fn refresh(self: &Rc<Self>) {
         items::check(self);
         summary::refresh(self);
+        self.security.refresh();
         recent::refresh(self);
         automations::check_rules(self);
         automations::reload_actions(self);
@@ -268,6 +272,7 @@ fn follow(page: &Rc<Page>, scroll: &gtk::ScrolledWindow) {
         if let Some(page) = hidden.upgrade() {
             page.notes.save(&page);
             page.summary.pause();
+            page.security.pause();
         }
     });
     let weak = Rc::downgrade(page);

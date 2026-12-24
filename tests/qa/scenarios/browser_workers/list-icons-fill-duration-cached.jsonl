@@ -13,7 +13,7 @@
 {"fs":{"path":"media-details/page.pdf","cached_in":"$cache/thumbnails/large","is":"file"},"message":"sandboxed thumbnail for page.pdf"}
 {"fs":{"path":"media-details/shape.svg","cached_in":"$cache/thumbnails/large","is":"file"},"message":"sandboxed thumbnail for shape.svg"}
 {"fs":{"path":"media-details/clip.mp4","cached_in":"$cache/thumbnails/large","keep_mtime":"stored"}}
-{"open_menu":{"role":"toggle button","name":"Appearance"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the appearance menu to open"}
+{"open_menu":{"role":"toggle button","name":"View"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the View menu to open"}
 {"wait":{"present":{"role":"radio menu item","name":"Icons"}},"message":"the Icons option"}
 {"click":{"role":"radio menu item","name":"Icons"}}
 {"wait":{"view_mode":"Icons"},"message":"the browser to switch to the Icons view"}

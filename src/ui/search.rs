@@ -140,6 +140,13 @@ impl SearchDialog {
         self.show(super::window::global_search_roots(), show_hidden, chooser);
     }
 
+    /// Searches everywhere for `text`, which stays in the field to be changed.
+    pub(super) fn show_global_with(&self, text: &str) {
+        self.show_global(None);
+        self.state.field.set_text(text);
+        self.state.field.set_position(-1);
+    }
+
     /// Searches only the folders of the project called `name`.
     pub(super) fn show_project(&self, name: String, roots: Vec<PathBuf>) {
         let show_hidden = self.state.preferences.sort_preferences().show_hidden;

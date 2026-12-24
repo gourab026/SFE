@@ -714,3 +714,35 @@ fn every_page_row_is_registered_for_search() {
         },
     );
 }
+
+#[test]
+fn every_quick_switch_is_a_listed_setting_and_flips_back() {
+    crate::test_support::gtk_test(
+        "ui::settings::search::tests::every_quick_switch_is_a_listed_setting_and_flips_back",
+        || {
+            let state = |id: &str| {
+                let settings = quick::quick_settings().into_iter().flat_map(|page| page.1);
+                match settings
+                    .into_iter()
+                    .find(|setting| setting.id == id)?
+                    .control
+                {
+                    quick::Control::Switch { on, flip } => Some((on, flip)),
+                    _ => None,
+                }
+            };
+            for id in quick::switch_ids() {
+                assert!(TARGETS.iter().any(|target| target.id == id), "{id}");
+                // A switch that needs something this computer lacks is not listed.
+                let Some((before, flip)) = state(id) else {
+                    continue;
+                };
+                flip();
+                let (after, flip) = state(id).expect("still a switch");
+                assert_ne!(before, after, "{id} did not change");
+                flip();
+                assert_eq!(state(id).map(|(on, _)| on), Some(before), "{id}");
+            }
+        },
+    );
+}

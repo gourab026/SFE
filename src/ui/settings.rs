@@ -26,6 +26,7 @@ mod install;
 mod install_command;
 mod integrations;
 mod keyboard;
+pub(in crate::ui) use keyboard::command_name;
 mod meaning_search;
 mod model_row;
 mod navigation;
@@ -45,6 +46,8 @@ mod wrap;
 use about::about_page;
 use bindings::bind_switch;
 use general::{browsing_page, files_page, general_page, search_page};
+pub(in crate::ui) use search::quick::{Control, Setting, quick_settings, quick_values};
+pub(in crate::ui) use search::score_label;
 use theme::theme_page;
 pub(in crate::ui) use wrap::WrapRow;
 
@@ -88,11 +91,12 @@ use super::{
 };
 
 /// Shows a directory in the hosting window's browser.
-pub(crate) type OpenFolder = Rc<dyn Fn(std::path::PathBuf)>;
+pub(crate) type OpenLocation = Rc<dyn Fn(crate::model::Location)>;
 
 #[derive(Clone)]
 pub struct SettingsLayer {
     pub widget: gtk::Box,
+    search: gtk::Entry,
     navigation: CurrentPage,
 }
 
@@ -113,12 +117,12 @@ impl SettingsLayer {
 }
 
 pub fn build_layer(
-    settings_button: &gtk::Button,
+    settings_button: &impl IsA<gtk::Widget>,
     root: &BlurBin,
     preferences: Rc<PreferenceManager>,
     update_notice: UpdateNoticeHandler,
     install_guard: InstallGuard,
-    open_folder: OpenFolder,
+    open_location: OpenLocation,
 ) -> SettingsLayer {
     let layer = backdrop_layer();
     let panel = gtk::Box::new(gtk::Orientation::Horizontal, 0);
@@ -165,7 +169,7 @@ pub fn build_layer(
     let dismiss_hooks = DismissHooks::default();
     let close_settings: Rc<dyn Fn()> = {
         let layer = layer.clone();
-        let button = settings_button.clone();
+        let button = settings_button.as_ref().clone();
         let root = root.clone();
         let hooks = dismiss_hooks.clone();
         Rc::new(move || hide(&layer, &button, &root, &hooks))
@@ -192,7 +196,7 @@ pub fn build_layer(
         responsive_panel: responsive_panel.clone(),
         search_state: settings_search.state.clone(),
         dismiss_hooks: dismiss_hooks.clone(),
-        open_folder,
+        open_location,
         close_settings: close_settings.clone(),
     };
     // Navigation entries register as their buttons are created, so the
@@ -233,6 +237,7 @@ pub fn build_layer(
     super::focus_navigation::install(&layer);
     SettingsLayer {
         widget: layer,
+        search: settings_search.entry,
         navigation: pages.navigation,
     }
 }
@@ -390,7 +395,7 @@ struct PageHost {
     responsive_panel: ResponsiveBin,
     search_state: search::State,
     dismiss_hooks: DismissHooks,
-    open_folder: OpenFolder,
+    open_location: OpenLocation,
     close_settings: Rc<dyn Fn()>,
 }
 
@@ -463,11 +468,11 @@ impl PageHost {
     }
 
     fn build_integrations_page(&self) {
-        let open_folder = self.open_folder.clone();
+        let open_location = self.open_location.clone();
         let close_settings = self.close_settings.clone();
-        let page = integrations::integrations_page(Some(Rc::new(move |path| {
+        let page = integrations::integrations_page(Some(Rc::new(move |location| {
             close_settings();
-            open_folder(path);
+            open_location(location);
         })));
         self.add_page("integrations", &page);
     }
@@ -506,7 +511,7 @@ impl DismissHooks {
     }
 }
 
-fn hide(layer: &gtk::Box, button: &gtk::Button, root: &BlurBin, hooks: &DismissHooks) {
+fn hide(layer: &gtk::Box, button: &gtk::Widget, root: &BlurBin, hooks: &DismissHooks) {
     hooks.run();
     if !layer.is_visible() {
         return;

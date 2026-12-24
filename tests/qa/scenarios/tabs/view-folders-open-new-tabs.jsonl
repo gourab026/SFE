@@ -1,7 +1,7 @@
 {"scenario":"view-folders-open-new-tabs","modes":["columns","icons","list"],"layout":"us","cost":{"columns":1.2,"icons":1.2,"list":1.0}}
 {"wait":{"entries":{"contains":["documents","pictures","archive"]},"dir":"$root"},"message":"the original file view lists folders to drag"}
-{"drag":{"from":{"entry":"documents","dir":"$root"},"to":{"role":"button","name":"New tab"}}}
-{"wait":{"all":[{"directory":"documents"},{"state":{"target":{"role":"page tab","name":"documents"},"selected":true}}]},"message":"dropping a folder on plus opens it in a new tab"}
+{"drag":{"from":{"entry":"documents","dir":"$root"},"to":{"role":"button","name":"New"}}}
+{"wait":{"all":[{"directory":"documents"},{"state":{"target":{"role":"page tab","name":"documents"},"selected":true}}]},"message":"dropping a folder on New opens it in a new tab"}
 {"fs":{"path":"documents/notes.txt","text":"notes\n"},"message":"opening the folder leaves its files in place"}
 {"key":"ctrl+shift+1"}
 {"wait":{"state":{"target":{"role":"page tab","name":"$root"},"selected":true}},"message":"the original tab remains available"}

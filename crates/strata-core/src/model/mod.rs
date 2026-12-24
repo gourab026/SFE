@@ -207,6 +207,9 @@ pub const TAGS_SCHEME: &str = "tags";
 /// The start page with places, drives and tools.
 pub const OVERVIEW_URI: &str = "overview:///";
 const PROJECT_PREFIX: &str = "project:///";
+/// Below a project's address, or below the Overview's for [`ScanPage::Connect`] without one.
+const CONNECT_PAGE: &str = "connect";
+const RESULTS_PAGE: &str = "scan";
 const MAX_PROJECT_ID_LEN: usize = 64;
 
 /// Project names by id, so a project's page is titled wherever locations are named.
@@ -216,6 +219,31 @@ pub fn set_project_names(names: BTreeMap<String, String>) {
     *PROJECT_NAMES
         .write()
         .unwrap_or_else(PoisonError::into_inner) = names;
+}
+
+/// A page about security scans.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ScanPage<'a> {
+    /// Connects the scan service. Settings opens it without a project.
+    Connect(Option<&'a str>),
+    /// What the last scan of a project found.
+    Results(&'a str),
+}
+
+impl<'a> ScanPage<'a> {
+    pub fn project(self) -> Option<&'a str> {
+        match self {
+            Self::Connect(project) => project,
+            Self::Results(project) => Some(project),
+        }
+    }
+}
+
+fn is_project_id(id: &str) -> bool {
+    (1..=MAX_PROJECT_ID_LEN).contains(&id.len())
+        && id
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
 }
 
 fn project_name(id: &str) -> String {
@@ -347,17 +375,43 @@ impl Location {
     }
 
     pub fn project_id(&self) -> Option<&str> {
-        self.uri_value()?.strip_prefix(PROJECT_PREFIX).filter(|id| {
-            (1..=MAX_PROJECT_ID_LEN).contains(&id.len())
-                && id
-                    .bytes()
-                    .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
-        })
+        let id = self.uri_value()?.strip_prefix(PROJECT_PREFIX)?;
+        is_project_id(id).then_some(id)
+    }
+
+    pub fn for_scan_page(page: ScanPage<'_>) -> Option<Self> {
+        let uri = match page {
+            ScanPage::Connect(None) => format!("{OVERVIEW_URI}{CONNECT_PAGE}"),
+            ScanPage::Connect(Some(id)) => format!("{PROJECT_PREFIX}{id}/{CONNECT_PAGE}"),
+            ScanPage::Results(id) => format!("{PROJECT_PREFIX}{id}/{RESULTS_PAGE}"),
+        };
+        let location = Self::uri(uri);
+        location.scan_page().is_some().then_some(location)
+    }
+
+    pub fn scan_page(&self) -> Option<ScanPage<'_>> {
+        let uri = self.uri_value()?;
+        if uri.strip_prefix(OVERVIEW_URI) == Some(CONNECT_PAGE) {
+            return Some(ScanPage::Connect(None));
+        }
+        let (id, page) = uri.strip_prefix(PROJECT_PREFIX)?.split_once('/')?;
+        match page {
+            _ if !is_project_id(id) => None,
+            CONNECT_PAGE => Some(ScanPage::Connect(Some(id))),
+            RESULTS_PAGE => Some(ScanPage::Results(id)),
+            _ => None,
+        }
+    }
+
+    /// The project this page is about: its own page, or one below it.
+    pub fn project_shown(&self) -> Option<&str> {
+        self.project_id()
+            .or_else(|| self.scan_page().and_then(ScanPage::project))
     }
 
     /// A page SFE draws itself, shown in place of a listing.
     pub fn is_page(&self) -> bool {
-        self.is_overview() || self.project_id().is_some()
+        self.is_overview() || self.project_id().is_some() || self.scan_page().is_some()
     }
 
     /// A location only SFE knows; GIO cannot look it up.
@@ -389,6 +443,11 @@ impl Location {
     }
 
     pub fn parent(&self) -> Option<Self> {
+        if let Some(page) = self.scan_page() {
+            return page
+                .project()
+                .map_or_else(|| Some(Self::overview()), Self::project);
+        }
         if self.is_recent_root() || self.is_tag_location() || self.is_page() {
             return None;
         }
@@ -593,6 +652,11 @@ impl Location {
         if let Some(id) = self.project_id() {
             return project_name(id);
         }
+        match self.scan_page() {
+            Some(ScanPage::Connect(_)) => return crate::i18n::tr("Connect Sentrint"),
+            Some(ScanPage::Results(_)) => return crate::i18n::tr("Security scan"),
+            None => {}
+        }
         if self.is_camera_photo_root() {
             return crate::i18n::tr("Photos");
         }
@@ -612,7 +676,7 @@ impl Location {
     }
 
     pub fn breadcrumbs(&self) -> Vec<Self> {
-        if self.is_recent_root() || self.is_tag_location() || self.is_page() {
+        if self.is_recent_root() || self.is_tag_location() {
             return vec![self.clone()];
         }
         if let Some(path) = self.native_path() {

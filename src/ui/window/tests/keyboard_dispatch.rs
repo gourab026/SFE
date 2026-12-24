@@ -190,6 +190,7 @@ fn seed_fixture_preferences() -> Rc<PreferenceManager> {
     PreferenceManager::seed_saved_preferences_for_test();
     let preferences = PreferenceManager::shared();
     preferences.set_sidebar_show_home(true);
+    preferences.edit_sidebar_sections(|sections| sections.0.clear());
     preferences.set_sidebar_pinned_collapsed(false);
     preferences.set_sidebar_devices_collapsed(false);
     preferences.set_tenxer_mode(false);
@@ -380,6 +381,13 @@ fn file_panes_have_focus(fixture: &KeyboardFixture) -> bool {
     let panes = fixture.view.widget();
     gtk::prelude::RootExt::focus(&fixture.window)
         .is_some_and(|focused| focused == panes || focused.is_ancestor(&panes))
+}
+
+fn toolbar_has_focus(fixture: &KeyboardFixture) -> bool {
+    let toolbar = fixture.view.location_widget().parent();
+    gtk::prelude::RootExt::focus(&fixture.window)
+        .zip(toolbar)
+        .is_some_and(|(focused, toolbar)| focused.is_ancestor(&toolbar))
 }
 
 fn sidebar_has_focus(fixture: &KeyboardFixture) -> bool {

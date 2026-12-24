@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! The collapsible Pinned and Devices sections of the sidebar.
+//! The collapsible sections of the sidebar.
 
 use std::{
     cell::{Cell, RefCell},
@@ -140,24 +140,18 @@ pub(super) enum SidebarSection {
     Devices,
     Projects,
     Tags,
+    /// One the user made, by its id.
+    Own(u32),
 }
 
 impl SidebarSection {
-    pub(super) fn title(self) -> &'static str {
-        match self {
-            SidebarSection::Pinned => "sidebar.pinned",
-            SidebarSection::Devices => "sidebar.devices",
-            SidebarSection::Projects => "sidebar.projects",
-            SidebarSection::Tags => "sidebar.tags",
-        }
-    }
-
     pub(super) fn is_collapsed(self, manager: &PreferenceManager) -> bool {
         match self {
             SidebarSection::Pinned => manager.sidebar_pinned_collapsed(),
             SidebarSection::Devices => manager.sidebar_devices_collapsed(),
             SidebarSection::Projects => manager.sidebar_projects_collapsed(),
             SidebarSection::Tags => manager.sidebar_tags_collapsed(),
+            SidebarSection::Own(id) => manager.sidebar_section_collapsed(id),
         }
     }
 
@@ -167,6 +161,7 @@ impl SidebarSection {
             SidebarSection::Devices => manager.set_sidebar_devices_collapsed(collapsed),
             SidebarSection::Projects => manager.set_sidebar_projects_collapsed(collapsed),
             SidebarSection::Tags => manager.set_sidebar_tags_collapsed(collapsed),
+            SidebarSection::Own(id) => manager.set_sidebar_section_collapsed(id, collapsed),
         }
     }
 }
@@ -189,8 +184,18 @@ impl SidebarState {
         self.widget.append(&separator);
     }
 
+    fn section_title(&self, section: SidebarSection) -> String {
+        crate::i18n::tr(match section {
+            SidebarSection::Pinned => "sidebar.pinned",
+            SidebarSection::Devices => "sidebar.devices",
+            SidebarSection::Projects => "sidebar.projects",
+            SidebarSection::Tags => "sidebar.tags",
+            SidebarSection::Own(id) => return self.section_heading(Some(id)),
+        })
+    }
+
     pub(super) fn append_section_header(self: &Rc<Self>, section: SidebarSection) -> SectionHeader {
-        let title = crate::i18n::tr(section.title());
+        let title = self.section_title(section);
         let label = gtk::Label::new(Some(&title));
         label.add_css_class("sidebar-heading");
         label.set_xalign(0.0);
@@ -222,6 +227,9 @@ impl SidebarState {
                 section.set_collapsed(manager, !section.is_collapsed(manager));
             }
         });
+        if !self.local_only && !matches!(section, SidebarSection::Own(_)) {
+            self.attach_new_section_menu(&toggle);
+        }
         self.widget.append(&toggle);
         SectionHeader {
             toggle,
@@ -246,10 +254,15 @@ impl SidebarState {
         (revealer, rows)
     }
 
-    pub(super) fn append_pinned_section(self: &Rc<Self>, item_count: usize) -> PinnedSection {
-        let header = self.append_section_header(SidebarSection::Pinned);
+    /// The Pinned section or one of the user's own.
+    pub(super) fn append_pin_section(
+        self: &Rc<Self>,
+        section: SidebarSection,
+        item_count: usize,
+    ) -> PinnedSection {
+        let header = self.append_section_header(section);
         header.set_item_count(item_count);
-        let collapsed = item_count > 0 && self.section_collapsed(SidebarSection::Pinned);
+        let collapsed = item_count > 0 && self.section_collapsed(section);
         header.apply_state(collapsed, self.rail.get());
         let (upper_revealer, upper_box) = self.append_section_revealer(collapsed);
         let (lower_revealer, lower_box) = self.append_section_revealer(collapsed);
@@ -285,6 +298,11 @@ impl SidebarState {
                 && self.section_collapsed(SidebarSection::Pinned);
             section.apply_state(collapsed, rail);
         }
+        for (id, section) in self.own_sections.borrow().iter() {
+            let collapsed = section.header.item_count.get() > 0
+                && self.section_collapsed(SidebarSection::Own(*id));
+            section.apply_state(collapsed, rail);
+        }
         if let Some(section) = self.devices_section.borrow().as_ref() {
             section.apply_state(self.section_collapsed(SidebarSection::Devices), rail);
         }
@@ -296,13 +314,18 @@ impl SidebarState {
         }
     }
 
+    pub(super) fn sync_pinned_section_partition(&self) {
+        for (_, section) in self.own_sections.borrow().iter() {
+            self.sync_partition(section);
+        }
+        if let Some(section) = self.pinned_section.borrow().as_ref() {
+            self.sync_partition(section);
+        }
+    }
+
     /// Keeps the active pinned row between the two revealers, with the gaps
     /// and rows before it in the upper one and the rest in the lower one.
-    pub(super) fn sync_pinned_section_partition(&self) {
-        let guard = self.pinned_section.borrow();
-        let Some(section) = guard.as_ref() else {
-            return;
-        };
+    fn sync_partition(&self, section: &PinnedSection) {
         let items = section.items.borrow();
         let active = self.browser.active_location();
         let active_index = active.and_then(|active| {

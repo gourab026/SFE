@@ -808,6 +808,7 @@ pub(super) const DEFAULT_TOOLS: &[Shortcut] = &[
         "Enter the first matching folder",
     ),
     row(One(SEARCH.shown()), "Open global search"),
+    row(One(QUICK_MENU.shown()), "Open the quick menu"),
     row(One(JUMP_TO_FOLDER.shown()), "Jump to a recent folder"),
     row(
         One(OPEN_CONTAINING_FOLDER.shown()),
@@ -846,6 +847,11 @@ pub(super) const DEFAULT_TOOLS: &[Shortcut] = &[
     row(
         One(SIDEBAR_FOCUS.shown()),
         "Switch focus between sidebar and browser",
+    ),
+    within(
+        "%{keys} on your own sidebar section",
+        Any(shown![SECTION_UP, SECTION_DOWN]),
+        "Move the section up / down",
     ),
     row(
         One(ARROW_SCOPE.shown()),
@@ -961,6 +967,11 @@ pub(super) const TENXER_HEADER_AND_SIDEBAR: &[Shortcut] = &[
         Any(shown![LEFT.alternate(1), LEFT.alternate(0), BACKSPACE]),
         "Return to the files",
     ),
+    within(
+        "%{keys} on your own sidebar section",
+        Any(shown![SECTION_UP, SECTION_DOWN]),
+        "Move the section up / down",
+    ),
 ];
 
 pub(super) const TENXER_TABS: &[Shortcut] = &[
@@ -1075,6 +1086,7 @@ pub(super) fn tenxer_tools(mode: BrowserMode, chooser: Option<ChooserScope>) -> 
     }
     shortcuts.extend_from_slice(TENXER_VIEW);
     if chooser.is_none() {
+        shortcuts.push(row(One(QUICK_MENU.shown()), "Open the quick menu"));
         shortcuts.push(row(One(SETTINGS.shown()), "Open Settings"));
     }
     shortcuts.extend_from_slice(TENXER_REFERENCE);

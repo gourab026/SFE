@@ -173,6 +173,11 @@ impl BrowserView {
         self.duplicate_entries(&self.state.browser.transfer_entries())
     }
 
+    pub(in crate::ui) fn can_duplicate(&self) -> bool {
+        self.state.sync_mode_selection();
+        duplicate_transfer(&self.state.browser.transfer_entries()).is_some()
+    }
+
     pub(in crate::ui) fn duplicate_entries(&self, entries: &[FileEntry]) -> bool {
         let Some((destination, sources)) = duplicate_transfer(entries) else {
             return false;

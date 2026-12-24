@@ -32,8 +32,10 @@ mod modal_layers;
 mod network_location;
 mod open_argument;
 mod overview_page;
+mod own_sections;
 mod pinned_drop;
 mod places;
+mod quick_places;
 mod sidebar;
 mod sidebar_context_menu;
 mod sidebar_devices;
@@ -155,6 +157,16 @@ pub(super) struct SidebarState {
     keycaps_shown: Cell<bool>,
     visible_pins: RefCell<Vec<Location>>,
     pinned_section: RefCell<Option<PinnedSection>>,
+    /// The user's own sections as built, by id.
+    own_sections: RefCell<Vec<(u32, PinnedSection)>>,
+    /// The own sections the sidebar was last built with.
+    sections_shown: RefCell<super::preferences::own_sections::OwnSections>,
+    /// The section whose name is being typed.
+    section_draft: RefCell<Option<own_sections::SectionDraft>>,
+    /// The menu of the sidebar's blank area.
+    blank_menu: RefCell<Option<gtk::Popover>>,
+    /// The section heading that takes focus once the sidebar is rebuilt.
+    focus_section: Cell<Option<u32>>,
     devices_section: RefCell<Option<CollapsibleSection>>,
     projects_section: RefCell<Option<CollapsibleSection>>,
     /// The names and looks the Projects section was last built with.

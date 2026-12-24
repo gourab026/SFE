@@ -43,6 +43,7 @@ mod item_customizations;
 mod keymap;
 mod layout_settings;
 mod list_columns;
+pub(in crate::ui) mod own_sections;
 mod persistence;
 mod preview_settings;
 mod save_notice;
@@ -68,6 +69,7 @@ pub(in crate::ui) use desktop_scale::{
 };
 pub use folder_styles::{ItemStyle, StyleEdit};
 pub(crate) use folder_view_settings::flush_pending_folder_views;
+pub(in crate::ui) use folder_views::PhotoView;
 use keymap::KeymapOverrides;
 use list_columns::is_default_list_column_order;
 pub use list_columns::{ListColumnId, ListColumns, default_list_column_order};
@@ -267,6 +269,8 @@ pub(in crate::ui) struct Preferences {
     #[serde(default)]
     sidebar_projects_collapsed: bool,
     #[serde(default)]
+    sidebar_sections: own_sections::OwnSections,
+    #[serde(default)]
     sidebar_compact: bool,
     #[serde(default)]
     show_hidden: bool,
@@ -338,11 +342,15 @@ pub(in crate::ui) struct Preferences {
     #[serde(default = "default_enabled")]
     watch_folder_rules: bool,
     #[serde(default)]
+    folder_sizes: bool,
+    #[serde(default)]
     free_up_space: bool,
     #[serde(default)]
     recover_deleted_files: bool,
     #[serde(default)]
     send_to_phone: bool,
+    #[serde(default)]
+    security_scans: bool,
     #[serde(default = "default_enabled")]
     zoxide_folders: bool,
     #[serde(default = "crate::sandbox::browser::default_worker_limit")]

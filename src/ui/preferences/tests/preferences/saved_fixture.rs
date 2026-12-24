@@ -206,6 +206,10 @@ fn assert_saved_sidebar(manager: &PreferenceManager) {
         "(expanded, pinned, devices, tags and projects collapsed, compact)"
     );
     assert_eq!(manager.sidebar_places_visibility(), [false; 11]);
+    assert_eq!(
+        manager.sidebar_sections(),
+        non_default_preferences().sidebar_sections
+    );
 }
 
 fn assert_saved_views_and_updates(manager: &PreferenceManager) {
@@ -255,15 +259,16 @@ fn assert_saved_previews(manager: &PreferenceManager) {
             manager.learn_from_moves(),
             manager.free_up_space(),
             manager.send_to_phone(),
+            manager.security_scans(),
             manager.thumbnail_workers(),
             manager.show_thumbnails(),
             manager.stl_thumbnails(),
             manager.network_thumbnails(),
         ),
         (
-            false, true, false, false, false, true, true, 6, false, true, true
+            false, true, false, false, false, true, true, true, 6, false, true, true
         ),
-        "(watch network folders, verify copies, notify when finished, free up space, thumbnail workers, thumbnails, STL thumbnails, network thumbnails)"
+        "(watch network folders, verify copies, notify when finished, free up space, send to phone, security scans, thumbnail workers, thumbnails, STL thumbnails, network thumbnails)"
     );
 }
 
@@ -272,9 +277,10 @@ fn assert_saved_list_and_drops(manager: &PreferenceManager) {
         (
             manager.swipe_navigation(),
             manager.expand_folders(),
+            manager.folder_sizes(),
             manager.welcomed()
         ),
-        (false, false, true)
+        (false, false, true, true)
     );
     assert_eq!(
         manager.list_column_order(),

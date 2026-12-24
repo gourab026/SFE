@@ -119,14 +119,18 @@ impl ShortcutFooter {
         self.session.is_open()
     }
 
+    pub(in crate::ui) fn toggle_reference(&self) {
+        if self.session.is_open() {
+            self.session.close();
+        } else {
+            self.session.open(&self.root);
+        }
+    }
+
     pub(in crate::ui) fn handle_key(&self, press: &KeyPress) -> Option<glib::Propagation> {
         let reference_open = self.session.is_open();
         if self.press_toggles_reference(press, reference_open) {
-            if reference_open {
-                self.session.close();
-            } else {
-                self.session.open(&self.root);
-            }
+            self.toggle_reference();
             return Some(glib::Propagation::Stop);
         }
         if !reference_open {

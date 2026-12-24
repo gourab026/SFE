@@ -41,6 +41,9 @@ Click a clip to see it larger.
     <td width="50%" valign="top"><a href="docs/assets/clips/project.webp"><img src="docs/assets/clips/project.webp" alt="Going to a project by typing its name, then scrolling its page: size, Git state, files, notes, checklist and recent files"></a><br><b>Projects</b><br>Folders, files, links, notes and tasks of one job on one page. Nothing is moved.</td>
   </tr>
   <tr>
+    <td colspan="2" align="center" valign="top"><a href="docs/assets/clips/scan.webp"><img src="docs/assets/clips/scan.webp" width="480" alt="Starting a security scan of an example project, waiting for it, then opening its results: a grade, the problems by severity and folder, and how to fix one"></a><br><b>Security scans, if you want them</b><br>Have a project's code on GitHub checked by <a href="https://sentrint.com">Sentrint</a> and read the results here. Off until you turn it on.<br><sub>The project and its problems in this clip are examples.</sub></td>
+  </tr>
+  <tr>
     <td colspan="2" align="center" valign="top"><a href="docs/assets/sfe-themes.webp"><img src="docs/assets/sfe-themes.webp" alt="The same folder in six themes: SFE Tide, Catppuccin Latte, Nightfox, Gruvbox, Pixel Light and 8-bit Dark"></a><br><b>113 themes, light, dark and 8-bit</b><br>Follow your desktop, pick one, or make your own part by part.</td>
   </tr>
 </table>
@@ -53,6 +56,7 @@ Click a clip to see it larger.
 - **Reach other places:** [Windows and NAS shares, SSH, FTP, WebDAV and NFS](docs/connect-to-server.md), phones, and [Send to phone](docs/send-to-phone.md) with a QR code
 - **Compare:** [Two folders](docs/compare-folders.md) or [two files](docs/compare-files.md), and copy only what differs
 - **Organise:** [Colour tags](docs/file-tags.md), [folder styles](docs/folder-styles.md), your own sidebar sections, photos by date
+- **Check your code:** [Security scans](docs/security-scans.md) by Sentrint, an online service. Optional, and it needs a key
 - **Stay safe:** Undo history, copies you can pause and verify, [recovery of deleted files](docs/recover-deleted-files.md), previews in a [sandbox](docs/preview-sandbox.md)
 - **Find by content:** Optional, and all on your computer: [text in pictures](docs/text-recognition.md) and [search by meaning](docs/meaning-search/design.md)
 - **In 13 languages:** English, French, German, Spanish, Italian, Brazilian Portuguese, Hungarian, Russian, Japanese, Korean, Vietnamese, Simplified and Traditional Chinese
@@ -106,7 +110,9 @@ SFE started as a fork of [Strata](https://github.com/lgse/strata), the GTK 4 fil
 <summary>Does it send anything about me or my files?</summary>
 <br>
 
-No. SFE has no account and no tracking. It goes online to look for a new version, which you can turn off in **Settings → Updates**, and for things you ask for: a server you connect to, or a font, icon pack or optional search model you download.
+No. SFE needs no account and has no tracking. It goes online to look for a new version, which you can turn off in **Settings → Updates**, and for things you ask for: a server you connect to, or a font, icon pack or optional search model you download.
+
+[Security scans](docs/security-scans.md) are the one feature that uses an account, with Sentrint. They are off until you turn them on. SFE then sends the address of your GitHub repository, the branch and the commit, never your files.
 
 </details>
 

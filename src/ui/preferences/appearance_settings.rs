@@ -293,7 +293,13 @@ impl PreferenceManager {
     }
 
     pub fn interface_scale(&self) -> f64 {
-        snapped_root_font_px(self.text_size().root_font_px(), desktop_text_scale_factor()) / 13.0
+        let size = self.text_size();
+        let px = crate::ui::theme::Look::active()
+            .and_then(|look| look.text_px(size))
+            .unwrap_or_else(|| {
+                snapped_root_font_px(size.root_font_px(), desktop_text_scale_factor())
+            });
+        px / 13.0
     }
 
     pub fn bind_interface_scale(

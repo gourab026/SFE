@@ -47,6 +47,7 @@ impl Browser {
                 && let Some(browser) = browser.upgrade()
             {
                 browser.invalidate_folder_counts(ended);
+                browser.invalidate_folder_sizes(ended);
                 browser.sync_all_leftovers();
             }
         })

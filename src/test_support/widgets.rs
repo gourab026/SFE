@@ -5,7 +5,7 @@ use std::time::{Duration, Instant};
 use gtk::gdk::{Key, ModifierType};
 use gtk::{glib, prelude::*};
 
-/// A context-menu key pressed with the pane-header Back button focused.
+/// A context-menu key pressed with the Back button focused.
 pub(crate) struct BackHistoryKey<'a> {
     pub(crate) window: &'a gtk::Widget,
     pub(crate) browser: &'a crate::app::Browser,
@@ -73,7 +73,7 @@ fn mapped_back_button(widget: &gtk::Widget) -> Option<gtk::Widget> {
     if !widget.is_mapped() {
         return None;
     }
-    if widget.has_css_class("list-navigation") {
+    if widget.has_css_class("list-navigation") || widget.has_css_class("history-buttons") {
         return widget
             .first_child()
             .filter(|back| back.is_mapped() && back.width() > 0);

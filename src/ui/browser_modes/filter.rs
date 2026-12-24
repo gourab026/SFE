@@ -43,29 +43,40 @@ pub(crate) fn filter_controls(
         .child(&row)
         .build();
     let button = gtk::ToggleButton::new();
-    let labelled_entry = entry.clone();
+    // In a window the button has no parent, so what follows a setting ends with the revealer.
+    let labelled_button = button.downgrade();
+    let labelled_entry = entry.downgrade();
     // 10xer hides the button, so it names the default map's key.
-    crate::ui::shortcut_reference::follow_keys(&button, move |button| {
+    crate::ui::shortcut_reference::follow_keys(&revealer, move |_| {
         let keys = crate::ui::keys::label_in_map(
             &rust_i18n::locale(),
             &crate::ui::keys::Keys::One(crate::ui::keys::bindings::FILTER.shown()),
             crate::ui::keys::Map::Default,
         );
         let label = rust_i18n::t!(tooltip, keys = keys);
-        button.set_tooltip_text(Some(&label));
-        crate::ui::accessibility::set_label(button, &label);
-        crate::ui::accessibility::set_label(&labelled_entry, &label);
+        if let Some(button) = labelled_button.upgrade() {
+            button.set_tooltip_text(Some(&label));
+            crate::ui::accessibility::set_label(&button, &label);
+        }
+        if let Some(entry) = labelled_entry.upgrade() {
+            crate::ui::accessibility::set_label(&entry, &label);
+        }
     });
     button.set_child(Some(&crate::assets::chrome_icon(
         crate::assets::icons::FUNNEL,
     )));
     crate::ui::controls::pane_header_action(&button);
-    let shown_filter = revealer.clone();
-    let focused_filter = entry.clone();
+    let shown_filter = revealer.downgrade();
+    let focused_filter = entry.downgrade();
     button.connect_toggled(move |button| {
         if crate::ui::tenxer_mode::chrome_suppressed() {
             return;
         }
+        let (Some(shown_filter), Some(focused_filter)) =
+            (shown_filter.upgrade(), focused_filter.upgrade())
+        else {
+            return;
+        };
         shown_filter.set_reveal_child(button.is_active());
         if button.is_active() {
             focused_filter.grab_focus();

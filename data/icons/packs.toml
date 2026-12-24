@@ -374,11 +374,6 @@ url = "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb1
 size = 681
 sha256 = "d9c39bf1ce00d10694015d9d736ae6006a7e7b2f0df776dd206e1058a9a700a7"
 
-[packs.icons."panel-right-close"]
-url = "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/layout-sidebar-right-collapse.svg"
-size = 494
-sha256 = "a71cb7d525a76d3c5747be37dd23ee9e8bde28405b96f65f58d569632e277888"
-
 [packs.icons."pause"]
 url = "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/player-pause.svg"
 size = 528
@@ -523,11 +518,6 @@ sha256 = "ebd7a0c84ed8775d7bc5ecda2301182be63ddc19edd33a1fb8d56fc853038f0c"
 url = "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/volume-off.svg"
 size = 674
 sha256 = "2cb9e81af317a9884c5fdc059f55dba2ec67a55b471a5448fe5a381eefc02156"
-
-[packs.icons."wrap-text"]
-url = "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/text-wrap.svg"
-size = 466
-sha256 = "754eb01b8dae67c5f1d184f21c8ae61444b4fe76643482aa1e52f964c24bbc51"
 
 [packs.icons."x"]
 url = "https://raw.githubusercontent.com/tabler/tabler-icons/61253b1946364dd4bb187b423eb43ff5b52ed8fd/icons/outline/x.svg"
@@ -1348,11 +1338,6 @@ url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca
 size = 1589
 sha256 = "d93332735082ad610b7c2714e704ac0d7c9b25eec1aaff5c70961adfebe8de9e"
 
-[packs.icons."panel-right-close"]
-url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/sidebar-collapse.svg"
-size = 534
-sha256 = "128ea21bbd8a226fd8aced59d75e849445e4cfe8731b3c7d180a606e8d294ee2"
-
 [packs.icons."pause"]
 url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/pause.svg"
 size = 510
@@ -1462,11 +1447,6 @@ sha256 = "12b7fcad0e7a4649c5891fc14cb41e430f22277c99ef3f74e74162c2357c8ce7"
 url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/sound-off.svg"
 size = 616
 sha256 = "b861bb4c7eb77585b62912b2568afc87563c55433ae0dfc30727701ac7c5ef1e"
-
-[packs.icons."wrap-text"]
-url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/wrap-text.svg"
-size = 574
-sha256 = "83d8db288d02cb8321a5777bef7858170fefdc9b4308ca519534fb15ad906983"
 
 [packs.icons."x"]
 url = "https://raw.githubusercontent.com/iconoir-icons/iconoir/39834e3f193bc0cca2c36bebb6a650471977433d/icons/regular/x.svg"

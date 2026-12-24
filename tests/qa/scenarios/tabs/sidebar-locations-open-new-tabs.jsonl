@@ -2,8 +2,8 @@
 {"wait":{"present":{"sidebar":"Pinned documents"}},"message":"saved sidebar locations are ready"}
 {"select":{"entry":"readme.md","dir":"$root"}}
 {"wait":{"selected":["readme.md"],"dir":"$root"},"message":"the original tab keeps a selected file"}
-{"drag":{"from":{"sidebar":"Pinned documents"},"to":{"role":"button","name":"New tab"}}}
-{"wait":{"all":[{"directory":"documents"},{"state":{"target":{"role":"page tab","name":"documents"},"selected":true}}]},"message":"dropping a sidebar folder on plus opens it in a new tab without an existing tab strip"}
+{"drag":{"from":{"sidebar":"Pinned documents"},"to":{"role":"button","name":"New"}}}
+{"wait":{"all":[{"directory":"documents"},{"state":{"target":{"role":"page tab","name":"documents"},"selected":true}}]},"message":"dropping a sidebar folder on New opens it in a new tab without an existing tab strip"}
 {"key":"ctrl+shift+1"}
 {"wait":{"all":[{"directory":"$root"},{"selected":["readme.md"],"dir":"$root"}]},"message":"the original tab retains its location and selection"}
 {"click":{"sidebar":"Pinned archive"},"button":3}

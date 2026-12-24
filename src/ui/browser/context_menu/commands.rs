@@ -392,7 +392,7 @@ fn update_item(item: &gio::MenuItem, button: &gtk::Button) {
             if let Some(label) = child.downcast_ref::<gtk::Label>() {
                 labels.push(label.text().to_string());
             } else if let Some(image) = child.downcast_ref::<gtk::Image>()
-                && let Some(texture) = image.paintable().and_downcast::<gdk::Texture>()
+                && let Some(texture) = crate::assets::pixel::icon_texture(image)
             {
                 item.set_icon(&encoded_icon(&texture));
                 item.set_attribute_value(

@@ -124,6 +124,18 @@ impl ShortcutFooter {
     pub fn set_activity(&self, widget: &impl IsA<gtk::Widget>) {
         let widget = widget.as_ref().clone();
         self.status.insert_child_after(&widget, Some(&self.count));
+        self.follow_status(widget);
+    }
+
+    /// Shows `widget` left of the item count.
+    pub fn set_security_scan(&self, widget: &impl IsA<gtk::Widget>) {
+        let widget = widget.as_ref().clone();
+        let before = self.count.prev_sibling();
+        self.status.insert_child_after(&widget, before.as_ref());
+        self.follow_status(widget);
+    }
+
+    fn follow_status(&self, widget: gtk::Widget) {
         self.status_widgets.borrow_mut().push(widget.clone());
         watch_status_widget(&widget, &self.status_widgets, &self.root);
     }

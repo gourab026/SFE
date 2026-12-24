@@ -269,17 +269,9 @@ fn list_column_options_open_after_switching_from_columns() {
             let _directory = load_folder(&open);
             assert_eq!(open.content.browser.view_mode(), BrowserMode::Columns);
             open.content.browser.set_view_mode(BrowserMode::List);
-            let mut appearance = None;
-            walk(open.window.upcast_ref(), &mut |widget| {
-                if widget.has_css_class("header-action")
-                    && let Some(menu) = widget.downcast_ref::<gtk::MenuButton>()
-                {
-                    appearance = Some(menu.clone());
-                }
-            });
-            let appearance = appearance.expect("Appearance menu");
-            appearance.popup();
-            let popover = appearance.popover().expect("Appearance popover");
+            let more = open.content.more_button();
+            more.popup();
+            let popover = more.popover().expect("More menu");
             let customize = label_named(popover.upcast_ref(), "Customize columns…")
                 .ancestor(gtk::Button::static_type())
                 .and_downcast::<gtk::Button>()

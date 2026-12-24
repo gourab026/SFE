@@ -555,3 +555,41 @@ fn a_project_page_is_a_named_root_with_a_plain_id() {
         assert_eq!(Location::project(id), None, "{id:?}");
     }
 }
+
+#[test]
+fn scan_pages_lie_below_their_project_or_the_overview() {
+    set_project_names([("a1b2".to_owned(), "Website".to_owned())].into());
+    let project = Location::project("a1b2").expect("project page");
+    let cases = [
+        (ScanPage::Results("a1b2"), "Security scan", &project),
+        (
+            ScanPage::Connect(Some("a1b2")),
+            "Connect Sentrint",
+            &project,
+        ),
+        (
+            ScanPage::Connect(None),
+            "Connect Sentrint",
+            &Location::overview(),
+        ),
+    ];
+    for (kind, name, parent) in cases {
+        let page = Location::for_scan_page(kind).expect("scan page");
+        assert_eq!(page.scan_page(), Some(kind));
+        assert_eq!(page.project_shown(), kind.project());
+        assert_eq!(page.project_id(), None, "{name} is not the project's page");
+        assert!(page.is_page() && page.is_collection() && !page.is_overview());
+        assert_eq!(page.display_name(), name);
+        assert_eq!(page.parent().as_ref(), Some(parent));
+        assert_eq!(page.breadcrumbs(), [parent.clone(), page.clone()]);
+    }
+    assert_eq!(project.project_shown(), Some("a1b2"));
+    for uri in [
+        "project:///a1b2/other",
+        "project:///a1b2/scan/more",
+        "project:///../scan",
+        "overview:///scan",
+    ] {
+        assert_eq!(Location::uri(uri).scan_page(), None, "{uri}");
+    }
+}

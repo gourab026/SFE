@@ -179,15 +179,31 @@ impl Dispatcher {
         self.native_arrow(event)
     }
 
-    /// Up from the top item reaches the header unless arrows stay in the content.
+    /// Up from the top item reaches the pane's header, or the toolbar where the pane
+    /// has none, unless arrows stay in the content.
     fn focus_header_from_top(&self) -> bool {
-        !self.arrows_scoped_to_content() && self.view.focus_header_from_top_item()
+        if self.arrows_scoped_to_content() {
+            return false;
+        }
+        self.view.focus_header_from_top_item()
+            || (!crate::ui::tenxer_mode::chrome_suppressed()
+                && self.view.focus_is_at_top()
+                && self.enter_toolbar())
+    }
+
+    fn enter_toolbar(&self) -> bool {
+        let entered = self.top_bar.enter_from_files();
+        if entered {
+            self.window.set_focus_visible(true);
+        }
+        entered
     }
 
     fn native_arrow(&self, event: &KeyEvent) -> Propagation {
-        if let Some(direction) = sidebar_focus_direction(&event.press, Modifiers::empty())
-            && self.view.cross_type_group(direction, false)
+        if let Some(direction) = sidebar_focus_direction(&event.press, SHIFT)
+            && self.view.cross_date_group(direction, event.shift())
         {
+            self.view.cancel_pending_click_rename();
             return Propagation::Stop;
         }
         let Some((arrow, alias)) = event
@@ -253,7 +269,7 @@ impl Dispatcher {
         };
         self.view.commit_selection();
         if extend {
-            self.view.view_mode() == BrowserMode::Columns
+            (self.view.view_mode() == BrowserMode::Columns || self.view.groups_by_date())
                 && self.view.extend_selection_to_edge(direction)
         } else {
             self.view.jump_selection(direction)

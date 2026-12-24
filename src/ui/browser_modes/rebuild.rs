@@ -15,7 +15,11 @@ use super::{
         detach_pane_models, install_pane_surface,
     },
 };
-use crate::{app::BrowserColumnSnapshot, ui::preferences::PreferenceManager};
+use crate::{app::BrowserColumnSnapshot, model::Location, ui::preferences::PreferenceManager};
+
+fn groups_by_date(location: &Location) -> bool {
+    PreferenceManager::shared().photo_view(location).by_date
+}
 
 impl ModeViews {
     pub fn cancel_pending_restore(&mut self) {
@@ -78,7 +82,8 @@ impl ModeViews {
             BrowserMode::Icons => self
                 .icons_panes
                 .first()
-                .filter(|pane| pane.shows(depth, &snapshot.location)),
+                .filter(|pane| pane.shows(depth, &snapshot.location))
+                .filter(|pane| pane.date_groups.is_some() == groups_by_date(&snapshot.location)),
             BrowserMode::List => self
                 .list_pane
                 .as_ref()
@@ -199,6 +204,7 @@ impl ModeViews {
             IconsOptions {
                 thumbnail_size: self.icons_thumbnail_size.clone(),
                 group_by_type: false,
+                group_by_date: groups_by_date(&snapshot.location),
                 density: self.density,
             },
         );
@@ -209,6 +215,24 @@ impl ModeViews {
         apply_snapshot(&pane, &snapshot, &self.browser);
         self.pane_navigation.borrow_mut().prepare(&pane, &snapshot);
         self.icons_panes.push(pane);
+    }
+
+    /// Builds the Icons pane again when its folder's choice to group by date changed.
+    /// Returns the depth of the new pane and whether the old one had focus.
+    pub(in crate::ui) fn follow_date_grouping(&mut self) -> Option<(usize, bool)> {
+        let pane = self
+            .single_pane()
+            .filter(|_| self.mode == BrowserMode::Icons)?;
+        let depth = pane.depth;
+        let location = self.browser.location_at(depth)?;
+        if pane.date_groups.is_some() == groups_by_date(&location) {
+            return None;
+        }
+        let focused = pane.shell.root().and_then(|root| root.focus());
+        let had_focus = super::focus::widget_has_focus(&pane.shell, focused.as_ref());
+        self.cancel_rename();
+        self.rebuild_icons();
+        Some((depth, had_focus))
     }
 
     pub(super) fn rebuild_list(&mut self) {

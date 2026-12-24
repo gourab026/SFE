@@ -72,6 +72,20 @@ pub(super) fn pane_header_action(widget: &impl IsA<gtk::Widget>) {
     widget.set_cursor_from_name(Some("pointer"));
 }
 
+/// Marks the toolbar box whose menus act on the active pane.
+pub(super) const PANE_TOOLS: &str = "pane-tools";
+
+pub(super) fn in_pane_tools(widget: &gtk::Widget) -> bool {
+    let mut current = Some(widget.clone());
+    while let Some(widget) = current {
+        if widget.has_css_class(PANE_TOOLS) {
+            return true;
+        }
+        current = widget.parent();
+    }
+    false
+}
+
 pub(super) fn form_entry() -> gtk::Entry {
     let entry = gtk::Entry::new();
     entry.add_css_class("form-control");
@@ -273,7 +287,7 @@ pub(super) fn progress_summary(caption: &str) -> ProgressSummary {
     progress.set_fraction(0.0);
     let widget = gtk::Box::new(gtk::Orientation::Vertical, 12);
     widget.append(&header);
-    widget.append(&progress);
+    widget.append(&super::block_bar::with_blocks(&progress));
     ProgressSummary {
         widget,
         header,
@@ -465,6 +479,30 @@ fn closing_menu_action(
         }
     });
     action
+}
+
+/// The shortcut shown at the end of a menu row, also announced with the row's `name`.
+pub(super) fn menu_shortcut_label(
+    button: &gtk::Button,
+    name: String,
+    keys: super::keys::Keys,
+) -> gtk::Label {
+    let shown = gtk::Label::new(None);
+    shown.add_css_class("folder-context-shortcut");
+    let described = button.downgrade();
+    super::shortcut_reference::follow_keys(&shown, move |shown| {
+        let text = super::keys::label(&keys);
+        shown.set_text(&text);
+        shown.set_visible(!text.is_empty());
+        if let Some(button) = described.upgrade() {
+            if text.is_empty() {
+                super::accessibility::set_label(&button, &name);
+            } else {
+                super::accessibility::describe_menu_item(&button, &name, &text);
+            }
+        }
+    });
+    shown
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]

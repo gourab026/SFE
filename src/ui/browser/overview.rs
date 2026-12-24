@@ -104,7 +104,7 @@ impl BrowserView {
     /// Shows a project's current name above its page.
     pub(crate) fn refresh_page_name(&self) {
         let shown = self.state.shown_page();
-        if let Some(location) = shown.filter(|location| location.project_id().is_some()) {
+        if let Some(location) = shown.filter(|location| location.project_shown().is_some()) {
             self.state.set_location(&location);
         }
     }

@@ -49,28 +49,24 @@ pub(crate) fn hide_sort_direction_while_enabled(widget: &impl IsA<gtk::Widget>) 
 pub(crate) fn hide_filter_while_enabled(button: &gtk::ToggleButton, revealer: &gtk::Revealer) {
     button.add_css_class("tenxer-suppressed-chrome");
     revealer.add_css_class("tenxer-filter-revealer");
-    let revealer = revealer.downgrade();
+    let button = button.downgrade();
     let primed = Cell::new(false);
     PreferenceManager::shared().bind_preference(
-        button,
+        revealer,
         PreferenceManager::tenxer_mode,
         move |widget, enabled| {
-            widget.set_visible(!enabled);
-            widget.set_sensitive(!enabled);
+            let Some(button) = button.upgrade() else {
+                return;
+            };
+            button.set_visible(!enabled);
+            button.set_sensitive(!enabled);
             if !primed.replace(true) {
                 return;
             }
-            let Some(revealer) = revealer.upgrade() else {
-                return;
-            };
-            if enabled {
-                revealer.set_reveal_child(false);
-            } else {
-                let button = widget
-                    .downcast_ref::<gtk::ToggleButton>()
-                    .expect("filter toggle binding");
-                revealer.set_reveal_child(button.is_active());
-            }
+            let revealer = widget
+                .downcast_ref::<gtk::Revealer>()
+                .expect("filter row binding");
+            revealer.set_reveal_child(!enabled && button.is_active());
         },
     );
 }

@@ -102,6 +102,16 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    /// Whether List view shows how much space folders take instead of their item count.
+    pub fn folder_sizes(&self) -> bool {
+        self.preferences.borrow().folder_sizes
+    }
+
+    pub fn set_folder_sizes(&self, enabled: bool) {
+        self.preferences.borrow_mut().folder_sizes = enabled;
+        self.save_preferences();
+    }
+
     /// Whether the sidebar's Trash menu offers Free up space.
     pub fn free_up_space(&self) -> bool {
         self.preferences.borrow().free_up_space
@@ -129,6 +139,16 @@ impl PreferenceManager {
 
     pub fn set_send_to_phone(&self, enabled: bool) {
         self.preferences.borrow_mut().send_to_phone = enabled;
+        self.save_preferences();
+    }
+
+    /// Whether SFE offers security scans. While off, nothing of them runs.
+    pub fn security_scans(&self) -> bool {
+        self.preferences.borrow().security_scans
+    }
+
+    pub fn set_security_scans(&self, enabled: bool) {
+        self.preferences.borrow_mut().security_scans = enabled;
         self.save_preferences();
     }
 

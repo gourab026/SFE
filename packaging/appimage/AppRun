@@ -1,0 +1,14 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Starts SFE from an opened AppImage. SFE reads the two SFE_ variables to know where it
+# runs from. The runtime's own variables end here: programs opened from SFE would take
+# them for their own, and zsh would take its name from ARGV0.
+content=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P) || exit 1
+if [ -n "${APPIMAGE:-}" ]; then
+    export SFE_APPIMAGE="$APPIMAGE"
+    export SFE_APPDIR="$content"
+else
+    unset SFE_APPIMAGE SFE_APPDIR
+fi
+unset APPIMAGE APPDIR ARGV0 OWD
+exec "$content/usr/bin/sfe" "$@"

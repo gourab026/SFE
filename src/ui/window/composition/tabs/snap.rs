@@ -2,12 +2,16 @@
 
 //! Drag a tab onto the files to show it beside the current tab: the half of
 //! the window under the pointer lights up, and dropping there splits the view.
+//! With four panes the one under the pointer lights up and takes the tab.
 
 use std::rc::Rc;
 
 use gtk::{gdk, glib, prelude::*};
 
-use super::TabWindow;
+use super::{
+    TabWindow,
+    panes::{self, PaneLayout},
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Side {
@@ -40,10 +44,10 @@ impl Side {
         }
     }
 
-    fn orientation(self) -> gtk::Orientation {
+    fn layout(self) -> PaneLayout {
         match self {
-            Self::Left | Self::Right => gtk::Orientation::Horizontal,
-            Self::Top | Self::Bottom => gtk::Orientation::Vertical,
+            Self::Left | Self::Right => PaneLayout::SideBySide,
+            Self::Top | Self::Bottom => PaneLayout::Stacked,
         }
     }
 
@@ -51,6 +55,12 @@ impl Side {
     fn leads(self) -> bool {
         matches!(self, Self::Left | Self::Top)
     }
+}
+
+/// Where a dragged tab would land.
+enum Landing {
+    Half(Side),
+    Pane { id: u64, area: gtk::Overlay },
 }
 
 impl TabWindow {
@@ -66,11 +76,11 @@ impl TabWindow {
             let Some(state) = weak.upgrade() else {
                 return gdk::DragAction::empty();
             };
-            let side = state
+            let landing = state
                 .snappable(target.value().as_ref())
-                .map(|_| state.side_at(x, y));
-            state.mark_snap(&shown, side);
-            side.map_or(gdk::DragAction::empty(), |_| gdk::DragAction::MOVE)
+                .and_then(|dragged| state.landing(dragged, x, y));
+            state.mark_snap(&shown, landing.as_ref());
+            landing.map_or(gdk::DragAction::empty(), |_| gdk::DragAction::MOVE)
         });
         let weak = Rc::downgrade(self);
         let shown = zone.clone();
@@ -88,13 +98,17 @@ impl TabWindow {
             let Some(dragged) = state.snappable(Some(value)) else {
                 return false;
             };
-            state.snap(dragged, state.side_at(x, y));
+            match state.landing(dragged, x, y) {
+                Some(Landing::Half(side)) => state.snap(dragged, side),
+                Some(Landing::Pane { id, .. }) => state.place_in_pane(dragged, id),
+                None => return false,
+            }
             true
         });
         self.stack.add_controller(target);
     }
 
-    /// The dragged tab, when it is one of this window's and not the one in view.
+    /// The dragged tab, when it is one of this window's and could go elsewhere.
     fn snappable(&self, value: Option<&glib::Value>) -> Option<u64> {
         let text = value?.get::<String>().ok()?;
         let id: u64 = text
@@ -102,7 +116,29 @@ impl TabWindow {
             .parse()
             .ok()?;
         let known = self.tabs.borrow().iter().any(|tab| tab.id == id);
-        (known && id != self.active.get()).then_some(id)
+        let movable = id != self.active.get() || self.layout() == PaneLayout::Four;
+        (known && movable).then_some(id)
+    }
+
+    fn landing(&self, dragged: u64, x: f64, y: f64) -> Option<Landing> {
+        if self.layout() != PaneLayout::Four {
+            return Some(Landing::Half(self.side_at(x, y)));
+        }
+        let point = gtk::graphene::Point::new(x as f32, y as f32);
+        self.tabs
+            .borrow()
+            .iter()
+            .filter(|tab| tab.id != dragged && self.split_contains(tab.id))
+            .find(|tab| {
+                tab.content
+                    .overlay
+                    .compute_bounds(&self.stack)
+                    .is_some_and(|area| area.contains_point(&point))
+            })
+            .map(|tab| Landing::Pane {
+                id: tab.id,
+                area: tab.content.overlay.clone(),
+            })
     }
 
     fn side_at(&self, x: f64, y: f64) -> Side {
@@ -114,30 +150,60 @@ impl TabWindow {
         )
     }
 
-    /// Lays the highlight over the half of the tab in view that `side` names.
-    fn mark_snap(&self, zone: &gtk::Box, side: Option<Side>) {
-        let Some(side) = side else {
+    /// Lays the highlight over the area `landing` names.
+    fn mark_snap(&self, zone: &gtk::Box, landing: Option<&Landing>) {
+        let overlay = match landing {
+            None => None,
+            Some(Landing::Half(_)) => Some(self.active_tab().content.overlay.clone()),
+            Some(Landing::Pane { area, .. }) => Some(area.clone()),
+        };
+        if zone.parent().as_ref() != overlay.as_ref().map(|overlay| overlay.upcast_ref()) {
             if let Some(parent) = zone.parent().and_downcast::<gtk::Overlay>() {
                 parent.remove_overlay(zone);
             }
+            if let Some(overlay) = &overlay {
+                overlay.add_overlay(zone);
+            }
+        }
+        let (Some(overlay), Some(landing)) = (overlay, landing) else {
             return;
         };
-        let overlay = self.active_tab().content.overlay.clone();
-        if zone.parent().as_ref() != Some(overlay.upcast_ref()) {
-            if let Some(parent) = zone.parent().and_downcast::<gtk::Overlay>() {
-                parent.remove_overlay(zone);
+        let (halign, valign, size) = match landing {
+            Landing::Half(side) => {
+                let (halign, valign, across) = side.placement();
+                let size = if across {
+                    (overlay.width() / 2, -1)
+                } else {
+                    (-1, overlay.height() / 2)
+                };
+                (halign, valign, size)
             }
-            overlay.add_overlay(zone);
-        }
-        let (halign, valign, across) = side.placement();
+            Landing::Pane { .. } => (gtk::Align::Fill, gtk::Align::Fill, (-1, -1)),
+        };
         zone.set_halign(halign);
         zone.set_valign(valign);
-        let (width, height) = (overlay.width(), overlay.height());
-        if across {
-            zone.set_size_request(width / 2, -1);
-        } else {
-            zone.set_size_request(-1, height / 2);
+        zone.set_size_request(size.0, size.1);
+    }
+
+    /// Shows `dragged` in the pane that `target` has among four.
+    pub(super) fn place_in_pane(self: &Rc<Self>, dragged: u64, target: u64) {
+        let (panes, dividers) = {
+            let split = self.split.borrow();
+            let Some(split) = split.as_ref() else {
+                return;
+            };
+            (
+                panes::placed(&split.panes, dragged, target),
+                split.dividers(),
+            )
+        };
+        self.leave_split();
+        if !panes.contains(&self.active.get()) {
+            self.select_pane(dragged);
         }
+        self.show_panes(PaneLayout::Four, &panes);
+        self.place_dividers(dividers);
+        self.persist_session();
     }
 
     /// Shows `dragged` on `side` of the tab in view, replacing any split.
@@ -155,12 +221,12 @@ impl TabWindow {
         if self.split.borrow().is_some() {
             self.leave_split();
         }
-        let (first, second) = if side.leads() {
-            (&dragged, &active)
+        let tabs = if side.leads() {
+            [dragged, active]
         } else {
-            (&active, &dragged)
+            [active, dragged]
         };
-        self.join_split(first, second, side.orientation());
+        self.join_split(side.layout(), &tabs);
         self.persist_session();
     }
 }

@@ -16,7 +16,7 @@
 {"click":{"dialog_button":"Code"}}
 {"click":{"dialog_button":"Done"}}
 {"wait":{"dialog":null},"message":"the customize dialog to close"}
-{"fs":{"path":"$config/strata/settings.toml","has":{"contains":["\"$fixture/pictures\""]}},"message":"the 'pictures' customization to be saved"}
+{"fs":{"path":"$config/sfe/settings.toml","has":{"contains":["\"$fixture/pictures\""]}},"message":"the 'pictures' customization to be saved"}
 {"select":{"entry":"pictures"}}
 {"key":"ctrl+x"}
 {"click":{"entry":"archive"},"count":2}
@@ -26,11 +26,11 @@
 {"key":"ctrl+v"}
 {"wait":{"all":[{"file":{"path":"$fixture/archive/pictures","exists":true}},{"file":{"path":"$fixture/pictures","exists":false}}]},"message":"pictures to move into archive"}
 {"fs":{"path":"archive/pictures","is":"dir"},"timeout_ms":0,"message":"pictures to move into archive"}
-{"fs":{"path":"$config/strata/settings.toml","has":{"contains":["\"$fixture/archive/pictures\""],"lacks":["\"$fixture/pictures\""]}},"message":"the customization to follow the move into archive"}
+{"fs":{"path":"$config/sfe/settings.toml","has":{"contains":["\"$fixture/archive/pictures\""],"lacks":["\"$fixture/pictures\""]}},"message":"the customization to follow the move into archive"}
 {"select":{"entry":"pictures","dir":"archive"}}
 {"key":"Delete"}
 {"fs":{"path":"archive/pictures","exists":false},"message":"pictures to be trashed"}
-{"fs":{"path":"$config/strata/settings.toml","has":{"lacks":["\"$fixture/archive/pictures\""]}},"message":"the customization to leave settings.toml with the trashed folder"}
+{"fs":{"path":"$config/sfe/settings.toml","has":{"lacks":["\"$fixture/archive/pictures\""]}},"message":"the customization to leave settings.toml with the trashed folder"}
 {"key":"ctrl+z"}
 {"fs":{"path":"archive/pictures","is":"dir"},"message":"pictures to be restored"}
-{"fs":{"path":"$config/strata/settings.toml","has":{"contains":["\"$fixture/archive/pictures\""]}},"message":"the customization to come back with the restored folder"}
+{"fs":{"path":"$config/sfe/settings.toml","has":{"contains":["\"$fixture/archive/pictures\""]}},"message":"the customization to come back with the restored folder"}

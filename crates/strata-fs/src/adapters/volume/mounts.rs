@@ -526,6 +526,19 @@ impl MountTable {
         })
     }
 
+    /// Whether measuring `folder` reads only drives of this computer: no share at it or
+    /// inside it, which could stop answering, and no view of the kernel's own state.
+    pub fn measurable(&self, folder: &Path) -> bool {
+        let reaches_share = self.entries.iter().any(|entry| {
+            entry.site.point.starts_with(folder) && self.is_remote_share(&entry.site.point)
+        });
+        let kernel_state = self.innermost(folder).is_some_and(|entry| {
+            let fs_type = entry.mount_type.fs_type.as_str();
+            is_virtual_fs_type(fs_type) && !matches!(fs_type, "tmpfs" | "ramfs" | "overlay")
+        });
+        !self.is_remote_share(folder) && !reaches_share && !kernel_state
+    }
+
     pub fn has_mount_inside(&self, directory: &Path) -> bool {
         self.entries
             .iter()

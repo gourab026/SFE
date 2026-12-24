@@ -1,9 +1,7 @@
 {"scenario":"icon-only-buttons-named","modes":["columns","icons","list"],"layout":"us","mutation":null,"known_bug":null}
 {"expect":{"present":{"named":"Copy path","within":{"window":true}}},"message":"the path bar's copy button is unnamed"}
-{"expect":{"present":{"named":"Back (Alt+←)","within":{"window":true}}},"message":"'Back (Alt+←)' is unnamed","modes":["icons","list"]}
-{"expect":{"present":{"named":"Forward (Alt+→)","within":{"window":true}}},"message":"'Forward (Alt+→)' is unnamed","modes":["icons","list"]}
-{"expect":{"present":{"named":"Parent folder (Alt+↑)","within":{"window":true}}},"message":"'Parent folder (Alt+↑)' is unnamed","modes":["icons","list"]}
-{"expect":{"present":{"named":"Columns","within":{"window":true}}},"message":"the List view's 'Columns' menu button is unnamed","modes":["list"]}
+{"expect":{"present":{"named":"Back (Alt+←)","within":{"window":true}}},"message":"'Back (Alt+←)' is unnamed"}
+{"expect":{"present":{"named":"Forward (Alt+→)","within":{"window":true}}},"message":"'Forward (Alt+→)' is unnamed"}
 {"click":{"entry":"archive"},"button":3,"modes":["columns"]}
 {"wait":{"present":{"menu_item":"More"}},"message":"the menu item 'More'","modes":["columns"]}
 {"settle":{"menu_item":"More"},"modes":["columns"]}

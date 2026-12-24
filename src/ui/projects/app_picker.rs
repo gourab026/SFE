@@ -119,7 +119,7 @@ pub(super) fn app_icon(app: &impl IsA<gio::AppInfo>) -> gtk::Image {
         Some(icon) => gtk::Image::from_gicon(&icon),
         None => crate::assets::primary_icon(icons::APP_WINDOW, 22),
     };
-    image.set_pixel_size(22);
+    image.set_pixel_size(crate::assets::fixed_icon_px(22));
     image
 }
 

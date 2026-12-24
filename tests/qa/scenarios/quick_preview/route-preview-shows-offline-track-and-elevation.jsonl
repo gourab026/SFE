@@ -39,7 +39,8 @@
 {"wait":{"all":[{"preview":"15 m"},{"description":{"target":{"role":"image","name":"Elevation profile","within":{"preview":true}},"text":"1.7 km"}}]},"message":"hovering overlapping route lines keeps the selected return pass"}
 {"move":{"role":"image","name":"Route preview","within":{"preview":true}},"at":["55%","50%"]}
 {"wait":{"description":{"target":{"role":"image","name":"Elevation profile","within":{"preview":true}},"text":"1.6 km"}},"message":"route hover progresses along the same pass"}
-{"activate":{"role":"button","name":"Settings"}}
+{"open_menu":{"role":"toggle button","name":"More"},"until":{"present":{"role":"menu item","name":"Settings"}},"message":"the More menu to open"}
+{"activate":{"role":"menu item","name":"Settings"}}
 {"wait":{"present":{"role":"button","name":"Close settings"}},"message":"settings opened"}
 {"click":{"role":"toggle button","name":"Imperial"}}
 {"wait":{"pref":{"key":"unit_system","value":"imperial"}},"message":"imperial units saved"}
@@ -61,7 +62,8 @@
 {"select":{"entry":"route.gpx"}}
 {"key":"space"}
 {"wait":{"all":[{"preview":"33–98 ft"},{"preview":"0.4 mi"},{"preview":"33 ft"}]},"message":"imperial units survive restart and apply to a different route"}
-{"activate":{"role":"button","name":"Settings"}}
+{"open_menu":{"role":"toggle button","name":"More"},"until":{"present":{"role":"menu item","name":"Settings"}},"message":"the More menu to open"}
+{"activate":{"role":"menu item","name":"Settings"}}
 {"wait":{"present":{"role":"button","name":"Close settings"}},"message":"settings opened"}
 {"click":{"role":"toggle button","name":"Metric","nth":-1}}
 {"wait":{"pref":{"key":"unit_system","value":"metric"}},"message":"Settings changes the shared saved unit preference"}

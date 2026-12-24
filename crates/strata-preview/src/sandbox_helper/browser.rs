@@ -7,7 +7,7 @@ use super::{
     document_media, model,
     pdf::render_pdf_thumbnail,
     raster::{image_dimensions, render_camera_raw, render_camera_raw_preview, render_raster},
-    raw_metadata, read_media_metadata, render_media, svg_source, video_stream_metadata,
+    raw_metadata, read_media_metadata, render_media, svg_source, taken_date, video_stream_metadata,
 };
 use crate::{
     sandbox::browser::wire::{Operation, Response},
@@ -53,6 +53,7 @@ fn metadata(input: &Path, operation: Operation) -> Option<Vec<u8>> {
         Operation::ImageMetadata => Some(image_metadata(input)),
         Operation::MediaMetadata => Some(read_media_metadata(input).unwrap_or_default()),
         Operation::RawMetadata => Some(raw_metadata::read(input).unwrap_or_default()),
+        Operation::TakenDate => Some(taken_date::read(input).unwrap_or_default()),
         _ => None,
     }
 }

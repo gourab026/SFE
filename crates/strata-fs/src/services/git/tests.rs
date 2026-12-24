@@ -4,6 +4,8 @@ use std::{fs, io::Write, os::unix::fs::PermissionsExt};
 
 use super::*;
 
+mod published;
+
 struct Repository {
     directory: tempfile::TempDir,
     top: PathBuf,
@@ -290,4 +292,30 @@ fn a_run_that_takes_too_long_is_ended_with_what_it_started() {
         );
         std::thread::sleep(POLL);
     }
+}
+
+#[test]
+fn a_folder_knows_whether_git_tracks_or_ignores_it() {
+    let repository = Repository::with_a_commit();
+    fs::write(repository.top.join(".gitignore"), "made/\n").expect("ignore");
+    for name in ["made", "src", ":(top)odd [x]/made", "fresh"] {
+        fs::create_dir_all(repository.top.join(name)).expect("folder");
+        fs::write(repository.top.join(name).join("file"), "x").expect("file");
+    }
+    repository.git(&["add", "src"]);
+    let state = |name: &str| {
+        folder_state(
+            &repository.top,
+            &repository.top.join(name),
+            &AtomicBool::new(false),
+        )
+    };
+    let expected = |tracked, ignored| Some(FolderState { tracked, ignored });
+    assert_eq!(state("src"), expected(true, false));
+    assert_eq!(state("made"), expected(false, true));
+    assert_eq!(state(":(top)odd [x]/made"), expected(false, true));
+    assert_eq!(state("fresh"), expected(false, false));
+    repository.git(&["add", "-f", "made"]);
+    assert_eq!(state("made"), expected(true, false));
+    assert_eq!(state("../elsewhere"), None);
 }

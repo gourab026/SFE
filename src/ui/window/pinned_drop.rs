@@ -19,23 +19,30 @@ type Completion = Box<dyn FnOnce(FolderResult)>;
 
 const VALIDATION_TIMEOUT: Duration = Duration::from_secs(2);
 
+/// What a drag that starts in the sidebar carries.
+#[derive(Clone)]
+pub(super) enum Dragged {
+    Place(Folder),
+    Pin(Folder),
+    /// One of the user's own sections, by its heading.
+    Section(u32),
+}
+
 #[derive(Clone)]
 struct SidebarDrag {
     source: glib::WeakRef<gtk::DragSource>,
-    folder: Folder,
-    pinned: bool,
+    item: Dragged,
 }
 
 thread_local! {
     static ACTIVE_DRAG: RefCell<Option<SidebarDrag>> = const { RefCell::new(None) };
 }
 
-pub(super) fn start_drag(source: &gtk::DragSource, folder: Folder, pinned: bool) {
+pub(super) fn start_drag(source: &gtk::DragSource, item: Dragged) {
     ACTIVE_DRAG.with(|active| {
         active.replace(Some(SidebarDrag {
             source: source.downgrade(),
-            folder,
-            pinned,
+            item,
         }))
     });
 }
@@ -67,13 +74,28 @@ fn drag_source(drop: &gdk::Drop) -> Option<SidebarDrag> {
 }
 
 pub(in crate::ui::window) fn dragged_location(drop: &gdk::Drop) -> Option<Location> {
-    drag_source(drop).map(|source| source.folder.0)
+    match drag_source(drop)?.item {
+        Dragged::Place(folder) | Dragged::Pin(folder) => Some(folder.0),
+        Dragged::Section(_) => None,
+    }
+}
+
+pub(super) fn dragged_section(drop: &gdk::Drop) -> Option<u32> {
+    match drag_source(drop)?.item {
+        Dragged::Section(id) => Some(id),
+        Dragged::Place(_) | Dragged::Pin(_) => None,
+    }
+}
+
+pub(super) fn drags_pin(drop: &gdk::Drop) -> bool {
+    reorder_source(drop).is_some()
 }
 
 fn reorder_source(drop: &gdk::Drop) -> Option<Folder> {
-    drag_source(drop)
-        .filter(|source| source.pinned)
-        .map(|source| source.folder)
+    match drag_source(drop)?.item {
+        Dragged::Pin(folder) => Some(folder),
+        Dragged::Place(_) | Dragged::Section(_) => None,
+    }
 }
 
 #[derive(Clone)]
@@ -220,7 +242,7 @@ impl FolderDragCache {
 }
 
 /// Checked before probing: trash cannot be pinned, and GVfs would fetch web links on hover.
-fn can_pin(location: &Location, local_only: bool) -> bool {
+pub(super) fn can_pin(location: &Location, local_only: bool) -> bool {
     (!local_only || location.native_path().is_some())
         && !is_trash_location(location)
         && !location.uri_value().is_some_and(|uri| {
@@ -246,7 +268,7 @@ fn pin_action(drop: &gdk::Drop) -> gdk::DragAction {
 }
 
 struct PinDropSite {
-    widget: glib::WeakRef<gtk::Box>,
+    widget: glib::WeakRef<gtk::Widget>,
     hover_drop: RefCell<Option<gdk::Drop>>,
     feedback: Rc<super::sidebar_drop_feedback::SidebarDropFeedback>,
 }
@@ -256,7 +278,7 @@ impl PinDropSite {
         self.leave();
         self.hover_drop.replace(Some(drop.clone()));
         if let Some(widget) = self.widget.upgrade() {
-            self.feedback.enter(widget.upcast_ref());
+            self.feedback.enter(&widget);
         }
         let validation = cache.validation(drop);
         let action = validation.action(pin_action(drop));
@@ -269,7 +291,7 @@ impl PinDropSite {
             }
             if let Some(widget) = site.widget.upgrade()
                 && widget.root().is_some()
-                && site.feedback.is_current(widget.upcast_ref())
+                && site.feedback.is_current(&widget)
             {
                 let action = if locations.is_some() {
                     pin_action(&drop)
@@ -277,9 +299,11 @@ impl PinDropSite {
                     gdk::DragAction::empty()
                 };
                 if action.is_empty() {
-                    site.feedback.leave(widget.upcast_ref());
+                    site.feedback.leave(&widget);
+                } else if super::sidebar_drop_feedback::is_gap(&widget) {
+                    site.feedback.pin(&widget);
                 } else {
-                    site.feedback.pin(widget.upcast_ref());
+                    site.feedback.folder(&widget, true);
                 }
                 drop.status(action, action);
             }
@@ -290,22 +314,38 @@ impl PinDropSite {
     fn leave(&self) {
         self.hover_drop.take();
         if let Some(widget) = self.widget.upgrade() {
-            self.feedback.leave(widget.upcast_ref());
+            self.feedback.leave(&widget);
         }
     }
 }
 
-pub(super) fn append_gap(
-    state: &Rc<SidebarState>,
-    after: Option<Location>,
-    before: Option<Location>,
-    cache: &Rc<FolderDragCache>,
-) {
-    let gap = super::sidebar_drop_feedback::row_gap(Some(&crate::i18n::tr("sidebar.pinned")));
+/// Where dropped folders are pinned: the pins around the place when the
+/// sidebar was built, and the section that lists them.
+#[derive(Clone, Default)]
+pub(super) struct PinPlace {
+    pub(super) section: Option<u32>,
+    pub(super) after: Option<Location>,
+    pub(super) before: Option<Location>,
+}
+
+pub(super) fn append_gap(state: &Rc<SidebarState>, place: PinPlace, cache: &Rc<FolderDragCache>) {
+    let label = state.section_heading(place.section);
+    let gap = super::sidebar_drop_feedback::row_gap(Some(&label));
     gap.add_css_class("sidebar-pin-gap");
-    if after.is_none() && before.is_none() {
+    if place.after.is_none() && place.before.is_none() {
         gap.add_css_class("empty");
     }
+    install_pin_target(state, gap.upcast_ref(), place, cache);
+    state.widget.append(&gap);
+}
+
+/// Makes `widget`, a gap or a section's heading, pin the folders dropped on it.
+pub(super) fn install_pin_target(
+    state: &Rc<SidebarState>,
+    widget: &gtk::Widget,
+    place: PinPlace,
+    cache: &Rc<FolderDragCache>,
+) {
     let target = gtk::DropTargetAsync::new(
         Some(
             gdk::ContentFormats::for_type(gdk::FileList::static_type())
@@ -322,7 +362,7 @@ pub(super) fn append_gap(
                     .contains_type(gdk::FileList::static_type()))
     });
     let site = Rc::new(PinDropSite {
-        widget: gap.downgrade(),
+        widget: widget.downgrade(),
         hover_drop: RefCell::new(None),
         feedback: state.drop_feedback.clone(),
     });
@@ -335,23 +375,30 @@ pub(super) fn append_gap(
     });
     let leave_site = site.clone();
     target.connect_drag_leave(move |_, _| leave_site.leave());
+    connect_pin_drop(&target, state, (site, place), cache.clone());
+    widget.add_controller(target);
+}
+
+fn connect_pin_drop(
+    target: &gtk::DropTargetAsync,
+    state: &Rc<SidebarState>,
+    (site, place): (Rc<PinDropSite>, PinPlace),
+    cache: Rc<FolderDragCache>,
+) {
     let weak_state = Rc::downgrade(state);
-    let drop_cache = cache.clone();
-    let widget = gap.downgrade();
     target.connect_drop(move |_, drop, _, _| {
         let action = pin_action(drop);
         if action.is_empty() {
             return false;
         }
         site.leave();
-        let validation = drop_cache.validation(drop);
+        let validation = cache.validation(drop);
         let state = weak_state.clone();
-        let widget = widget.clone();
-        let after = after.clone();
-        let before = before.clone();
+        let widget = site.widget.clone();
+        let place = place.clone();
         let reorder = reorder_source(drop).is_some();
         let drop = drop.clone();
-        validation.on_ready(move |locations| {
+        validation.on_ready(move |folders| {
             let finish = move |success: bool| {
                 drop.finish(if success {
                     action
@@ -359,20 +406,13 @@ pub(super) fn append_gap(
                     gdk::DragAction::empty()
                 });
             };
-            match (locations, state.upgrade(), widget.upgrade()) {
-                (Some(locations), Some(state), Some(widget)) if widget.root().is_some() => {
-                    let gap = (after.as_ref(), before.as_ref());
-                    match (reorder, locations.first()) {
-                        (true, Some((source, _))) => state.reorder_pinned_into(source, gap, finish),
-                        (true, None) => finish(false),
-                        (false, _) => state.pin_folders_into(&locations, gap, finish),
-                    }
+            match (folders, state.upgrade(), widget.upgrade()) {
+                (Some(folders), Some(state), Some(widget)) if widget.root().is_some() => {
+                    state.drop_folders(reorder, &folders, &place, finish);
                 }
                 _ => finish(false),
             }
         });
         true
     });
-    gap.add_controller(target);
-    state.widget.append(&gap);
 }

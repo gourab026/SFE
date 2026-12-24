@@ -1,0 +1,44 @@
+name: Fedora package build
+
+# Builds the .rpm from the checked-out commit for the workflows that test it.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  rpm:
+    name: Fedora package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CARGO_GENERATE_RPM: "0.21.1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            target/cargo/registry
+            target/cargo/bin
+            target/cargo/.crates.toml
+            target/cargo/.crates2.json
+            target/release
+          key: rpm-${{ hashFiles('Cargo.lock', 'packaging/deb/Dockerfile') }}
+      - name: Install cargo-generate-rpm
+        run: |
+          scripts/build-container.sh debian:13 \
+            cargo install --locked cargo-generate-rpm --version "$CARGO_GENERATE_RPM"
+      # On Debian 13, so that the program needs the same libraries as the .deb's.
+      - name: Build
+        run: scripts/build-container.sh debian:13 scripts/package-rpm.sh
+      - name: Show what was built
+        run: sha256sum target/package/sfe-*.rpm
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sfe-rpm
+          path: target/package/sfe-*.rpm
+          if-no-files-found: error
+          compression-level: 0
