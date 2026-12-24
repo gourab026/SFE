@@ -21,17 +21,41 @@ pub(super) fn frame_density_css(inset: u8) -> String {
     )
 }
 
+/// The size of an icon-only button. Pixel icons keep their own size, so it is at least
+/// large enough for them.
+pub(super) fn control_px(root_font_px: f64, pixel_icons: bool) -> f64 {
+    let scale = root_font_px / 13.0;
+    let size = (24.0 * scale).round();
+    if pixel_icons {
+        size.max(f64::from(crate::assets::pixel::slot_px(17, scale)) + 8.0)
+    } else {
+        size
+    }
+}
+
 /// `root_font_px` sizes the controls; `text_px` is the same size as the face draws text.
-pub(super) fn tokens_css(tokens: &ThemeTokens, root_font_px: f64, text_px: f64) -> String {
+pub(super) fn tokens_css(
+    tokens: &ThemeTokens,
+    root_font_px: f64,
+    text_px: f64,
+    pixel_icons: bool,
+) -> String {
     let scale = root_font_px / 13.0;
     let header = (40.0 * scale).round();
     // Column headers add six pixels of padding and three extra border pixels.
     let column_header = header - 9.0;
-    let control = (24.0 * scale).round();
+    let icon = |base: f64| {
+        if pixel_icons {
+            f64::from(crate::assets::pixel::slot_px(base as i32, scale))
+        } else {
+            (base * scale).round()
+        }
+    };
+    let control = control_px(root_font_px, pixel_icons);
     // Sidebar icons are centred in control-sized boxes; headings start where the icons do.
-    let sidebar_heading_inset = (control - (17.0 * scale).round()) / 2.0;
+    let sidebar_heading_inset = (control - icon(17.0)) / 2.0;
     // The spinner keeps its fixed size, so this centres it on the scaled action icon.
-    let sidebar_spinner_inset = ((14.0 * scale).round() - 14.0) / 2.0 + 1.0;
+    let sidebar_spinner_inset = (icon(14.0) - 14.0) / 2.0 + 1.0;
     let browser_header = (control + 8.0).max(36.0);
     // Miller headers keep their three-pixel indicator, bottom border and balancing inset.
     let browser_column_header = browser_header - 6.0;

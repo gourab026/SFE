@@ -25,6 +25,8 @@ mod imp {
         pub decoration_description: RefCell<Option<String>>,
         pub fallback: RefCell<Option<gdk::Texture>>,
         pub fallback_icon: RefCell<Option<String>>,
+        /// The fallback is a pixel drawing, which must not be scaled smoothly.
+        pub fallback_pixels: Cell<bool>,
         pub(crate) mark: Cell<crate::ui::browser::ClipboardMark>,
         pub hidden: Cell<bool>,
         pub base_opacity: Cell<f64>,
@@ -88,6 +90,16 @@ mod imp {
             let Some(texture) = texture else {
                 return;
             };
+            if self.shows_pixel_drawing(mark_icon) {
+                crate::assets::pixel::snapshot_file(
+                    snapshot,
+                    &*obj,
+                    &texture,
+                    obj.icon_pixel_size(),
+                );
+                self.snapshot_decoration(snapshot, width, height);
+                return;
+            }
 
             let scale = if self.texture.borrow().is_some() || marked {
                 1.0
@@ -108,6 +120,19 @@ mod imp {
             ));
             snapshot_texture(snapshot, &texture, draw_width, draw_height);
             snapshot.restore();
+            self.snapshot_decoration(snapshot, width, height);
+        }
+    }
+
+    impl ThumbnailSlot {
+        fn shows_pixel_drawing(&self, mark_icon: Option<&str>) -> bool {
+            mark_icon.map_or_else(
+                || self.texture.borrow().is_none() && self.fallback_pixels.get(),
+                crate::assets::pixel::draws_file,
+            )
+        }
+
+        fn snapshot_decoration(&self, snapshot: &gtk::Snapshot, width: f64, height: f64) {
             if let Some(badge) = self.decoration.borrow().as_ref() {
                 let size = (width.min(height) * 0.55).clamp(10.0, 24.0) as f32;
                 snapshot.append_texture(
@@ -201,6 +226,7 @@ impl ThumbnailSlot {
         widget.connect_unmap(crate::ui::file_providers::unmap);
         widget.connect_scale_factor_notify(super::refresh_slot_icon);
         widget.set_overflow(gtk::Overflow::Hidden);
+        widget.add_css_class("file-thumbnail");
         widget.imp().fallback_scale.set(1.0);
         widget.imp().base_opacity.set(1.0);
         widget.set_slot(slot);
@@ -284,7 +310,8 @@ impl ThumbnailSlot {
     }
 
     pub(crate) fn icon_pixel_size(&self) -> i32 {
-        (self.imp().slot.get() - 2 * self.imp().content_inset.get()).max(1)
+        let size = (self.imp().slot.get() - 2 * self.imp().content_inset.get()).max(1);
+        crate::assets::pixel::file_icon_px(size)
     }
 
     pub(crate) fn fallback_icon(&self) -> Option<String> {
@@ -312,7 +339,9 @@ impl ThumbnailSlot {
         self.queue_draw();
     }
 
-    pub(crate) fn set_fallback(&self, icon: &str, texture: Option<&gdk::Texture>) {
+    /// `pixels` marks a texture that came from the pixel theme's drawings.
+    pub(crate) fn set_fallback(&self, icon: &str, texture: Option<&gdk::Texture>, pixels: bool) {
+        self.imp().fallback_pixels.set(pixels);
         if self.imp().texture.borrow().is_none()
             && self.imp().fallback_icon.borrow().as_deref() == Some(icon)
             && same_texture(self.imp().fallback.borrow().as_ref(), texture)

@@ -48,7 +48,7 @@ impl FormatProgress {
                 let Some(state) = weak.upgrade() else {
                     return glib::ControlFlow::Break;
                 };
-                state.card.progress.pulse();
+                crate::ui::block_bar::pulse(&state.card.progress);
                 glib::ControlFlow::Continue
             },
         )));

@@ -151,7 +151,7 @@ impl PreviewState {
         self.open.set_sensitive(true);
         self.header_handle.set_cursor_from_name(Some("grab"));
         self.current.replace(Some(entry.clone()));
-        crate::assets::set_primary_icon(&self.icon, super::super::browser::entry_icon(entry));
+        crate::assets::set_file_icon(&self.icon, super::super::browser::entry_icon(entry));
         self.title.set_text(&entry.display_name);
         crate::ui::accessibility::set_description(
             &self.title,

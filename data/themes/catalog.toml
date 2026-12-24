@@ -8,6 +8,10 @@
 # Catppuccin uses catppuccin-mocha; Tokyo Night uses tokyo-night-dark.
 # Azure Glow and Omarchy Light use original curated syntax palettes.
 
+# The Pixel and 8-bit themes are SFE's own. Their `look` also sets the icons, corners
+# and, for "8bit", the font and text size; see src/ui/theme/look.rs. `raised` is the
+# color of buttons, fields and menus; each kind of file has an outline and a fill.
+
 # Zenbones, Kanso, Nightfox, Dayfox, Terafox, Mellow and Kanagawa Lotus come from
 # their own projects (see THIRD_PARTY_LICENSES.md), using each theme's editor roles:
 # background and float/darker panel, foreground, function or directory accent,
@@ -49,6 +53,70 @@ syntax_string = "#01a252"
 syntax_constant = "#e8bbd0"
 syntax_type = "#fded02"
 syntax_preprocessor = "#b5e4f4"
+
+[[themes]]
+id = "8bit-dark"
+name = "8-bit Dark"
+background = "#08080a"
+surface = "#111114"
+text = "#f7f4ec"
+accent = "#5fa0ff"
+danger = "#ff7563"
+muted = "#1f2026"
+highlight = "#182336"
+border = "#7c7f8a"
+dim_text = "#b3afa6"
+syntax_keyword = "#8c7bfc"
+syntax_string = "#69c772"
+syntax_constant = "#ec6209"
+syntax_type = "#ffd000"
+syntax_preprocessor = "#1fe1fe"
+folder_icon = "#ffd000"
+file_icon = "#f7f4ec"
+selection = "#182336"
+
+[themes.look]
+kind = "8bit"
+raised = "#1f2026"
+folder = ["#ffd000", "#433808"]
+document = ["#f7f4ec", "#414140"]
+picture = ["#1fe1fe", "#0e3c45"]
+video = ["#ec82c0", "#3f2536"]
+audio = ["#8c7bfc", "#282444"]
+archive = ["#ec6209", "#3f1e0a"]
+code = ["#69c772", "#1f3623"]
+
+[[themes]]
+id = "8bit-light"
+name = "8-bit Light"
+background = "#f3efe4"
+surface = "#e7e2d3"
+text = "#171510"
+accent = "#0b51cf"
+danger = "#ad1a12"
+muted = "#d8d2c0"
+highlight = "#ced6e1"
+border = "#171510"
+dim_text = "#575247"
+syntax_keyword = "#4c30b0"
+syntax_string = "#1f5c2b"
+syntax_constant = "#8a3400"
+syntax_type = "#6e4900"
+syntax_preprocessor = "#005b6e"
+folder_icon = "#6e4900"
+file_icon = "#39352c"
+selection = "#ced6e1"
+
+[themes.look]
+kind = "8bit"
+raised = "#fffdf6"
+folder = ["#6e4900", "#ffc800"]
+document = ["#39352c", "#ffffff"]
+picture = ["#005b6e", "#4fe8fd"]
+video = ["#8a1f5c", "#e180b0"]
+audio = ["#4c30b0", "#978ffb"]
+archive = ["#8a3400", "#fc6e00"]
+code = ["#1f5c2b", "#97c785"]
 
 [[themes]]
 id = "atelier-cave"
@@ -1615,6 +1683,70 @@ syntax_string = "#008700"
 syntax_constant = "#d75f00"
 syntax_type = "#d75f00"
 syntax_preprocessor = "#0087af"
+
+[[themes]]
+id = "pixel-dark"
+name = "Pixel Dark"
+background = "#0f1012"
+surface = "#16171b"
+text = "#eeeae2"
+accent = "#78adff"
+danger = "#ff8272"
+muted = "#22242a"
+highlight = "#222c3d"
+border = "#757882"
+dim_text = "#aba69c"
+syntax_keyword = "#9084f9"
+syntax_string = "#89c47d"
+syntax_constant = "#e5751f"
+syntax_type = "#ffc93d"
+syntax_preprocessor = "#33d9f4"
+folder_icon = "#ffc93d"
+file_icon = "#ece8df"
+selection = "#222c3d"
+
+[themes.look]
+kind = "pixel"
+raised = "#22242a"
+folder = ["#ffc93d", "#493c1c"]
+document = ["#ece8df", "#444443"]
+picture = ["#33d9f4", "#184048"]
+video = ["#d788b2", "#3f2d38"]
+audio = ["#9084f9", "#2e2c49"]
+archive = ["#e5751f", "#422815"]
+code = ["#89c47d", "#2c3b2c"]
+
+[[themes]]
+id = "pixel-light"
+name = "Pixel Light"
+background = "#f5f2eb"
+surface = "#ebe7dd"
+text = "#24221e"
+accent = "#1a56bd"
+danger = "#b3261e"
+muted = "#ddd8cb"
+highlight = "#d6dce5"
+border = "#7f7a6f"
+dim_text = "#5f5b52"
+syntax_keyword = "#5b3fc0"
+syntax_string = "#2a6a36"
+syntax_constant = "#9a3c00"
+syntax_type = "#7d5400"
+syntax_preprocessor = "#00667a"
+folder_icon = "#7d5400"
+file_icon = "#4b473f"
+selection = "#d6dce5"
+
+[themes.look]
+kind = "pixel"
+raised = "#fdfcf8"
+folder = ["#7d5400", "#ffd24d"]
+document = ["#4b473f", "#ffffff"]
+picture = ["#00667a", "#78e8fd"]
+video = ["#98306a", "#f89dbe"]
+audio = ["#5b3fc0", "#b48cfe"]
+archive = ["#9a3c00", "#f48225"]
+code = ["#2a6a36", "#74b87c"]
 
 [[themes]]
 id = "railscasts"

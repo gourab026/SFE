@@ -153,3 +153,27 @@ fn thumbnail_shortcuts_and_shift_wheel_step_icons_sizes_and_leave_other_views_al
         },
     );
 }
+
+#[test]
+fn text_size_keys_and_the_wheel_leave_the_saved_size_alone_in_the_8_bit_theme() {
+    crate::test_support::gtk_test(
+        "ui::window::tests::keyboard_dispatch::thumbnail_size::text_size_keys_and_the_wheel_leave_the_saved_size_alone_in_the_8_bit_theme",
+        || {
+            let fixture = KeyboardFixture::new();
+            let preferences = PreferenceManager::shared();
+            let themes = crate::ui::theme::ThemeManager::shared();
+            let zoom = keyboard::WheelZoom::default();
+            for (theme, larger) in [("8bit-dark", 17), ("pixel-dark", 18)] {
+                themes.select_theme(theme);
+                preferences.set_text_size(crate::ui::preferences::TextSize::new(17));
+                let size = || preferences.text_size().root_font_px();
+                assert!(fixture.press(Key::plus, ModifierType::CONTROL_MASK));
+                assert_eq!(size(), larger, "Ctrl+Plus with {theme}");
+                assert!(fixture.press(Key::minus, ModifierType::CONTROL_MASK));
+                assert_eq!(size(), 17, "Ctrl+Minus with {theme}");
+                wheel(&fixture, &zoom, ModifierType::CONTROL_MASK, (0.0, -1.0));
+                assert_eq!(size(), larger, "Ctrl+wheel with {theme}");
+            }
+        },
+    );
+}

@@ -228,7 +228,7 @@ fn create_flyers(
             widget.set_visible(false);
             widget.set_margin_start(start.0.round() as i32);
             widget.set_margin_top(start.1.round() as i32);
-            let icon = crate::assets::primary_icon(entry_icon(&target.entry), 18);
+            let icon = crate::assets::file_icon(entry_icon(&target.entry), 18);
             icon.add_css_class("fly-to-trash-icon");
             icon.set_opacity(if mode == Flight::Outbound { 0.0 } else { 1.0 });
             widget.set_child(Some(&icon));
@@ -299,7 +299,7 @@ fn create_outbound_flyers(
             widget.set_margin_start(trash_position.0.round() as i32);
             widget.set_margin_top(trash_position.1.round() as i32);
 
-            let icon = crate::assets::primary_icon(entry_icon(entry), 18);
+            let icon = crate::assets::file_icon(entry_icon(entry), 18);
             icon.add_css_class("fly-to-trash-icon");
             icon.set_opacity(0.0);
             widget.set_child(Some(&icon));

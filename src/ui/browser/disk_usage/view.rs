@@ -234,7 +234,7 @@ impl UsageView {
 
 fn usage_row(icon: &str, name: &str) -> gtk::Button {
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-    content.append(&crate::assets::primary_icon(icon, 16));
+    content.append(&crate::assets::file_icon(icon, 16));
     let label = gtk::Label::new(Some(name));
     label.set_xalign(0.0);
     label.set_hexpand(true);
@@ -261,7 +261,7 @@ fn fill_row(row: &gtk::Button, bytes: u64, total: u64) {
     portion.set_width_chars(5);
     portion.set_xalign(1.0);
     portion.add_css_class("undo-history-status");
-    content.append(&bar);
+    content.append(&crate::ui::block_bar::with_blocks(&bar));
     content.append(&size);
     content.append(&portion);
 }

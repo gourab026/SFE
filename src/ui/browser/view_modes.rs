@@ -222,7 +222,9 @@ impl BrowserView {
     }
 
     pub(in crate::ui) fn set_text_size(&self, size: crate::ui::preferences::TextSize) {
-        crate::ui::preferences::PreferenceManager::shared().set_text_size(size);
+        if !crate::ui::theme::save_picked_text_size(size) {
+            return;
+        }
         self.show_size_notice(&rust_i18n::t!(
             "Text size: %{size}px",
             size = size.root_font_px()

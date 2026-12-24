@@ -175,9 +175,9 @@ impl FileProgressView {
                 pulse_source.borrow_mut().take();
                 return glib::ControlFlow::Break;
             };
-            progress.pulse();
+            crate::ui::block_bar::pulse(&progress);
             if let Some(compact) = compact_progress.as_ref().and_then(glib::WeakRef::upgrade) {
-                compact.pulse();
+                crate::ui::block_bar::pulse(&compact);
             }
             glib::ControlFlow::Continue
         });

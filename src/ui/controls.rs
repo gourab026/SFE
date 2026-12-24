@@ -273,7 +273,7 @@ pub(super) fn progress_summary(caption: &str) -> ProgressSummary {
     progress.set_fraction(0.0);
     let widget = gtk::Box::new(gtk::Orientation::Vertical, 12);
     widget.append(&header);
-    widget.append(&progress);
+    widget.append(&super::block_bar::with_blocks(&progress));
     ProgressSummary {
         widget,
         header,

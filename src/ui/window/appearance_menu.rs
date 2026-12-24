@@ -19,6 +19,7 @@ use crate::{
         preferences::PreferenceManager,
         preview::PreviewDrawer,
         shortcut_reference::with_keys,
+        theme::save_picked_text_size,
     },
 };
 
@@ -443,7 +444,9 @@ fn append_text_size_section(shell: &MenuShell, preferences: &Rc<PreferenceManage
     text_controls.append(&stepper);
     for (button, delta) in [(decrease, -1), (increase, 1)] {
         let manager = preferences.clone();
-        button.connect_clicked(move |_| manager.set_text_size(manager.text_size().stepped(delta)));
+        button.connect_clicked(move |_| {
+            save_picked_text_size(manager.text_size().stepped(delta));
+        });
     }
     preferences.bind_preference(&reset_size, PreferenceManager::text_size, |widget, size| {
         widget
@@ -451,9 +454,8 @@ fn append_text_size_section(shell: &MenuShell, preferences: &Rc<PreferenceManage
             .expect("text size reset")
             .set_label(&format!("{} px", size.root_font_px()));
     });
-    let manager = preferences.clone();
     reset_size.connect_clicked(move |_| {
-        manager.set_text_size(crate::ui::preferences::desktop_text_size());
+        save_picked_text_size(crate::ui::preferences::desktop_text_size());
     });
     shell.content.append(&text_controls);
 }

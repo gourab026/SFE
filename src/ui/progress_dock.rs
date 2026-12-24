@@ -137,7 +137,7 @@ impl CompactProgress {
         root.append(&destination);
         let progress = gtk::ProgressBar::new();
         progress.add_css_class("modal-progress");
-        root.append(&progress);
+        root.append(&super::block_bar::with_blocks(&progress));
         let footer = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         let complete = gtk::Button::with_label(&crate::i18n::tr("Complete"));
         complete.add_css_class("job-action");

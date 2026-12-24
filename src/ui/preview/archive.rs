@@ -8,7 +8,7 @@ use std::{
 use gtk::prelude::*;
 
 use crate::{
-    assets::{icons, primary_icon, set_primary_icon},
+    assets::{file_icon, icons, primary_icon, set_file_icon},
     services::{ArchiveDirectory, ArchiveNode, ArchivePreviewTree},
     ui::{
         browser::icon_for_name, collection_interaction::PointerSequence,
@@ -109,7 +109,7 @@ impl ArchiveBrowser {
             };
             let row_content = gtk::Box::new(gtk::Orientation::Horizontal, 10);
             row_content.add_css_class("preview-archive-row");
-            let icon = primary_icon(icons::DOCUMENTS, 18);
+            let icon = file_icon(icons::DOCUMENTS, 18);
             row_content.append(&icon);
             let name_label = gtk::Label::new(None);
             name_label.add_css_class("preview-archive-name");
@@ -193,7 +193,7 @@ impl ArchiveBrowser {
             };
             match node {
                 ArchiveNode::Directory(child) => {
-                    set_primary_icon(&icon, icons::FOLDER);
+                    set_file_icon(&icon, icons::FOLDER);
                     // Archives may contain a file and a directory with the same name.
                     name_label.set_text(&format!("{}/", crumb_name(child)));
                     size_label.set_visible(false);
@@ -201,7 +201,7 @@ impl ArchiveBrowser {
                     item.set_activatable(true);
                 }
                 ArchiveNode::File { name, size } => {
-                    set_primary_icon(&icon, icon_for_name(name));
+                    set_file_icon(&icon, icon_for_name(name));
                     name_label.set_text(name);
                     size_label.set_text(&format_file_size(*size));
                     size_label.set_visible(true);

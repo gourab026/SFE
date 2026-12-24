@@ -71,7 +71,7 @@ fn restore_explanation(count: usize, skipped: &[String]) -> String {
 fn restore_row(entry: &FileEntry, destination: &Path) -> gtk::Box {
     let row = gtk::Box::new(gtk::Orientation::Horizontal, 8);
     row.add_css_class("delete-confirmation-file");
-    let icon = crate::assets::primary_icon(entry_icon(entry), 16);
+    let icon = crate::assets::file_icon(entry_icon(entry), 16);
     let name = gtk::Label::new(Some(&entry.display_name));
     name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
     name.set_xalign(0.0);

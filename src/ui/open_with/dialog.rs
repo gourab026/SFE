@@ -118,7 +118,7 @@ fn create_app_row(app: &gio::AppInfo, display: &gtk::gdk::Display) -> gtk::ListB
     }
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 10);
     let icon = application_icon(app, display);
-    icon.set_pixel_size(22);
+    icon.set_pixel_size(crate::assets::fixed_icon_px(22));
     icon.add_css_class("open-with-icon");
     let labels = gtk::Box::new(gtk::Orientation::Vertical, 0);
     labels.set_valign(gtk::Align::Center);

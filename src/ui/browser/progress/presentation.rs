@@ -53,7 +53,7 @@ impl FileProgressState {
         let compact = Rc::new(CompactProgress::new(&view.overlay, &view.icon_name));
         compact
             .root
-            .insert_child_after(&view.speed_graph, Some(&compact.progress));
+            .insert_child_after(&view.speed_graph, compact.progress.parent().as_ref());
         let weak = Rc::downgrade(self);
         compact.set_cancel_action(Rc::new(move || {
             if let Some(state) = weak.upgrade()

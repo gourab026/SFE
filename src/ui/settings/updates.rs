@@ -304,7 +304,7 @@ fn build_update_row(
     progress.add_css_class("settings-update-progress");
     progress.set_hexpand(true);
     progress.set_visible(false);
-    copy.append(&progress);
+    copy.append(&crate::ui::block_bar::with_blocks(&progress));
     let button = gtk::Button::with_label(&crate::i18n::tr("Check now"));
     button.add_css_class("settings-action-button");
     button.add_css_class("primary");

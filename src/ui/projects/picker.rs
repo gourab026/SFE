@@ -94,7 +94,7 @@ fn click_if_allowed(confirm: &glib::WeakRef<gtk::Button>) {
 fn project_row(project: &Project) -> ProjectRow {
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 10);
     let icon = gtk::Image::new();
-    icon.set_pixel_size(22);
+    icon.set_pixel_size(crate::assets::fixed_icon_px(22));
     show_icon(&icon, project);
     content.append(&icon);
     let label = gtk::Label::new(Some(&project.name));

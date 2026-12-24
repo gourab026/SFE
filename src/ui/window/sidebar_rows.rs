@@ -249,7 +249,7 @@ fn usage_bar(row: &gtk::Button) -> Option<(gtk::LevelBar, gtk::Label)> {
         .accessible_role(gtk::AccessibleRole::Presentation)
         .build();
     text.add_css_class("sidebar-usage-text");
-    column.append(&bar);
+    column.append(&crate::ui::block_bar::with_blocks(&bar));
     column.append(&text);
     content.append(&column);
     Some((bar, text))

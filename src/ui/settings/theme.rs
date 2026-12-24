@@ -15,7 +15,7 @@ use crate::{
             CornerRoundness, FileIconColors, InterfaceRenderer, OmarchyVariant, PreferenceManager,
             TextSize,
         },
-        theme::{Theme, ThemeManager, ThemeTokens},
+        theme::{Look, Theme, ThemeManager, ThemeTokens},
     },
 };
 
@@ -31,10 +31,12 @@ mod editor;
 mod font_downloads;
 mod font_files;
 mod icon_packs;
+mod look_lock;
 #[cfg(test)]
 mod tests;
 mod transfer;
 use editor::theme_editor;
+use look_lock::{Setting, follow_lock, lock_row};
 
 pub(super) struct ThemePage {
     pub(super) widget: gtk::Widget,
@@ -165,6 +167,7 @@ pub(super) fn effects_page(preferences: &Rc<PreferenceManager>) -> gtk::Widget {
         PreferenceManager::element_glow,
         PreferenceManager::set_element_glow,
     );
+    lock_row(&row, Setting::Glow);
     effects.append(&row);
     append_effect_switch(
         &effects,
@@ -263,10 +266,11 @@ fn append_current_theme_row(system: &gtk::Box, themes: &Rc<ThemeManager>) {
         |manager| {
             (
                 current_theme_description(manager),
+                Look::active(),
                 manager.appearance_tokens(),
             )
         },
-        move |widget, (message, tokens)| {
+        move |widget, (message, look, tokens)| {
             let current = widget
                 .downcast_ref::<gtk::Box>()
                 .expect("current theme preview");
@@ -280,7 +284,13 @@ fn append_current_theme_row(system: &gtk::Box, themes: &Rc<ThemeManager>) {
             current.append(&name);
             if let Some(description) = weak_description.upgrade() {
                 description.set_visible(true);
-                description.set_text(&crate::i18n::tr(message));
+                let message = crate::i18n::tr(message);
+                description.set_text(&match look {
+                    Some(look) => {
+                        crate::i18n::join_sentences(&message, &crate::i18n::tr(look_note(look)))
+                    }
+                    None => message,
+                });
             }
         },
     );
@@ -296,6 +306,17 @@ fn current_theme_description(themes: &ThemeManager) -> &'static str {
         "Following the system light/dark mode. Choose a theme family from the library below."
     } else {
         "Choose a theme from the library below."
+    }
+}
+
+fn look_note(look: Look) -> &'static str {
+    match look {
+        Look::Pixel => {
+            "This theme also sets the icons and corners. Your own choices come back with any other theme."
+        }
+        Look::EightBit => {
+            "This theme also sets the icons, corners, font and text size. Your own choices come back with any other theme."
+        }
     }
 }
 
@@ -342,7 +363,7 @@ fn append_theme_catalog(content: &gtk::Box) -> ThemeCatalog {
     let (search_overlay, theme_search, clear_search) = super::search_field("Search themes");
     theme_search.add_css_class("theme-search");
     toolbar.append(&search_overlay);
-    let (control, appearance_buttons) = segmented_control(&["All", "Light", "Dark"], 0);
+    let (control, appearance_buttons) = segmented_control(&["All", "Light", "Dark", "Pixel"], 0);
     let appearance_filter = super::wrap::WrapRow::new(0);
     appearance_filter.add_css_class("segmented-control");
     for button in &appearance_buttons {
@@ -449,11 +470,13 @@ fn append_file_icon_colors_option(content: &gtk::Box, preferences: &Rc<Preferenc
         PreferenceManager::file_icon_colors,
         PreferenceManager::set_file_icon_colors,
     );
-    group.append(&super::control_row(
+    let row = super::control_row(
         "File icon colors",
         "Brand colors use each file type's own palette; theme colors use the accent.",
         &choice,
-    ));
+    );
+    lock_row(&row, Setting::FileIconColors);
+    group.append(&row);
     let (row, toggle) = super::settings_option(
         "Show thumbnails",
         "Show thumbnails instead of file-type icons. The preview panel stays available.",
@@ -527,13 +550,22 @@ fn append_omarchy_variant_option(
 
 fn append_text_size_option(content: &gtk::Box, preferences: &Rc<PreferenceManager>) {
     let group = super::settings_group(content, "TEXT");
-    group.append(&super::control_row(
+    let font_row = super::control_row(
         "Interface font",
         "The typeface for menus, file lists, and dialogs. File previews keep a monospace font.",
         &interface_font_choice(preferences),
-    ));
+    );
+    lock_row(&font_row, Setting::Font);
+    group.append(&font_row);
     font_files::append_font_files(&group, preferences);
     font_downloads::append_font_downloads(&group, preferences);
+    let mut font_source = font_row.next_sibling();
+    while let Some(widget) = font_source {
+        follow_lock(&widget, Setting::Font, |widget, locked| {
+            widget.set_sensitive(!locked);
+        });
+        font_source = widget.next_sibling();
+    }
     let text_size_control = number_stepper(TextSize::MIN, TextSize::MAX, 1);
     crate::ui::accessibility::set_label(
         &text_size_control,
@@ -622,6 +654,7 @@ fn append_text_size_option(content: &gtk::Box, preferences: &Rc<PreferenceManage
     text_size_copy.append(&description);
     text_size_row.append(&text_size_copy);
     text_size_row.append(&controls);
+    lock_row(&text_size_row, Setting::TextSize);
     group.append(&text_size_row);
 }
 
@@ -798,7 +831,9 @@ fn interface_font_choice(preferences: &Rc<PreferenceManager>) -> gtk::MenuButton
     popover.connect_show(move |popover| {
         if families.n_items() == 0 {
             let names = std::iter::once(String::new())
-                .chain(installed_font_families(popover))
+                .chain(installed_font_families(popover).filter(|family| {
+                    look_lock::offers_family(family, &PreferenceManager::shared())
+                }))
                 .collect::<Vec<_>>();
             families.splice(0, 0, &names.iter().map(String::as_str).collect::<Vec<_>>());
         }
@@ -870,6 +905,7 @@ fn append_corner_roundness_option(content: &gtk::Box, preferences: &Rc<Preferenc
     copy.append(&description);
     row.append(&copy);
     row.append(&controls);
+    lock_row(&row, Setting::Corners);
     group.append(&row);
 }
 
@@ -886,13 +922,15 @@ fn theme_grid() -> gtk::FlowBox {
     grid
 }
 
-fn catalog_card_visible(appearance: ThemeAppearance, light: bool, name: &str, query: &str) -> bool {
+fn catalog_card_visible(appearance: ThemeAppearance, card: &gtk::Widget, query: &str) -> bool {
+    let light = card.has_css_class("light");
     let appearance_matches = match appearance {
         ThemeAppearance::All => true,
         ThemeAppearance::Dark => !light,
         ThemeAppearance::Light => light,
+        ThemeAppearance::Pixel => card.has_css_class("pixel"),
     };
-    appearance_matches && theme_name_matches(name, query)
+    appearance_matches && theme_name_matches(&card.widget_name(), query)
 }
 
 fn bind_catalog_filter(
@@ -910,12 +948,7 @@ fn bind_catalog_filter(
             let Some(card) = child.child() else {
                 return false;
             };
-            catalog_card_visible(
-                appearance.get(),
-                card.has_css_class("light"),
-                card.widget_name().as_str(),
-                &query.borrow(),
-            )
+            catalog_card_visible(appearance.get(), &card, &query.borrow())
         });
     }
     let weak_flows = flows.map(|flow| flow.downgrade());
@@ -931,6 +964,7 @@ fn bind_catalog_filter(
         ThemeAppearance::All,
         ThemeAppearance::Light,
         ThemeAppearance::Dark,
+        ThemeAppearance::Pixel,
     ]) {
         let appearance = appearance.clone();
         let weak_flows = weak_flows.clone();
@@ -1074,6 +1108,7 @@ enum ThemeAppearance {
     All,
     Dark,
     Light,
+    Pixel,
 }
 
 pub(super) fn theme_name_matches(name: &str, query: &str) -> bool {
@@ -1124,6 +1159,12 @@ fn append_theme_card(
     label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
     label.set_lines(2);
     content.append(&label);
+    if let Some(look) = &theme.look {
+        card.add_css_class("pixel");
+        label.set_hexpand(false);
+        label.set_width_chars(12);
+        content.append(&look_label(look.kind));
+    }
     let kind = gtk::Label::new(Some(&crate::i18n::tr(if theme_is_light(&theme.tokens) {
         "LIGHT"
     } else {
@@ -1168,14 +1209,63 @@ fn append_theme_card(
         .expect("FlowBox must wrap inserted theme cards")
 }
 
+fn look_label(look: Look) -> gtk::Label {
+    let label = gtk::Label::new(Some(&crate::i18n::tr(match look {
+        Look::Pixel => "Pixel icons, stepped corners",
+        Look::EightBit => "Pixel icons, square corners, pixel font",
+    })));
+    label.set_xalign(0.0);
+    label.set_hexpand(true);
+    label.set_wrap(true);
+    label.add_css_class("settings-option-description");
+    label
+}
+
+/// Four squares on the theme's background, for while a pixel theme is on.
+fn draw_square_preview(
+    context: &gtk::cairo::Context,
+    tokens: &ThemeTokens,
+    (width, height): (i32, i32),
+) {
+    const SIDE: i32 = 10;
+    const PITCH: i32 = 16;
+    let fill = |value: &str, (x, y, width, height): (i32, i32, i32, i32)| {
+        context.set_source_color(&gdk::RGBA::parse(value).unwrap_or(gdk::RGBA::BLACK));
+        context.rectangle(x.into(), y.into(), width.into(), height.into());
+        let _ = context.fill();
+    };
+    fill(&tokens.background, (0, 0, width, height));
+    let start = (width - 3 * PITCH - SIDE) / 2;
+    for (index, value) in [&tokens.accent, &tokens.danger, &tokens.border, &tokens.text]
+        .into_iter()
+        .enumerate()
+    {
+        let x = start + index as i32 * PITCH;
+        fill(value, (x, (height - SIDE) / 2, SIDE, SIDE));
+    }
+}
+
 fn theme_preview(tokens: &ThemeTokens) -> gtk::DrawingArea {
     let area = gtk::DrawingArea::new();
     area.add_css_class("theme-preview");
-    area.set_content_width(80);
-    area.set_content_height(28);
     area.set_valign(gtk::Align::Center);
+    ThemeManager::shared().bind_theme_preference(
+        &area,
+        |_| Look::active().is_some(),
+        |area, squares| {
+            let (width, height) = if squares { (76, 24) } else { (80, 28) };
+            let area = area.downcast_ref::<gtk::DrawingArea>();
+            let area = area.expect("theme preview");
+            area.set_content_width(width);
+            area.set_content_height(height);
+        },
+    );
     let tokens = tokens.clone();
     area.set_draw_func(move |_, context, width, height| {
+        if Look::active().is_some() {
+            draw_square_preview(context, &tokens, (width, height));
+            return;
+        }
         let color = |value: &str| gdk::RGBA::parse(value).unwrap_or(gdk::RGBA::BLACK);
         let paint = |context: &gtk::cairo::Context, value: &str| {
             let value = color(value);

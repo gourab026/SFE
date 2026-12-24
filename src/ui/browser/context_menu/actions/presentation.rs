@@ -309,20 +309,15 @@ fn native_item_presentation(
 
 fn bind_menu_icon(image: &gtk::Image, name: &str) {
     let source = assets::primary_icon(name, 15);
-    if let Some(texture) = source.paintable().and_downcast::<gtk::gdk::Texture>() {
-        image.set_from_gicon(&texture);
-    }
+    assets::pixel::mirror_icon(&source, image);
     source
         .bind_property("pixel-size", image, "pixel-size")
         .sync_create()
         .build();
     let target = image.downgrade();
     source.connect_paintable_notify(move |source| {
-        if let (Some(image), Some(texture)) = (
-            target.upgrade(),
-            source.paintable().and_downcast::<gtk::gdk::Texture>(),
-        ) {
-            image.set_from_gicon(&texture);
+        if let Some(image) = target.upgrade() {
+            assets::pixel::mirror_icon(source, &image);
         }
     });
     image.connect_destroy(move |_| source.clear());

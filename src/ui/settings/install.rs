@@ -196,7 +196,7 @@ fn apply_download_progress(
             value1 = format!("{:.0}", fraction * 100.0)
         ));
     } else {
-        progress.pulse();
+        crate::ui::block_bar::pulse(progress);
         status.set_text(&rust_i18n::t!(
             "Downloading update… %{value1} MB",
             value1 = crate::i18n::decimal(downloaded as f64 / 1_048_576.0, 1)

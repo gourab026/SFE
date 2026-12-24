@@ -225,7 +225,7 @@ impl FileProgressState {
             view.status.set_text(&crate::i18n::tr("Writing to device…"));
         }
         view.indeterminate.set(true);
-        view.progress.pulse();
+        crate::ui::block_bar::pulse(&view.progress);
         view.ensure_indeterminate_pulse();
         drop(progress_view);
         self.sync_after_transfer_update();
