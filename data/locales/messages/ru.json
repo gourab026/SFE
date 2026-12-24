@@ -1139,5 +1139,16 @@
   "Branch %{branch}": "Ветка %{branch}",
   "%{folder} (%{place})": "%{folder} (%{place})",
   "Select all in %{group}": "Выбрать всё: %{group}",
-  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Показаны не все фото из вложенных папок. Список останавливается на %{limit} или раньше, если чтение занимает слишком много времени."
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Показаны не все фото из вложенных папок. Список останавливается на %{limit} или раньше, если чтение занимает слишком много времени.",
+  "%{size} can be freed": "Можно освободить %{size}",
+  "%{size} free on %{date}": "%{date}: свободно %{size}",
+  "%{size} less free than on %{date}": "Свободно на %{size} меньше, чем %{date}",
+  "%{size} more free than on %{date}": "Свободно на %{size} больше, чем %{date}",
+  "As much free as on %{date}": "Свободно столько же, сколько %{date}",
+  "Changed in the 7 days to %{date}": "Изменено за 7 дней, последний день: %{date}",
+  "Counting… %{files} so far": "Подсчёт… пока %{files}",
+  "Last counted: %{date}": "Последний подсчёт: %{date}",
+  "Since %{date}": "С %{date}",
+  "free of %{total}": "свободно из %{total}",
+  "free of %{total}, almost full": "свободно из %{total}, почти заполнен"
 }

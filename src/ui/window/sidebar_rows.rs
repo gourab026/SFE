@@ -199,10 +199,14 @@ pub(super) fn attach_usage_bar(row: &gtk::Button, path: std::path::PathBuf) {
     };
     let (weak_bar, weak_text) = (bar.downgrade(), text.downgrade());
     glib::spawn_future_local(async move {
-        let usage = gio::spawn_blocking(move || disk_space::usage_for_path(&path))
-            .await
-            .ok()
-            .flatten();
+        let usage = gio::spawn_blocking(move || {
+            let usage = disk_space::usage_for_path(&path)?;
+            crate::services::drive_summary::note_free(&path, usage);
+            Some(usage)
+        })
+        .await
+        .ok()
+        .flatten();
         if let (Some(bar), Some(text), Some((total, available))) =
             (weak_bar.upgrade(), weak_text.upgrade(), usage)
         {

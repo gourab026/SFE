@@ -226,6 +226,7 @@ impl SidebarState {
             if let Some(state) = weak.upgrade() {
                 state.trash_probe_running.set(false);
                 state.set_trash_contents(trash_contents_from_probe(probe));
+                crate::ui::drive_summary::note_trash_change();
                 if state.trash_probe_pending.replace(false) {
                     state.refresh_trash_contents();
                 }

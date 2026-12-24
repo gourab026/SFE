@@ -1,40 +1,41 @@
 // SPDX-License-Identifier: MIT
 
-//! The Overview start page: the usual places, every drive with how full it
-//! is, and a few tools. It reuses the sidebar's rows, so drive names, labels
-//! and usage bars match the sidebar.
+//! The Overview start page: how full each drive is and what fills it, a few numbers about
+//! this computer, and the way back to recent files and projects.
 
-use std::rc::Rc;
+use std::{
+    cell::{Cell, RefCell},
+    path::{Path, PathBuf},
+    rc::{Rc, Weak},
+};
 
 use gtk::{glib, prelude::*};
 
 use super::{
-    SidebarState, device_labels,
-    drive_dialogs::PropertiesTarget,
-    home_directory,
-    places::{should_show_standard_place, standard_place},
-    sidebar_devices::DeviceRow,
-    sidebar_places::should_show_recent_place,
-    sidebar_rows::{attach_usage_bar, sidebar_button},
+    SidebarState, drive_dialogs::PropertiesTarget, home_directory, sidebar_devices::DeviceRow,
+    system_drives::system_drives,
 };
 use crate::{
-    assets::icons,
+    adapters::mount_watch,
     i18n::tr,
     model::Location,
     ui::{
-        projects::{self, Start},
+        disk_space::is_network_mount,
+        drive_summary::{self, Change},
+        preferences::PreferenceManager,
+        projects,
         settings::WrapRow,
     },
 };
 
-const QUICK_PLACES: [&str; 6] = [
-    "desktop",
-    "documents",
-    "downloads",
-    "music",
-    "pictures",
-    "videos",
-];
+mod free_line;
+mod parts;
+mod projects_list;
+mod recent;
+mod stats;
+mod storage;
+
+const COLUMN_WIDTH: i32 = 300;
 
 /// Lets the browser view build its pages from this sidebar's state.
 pub(super) fn install(state: &Rc<SidebarState>) {
@@ -50,14 +51,29 @@ pub(super) fn install(state: &Rc<SidebarState>) {
         });
 }
 
+/// A mounted drive of this computer.
+struct Drive {
+    name: String,
+    /// What a name the user gave it is saved under.
+    label_id: Option<String>,
+    root: PathBuf,
+}
+
+struct Page {
+    sidebar: Weak<SidebarState>,
+    drives: Vec<Drive>,
+    /// The drive that holds the home folder.
+    home_drive: PathBuf,
+    storage: storage::Storage,
+    stats: stats::Stats,
+    recent: recent::Recent,
+    projects: projects_list::Projects,
+}
+
 impl SidebarState {
     fn overview_page(self: &Rc<Self>) -> gtk::Widget {
         let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
         content.add_css_class("overview-page");
-        self.append_overview_places(&section(&content, "Quick access"));
-        self.append_overview_projects(&section(&content, "Projects"));
-        self.append_overview_drives(&section(&content, "Drives"));
-        self.append_overview_tools(&section(&content, "Tools"));
         let scroll = gtk::ScrolledWindow::builder()
             .child(&content)
             .hscrollbar_policy(gtk::PolicyType::Never)
@@ -65,166 +81,176 @@ impl SidebarState {
             .vexpand(true)
             .build();
         crate::ui::accessibility::set_label(&scroll, &tr("Overview"));
+
+        let (drives, home_drive) = self.overview_drives();
+        let page = Rc::new(Page {
+            sidebar: Rc::downgrade(self),
+            drives,
+            home_drive,
+            storage: storage::Storage::new(&content),
+            stats: stats::Stats::new(&content),
+            recent: recent::Recent::default(),
+            projects: projects_list::Projects::default(),
+        });
+        let columns = WrapRow::new(32).aligned_to_top();
+        columns.add_css_class("overview-columns");
+        page.append_recent(&columns);
+        page.append_projects(&columns);
+        content.append(&columns);
+        page.append_drive_tabs();
+        page.follow(&scroll);
+        page.look_up_drives();
+        drive_summary::load();
+        page.show_drives();
+        page.measure_trash();
         scroll.upcast()
     }
 
-    fn append_overview_places(self: &Rc<Self>, row: &WrapRow) {
-        let home = home_directory();
-        self.overview_place(row, icons::HOME, &tr("Home"), Location::local(&home));
-        for id in QUICK_PLACES {
-            if let Some((icon, name, directory)) = standard_place(id)
-                && let Some(path) = glib::user_special_dir(directory)
-                    .filter(|path| should_show_standard_place(id, path, &home) && path.is_dir())
-            {
-                self.overview_place(row, icon, &tr(name), Location::local(path));
-            }
-        }
-        if should_show_recent_place(true, self.recent_availability.get()) {
-            self.overview_place(
-                row,
-                icons::CLOCK,
-                &tr("Recent"),
-                Location::uri("recent:///"),
-            );
-        }
-        self.overview_place(row, icons::TRASH, &tr("Trash"), Location::uri("trash:///"));
-    }
-
-    fn overview_place(&self, row: &WrapRow, icon: &str, name: &str, location: Location) {
-        let card = card(icon, name);
-        self.navigate_on_click(&card, location);
-        row.append(&card);
-    }
-
-    fn navigate_on_click(&self, card: &gtk::Button, location: Location) {
-        let browser = Rc::downgrade(&self.browser);
-        card.connect_clicked(move |_| {
-            if let Some(browser) = browser.upgrade() {
-                browser.navigate_location(location.clone(), true);
-            }
-        });
-    }
-
-    fn append_overview_projects(&self, row: &WrapRow) {
-        for project in projects::all().iter() {
-            let Some(location) = project.location() else {
-                continue;
-            };
-            let card = card(icons::FOLDER, &project.name);
-            if let Some(image) = card
-                .child()
-                .and_then(|content| content.first_child())
-                .and_downcast::<gtk::Image>()
-            {
-                projects::show_icon(&image, project);
-            }
-            self.navigate_on_click(&card, location);
-            row.append(&card);
-        }
-        for (label, icon, start) in [
-            ("New project…", icons::FOLDER_PLUS, Start::Empty),
-            ("Save tabs as project…", icons::APP_WINDOW, Start::Tabs),
-        ] {
-            let card = card(icon, &tr(label));
-            let view = self.view.downgrade();
-            card.connect_clicked(move |_| {
-                if let Some(view) = view.upgrade() {
-                    projects::show_new(&view, start, Vec::new());
-                }
-            });
-            row.append(&card);
-        }
-    }
-
-    fn append_overview_drives(self: &Rc<Self>, row: &WrapRow) {
-        for drive in super::system_drives::system_drives(&home_directory()) {
-            let card = card(drive.icon, &drive.name);
-            attach_usage_bar(&card, drive.root.clone());
-            self.navigate_on_click(&card, Location::local(&drive.root));
-            row.append(&card);
-        }
+    /// The drives to choose from, and the one with the home folder.
+    fn overview_drives(&self) -> (Vec<Drive>, PathBuf) {
+        let mut drives: Vec<_> = system_drives(&home_directory())
+            .into_iter()
+            .map(|drive| Drive {
+                name: drive.name,
+                label_id: None,
+                root: drive.root,
+            })
+            .collect();
+        let home_drive = drives
+            .last()
+            .map_or_else(|| PathBuf::from("/"), |drive| drive.root.clone());
         let volumes = self.volume_monitor.volumes();
         let mounts = self.mounts_without_volumes(&volumes);
-        let groups = self.device_row_groups(volumes, Vec::new(), mounts);
-        for device in groups.into_iter().flatten() {
-            if let Some(card) = self.drive_card(device) {
-                row.append(&card);
-            }
-        }
+        let shares = mount_watch::latest();
+        let removable = self
+            .device_row_groups(volumes, Vec::new(), mounts)
+            .into_iter()
+            .flatten()
+            .filter_map(mounted_drive)
+            .filter(|drive| !is_network_mount(&drive.root) && !shares.is_remote_share(&drive.root));
+        drives.extend(removable);
+        (drives, home_drive)
     }
+}
 
-    fn drive_card(self: &Rc<Self>, device: DeviceRow) -> Option<gtk::Button> {
-        match device {
-            DeviceRow::Volume(volume) => {
-                let name = volume.name().to_string();
-                let card = card(icons::HARD_DRIVE, &name);
-                if let Some(id) = PropertiesTarget::Volume(volume.clone()).label_id() {
-                    device_labels::bind_row_label(&card, &self.preference_manager, &id, &name);
-                }
-                if let Some(path) = volume.get_mount().and_then(|mount| mount.root().path()) {
-                    attach_usage_bar(&card, path);
-                }
-                let browser = Rc::downgrade(&self.browser);
-                let view = self.view.clone();
-                card.connect_clicked(move |_| match volume.get_mount() {
-                    Some(mount) => {
-                        if let Some(browser) = browser.upgrade() {
-                            super::launch::navigate_to_gio_file(&browser, &mount.root());
-                        }
-                    }
-                    None => view.mount_volume(volume.clone()),
-                });
-                Some(card)
-            }
-            DeviceRow::Mount(name, location, mount) => {
-                let card = card(icons::HARD_DRIVE, &name);
-                if let Some(id) = PropertiesTarget::Mount(mount).label_id() {
-                    device_labels::bind_row_label(&card, &self.preference_manager, &id, &name);
-                }
-                if let Some(path) = location.native_path() {
-                    attach_usage_bar(&card, path.to_path_buf());
-                }
-                self.navigate_on_click(&card, location);
-                Some(card)
-            }
-            // Encrypted drives without a volume are unlocked from the sidebar.
-            DeviceRow::PasswordDrive(_) => None,
-        }
-    }
+fn mounted_drive(row: DeviceRow) -> Option<Drive> {
+    let (name, root, target) = match row {
+        DeviceRow::Volume(volume) => (
+            volume.name().to_string(),
+            volume.get_mount()?.root().path()?,
+            PropertiesTarget::Volume(volume),
+        ),
+        DeviceRow::Mount(name, location, mount) => (
+            name,
+            location.native_path()?.to_path_buf(),
+            PropertiesTarget::Mount(mount),
+        ),
+        DeviceRow::PasswordDrive(_) => return None,
+    };
+    Some(Drive {
+        name,
+        label_id: target.label_id(),
+        root,
+    })
+}
 
-    fn append_overview_tools(self: &Rc<Self>, row: &WrapRow) {
-        if self.preference_manager.free_up_space() {
-            let clean = card(icons::HARD_DRIVE, &tr("Free up space…"));
-            let view = self.view.clone();
-            clean.connect_clicked(move |_| view.free_up_space());
-            row.append(&clean);
-        }
-        let connect = card(icons::NETWORK, &tr("Connect to server…"));
+impl Page {
+    /// Keeps the page current until `widget`, which also owns it, goes away.
+    fn follow(self: &Rc<Self>, widget: &gtk::ScrolledWindow) {
         let weak = Rc::downgrade(self);
-        connect.connect_clicked(move |_| {
-            if let Some(state) = weak.upgrade() {
-                super::network_location::show(&state);
+        let drives = drive_summary::connect_changed(move |change| {
+            let Some(page) = weak.upgrade() else {
+                return;
+            };
+            match change {
+                Change::Progress => page.storage.show_progress(),
+                Change::State => page.show_drives(),
+                Change::Trash => page.measure_trash(),
             }
         });
-        row.append(&connect);
+        let weak = Rc::downgrade(self);
+        let projects = projects::connect_changed(move || {
+            if let Some(page) = weak.upgrade() {
+                page.show_projects();
+            }
+        });
+        let owned = RefCell::new(Some((self.clone(), drives, projects)));
+        widget.connect_destroy(move |_| {
+            owned.borrow_mut().take();
+        });
+        let weak = Rc::downgrade(self);
+        let is_first = Cell::new(true);
+        PreferenceManager::shared().bind_preference(
+            widget,
+            PreferenceManager::free_up_space,
+            move |_, _| {
+                if !is_first.replace(false)
+                    && let Some(page) = weak.upgrade()
+                {
+                    page.show_drives();
+                }
+            },
+        );
+    }
+
+    fn look_up_drives(&self) {
+        let chosen = self.chosen_drive().to_path_buf();
+        if chosen != self.home_drive {
+            drive_summary::look_up(self.home_drive.clone());
+        }
+        drive_summary::look_up(chosen);
+    }
+
+    fn chosen_drive(&self) -> &Path {
+        let chosen = drive_summary::chosen();
+        self.drives
+            .iter()
+            .map(|drive| drive.root.as_path())
+            .find(|root| chosen.as_deref() == Some(root))
+            .unwrap_or(&self.home_drive)
+    }
+
+    fn show_drives(self: &Rc<Self>) {
+        self.show_storage();
+        self.show_changed_files();
+        self.show_unused_files();
+    }
+
+    fn offers_clean_up(&self) -> bool {
+        self.sidebar
+            .upgrade()
+            .is_some_and(|sidebar| sidebar.preference_manager.free_up_space())
+    }
+
+    fn open(&self, location: Location) {
+        if let Some(sidebar) = self.sidebar.upgrade() {
+            sidebar.browser.navigate_location(location, true);
+        }
+    }
+
+    fn review_unused_files(&self) {
+        if let Some(sidebar) = self.sidebar.upgrade() {
+            sidebar.view.free_up_space();
+        }
+    }
+
+    fn on_click(self: &Rc<Self>, button: &gtk::Button, run: impl Fn(&Rc<Self>) + 'static) {
+        let page = Rc::downgrade(self);
+        button.connect_clicked(move |_| {
+            if let Some(page) = page.upgrade() {
+                run(&page);
+            }
+        });
     }
 }
 
-/// A heading and the wrapping row of cards under it.
-fn section(content: &gtk::Box, title: &str) -> WrapRow {
-    let heading = gtk::Label::new(Some(&tr(title)));
-    heading.add_css_class("overview-heading");
-    heading.set_xalign(0.0);
-    let row = WrapRow::new(10);
-    row.add_css_class("overview-cards");
-    content.append(&heading);
-    content.append(&row);
-    row
+/// `12 December`, in the user's language.
+fn day_name(day: crate::services::drive_summary::Day) -> String {
+    crate::services::drive_summary::date_of(day).map_or_else(String::new, |date| {
+        crate::util::localized_date(&date, &tr("dates.day"))
+    })
 }
 
-fn card(icon: &str, name: &str) -> gtk::Button {
-    let card = sidebar_button(icon, name);
-    card.remove_css_class("sidebar-row");
-    card.add_css_class("overview-card");
-    card
+fn today() -> crate::services::drive_summary::Day {
+    glib::DateTime::now_local().map_or(0, |now| crate::services::drive_summary::day_of(&now))
 }

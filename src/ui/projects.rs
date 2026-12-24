@@ -38,7 +38,7 @@ mod watcher;
 
 pub(crate) use edit_dialog::{Start, show_new};
 pub(crate) use look::{icon_name_of, show_icon};
-pub(crate) use page::build as build_page;
+pub(crate) use page::{build as build_page, repository_state};
 pub(crate) use picker::{Purpose, choose};
 pub(crate) use start::start;
 pub(crate) use suggestion::{has_rule_for, offer_rule};

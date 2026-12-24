@@ -253,7 +253,7 @@ menubutton.form-control > button, .settings-dialog menubutton > button,
 .settings-dialog .add-theme-card, .settings-dialog .theme-library-action,
 button.server-suggestion, .settings-dialog button.sidebar-place-chip,
 menubutton.search-filter > button, button.search-save, button.search-saved,
-button.overview-card, .settings-action-more-icons > button {
+.settings-action-more-icons > button {
   min-height: 28px;
   margin: 2px;
   padding: 0 12px;
@@ -279,7 +279,7 @@ menubutton.form-control > button:hover, .settings-dialog menubutton > button:hov
 .settings-dialog .add-theme-card:hover, .settings-dialog .theme-library-action:hover,
 button.server-suggestion:hover, .settings-dialog button.sidebar-place-chip:hover,
 menubutton.search-filter > button:hover, button.search-save:hover, button.search-saved:hover,
-button.overview-card:hover, .settings-action-more-icons > button:hover {
+.settings-action-more-icons > button:hover {
   background-color: @strata_raised;
   box-shadow: $outline-text;
 }
@@ -294,7 +294,7 @@ menubutton.form-control > button:focus-visible,
 .settings-dialog button.sidebar-place-chip:focus-visible,
 .settings-dialog button.sidebar-place-chip:checked, menubutton.search-filter > button:focus-visible,
 menubutton.search-filter.active-filter > button, button.search-save:focus-visible,
-button.search-saved:focus-visible, button.overview-card:focus-visible,
+button.search-saved:focus-visible,
 .settings-action-more-icons > button:focus-visible, .settings-action-more-icons.selected > button {
   outline: none;
   background-color: @strata_selection;
@@ -488,6 +488,10 @@ levelbar.sidebar-usage trough, levelbar.sidebar-usage block.filled { min-height:
 .job-progress, .job-progress + .block-bar, .settings-update-progress,
 .settings-update-progress + .block-bar { margin: 4px 0 0; }
 .block-bar { color: @strata_accent; }
+.overview-rest + .block-bar { color: @strata_dim_text; }
+
+/* The Overview keeps its layout and loses its round corners. */
+.overview-storage, button.overview-fill-row, button.overview-row, .overview-day-bar { border-radius: 0; }
 .nearly-full + .block-bar, .error + .block-bar { color: @strata_danger; }
 
 /* Tabs. */

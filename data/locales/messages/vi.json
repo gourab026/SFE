@@ -1139,5 +1139,16 @@
   "Branch %{branch}": "Nhánh %{branch}",
   "%{folder} (%{place})": "%{folder} (%{place})",
   "Select all in %{group}": "Chọn tất cả trong %{group}",
-  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Không phải mọi ảnh trong thư mục con đều được hiển thị. Danh sách dừng ở %{limit}, hoặc sớm hơn nếu đọc quá lâu."
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Không phải mọi ảnh trong thư mục con đều được hiển thị. Danh sách dừng ở %{limit}, hoặc sớm hơn nếu đọc quá lâu.",
+  "%{size} can be freed": "Có thể giải phóng %{size}",
+  "%{size} free on %{date}": "%{date}: còn trống %{size}",
+  "%{size} less free than on %{date}": "Còn trống ít hơn %{size} so với %{date}",
+  "%{size} more free than on %{date}": "Còn trống nhiều hơn %{size} so với %{date}",
+  "As much free as on %{date}": "Dung lượng trống như ngày %{date}",
+  "Changed in the 7 days to %{date}": "Đã thay đổi trong 7 ngày đến %{date}",
+  "Counting… %{files} so far": "Đang tính… đến giờ là %{files}",
+  "Last counted: %{date}": "Lần tính gần nhất: %{date}",
+  "Since %{date}": "Từ %{date}",
+  "free of %{total}": "còn trống trong %{total}",
+  "free of %{total}, almost full": "còn trống trong %{total}, gần đầy"
 }

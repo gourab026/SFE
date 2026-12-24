@@ -1139,5 +1139,16 @@
   "Branch %{branch}": "%{branch} ág",
   "%{folder} (%{place})": "%{folder} (%{place})",
   "Select all in %{group}": "Összes kijelölése itt: %{group}",
-  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Az almappák nem minden fotója látható. A lista %{limit} elemnél megáll, vagy korábban, ha az olvasás túl sokáig tart."
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Az almappák nem minden fotója látható. A lista %{limit} elemnél megáll, vagy korábban, ha az olvasás túl sokáig tart.",
+  "%{size} can be freed": "%{size} felszabadítható",
+  "%{size} free on %{date}": "%{date}: %{size} szabad",
+  "%{size} less free than on %{date}": "%{size} csökkenés ehhez képest: %{date}",
+  "%{size} more free than on %{date}": "%{size} növekedés ehhez képest: %{date}",
+  "As much free as on %{date}": "Nincs változás ehhez képest: %{date}",
+  "Changed in the 7 days to %{date}": "Változott 7 nap alatt, eddig: %{date}",
+  "Counting… %{files} so far": "Számolás… eddig %{files}",
+  "Last counted: %{date}": "Utolsó számolás: %{date}",
+  "Since %{date}": "Azóta: %{date}",
+  "free of %{total}": "szabad ennyiből: %{total}",
+  "free of %{total}, almost full": "szabad ennyiből: %{total}, majdnem tele"
 }

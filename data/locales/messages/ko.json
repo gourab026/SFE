@@ -1139,5 +1139,16 @@
   "Branch %{branch}": "브랜치 %{branch}",
   "%{folder} (%{place})": "%{folder} (%{place})",
   "Select all in %{group}": "%{group} 모두 선택",
-  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "하위 폴더의 사진이 모두 표시되지는 않습니다. 목록은 %{limit}개에서, 또는 읽는 데 너무 오래 걸리면 그 전에 멈춥니다."
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "하위 폴더의 사진이 모두 표시되지는 않습니다. 목록은 %{limit}개에서, 또는 읽는 데 너무 오래 걸리면 그 전에 멈춥니다.",
+  "%{size} can be freed": "%{size}를 확보할 수 있음",
+  "%{size} free on %{date}": "%{date}: 여유 공간 %{size}",
+  "%{size} less free than on %{date}": "여유 공간이 %{date}보다 %{size} 줄어듦",
+  "%{size} more free than on %{date}": "여유 공간이 %{date}보다 %{size} 늘어남",
+  "As much free as on %{date}": "여유 공간이 %{date}와 같음",
+  "Changed in the 7 days to %{date}": "%{date}까지 7일간 변경됨",
+  "Counting… %{files} so far": "계산 중… 지금까지 %{files}",
+  "Last counted: %{date}": "마지막 계산: %{date}",
+  "Since %{date}": "%{date} 이후",
+  "free of %{total}": "여유 공간(전체 %{total})",
+  "free of %{total}, almost full": "여유 공간(전체 %{total}), 거의 가득 참"
 }

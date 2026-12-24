@@ -1139,5 +1139,16 @@
   "Branch %{branch}": "Branch %{branch}",
   "%{folder} (%{place})": "%{folder} (%{place})",
   "Select all in %{group}": "Alle in %{group} auswählen",
-  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Nicht alle Fotos der Unterordner werden angezeigt. Die Liste endet bei %{limit} oder früher, wenn das Lesen zu lange dauert."
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Nicht alle Fotos der Unterordner werden angezeigt. Die Liste endet bei %{limit} oder früher, wenn das Lesen zu lange dauert.",
+  "%{size} can be freed": "%{size} können frei werden",
+  "%{size} free on %{date}": "%{size} frei am %{date}",
+  "%{size} less free than on %{date}": "%{size} weniger frei als am %{date}",
+  "%{size} more free than on %{date}": "%{size} mehr frei als am %{date}",
+  "As much free as on %{date}": "So viel frei wie am %{date}",
+  "Changed in the 7 days to %{date}": "Geändert in den 7 Tagen bis %{date}",
+  "Counting… %{files} so far": "Wird gezählt… bisher %{files}",
+  "Last counted: %{date}": "Zuletzt gezählt: %{date}",
+  "Since %{date}": "Seit %{date}",
+  "free of %{total}": "frei von %{total}",
+  "free of %{total}, almost full": "frei von %{total}, fast voll"
 }

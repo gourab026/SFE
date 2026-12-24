@@ -1139,5 +1139,16 @@
   "Branch %{branch}": "ブランチ %{branch}",
   "%{folder} (%{place})": "%{folder}（%{place}）",
   "Select all in %{group}": "%{group} をすべて選択",
-  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "サブフォルダーの写真の一部は表示されていません。リストは %{limit} 件まで、または読み込みに時間がかかりすぎた時点で止まります。"
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "サブフォルダーの写真の一部は表示されていません。リストは %{limit} 件まで、または読み込みに時間がかかりすぎた時点で止まります。",
+  "%{size} can be freed": "%{size} を解放できます",
+  "%{size} free on %{date}": "%{date}の空き: %{size}",
+  "%{size} less free than on %{date}": "空きが%{date}より %{size} 減りました",
+  "%{size} more free than on %{date}": "空きが%{date}より %{size} 増えました",
+  "As much free as on %{date}": "空きは%{date}と同じです",
+  "Changed in the 7 days to %{date}": "%{date}までの 7 日間の変更",
+  "Counting… %{files} so far": "集計中… 現在 %{files}",
+  "Last counted: %{date}": "最終集計: %{date}",
+  "Since %{date}": "%{date}以降",
+  "free of %{total}": "空き（合計 %{total}）",
+  "free of %{total}, almost full": "空き（合計 %{total}）、残りわずか"
 }

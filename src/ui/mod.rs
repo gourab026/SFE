@@ -17,6 +17,7 @@ mod desktop_integration;
 mod disk_space;
 mod document_media;
 mod document_view;
+mod drive_summary;
 mod effects;
 mod enter_target;
 mod entry_list_model;

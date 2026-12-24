@@ -36,11 +36,9 @@ mod recent;
 mod summary;
 
 pub(super) use automations::rule_text;
+pub(crate) use summary::repository_state;
 #[cfg(test)]
-pub(super) use {
-    items::git_status,
-    summary::{repository_state, shown_types},
-};
+pub(super) use {items::git_status, summary::shown_types};
 
 const TICK: Duration = Duration::from_secs(1);
 /// How often a missing item is looked for again while the page is shown.

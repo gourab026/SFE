@@ -20,7 +20,8 @@ use gtk::{gio, glib, prelude::*};
 use crate::{
     services::cleanup::{self, Item, Kind, Report, Roots},
     ui::{
-        browser::entry::format_file_size, controls::form_check_button, settings::abbreviate_home,
+        browser::entry::format_file_size, controls::form_check_button, drive_summary,
+        settings::abbreviate_home,
     },
     util::{DateDisplay, modified_date_for_seconds},
 };
@@ -144,6 +145,7 @@ impl FreeUpSpaceView {
 
     pub(super) fn show(self: &Rc<Self>, report: Report) {
         self.status.set_text(&summary_text(&report));
+        drive_summary::note_clean_up(report.items.iter().map(|item| item.size).sum());
         for kind in [
             Kind::Thumbnails,
             Kind::AppCache,
@@ -237,6 +239,14 @@ impl FreeUpSpaceView {
                 return;
             };
             let (safe, dropped) = checked.unwrap_or_default();
+            let cleaned = view
+                .items
+                .borrow()
+                .iter()
+                .filter(|item| safe.contains(&item.path))
+                .map(|item| item.size)
+                .sum();
+            drive_summary::note_cleaned(cleaned);
             if dropped {
                 view.reason.set_text(&crate::i18n::tr(
                     "Some items changed since the search and were left alone.",

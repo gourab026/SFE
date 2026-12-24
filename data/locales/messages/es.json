@@ -1139,5 +1139,16 @@
   "Branch %{branch}": "Rama %{branch}",
   "%{folder} (%{place})": "%{folder} (%{place})",
   "Select all in %{group}": "Seleccionar todo en %{group}",
-  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "No se muestran todas las fotos de las subcarpetas. La lista se detiene en %{limit}, o antes si la lectura tarda demasiado."
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "No se muestran todas las fotos de las subcarpetas. La lista se detiene en %{limit}, o antes si la lectura tarda demasiado.",
+  "%{size} can be freed": "Se pueden liberar %{size}",
+  "%{size} free on %{date}": "%{size} libres el %{date}",
+  "%{size} less free than on %{date}": "%{size} libres menos que el %{date}",
+  "%{size} more free than on %{date}": "%{size} libres más que el %{date}",
+  "As much free as on %{date}": "Tanto espacio libre como el %{date}",
+  "Changed in the 7 days to %{date}": "Modificados en los 7 días hasta el %{date}",
+  "Counting… %{files} so far": "Contando… %{files} hasta ahora",
+  "Last counted: %{date}": "Último recuento: %{date}",
+  "Since %{date}": "Desde el %{date}",
+  "free of %{total}": "libres de %{total}",
+  "free of %{total}, almost full": "libres de %{total}, casi llena"
 }

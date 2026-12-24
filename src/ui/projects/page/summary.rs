@@ -254,7 +254,7 @@ fn repository_line(top: &Path, status: &git::Status) -> gtk::Box {
     line(&branch, &abbreviate_home(top), &repository_state(status))
 }
 
-pub(in crate::ui::projects) fn repository_state(status: &git::Status) -> String {
+pub(crate) fn repository_state(status: &git::Status) -> String {
     let Tracking { ahead, behind } = status.tracking.unwrap_or_default();
     let parts: Vec<_> = [
         ("git_conflicts", status.conflicts),

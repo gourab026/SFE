@@ -1139,5 +1139,16 @@
   "Branch %{branch}": "分支 %{branch}",
   "%{folder} (%{place})": "%{folder}（%{place}）",
   "Select all in %{group}": "全选 %{group}",
-  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "子文件夹中的照片未全部显示。列表最多显示 %{limit} 项，读取时间过长时会更早停止。"
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "子文件夹中的照片未全部显示。列表最多显示 %{limit} 项，读取时间过长时会更早停止。",
+  "%{size} can be freed": "可释放 %{size}",
+  "%{size} free on %{date}": "%{date}可用 %{size}",
+  "%{size} less free than on %{date}": "可用空间比%{date}少 %{size}",
+  "%{size} more free than on %{date}": "可用空间比%{date}多 %{size}",
+  "As much free as on %{date}": "可用空间与%{date}相同",
+  "Changed in the 7 days to %{date}": "截至%{date}的 7 天内更改",
+  "Counting… %{files} so far": "正在统计… 目前 %{files}",
+  "Last counted: %{date}": "上次统计：%{date}",
+  "Since %{date}": "自%{date}起",
+  "free of %{total}": "可用，共 %{total}",
+  "free of %{total}, almost full": "可用，共 %{total}，几乎已满"
 }
