@@ -99,7 +99,7 @@ SFE keeps its settings in `~/.config/sfe`, so it runs alongside Strata without t
 
 SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash, its GTK 4 interface (through [gtk-rs](https://gtk-rs.org/)), and its previews built on GStreamer, GtkSourceView and Poppler. On top of that:
 
-- **Split view.** F3 opens a second folder beside the first (Shift+F3 stacks them), or drag a tab onto an edge of the window to snap it beside the current one; the split button also shows four panes; Shift+F5 and Shift+F6 copy or move to another pane, and so do **Copy to pane** and **Move to pane** in the menu of a file; split tabs come back after a restart.
+- **Split view.** F3 opens a second folder beside the first (Shift+F3 stacks them), or drag a tab onto an edge of the window to snap it beside the current one; **More → Split the view** also shows four panes; Shift+F5 and Shift+F6 copy or move to another pane, and so do **Copy to pane** and **Move to pane** in the menu of a file; split tabs come back after a restart.
 - **Folders open in place.** In List view, the arrow before a folder (or Right) lists its items below it, and Left closes it again.
 - **Type to jump.** Press a letter to go to the next file that starts with it; Settings → General → Typing in a file list brings back filtering instead.
 - **Search filters**: type, date and size as chips you can edit, searches you can save, and plain sentences such as "PDFs from last week over 10 MB", which become those chips. No AI, nothing leaves the computer; see [`docs/search.md`](docs/search.md).

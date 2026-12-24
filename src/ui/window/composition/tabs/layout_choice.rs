@@ -124,7 +124,7 @@ fn layout_row(layout: PaneLayout) -> LayoutRow {
 
 impl TabWindow {
     /// Opens the layout choice under `button`.
-    pub(super) fn open_layout_menu(self: &Rc<Self>, button: &gtk::Button) {
+    pub(super) fn open_layout_menu(self: &Rc<Self>, button: &gtk::Widget) {
         if self.blocked() {
             return;
         }
@@ -147,7 +147,7 @@ impl TabWindow {
         show_context_popover(
             &popover,
             &scroll,
-            button.upcast_ref(),
+            button,
             f64::from(button.width()) / 2.0,
             f64::from(button.height()),
         );

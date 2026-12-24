@@ -8099,16 +8099,16 @@ menubutton.sort-menu-button > button {
   min-height: 1px;
 }
 
-.split-view > .tab-context {
-  border-top: 2px solid @strata_accent;
+.pane-name {
+  border-top: 2px solid transparent;
+  color: @strata_dim_text;
+  font-weight: 600;
+  padding: 4px 12px;
 }
 
-.split-view > .tab-context.split-inactive {
-  border-top-color: transparent;
-}
-
-.tab-context.split-inactive .breadcrumbs {
-  opacity: 0.55;
+.pane-name.active {
+  border-top-color: @strata_accent;
+  color: @strata_text;
 }
 
 .layout-choice-reason {
@@ -8403,12 +8403,6 @@ button.project-choice .tag-dot {
   border: 2px solid @strata_accent;
   border-radius: 6px;
   margin: 6px;
-}
-
-/* The split button while the view is split: pressed, and it closes the split. */
-button.split-on {
-  background: alpha(@strata_accent, 0.18);
-  color: @strata_accent;
 }
 
 .shelf-bar {

@@ -174,6 +174,6 @@ pub(super) fn install(state: &Rc<TabWindow>, widget: &gtk::Widget, append: bool)
     widget.add_controller(target);
 }
 
-pub(in super::super) fn install_new_tab_drop(state: &Rc<TabWindow>, button: &gtk::Button) {
-    install(state, button.upcast_ref(), true);
+pub(in super::super) fn install_new_tab_drop(state: &Rc<TabWindow>, target: &gtk::Widget) {
+    install(state, target, true);
 }

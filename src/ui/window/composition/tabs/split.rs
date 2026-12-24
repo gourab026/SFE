@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
-//! Split view: two or four tabs shown at once, each a full browser with its own
-//! header. The focused pane is the active tab; the others keep rendering but
-//! take no keys until they are clicked.
+//! Split view: two or four tabs shown at once, each a full browser. The
+//! focused pane is the active tab and its row of tools stands above them all;
+//! the others keep rendering but take no keys until they are clicked.
 
 use std::rc::Rc;
 
@@ -335,9 +335,6 @@ impl TabWindow {
     }
 
     fn build_split(self: &Rc<Self>, layout: PaneLayout, tabs: &[Rc<Tab>]) -> Split {
-        for tab in &tabs[1..] {
-            tab.content.header.sidebar_toggle.set_visible(false);
-        }
         let four = layout == PaneLayout::Four;
         let lifted = tabs[usize::from(!four)..]
             .iter()
@@ -415,7 +412,6 @@ impl TabWindow {
         for tab in tabs.iter().filter(|tab| split.contains(tab.id)) {
             tab.content.overlay.remove_css_class(SPLIT_INACTIVE);
             self.show_window_buttons(tab, true);
-            tab.content.header.sidebar_toggle.set_visible(true);
             tab.content.footer.shortcuts.show_hint_here(true);
             self.stack
                 .add_named(&tab.content.overlay, Some(&tab.id.to_string()));
@@ -423,9 +419,6 @@ impl TabWindow {
         }
         if let Some(active) = tabs.iter().find(|tab| tab.id == self.active.get()) {
             self.stack.set_visible_child(&active.content.overlay);
-        }
-        for tab in &tabs {
-            sync_split_button(&tab.content.header.split, false);
         }
         self.enable_comparing(false);
         self.refresh_chrome();
@@ -442,25 +435,18 @@ impl TabWindow {
         remaining
     }
 
-    /// Split halves share one toolbar on the tab row; it acts on the focused half.
-    pub(super) fn place_tools(&self, tab: &Tab) {
-        let header = &tab.content.header;
-        if let Some(parent) = header.tools.parent().and_downcast::<gtk::Box>() {
-            parent.remove(&header.tools);
-        }
-        let active = tab.id == self.active.get();
-        let split = self.split_contains(tab.id);
-        if split && active {
-            self.strip.end.prepend(&header.tools);
-        } else {
-            let after = header
-                .new_tab
-                .parent()
-                .filter(|parent| parent == header.actions.upcast_ref::<gtk::Widget>())
-                .map(|_| &header.new_tab);
-            header.actions.insert_child_after(&header.tools, after);
-        }
-        header.tools.set_visible(active || !split);
+    /// A pane's dialog covers that pane only, so the row above it waits as well.
+    pub(super) fn guard_shared_row(self: &Rc<Self>) {
+        let click = gtk::GestureClick::new();
+        click.set_button(0);
+        click.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let weak = Rc::downgrade(self);
+        click.connect_pressed(move |click, _, _, _| {
+            if weak.upgrade().is_some_and(|state| state.blocked()) {
+                click.set_state(gtk::EventSequenceState::Claimed);
+            }
+        });
+        self.shared_row.add_controller(click);
     }
 
     /// Four panes have no direction to flip.
@@ -515,7 +501,6 @@ impl TabWindow {
     pub(super) fn mark_split_panes(&self) {
         let active = self.active.get();
         for tab in self.tabs.borrow().iter() {
-            sync_split_button(&tab.content.header.split, self.split_contains(tab.id));
             let inactive = self.split_contains(tab.id) && tab.id != active;
             if inactive {
                 tab.content.overlay.add_css_class(SPLIT_INACTIVE);
@@ -607,14 +592,5 @@ fn withhold_previews(tabs: &[Rc<Tab>]) {
         tab.content.preview.withhold(Some(Rc::new(move || {
             footer.show_feedback(&crate::i18n::tr("Previews are off with four panes"));
         })));
-    }
-}
-
-/// While split, the split button reads as pressed.
-pub(super) fn sync_split_button(button: &gtk::Button, split: bool) {
-    if split {
-        button.add_css_class("split-on");
-    } else {
-        button.remove_css_class("split-on");
     }
 }

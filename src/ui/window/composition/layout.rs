@@ -20,16 +20,29 @@ use crate::{
     },
 };
 
+use super::super::keyboard::TAB_MOVING;
 use super::super::{
     MIN_SIDEBAR_WIDTH, SidebarView, animate_sidebar, build_appearance_menu, pin_status,
     sidebar_rail_width, sidebar_split,
 };
 use super::toolbar::{Toolbar, ToolbarState, toolbar_action};
 
+/// Where a pane's row of tools stands.
+pub(super) enum RowPlace<'a> {
+    InPane,
+    /// The active pane's, in the one row above every pane.
+    Shared(&'a gtk::Box),
+    Hidden,
+}
+
 pub(super) struct Header {
     widget: gtk::HeaderBar,
+    /// Holds the row while the pane has it to itself.
+    home: gtk::Box,
+    /// Names the pane while it shares the window with others.
+    pub(super) pane_name: gtk::Label,
     pub(super) actions: gtk::Box,
-    pub(super) tools: gtk::Box,
+    pub(super) new: gtk::MenuButton,
     pub(super) new_tab: gtk::Button,
     pub(super) content: gtk::Box,
     pub(super) sidebar_toggle: SidebarToggle,
@@ -131,8 +144,12 @@ impl Header {
         content.append(&toolbar.path_field);
         content.append(&actions);
         widget.set_title_widget(Some(&content));
+        let home = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        home.append(&widget);
         Self {
             widget,
+            home,
+            pane_name: pane_name(),
             content,
             sidebar_toggle,
             search,
@@ -144,11 +161,46 @@ impl Header {
             maximize,
             close,
             actions,
-            tools: toolbar.tools,
+            new: toolbar.new,
             new_tab,
             _toolbar_state: toolbar.state,
         }
     }
+
+    pub(super) fn place_row(&self, place: RowPlace) {
+        let shown = !matches!(place, RowPlace::Hidden);
+        let named = !matches!(place, RowPlace::InPane);
+        let active = matches!(place, RowPlace::Shared(_));
+        let holder = match place {
+            RowPlace::Shared(row) => row,
+            RowPlace::InPane | RowPlace::Hidden => &self.home,
+        };
+        let current = self.widget.parent().and_downcast::<gtk::Box>();
+        if current.as_ref() != Some(holder) {
+            self.widget.add_css_class(TAB_MOVING);
+            if let Some(current) = current {
+                current.remove(&self.widget);
+            }
+            holder.append(&self.widget);
+            self.widget.remove_css_class(TAB_MOVING);
+        }
+        self.widget.set_visible(shown);
+        self.pane_name.set_visible(named);
+        if active {
+            self.pane_name.add_css_class("active");
+        } else {
+            self.pane_name.remove_css_class("active");
+        }
+    }
+}
+
+fn pane_name() -> gtk::Label {
+    let name = gtk::Label::new(None);
+    name.add_css_class("pane-name");
+    name.set_xalign(0.0);
+    name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
+    name.set_visible(false);
+    name
 }
 
 fn search_button() -> gtk::Button {
@@ -280,15 +332,9 @@ pub(super) fn browser_layout(
     preferences: &Rc<PreferenceManager>,
 ) -> gtk::Box {
     let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
-    root.append(&header.widget);
+    root.append(&header.home);
     bind_pin_handlers(browser, sidebar);
-    let content = browser_split(
-        browser,
-        sidebar,
-        &header.sidebar_toggle,
-        preview,
-        preferences,
-    );
+    let content = browser_split(browser, sidebar, header, preview, preferences);
     let preview_split = gtk::Paned::new(gtk::Orientation::Horizontal);
     preview_split.add_css_class("preview-split");
     // The column beside the divider keeps its resize edge; the preview grip moves it.
@@ -335,10 +381,11 @@ fn bind_pin_handlers(browser: &BrowserView, sidebar: &SidebarView) {
 fn browser_split(
     browser: &BrowserView,
     sidebar: &SidebarView,
-    toggle: &SidebarToggle,
+    header: &Header,
     preview: &PreviewDrawer,
     preferences: &Rc<PreferenceManager>,
 ) -> gtk::Paned {
+    let toggle = &header.sidebar_toggle;
     let content = sidebar_split();
     sidebar.widget.set_size_request(MIN_SIDEBAR_WIDTH, -1);
     browser.add_marquee_origin(
@@ -347,7 +394,11 @@ fn browser_split(
         OriginClick::ClearsSelection,
     );
     content.set_start_child(Some(&sidebar.widget));
-    content.set_end_child(Some(&browser.widget()));
+    let files = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    files.append(&header.pane_name);
+    browser.widget().set_vexpand(true);
+    files.append(&browser.widget());
+    content.set_end_child(Some(&files));
     bind_sidebar_toggle(&content, sidebar, toggle, preview);
     bind_sidebar_modes(sidebar, toggle, preferences);
     super::super::bind_sidebar_text_size(&content, sidebar);

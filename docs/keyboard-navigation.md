@@ -460,7 +460,7 @@ Celluloid and MPlayer take the position on their command line; other players
 open the file from the beginning, as does a position inside the first or last
 second.
 
-The window has one row of tools: the sidebar toggle, Back and Forward, the path with Search, then **New**, **View**, **Sort** and **More**. It acts on the active pane; in Columns that is the active column. The icons have no words beside them, so each one's tooltip gives its name and shortcut. **More** holds what is needed less often: Split the view, Filter this folder, Refresh, Customize columns (List), Close this pane (Columns), Settings and Keyboard shortcuts.
+The window has one row of tools: the sidebar toggle, Back and Forward, the path with Search, then **New**, **View**, **Sort** and **More**. It acts on the active pane; in Columns that is the active column. With two or four panes the row stands above all of them, and each pane keeps a line with its name; the active one has the accent line. The icons have no words beside them, so each one's tooltip gives its name and shortcut. **More** holds what is needed less often: Split the view (one, two or four panes), Filter this folder, Refresh, Customize columns (List), Close this pane (Columns), Settings and Keyboard shortcuts.
 
 Up from the first row in any view focuses the window's toolbar, including in empty directories, where the pane itself holds focus. An open filter field comes first. Left/Right traverse the enabled controls without activating them; Enter/Space activates one. Down returns to the item you left without changing selection. 10xer mode keeps the arrows in the files.
 

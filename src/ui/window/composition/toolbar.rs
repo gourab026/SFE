@@ -36,6 +36,7 @@ pub(super) struct Toolbar {
     pub(super) path_field: gtk::Box,
     /// New, View, Sort and More.
     pub(super) tools: gtk::Box,
+    pub(super) new: gtk::MenuButton,
     pub(super) new_tab: gtk::Button,
     pub(super) split: gtk::Button,
     pub(super) settings: gtk::Button,
@@ -75,6 +76,7 @@ impl Toolbar {
             navigation,
             path_field,
             tools,
+            new: new.button,
             new_tab: new.tab,
             split: more.split,
             settings: more.settings,
