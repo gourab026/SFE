@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MIT
 
+use std::time::{Duration, Instant};
+
 use super::{
     super::tests::{
         Desk, button, descendants, finished, id, problems, shows, texts, turn_on, view, wait_until,
@@ -27,6 +29,9 @@ struct Open {
 fn open(saved: Saved, prepare: impl FnOnce(&Desk)) -> Open {
     let desk = Desk::connected();
     super::super::setting_changed(false);
+    // Results of a project that does not exist are forgotten.
+    let folder = tempfile::tempdir().expect("project folder");
+    super::super::tests::add_project(PROJECT, folder.path());
     prepare(&desk);
     turn_on(saved);
     let view = view();
@@ -38,6 +43,17 @@ fn open(saved: Saved, prepare: impl FnOnce(&Desk)) -> Open {
         view,
         page,
         window,
+    }
+}
+
+impl Open {
+    fn wait_for(&self, text: &str) {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while !shows(&self.page, text) && Instant::now() < deadline {
+            glib::MainContext::default().iteration(false);
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert!(shows(&self.page, text), "no {text:?}: {:?}", texts(&self.page));
     }
 }
 
@@ -81,7 +97,7 @@ fn results_are_listed_filtered_and_explained_and_kept_for_the_next_visit() {
                 desk.server.reply(&detail_route(2), locked);
             });
             let page = &open.page;
-            wait_until("the first fix", || shows(page, "Use a parameter."));
+            open.wait_for("Use a parameter.");
             assert!(shows(page, "2 problems found") && shows(page, "Showing 2 of 2"));
             assert!(shows(page, "Anyone can read it."));
             assert!(shows(page, markup), "shown as it is: {:?}", texts(page));
@@ -121,9 +137,7 @@ fn results_the_service_no_longer_has_say_so() {
                 let gone = vec![Reply::Refuse(404, "scan_not_found")];
                 desk.server.replies(&report_route(), gone);
             });
-            wait_until("the message", || {
-                shows(&open.page, "Sentrint no longer has these results")
-            });
+            open.wait_for("Sentrint no longer has these results");
             open.window.destroy();
         },
     );
@@ -139,9 +153,9 @@ fn an_answer_that_did_not_come_can_be_asked_for_again() {
                 desk.server.replies(&report_route(), answers);
                 desk.server.reply("GET /findings", fake::page(&[]));
             });
-            wait_until("the trouble", || shows(&open.page, "Can’t reach Sentrint"));
+            open.wait_for("Can’t reach Sentrint");
             button(&open.page, "Try again").emit_clicked();
-            wait_until("the results", || shows(&open.page, "Moderate risk"));
+            open.wait_for("Moderate risk");
             open.window.destroy();
         },
     );
