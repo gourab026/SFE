@@ -7,14 +7,22 @@ use crate::test_support::ASYNC_MAIN_CONTEXT_DEFAULT;
 
 const FILE_DATE: i64 = 1_700_000_000;
 
-/// A TIFF header with one `DateTimeOriginal` field, as a camera writes it.
+/// A TIFF file whose Exif part has one `DateTimeOriginal` field, as a camera writes it.
 fn photo(taken: &str) -> Vec<u8> {
-    let mut bytes = b"II\x2a\0\x08\0\0\0\x01\0".to_vec();
-    bytes.extend(0x9003_u16.to_le_bytes());
-    bytes.extend(2_u16.to_le_bytes());
-    bytes.extend(20_u32.to_le_bytes());
-    bytes.extend(26_u32.to_le_bytes());
-    bytes.extend(0_u32.to_le_bytes());
+    const LONG: u16 = 4;
+    const ASCII: u16 = 2;
+    let directory = |tag: u16, kind: u16, count: u32, value: u32| {
+        let mut bytes = 1_u16.to_le_bytes().to_vec();
+        bytes.extend(tag.to_le_bytes());
+        bytes.extend(kind.to_le_bytes());
+        bytes.extend(count.to_le_bytes());
+        bytes.extend(value.to_le_bytes());
+        bytes.extend(0_u32.to_le_bytes());
+        bytes
+    };
+    let mut bytes = b"II\x2a\0\x08\0\0\0".to_vec();
+    bytes.extend(directory(0x8769, LONG, 1, 26));
+    bytes.extend(directory(0x9003, ASCII, 20, 44));
     bytes.extend(taken.as_bytes());
     bytes.push(0);
     bytes

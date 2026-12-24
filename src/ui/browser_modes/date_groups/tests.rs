@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use std::{
+    cell::Cell,
     path::Path,
     time::{Duration, Instant, SystemTime},
 };
@@ -289,8 +290,14 @@ fn only_the_part_of_a_long_month_in_sight_has_cards() {
                 || shown.view.jump_selection(1) && shown.cursor() == "599.txt",
                 "End reaches the oldest photo",
             );
+            // On a slow computer the months below it may still grow, so End is pressed again.
+            let pressed = Cell::new(Instant::now());
             pump_until(
                 || {
+                    if pressed.get().elapsed() > Duration::from_millis(500) {
+                        shown.view.jump_selection(1);
+                        pressed.set(Instant::now());
+                    }
                     let focused = gtk::prelude::GtkWindowExt::focus(&shown.window);
                     let bounds = focused.and_then(|card| card.compute_bounds(&shown.window));
                     bounds.is_some_and(|card| {

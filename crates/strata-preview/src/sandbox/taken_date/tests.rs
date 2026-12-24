@@ -21,6 +21,6 @@ fn dates_from_the_helper_are_checked_again() {
     ] {
         assert_eq!(read(impossible), Ok(TakenDate::default()), "{impossible}");
     }
-    assert!(read("[]").is_err());
+    assert!(read("2024").is_err());
     assert!(read(&format!("{{{}}}", " ".repeat(300))).is_err());
 }

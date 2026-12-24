@@ -267,10 +267,10 @@ fn branches_and_commits_of_the_remote_are_listed_newest_first() {
     clone.server.git(&["checkout", "-q", "-b", "feature/new"]);
     clone
         .server
-        .commit_at("2100-01-01T00:00:00Z", "Second change");
+        .commit_at("2099-01-01T00:00:00Z", "Second change");
     clone
         .server
-        .commit_at("2100-01-02T00:00:00Z", &"x".repeat(5000));
+        .commit_at("2099-01-02T00:00:00Z", &"x".repeat(5000));
     clone.fetch();
     clone.local.write("b.txt", "not pushed\n");
     clone.local.commit();
@@ -290,7 +290,7 @@ fn branches_and_commits_of_the_remote_are_listed_newest_first() {
     assert_eq!(feature[0].id, clone.server.head());
     assert_eq!(feature[0].subject.len(), 200);
     assert_eq!(feature[1].subject, "Second change");
-    assert_eq!(feature[1].time, 4_102_444_800);
+    assert_eq!(feature[1].time, 4_070_908_800);
     assert_eq!(commits("feature/new", 1), feature[..1]);
     assert_eq!(commits("main", 10).len(), 1);
     assert_eq!(
