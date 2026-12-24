@@ -513,6 +513,9 @@ fn sentence(finding: &Finding) -> &'static str {
         Finding::SlowVideoThumbnails => {
             "ffmpegthumbnailer isn't installed, so video thumbnails use FFmpeg and load more slowly."
         }
+        Finding::NoHevcDecoder => {
+            "The installed FFmpeg can't decode HEVC (H.265), so those videos have no preview or thumbnail."
+        }
         Finding::NoAudioSink => "No GStreamer audio output plugin was found.",
         Finding::GstreamerFailed => "GStreamer couldn't start.",
         Finding::NoRawConverter => {

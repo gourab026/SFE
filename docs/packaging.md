@@ -51,12 +51,35 @@ The default folder handler stays a user-level `xdg-mime` association because it 
 `scripts/package-rpm.sh` builds `target/package/sfe-<version>.x86_64.rpm` from the files of
 the Debian package, so both ship the same binary and data. The in-app updater installs `.deb`
 files, so the RPM's binary is built with `STRATA_UPDATER=disabled` and dnf owns its updates.
-It needs `binutils` and `cargo-generate-rpm`.
+It needs what `package-deb.sh` needs, and `cargo-generate-rpm`. Build it on the same release as
+the `.deb`, so both need the same libraries:
 
 ```bash
-./scripts/package-rpm.sh
+scripts/build-container.sh debian:13 cargo install --locked cargo-generate-rpm --version 0.21.1
+scripts/build-container.sh debian:13 scripts/package-rpm.sh
 sudo dnf install ./target/package/sfe-*.rpm
 ```
+
+Every run rebuilds. `SFE_DEB=<path>` repackages an existing `.deb` of the current version
+instead, which must have been built with `SFE_UPDATER=disabled`; its program is not rebuilt.
+
+`/usr/bin/ffmpeg` and `/usr/bin/ffprobe` are hard requirements, not `Recommends`: dnf
+silently leaves out a recommended package when installing it would mean upgrading a package
+that is already installed. They are file paths so that both Fedora's `ffmpeg-free` and RPM
+Fusion's `ffmpeg` satisfy them. `README.Fedora` replaces `README.Debian` and describes dnf
+updates and the missing HEVC decoder.
+
+`.github/workflows/rpm.yml` builds the package. `build.yml` installs it on Fedora 44 and 45
+with `scripts/test-rpm-install.sh`, which also runs locally with Docker:
+
+```bash
+scripts/test-rpm-install.sh registry.fedoraproject.org/fedora:44 target/package/sfe-*.rpm
+```
+
+`.github/workflows/fedora-desktop.yml`, started by hand, boots Fedora Cloud 44 and 45 in QEMU
+with `scripts/fedora-desktop.sh` and uses the package in GNOME on Wayland with SELinux
+enforcing. It uploads a screenshot after every check, and the journal. Its images are pinned
+by checksum in that script.
 
 ## Debian and Ubuntu
 
@@ -85,11 +108,12 @@ publish. `scripts/build-container.sh` and `scripts/test-deb-install.sh` run the 
 locally with Docker.
 
 To release, set the version in `Cargo.toml` and `Cargo.lock`, push `main`, and wait for
-the workflow to pass. Then take the package it built for that commit, sign it on the
-machine that holds the key, and upload all three files:
+the workflow to pass. Then take the packages it built for that commit, sign the `.deb` on the
+machine that holds the key, and upload everything:
 
 ```bash
 gh run download <run id> --name sfe-deb --dir release
+gh run download <run id> --name sfe-rpm --dir release
 scripts/sign_deb_update.py --key <private key> release/sfe_*.deb
 gh release create v<version> --target <commit> release/*
 ```

@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-use std::fs;
+use std::{fs, sync::OnceLock};
+
+static REMEMBERED: OnceLock<Option<PackageManager>> = OnceLock::new();
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum PackageManager {
@@ -17,6 +19,16 @@ impl PackageManager {
             .or_else(|_| fs::read_to_string("/usr/lib/os-release"))
             .ok()?;
         Self::from_os_release(&release)
+    }
+
+    /// Detects once per process, for UI code that later reads [`Self::remembered`].
+    pub fn remember() {
+        REMEMBERED.get_or_init(Self::detect);
+    }
+
+    /// The manager [`Self::remember`] found, without touching the disk.
+    pub fn remembered() -> Option<Self> {
+        REMEMBERED.get().copied().flatten()
     }
 
     fn from_os_release(release: &str) -> Option<Self> {

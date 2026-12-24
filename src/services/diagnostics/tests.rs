@@ -202,16 +202,22 @@ fn video_thumbnails_distinguish_missing_slow_and_broken_decoders() {
 
 #[test]
 fn media_previews_name_each_missing_tool_before_reading_a_sample() {
-    let check = media_previews(true, false, || panic!("ffprobe is missing"));
+    let check = media_previews(true, false, || panic!("ffprobe is missing"), || None);
     assert_eq!(check.finding, Finding::Missing(vec!["ffprobe".into()]));
     assert_eq!(check.packages, packages::FFMPEG);
-    let check = media_previews(false, false, || panic!("tools are missing"));
+    let check = media_previews(false, false, || panic!("tools are missing"), || None);
     assert_eq!(
         check.finding,
         Finding::Missing(vec!["ffmpeg".into(), "ffprobe".into()])
     );
-    let check = media_previews(true, true, || Ok(()));
-    assert_eq!(check.status, Status::Passed);
+    for (decodes, status) in [
+        (Some(true), Status::Passed),
+        (Some(false), Status::Warning),
+        (None, Status::Passed),
+    ] {
+        let check = media_previews(true, true, || Ok(()), || decodes);
+        assert_eq!(check.status, status, "HEVC decoder: {decodes:?}");
+    }
 }
 
 #[test]

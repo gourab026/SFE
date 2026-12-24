@@ -21,6 +21,7 @@ use crate::{
         SecretString,
         file_activity::{self, Notice},
         normalize_preview_text,
+        package_manager::PackageManager,
     },
 };
 
@@ -90,8 +91,8 @@ const PDF_PAGE_GAP: i32 = 6;
 const HANDOFF_MARGIN_US: u64 = 1_000_000;
 const PDF_MIN_ZOOM: f64 = 1.0;
 const PDF_MAX_ZOOM: f64 = 4.0;
-const MEDIA_PLUGIN_INSTALL_COMMAND: &str =
-    "sudo pacman -S --needed gst-plugins-base gst-plugins-good";
+/// Fedora's `ffmpeg-free` conflicts with RPM Fusion's `ffmpeg`, so installing fails.
+const FEDORA_FULL_FFMPEG_COMMAND: &str = "sudo dnf swap ffmpeg-free ffmpeg --allowerasing";
 const MEDIA_SEEK_STEP_US: i64 = 5_000_000;
 const MEDIA_SEEK_PAGE_US: i64 = 30_000_000;
 const MEDIA_VOLUME_STEP: f64 = 0.1;

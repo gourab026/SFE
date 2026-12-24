@@ -315,16 +315,16 @@ impl PreviewState {
 
     pub(super) fn show_media_error(&self, error: &glib::Error) {
         let message = error.message();
-        let (title, detail, command) = media_error_feedback(message);
+        let (title, detail, command) = media_error_feedback(message, PackageManager::remembered());
         self.continue_playback.take();
-        if !self.show_audio_error(&title, &detail, command)
-            && !self.show_video_error(&title, &detail, command)
+        if !self.show_audio_error(&title, &detail, command.as_deref())
+            && !self.show_video_error(&title, &detail, command.as_deref())
         {
             self.show_message_with_icon(
                 &title,
                 &detail,
                 Some(crate::assets::icons::TRIANGLE_ALERT),
-                command,
+                command.as_deref(),
             );
         }
     }
@@ -519,7 +519,13 @@ pub(super) fn is_audio_type(content_type: &str) -> bool {
         )
 }
 
-pub(super) fn media_error_feedback(message: &str) -> (String, String, Option<&'static str>) {
+pub(super) fn media_error_feedback(
+    message: &str,
+    manager: Option<PackageManager>,
+) -> (String, String, Option<String>) {
+    if message == crate::sandbox::media::MISSING_DECODER {
+        return missing_decoder_feedback(manager);
+    }
     let normalized = message.to_ascii_lowercase();
     if [
         "gstreamer",
@@ -533,10 +539,8 @@ pub(super) fn media_error_feedback(message: &str) -> (String, String, Option<&'s
     {
         return (
             crate::i18n::tr("Additional media support required"),
-            crate::i18n::tr(
-                "On Arch or Omarchy, install the required GStreamer plugins, then restart Strata.",
-            ),
-            Some(MEDIA_PLUGIN_INSTALL_COMMAND),
+            crate::i18n::tr("Install the required GStreamer plugins, then restart SFE."),
+            manager.and_then(crate::services::diagnostics::gstreamer_install_command),
         );
     }
     (
@@ -546,6 +550,26 @@ pub(super) fn media_error_feedback(message: &str) -> (String, String, Option<&'s
             message = crate::i18n::tr(message)
         )
         .into_owned(),
+        None,
+    )
+}
+
+fn missing_decoder_feedback(manager: Option<PackageManager>) -> (String, String, Option<String>) {
+    let title = crate::i18n::tr("Additional media support required");
+    if manager == Some(PackageManager::Dnf) {
+        return (
+            title,
+            crate::i18n::tr(
+                "The installed FFmpeg can't decode this file. Enable RPM Fusion (https://rpmfusion.org/Configuration), run this command, then open the preview again.",
+            ),
+            Some(FEDORA_FULL_FFMPEG_COMMAND.to_owned()),
+        );
+    }
+    (
+        title,
+        crate::i18n::tr(
+            "The installed FFmpeg can't decode this file. Install an FFmpeg build that supports its format, then open the preview again.",
+        ),
         None,
     )
 }

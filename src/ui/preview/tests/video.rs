@@ -1078,3 +1078,30 @@ fn files_opened_externally_stay_paused_when_their_preview_lands() {
         },
     );
 }
+
+#[test]
+fn a_missing_decoder_offers_only_a_command_that_fits_the_distribution() {
+    use crate::services::package_manager::PackageManager::{Apt, Dnf, Pacman};
+
+    let command = |message: &str, manager| {
+        super::super::media_session::media_error_feedback(message, manager).2
+    };
+    let decoder = crate::sandbox::media::MISSING_DECODER;
+    assert_eq!(
+        command(decoder, Some(Dnf)).as_deref(),
+        Some(FEDORA_FULL_FFMPEG_COMMAND)
+    );
+    assert_eq!(command(decoder, Some(Apt)), None);
+    assert_eq!(command(decoder, None), None);
+
+    let plugin = "GStreamer element is missing";
+    assert_eq!(
+        command(plugin, Some(Pacman)).as_deref(),
+        Some("sudo pacman -S --needed gst-plugins-base gst-plugins-good")
+    );
+    assert_eq!(
+        command(plugin, Some(Dnf)).as_deref(),
+        Some("sudo dnf install gstreamer1-plugins-base gstreamer1-plugins-good")
+    );
+    assert_eq!(command(plugin, None), None);
+}

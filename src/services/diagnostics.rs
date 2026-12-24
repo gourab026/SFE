@@ -124,6 +124,7 @@ pub(crate) enum Finding {
     SampleProcessed,
     SampleFailed,
     SlowVideoThumbnails,
+    NoHevcDecoder,
     Found(Vec<String>),
     Missing(Vec<String>),
     AudioOutput {
@@ -241,6 +242,16 @@ pub(crate) fn install_hint(
         })
         .map(InstallHint::Command)
         .or(Some(InstallHint::Package(reference)))
+}
+
+pub(crate) fn gstreamer_install_command(manager: PackageManager) -> Option<String> {
+    let names = [packages::GST_BASE, packages::GST_GOOD]
+        .into_iter()
+        .flatten()
+        .filter(|(candidate, _)| *candidate == manager)
+        .map(|(_, name)| *name)
+        .collect::<Vec<_>>();
+    manager.install_command(&names)
 }
 
 mod packages {
@@ -379,10 +390,15 @@ fn preview_checks(sender: &Sender<Check>) {
                 has("ffmpegthumbnailer"),
                 || render_pooled(&samples.video, ParseOperation::ThumbnailVideo),
             ));
-            send(media_previews(has("ffmpeg"), has("ffprobe"), || {
-                sandbox::browser::metadata(&samples.audio, false, &Cancellation::default())
-                    .map(drop)
-            }));
+            send(media_previews(
+                has("ffmpeg"),
+                has("ffprobe"),
+                || {
+                    sandbox::browser::metadata(&samples.audio, false, &Cancellation::default())
+                        .map(drop)
+                },
+                sandbox::decodes_hevc,
+            ));
         }
         Err(error) => {
             let error = crate::services::io_error_message(&error);
@@ -530,7 +546,12 @@ fn video_thumbnails(
     }
 }
 
-fn media_previews(ffmpeg: bool, ffprobe: bool, read: impl FnOnce() -> Result<(), String>) -> Check {
+fn media_previews(
+    ffmpeg: bool,
+    ffprobe: bool,
+    read: impl FnOnce() -> Result<(), String>,
+    decodes_hevc: impl FnOnce() -> Option<bool>,
+) -> Check {
     let id = CheckId::MediaPreviews;
     let missing = [("ffmpeg", ffmpeg), ("ffprobe", ffprobe)]
         .into_iter()
@@ -540,7 +561,12 @@ fn media_previews(ffmpeg: bool, ffprobe: bool, read: impl FnOnce() -> Result<(),
     if !missing.is_empty() {
         return Check::problem(id, Finding::Missing(missing)).fixed_by(packages::FFMPEG);
     }
-    sample_check(id, read)
+    let check = sample_check(id, read);
+    // No package fixes this everywhere: Fedora needs another repository first.
+    if check.status == Status::Passed && decodes_hevc() == Some(false) {
+        return Check::warning(id, Finding::NoHevcDecoder);
+    }
+    check
 }
 
 /// GStreamer elements the preview audio pipeline links, and the package of each.

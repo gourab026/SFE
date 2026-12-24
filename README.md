@@ -148,9 +148,9 @@ SFE comes as a ready-made package for two families of Linux. Pick the one that m
 | Your system | Download from [Releases](https://github.com/gourab026/SFE/releases) | Needs |
 |---|---|---|
 | Debian 13 or newer, Kali, Ubuntu 26.04 | `sfe_<version>_amd64.deb` | glibc 2.39 or newer |
-| Fedora 44 or newer | `sfe-<version>.x86_64.rpm` | glibc 2.43 or newer |
+| Fedora 44 or 45 | `sfe-<version>.x86_64.rpm` | glibc 2.39 or newer |
 
-Both packages hold the same program. On an older system the installer refuses with a message about `GLIBC`; build from source instead.
+Both packages hold the same program; only the `.deb` can update itself from Settings. On an older system the installer refuses with a message about `GLIBC`; build from source instead.
 
 ### Install step by step
 
@@ -173,6 +173,9 @@ Both packages hold the same program. On an older system the installer refuses wi
    ```
 
    The installer also fetches anything SFE needs (GTK 4, GStreamer, Poppler and so on).
+   Fedora's FFmpeg cannot decode HEVC (H.265), so those videos have no preview or
+   thumbnail unless you use [RPM Fusion's FFmpeg](https://rpmfusion.org/Configuration)
+   instead (`sudo dnf swap ffmpeg-free ffmpeg --allowerasing`).
 4. Open **SFE** from your app menu, or type `sfe` in the terminal.
 
 ### Update to a newer version
@@ -180,6 +183,8 @@ Both packages hold the same program. On an older system the installer refuses wi
 **Debian package, from 0.3.0:** open **Settings → Updates**. When there is a new version, click **Install update** and enter your password; SFE checks the download's signature, installs it and restarts. Turn off **Check for updates automatically** there if you don't want SFE to look by itself.
 
 **Fedora, or from an older version:** download the new file and run the same install command. It replaces the old version; your settings stay. If it says the same version is already installed, use `sudo apt install --reinstall ./sfe_*_amd64.deb` or `sudo dnf reinstall ./sfe-*.x86_64.rpm`. Close SFE first, then reopen it.
+
+On Fedora, an update from 0.6.0 or earlier does not add the optional packages that version left out. `sudo dnf install ffmpegthumbnailer gvfs-smb` gets faster video thumbnails and Windows shares.
 
 ### Set it up
 
@@ -190,7 +195,7 @@ Everything is in **Settings** (the gear at the top right):
 - **Theme** picks colours, fonts and icons; **Keyboard** changes any shortcut (F1 lists them all).
 - **Files** turns on extras that start off: Free up space, Recover deleted files and Send to phone.
 
-Your settings live in `~/.config/sfe`. `/usr/share/doc/sfe/README.Debian` explains how to make SFE the system file chooser too (the steps work on Fedora as well).
+Your settings live in `~/.config/sfe`. `/usr/share/doc/sfe/README.Debian` (`README.Fedora` on Fedora) explains how to make SFE the system file chooser too.
 
 ### Open SFE with Super+E
 

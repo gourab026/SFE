@@ -80,6 +80,8 @@ impl PreviewState {
         source: crate::services::SandboxedMedia,
         start_percent: u32,
     ) -> gtk::MediaStream {
+        // An install command in an error message needs it, and it reads the disk.
+        let _detection = gio::spawn_blocking(PackageManager::remember);
         let decoded = super::super::media::DecodedMedia::new(source);
         decoded.set_start_percent(start_percent);
         let media = decoded.upcast::<gtk::MediaStream>();
