@@ -103,7 +103,7 @@ impl Page {
         let page = Rc::new_cyclic(|weak: &std::rc::Weak<Self>| {
             let (icon, title) = append_header(&body, weak);
             let summary = summary::Section::new(&body);
-            let security = Panel::new(&section, &body, view, id);
+            let security = Panel::new(section, &body, view, id);
             let items = items::Section::new(&body, weak);
             let opening = section(&body, "When it opens");
             let notes = notes::Notes::new(&section(&body, "Notes"), weak);

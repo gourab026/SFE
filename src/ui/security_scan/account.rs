@@ -35,42 +35,6 @@ fn client_for(key: &ApiKey) -> Client {
 #[cfg(test)]
 pub(super) use fake::{client_for, keyring, use_fakes};
 
-/// Stands in for the desktop's keyring and the service. Without it a test fails here.
-#[cfg(test)]
-mod fake {
-    use super::*;
-
-    thread_local! {
-        static ADDRESSES: std::cell::RefCell<Option<(String, String)>> =
-            const { std::cell::RefCell::new(None) };
-    }
-
-    pub(in crate::ui::security_scan) fn use_fakes(bus: &str, server: &str) {
-        ADDRESSES.with(|addresses| {
-            addresses.replace(Some((bus.to_owned(), server.to_owned())));
-        });
-    }
-
-    fn addresses() -> (String, String) {
-        ADDRESSES
-            .with(|addresses| addresses.borrow().clone())
-            .expect("a test must not reach the real keyring or service")
-    }
-
-    pub(in crate::ui::security_scan) async fn keyring() -> zbus::Result<Keyring> {
-        let (bus, _) = addresses();
-        Keyring::on(
-            zbus::connection::Builder::address(bus.as_str()),
-            super::PATIENCE,
-        )
-        .await
-    }
-
-    pub(in crate::ui::security_scan) fn client_for(key: &ApiKey) -> Client {
-        Client::for_test(key, &addresses().1)
-    }
-}
-
 /// The client for the connected account. The key is read once and then stays in memory
 /// until the account or the setting changes.
 pub(super) async fn client(may_ask: bool) -> Result<Client, Trouble> {
@@ -153,4 +117,40 @@ pub(super) async fn disconnect() -> Result<(), Trouble> {
         change_saved(|saved| *saved = Saved::default());
     }
     Ok(())
+}
+
+/// Stands in for the desktop's keyring and the service. Without it a test fails here.
+#[cfg(test)]
+mod fake {
+    use super::*;
+
+    thread_local! {
+        static ADDRESSES: std::cell::RefCell<Option<(String, String)>> =
+            const { std::cell::RefCell::new(None) };
+    }
+
+    pub(in crate::ui::security_scan) fn use_fakes(bus: &str, server: &str) {
+        ADDRESSES.with(|addresses| {
+            addresses.replace(Some((bus.to_owned(), server.to_owned())));
+        });
+    }
+
+    fn addresses() -> (String, String) {
+        ADDRESSES
+            .with(|addresses| addresses.borrow().clone())
+            .expect("a test must not reach the real keyring or service")
+    }
+
+    pub(in crate::ui::security_scan) async fn keyring() -> zbus::Result<Keyring> {
+        let (bus, _) = addresses();
+        Keyring::on(
+            zbus::connection::Builder::address(bus.as_str()),
+            super::PATIENCE,
+        )
+        .await
+    }
+
+    pub(in crate::ui::security_scan) fn client_for(key: &ApiKey) -> Client {
+        Client::for_test(key, &addresses().1)
+    }
 }
