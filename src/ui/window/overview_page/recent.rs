@@ -47,11 +47,25 @@ struct RecentFile {
 }
 
 impl Page {
-    pub(super) fn append_recent(self: &Rc<Self>, columns: &WrapRow) {
-        let is_available = self.sidebar.upgrade().is_some_and(|sidebar| {
+    fn offers_recent(&self) -> bool {
+        self.sidebar.upgrade().is_some_and(|sidebar| {
             should_show_recent_place(true, sidebar.recent_availability.get())
-        });
-        if !is_available {
+        })
+    }
+
+    /// Without recent files the projects keep their width instead of taking the whole page.
+    pub(super) fn fill_second_column(&self, columns: &WrapRow) {
+        if self.offers_recent() {
+            return;
+        }
+        let space = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        space.set_width_request(COLUMN_WIDTH);
+        space.set_hexpand(true);
+        columns.append(&space);
+    }
+
+    pub(super) fn append_recent(self: &Rc<Self>, columns: &WrapRow) {
+        if !self.offers_recent() {
             return;
         }
         let heading = heading("Recent files");

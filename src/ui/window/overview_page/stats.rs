@@ -21,6 +21,8 @@ use crate::{
     },
 };
 
+/// The same for every number, so that two of them do not drift apart on a wide page.
+const STAT_WIDTH: i32 = 230;
 const DAY_BAR_HEIGHT: i32 = 30;
 const DAY_BAR_WIDTH: i32 = 10;
 
@@ -38,7 +40,7 @@ impl Stats {
         let stat = || {
             let stat = gtk::Box::new(gtk::Orientation::Vertical, 4);
             stat.add_css_class("overview-stat");
-            stat.set_hexpand(true);
+            stat.set_width_request(STAT_WIDTH);
             stat.set_visible(false);
             row.append(&stat);
             stat

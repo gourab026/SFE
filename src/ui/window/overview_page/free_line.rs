@@ -11,7 +11,7 @@ use crate::{
     ui::{accessibility, theme::Look},
 };
 
-const HEIGHT: i32 = 56;
+const HEIGHT: i32 = 104;
 const LINE_WIDTH: f64 = 2.0;
 const DOT_RADIUS: f64 = 3.5;
 /// The least the height stands for, as a share of the largest value, so that a drive

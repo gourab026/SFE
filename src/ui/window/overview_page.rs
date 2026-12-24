@@ -96,6 +96,7 @@ impl SidebarState {
         columns.add_css_class("overview-columns");
         page.append_recent(&columns);
         page.append_projects(&columns);
+        page.fill_second_column(&columns);
         content.append(&columns);
         page.append_drive_tabs();
         page.follow(&scroll);
