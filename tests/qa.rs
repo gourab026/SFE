@@ -1008,17 +1008,21 @@ fn seed(
         gtk_settings(&manifest.gtk_settings, &scenario.header.gtk_settings)?,
     )
     .map_err(io)?;
-    let strata = home.join("config/strata");
-    fs::create_dir_all(&strata).map_err(io)?;
+    let settings = home.join("config/sfe");
+    fs::create_dir_all(&settings).map_err(io)?;
     // Pre-answers the first-run portal offer, which would cover every scenario.
-    fs::write(strata.join(&manifest.portal_offer_marker), "1\n").map_err(io)?;
+    let marker = home
+        .join("config/strata")
+        .join(&manifest.portal_offer_marker);
+    fs::create_dir_all(marker.parent().expect("marker folder")).map_err(io)?;
+    fs::write(marker, "1\n").map_err(io)?;
 
     let mut preferences = manifest.preferences.clone();
     for (key, value) in scenario.header.prefs.iter().chain(run.variant.prefs.iter()) {
         preferences.update(key, value.clone());
     }
     preferences.update("browser_mode", Value::String(run.mode.clone()));
-    fs::write(strata.join("settings.toml"), render_toml(&preferences)).map_err(io)?;
+    fs::write(settings.join("settings.toml"), render_toml(&preferences)).map_err(io)?;
 
     let tree = expand_tree(
         run.variant

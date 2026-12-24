@@ -18,6 +18,7 @@
     }
   },
   "preferences": {
+    "welcomed": true,
     "mode": "theme",
     "theme": "azure-glow",
     "folder_peeking": false,

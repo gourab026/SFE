@@ -5,7 +5,7 @@
 {"wait":{"present":{"role":"label","name":"m-"}},"message":"m to arm the save chord"}
 {"key":"a"}
 {"wait":{"present":{"role":"label","name":"Saved bookmark a"}},"message":"m a to save bookmark a"}
-{"fs":{"path":"$data/strata/letter-bookmarks.json","json":{"entries":{"a":"file://$fixture_quoted"}}},"timeout_ms":0,"message":"bookmark a to hold the listed folder, not the selected child"}
+{"fs":{"path":"$data/sfe/letter-bookmarks.json","json":{"entries":{"a":"file://$fixture_quoted"}}},"timeout_ms":0,"message":"bookmark a to hold the listed folder, not the selected child"}
 {"key":"Return"}
 {"wait":{"directory":"documents"},"message":"Enter to open 'documents'"}
 {"select":{"entry":"notes.txt","dir":"documents"}}
@@ -13,7 +13,7 @@
 {"key":"m"}
 {"wait":{"present":{"role":"label","name":"m-"}},"message":"m to arm the save chord in 'documents'"}
 {"key":"b"}
-{"fs":{"path":"$data/strata/letter-bookmarks.json","json":{"entries":{"a":"file://$fixture_quoted","b":"file://$fixture_quoted/documents"}}},"message":"m b to save 'documents' as bookmark b"}
+{"fs":{"path":"$data/sfe/letter-bookmarks.json","json":{"entries":{"a":"file://$fixture_quoted","b":"file://$fixture_quoted/documents"}}},"message":"m b to save 'documents' as bookmark b"}
 {"key":"apostrophe"}
 {"wait":{"present":{"role":"label","name":"$fixture/documents"}},"message":"the ' menu to list bookmark b's folder"}
 {"key":"a"}
@@ -29,7 +29,7 @@
 {"key":"m"}
 {"wait":{"present":{"role":"label","name":"m-"}},"message":"m to arm the save chord before replacing a"}
 {"key":"a"}
-{"fs":{"path":"$data/strata/letter-bookmarks.json","json":{"entries":{"a":"file://$fixture_quoted/documents","b":"file://$fixture_quoted/documents"}}},"message":"m a in 'documents' to replace bookmark a"}
+{"fs":{"path":"$data/sfe/letter-bookmarks.json","json":{"entries":{"a":"file://$fixture_quoted/documents","b":"file://$fixture_quoted/documents"}}},"message":"m a in 'documents' to replace bookmark a"}
 {"restart":true}
 {"select":{"entry":"readme.md","dir":"$root"}}
 {"wait":{"focused":"readme.md"},"message":"keyboard focus to reach 'readme.md' after the restart"}
