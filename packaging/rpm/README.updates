@@ -1,0 +1,12 @@
+Updates: this package has no in-app updater. Download the newer sfe-<version>.x86_64.rpm
+from https://github.com/gourab026/SFE/releases, close SFE, and install it over this one:
+
+    sudo dnf install ./sfe-<version>.x86_64.rpm
+
+Video and audio previews
+
+Fedora's FFmpeg has no HEVC (H.265) decoder, so SFE cannot preview or make
+thumbnails of HEVC videos. RPM Fusion's full FFmpeg has one. Enable RPM Fusion
+(https://rpmfusion.org/Configuration), then:
+
+    sudo dnf swap ffmpeg-free ffmpeg --allowerasing

@@ -1,0 +1,54 @@
+name: Fedora desktop
+
+# Uses SFE in GNOME on a Fedora virtual machine. Started by hand, and not a required check.
+on:
+  workflow_dispatch:
+  # Until this file is on main, where workflow_dispatch starts to work.
+  push:
+    branches: [fix/fedora-package]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fedora-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rpm:
+    name: Fedora
+    uses: ./.github/workflows/rpm.yml
+
+  desktop:
+    name: GNOME on Fedora ${{ matrix.release }}
+    needs: rpm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        release: [44, 45]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sfe-rpm
+          path: package
+      # GitHub does not support nested virtualisation, though its runners have it.
+      - name: Enable KVM
+        run: |
+          [ -e /dev/kvm ] || { echo "::error::this runner has no /dev/kvm"; exit 1; }
+          sudo chmod 666 /dev/kvm
+      - name: Install QEMU
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils cloud-image-utils
+      - run: scripts/fedora-desktop.sh "${{ matrix.release }}" package/sfe-*.rpm results
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fedora-${{ matrix.release }}-desktop
+          path: results/
+          if-no-files-found: warn

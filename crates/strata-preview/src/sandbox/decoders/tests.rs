@@ -22,3 +22,33 @@ fn decoder_listings_match_whole_decoder_names_only() {
         assert_eq!(lists_decoder(listing, "webp_anim"), expected, "{name}");
     }
 }
+
+#[test]
+fn a_codec_needs_a_decoder_that_works_without_special_hardware() {
+    let wrappers =
+        " V....D hevc_qsv             HEVC video (Intel Quick Sync Video acceleration) (codec hevc)
+ V..... hevc_v4l2m2m         V4L2 mem2mem HEVC decoder wrapper (codec hevc)
+ V..... hevc_cuvid           Nvidia CUVID HEVC decoder (codec hevc)
+";
+    let with_wrappers = format!("{LISTING}{wrappers}");
+    let with_native = format!(
+        "{with_wrappers} VFS..D hevc                 HEVC (High Efficiency Video Coding)\n"
+    );
+    let with_library = format!(
+        "{LISTING} V..... libdav1d             dav1d AV1 decoder by VideoLAN (codec av1)\n"
+    );
+    for (name, listing, codec, expected) in [
+        ("no decoder", LISTING, "hevc", Some(false)),
+        ("hardware only", &with_wrappers, "hevc", Some(false)),
+        ("native", &with_native, "hevc", Some(true)),
+        (
+            "library under its own name",
+            &with_library,
+            "av1",
+            Some(true),
+        ),
+        ("no listing", "", "hevc", None),
+    ] {
+        assert_eq!(decodes_codec(listing, codec), expected, "{name}");
+    }
+}

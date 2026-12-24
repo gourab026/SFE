@@ -21,6 +21,10 @@ use crate::{
 use super::*;
 
 pub const MAX_WORKERS: usize = 4;
+/// The failure of a file whose codec the installed FFmpeg cannot decode.
+pub const MISSING_DECODER: &str = "No installed decoder reads this media";
+/// The helper's exit code for [`MISSING_DECODER`]; its error text stays inside the sandbox.
+pub const MISSING_DECODER_EXIT: u8 = 3;
 const QUEUED_PACKETS: usize = 3;
 static ACTIVE_WORKERS: AtomicUsize = AtomicUsize::new(0);
 
@@ -223,7 +227,12 @@ fn consume(
         deadline: Instant::now() + STARTUP_TIMEOUT,
         cancellation,
     };
-    let header = Header::read(&mut reader, source.size, start_tick)?;
+    let header = match Header::read(&mut reader, source.size, start_tick) {
+        Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => {
+            return Err(missing_decoder(child, cancellation).unwrap_or(error));
+        }
+        header => header?,
+    };
     send(sender, Event::Prepared(header), cancellation).map_err(io::Error::other)?;
     let mut decoder = Decoder::new(header);
     loop {
@@ -245,6 +254,13 @@ fn consume(
         }
         send(sender, Event::Packet(packet), cancellation).map_err(io::Error::other)?;
     }
+}
+
+/// The reason a helper that ended before its first frame gave in its exit code.
+fn missing_decoder(child: &mut Renderer, cancellation: &Cancellation) -> Option<io::Error> {
+    let status = wait_for_renderer(child, cancellation, Duration::from_secs(2)).ok()?;
+    (status.code() == Some(i32::from(MISSING_DECODER_EXIT)))
+        .then(|| io::Error::other(MISSING_DECODER))
 }
 
 pub enum PeaksEvent {

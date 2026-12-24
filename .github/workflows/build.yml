@@ -1,6 +1,6 @@
 name: Build
 
-# Checks every pull request and push to main and builds the .deb. Nothing here can publish:
+# Checks every pull request and push to main and builds the .deb and .rpm. Nothing here can publish:
 # a maintainer downloads the package, signs it offline and creates the release
 # (docs/packaging.md). Pull requests run without path filters because main requires
 # these checks, and a skipped required check never reports.
@@ -144,3 +144,29 @@ jobs:
           name: sfe-deb
           path: package
       - run: scripts/test-deb-install.sh "${{ matrix.base }}" package/sfe_*.deb
+
+  rpm:
+    if: github.event_name != 'schedule'
+    name: Fedora
+    uses: ./.github/workflows/rpm.yml
+
+  install-rpm:
+    name: Install on Fedora ${{ matrix.release }}
+    needs: rpm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        release: [44, 45]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sfe-rpm
+          path: package
+      - name: Let the preview sandbox create namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - run: scripts/test-rpm-install.sh "registry.fedoraproject.org/fedora:${{ matrix.release }}" package/sfe-*.rpm
