@@ -323,6 +323,12 @@ impl PaneRows {
     }
 }
 
+/// A plain function, as GTK 4.24 frees a closure's data again each time the button is
+/// disposed, and a function has none.
+fn build_sort_menu(button: &gtk::MenuButton) {
+    let _ = button.activate_action("sort-menu.build", None);
+}
+
 fn sort_button(view: &BrowserView) -> (gtk::MenuButton, gtk::Image) {
     let button = gtk::MenuButton::new();
     let icon = assets::toolbar_icon(icons::ARROW_UP_NARROW_WIDE);
@@ -330,11 +336,18 @@ fn sort_button(view: &BrowserView) -> (gtk::MenuButton, gtk::Image) {
     button.add_css_class("header-action");
     button.set_cursor_from_name(Some("pointer"));
     accessibility::set_tooltip_and_label(&button, &crate::i18n::tr("Choose sort field"));
-    let weak = view.downgrade();
-    button.set_create_popup_func(move |button| {
-        let menu = weak.upgrade().and_then(|view| view.toolbar_sort_menu());
-        button.set_popover(menu.as_ref());
+    let build = gio::SimpleAction::new("build", None);
+    let (weak, menu_button) = (view.downgrade(), button.downgrade());
+    build.connect_activate(move |_, _| {
+        if let Some(button) = menu_button.upgrade() {
+            let menu = weak.upgrade().and_then(|view| view.toolbar_sort_menu());
+            button.set_popover(menu.as_ref());
+        }
     });
+    let actions = gio::SimpleActionGroup::new();
+    actions.add_action(&build);
+    button.insert_action_group("sort-menu", Some(&actions));
+    button.set_create_popup_func(build_sort_menu);
     tenxer_mode::hide_while_enabled(&button);
     (button, icon)
 }

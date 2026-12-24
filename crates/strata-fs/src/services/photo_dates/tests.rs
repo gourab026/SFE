@@ -37,7 +37,8 @@ fn dates(paths: &[PathBuf], answers: usize) -> HashMap<PathBuf, Vec<(i32, u8)>> 
     let _reading = read(paths.to_vec(), move |dates| slot.borrow_mut().extend(dates));
     let deadline = Instant::now() + Duration::from_secs(10);
     while arrived.borrow().len() < answers && Instant::now() < deadline {
-        glib::MainContext::default().iteration(true);
+        glib::MainContext::default().iteration(false);
+        std::thread::sleep(Duration::from_millis(5));
     }
     let mut dates: HashMap<_, Vec<_>> = HashMap::new();
     for (path, taken) in arrived.take() {
