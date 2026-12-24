@@ -45,11 +45,13 @@ fn close_this_pane_closes_the_active_column_and_leaves_the_first_one() {
             open_child_column(&open);
             let browser = open.content.browser.browser();
             browser.focus_active();
-            wait_until(|| open.content.browser.toolbar_pane_closes());
+            wait_until(|| open.content.browser.closable_toolbar_pane() == Some(1));
 
             let close = more_row(&open, "Close this pane");
             assert!(close.get_visible());
             close.emit_clicked();
+            // A late focus change must not make another pane the target.
+            browser.set_active_column(0);
             wait_until(|| browser.column_snapshot(1).is_none());
             assert!(browser.column_snapshot(0).is_some());
             assert!(!more_row(&open, "Close this pane").get_visible());

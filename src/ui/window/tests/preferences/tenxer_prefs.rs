@@ -60,7 +60,7 @@ fn saved_tenxer_mode_applies_before_settings_and_to_lazy_views() {
                 assert!(open.content.close_button().is_sensitive());
             }
             open_child_column(&first);
-            assert!(first.content.browser.toolbar_pane_closes());
+            assert!(first.content.browser.closable_toolbar_pane().is_some());
             assert_controls(&first, false);
             first.content.browser.set_view_mode(BrowserMode::Icons);
             wait_until(|| !column_loading(&first, 0));

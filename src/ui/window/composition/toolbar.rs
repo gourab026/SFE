@@ -199,6 +199,26 @@ fn run_after_close(
     });
 }
 
+/// The pane is chosen on the click: focus may reach another one while the menu closes.
+fn close_pane_on_click(
+    row: &gtk::Button,
+    popover: &glib::WeakRef<gtk::Popover>,
+    view: &BrowserView,
+) {
+    let popover = popover.clone();
+    let view = view.downgrade();
+    row.connect_clicked(move |_| {
+        let pane = view.upgrade().and_then(|view| view.closable_toolbar_pane());
+        popdown(&popover);
+        let view = view.clone();
+        glib::idle_add_local_once(move || {
+            if let (Some(view), Some(pane)) = (view.upgrade(), pane) {
+                view.close_pane(pane);
+            }
+        });
+    });
+}
+
 fn close_on_click(row: &gtk::Button, popover: &glib::WeakRef<gtk::Popover>) {
     let popover = popover.clone();
     row.connect_clicked(move |_| popdown(&popover));
@@ -300,7 +320,7 @@ impl PaneRows {
             view,
             BrowserView::open_list_columns_popover,
         );
-        run_after_close(&close, popover, view, BrowserView::close_toolbar_pane);
+        close_pane_on_click(&close, popover, view);
         Self {
             filter,
             refresh,
@@ -319,7 +339,7 @@ impl PaneRows {
         self.columns
             .set_visible(usable && listing && view.view_mode() == BrowserMode::List);
         self.close
-            .set_visible(usable && listing && view.toolbar_pane_closes());
+            .set_visible(usable && listing && view.closable_toolbar_pane().is_some());
     }
 }
 

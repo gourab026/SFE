@@ -74,15 +74,14 @@ impl BrowserView {
         self.view_mode() != BrowserMode::Columns && self.state.mode_views.borrow().pane_is_loading()
     }
 
-    pub(in crate::ui) fn toolbar_pane_closes(&self) -> bool {
-        self.view_mode() == BrowserMode::Columns
-            && self.state.toolbar_depth().is_some_and(|depth| depth > 0)
+    /// The first pane stays, so it is never the answer.
+    pub(in crate::ui) fn closable_toolbar_pane(&self) -> Option<usize> {
+        let depth = self.state.toolbar_depth()?;
+        (self.view_mode() == BrowserMode::Columns && depth > 0).then_some(depth)
     }
 
-    pub(in crate::ui) fn close_toolbar_pane(&self) {
-        if self.toolbar_pane_closes()
-            && let Some(depth) = self.state.toolbar_depth()
-        {
+    pub(in crate::ui) fn close_pane(&self, depth: usize) {
+        if self.view_mode() == BrowserMode::Columns {
             self.state.browser.close_column(depth);
         }
     }
