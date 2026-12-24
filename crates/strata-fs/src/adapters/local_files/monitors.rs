@@ -72,6 +72,7 @@ enum Lane {
 fn send(job: Job) -> Result<(), mpsc::SendError<Job>> {
     static JOBS: OnceLock<Mutex<mpsc::Sender<Job>>> = OnceLock::new();
     let jobs = JOBS.get_or_init(|| {
+        load_monitor_type();
         let (jobs, received) = mpsc::channel();
         std::thread::Builder::new()
             .name("strata-monitors".to_owned())
@@ -82,6 +83,14 @@ fn send(job: Job) -> Result<(), mpsc::SendError<Job>> {
     jobs.lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
         .send(job)
+}
+
+/// GLib picks its kind of file monitor once, holding a lock while it loads the class. On
+/// the worker that deadlocks with a main thread that is loading the class of an input
+/// method which watches a file itself, as IBus does.
+fn load_monitor_type() {
+    let root = gio::File::for_path("/");
+    let _ = root.monitor_file(gio::FileMonitorFlags::NONE, gio::Cancellable::NONE);
 }
 
 fn run(job: Job) {

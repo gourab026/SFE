@@ -363,7 +363,9 @@ fn selected_rides_the_block_both_directions() {
             let revealer = section_revealer(state);
 
             section_toggle(state).emit_clicked();
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
             while revealer.is_child_revealed() {
+                assert!(std::time::Instant::now() < deadline, "still collapsing");
                 assert!(pins_two.is_mapped(), "selected pin stays while collapsing");
                 pump(5);
             }
@@ -371,7 +373,9 @@ fn selected_rides_the_block_both_directions() {
             wait_until(|| !pin_row(state, "Pins One").is_mapped());
 
             section_toggle(state).emit_clicked();
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
             while !revealer.is_child_revealed() {
+                assert!(std::time::Instant::now() < deadline, "still expanding");
                 assert!(pins_two.is_mapped(), "selected pin stays while expanding");
                 pump(5);
             }
