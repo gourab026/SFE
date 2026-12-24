@@ -76,6 +76,12 @@ fn a_change_in_a_subfolder_updates_only_its_photos() {
     let folder = folder_of_photos();
     let browser = open(folder.path(), &Rc::new(Cell::new(true)));
     let below = folder.path().join("2026");
+    // A folder is watched from a moment after it is listed.
+    let watched = std::time::Instant::now() + std::time::Duration::from_millis(500);
+    while std::time::Instant::now() < watched {
+        glib::MainContext::default().iteration(false);
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
 
     fs::write(below.join("new.jpg"), "photo").expect("photo");
     fs::write(below.join("new.txt"), "text").expect("text");
