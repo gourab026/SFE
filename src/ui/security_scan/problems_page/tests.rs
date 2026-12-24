@@ -53,7 +53,11 @@ impl Open {
             glib::MainContext::default().iteration(false);
             std::thread::sleep(Duration::from_millis(1));
         }
-        assert!(shows(&self.page, text), "no {text:?}: {:?}", texts(&self.page));
+        assert!(
+            shows(&self.page, text),
+            "no {text:?}: {:?}",
+            texts(&self.page)
+        );
     }
 }
 
