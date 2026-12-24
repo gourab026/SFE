@@ -23,6 +23,8 @@ const EXTENDS_SELECTION: &str = "Shift with a motion key extends the selection a
 const PATH_SEPARATOR: &str = "the filter's path separator, read from the text an input method \
      commits rather than from the key; not a rebindable action";
 
+const SECTION_HEADING: &str = "only a focused sidebar section heading reads it";
+
 /// Catalog bindings that are not commands, and why.
 const NOT_COMMANDS: &[(&str, &str)] = &[
     ("BACKSPACE", MANY_ROLES),
@@ -44,6 +46,8 @@ const NOT_COMMANDS: &[(&str, &str)] = &[
     ("DOCUMENT_START", GTK_OWNED),
     ("DOCUMENT_END", GTK_OWNED),
     ("FILTER_DESCEND", PATH_SEPARATOR),
+    ("SECTION_UP", SECTION_HEADING),
+    ("SECTION_DOWN", SECTION_HEADING),
 ];
 
 const TIMELINE: &str = "the media timeline reads it in either map";

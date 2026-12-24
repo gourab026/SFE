@@ -43,6 +43,7 @@ use location_set::LocationSet;
 pub(crate) use metadata::sort_metadata_missing;
 #[cfg(test)]
 use monitored::insert_monitored_entry;
+pub(crate) use ordering::in_order;
 pub use ordering::{compare_display_names, sort_entries};
 use ordering::{compare_entries, merge_entries};
 use selection::SelectedLocations;
@@ -128,6 +129,9 @@ pub struct ColumnState {
     load_cursor: Option<Location>,
     type_grouping: bool,
     tree: Tree,
+    /// The subfolders whose photos this column lists as well, or `None` when it lists
+    /// only its own items.
+    gathered: Option<HashSet<Location>>,
 }
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]

@@ -98,7 +98,8 @@ control that might be midway through synchronization.
 | Open folders in place | On by default. Every browser binds it at construction and follows changes live; off closes the folders that are open. Only List view without type groups shows the arrows, never the portal chooser. |
 | Swipe to go back and forward | On by default. Every scroll event in a browser reads the current value, so no window caches it. |
 | Welcome page | `welcomed` is stored once the page showed. It shows only on a launch that found no settings file, never in the portal chooser or QA mode, and its switches are the ones on the Settings pages. |
-| Free up space | Off by default. On, the sidebar Trash menu offers **Free up space…**, which lists thumbnails, app caches and old downloads in the home folder for the user to move to the Trash; nothing is ticked for them. Sidebars read it each time the Trash menu opens, so a change applies at once in every window. Stored as `free_up_space`. Set under **Settings → Files → Clean up**. See [Free up space](free-up-space.md). |
+| Folder sizes in the list | Off by default. Every browser binds it at construction, before Settings opens, and follows changes live. On, the Size column of List view shows the space a folder takes instead of its item count. Two folders at a time are measured, and only those in view; scrolling or leaving stops the rest. Sorting by size uses the totals known so far and moves the rows as more arrive. See [Disk usage](disk-usage.md#folder-sizes-in-the-list). Stored as `folder_sizes`. Set under **Settings → Files → Performance**. |
+| Free up space | Off by default. On, the sidebar Trash menu offers **Free up space…**, which lists thumbnails, app caches, old downloads and rebuildable project folders in the home folder for the user to move to the Trash; nothing is ticked for them. Sidebars read it each time the Trash menu opens, so a change applies at once in every window. Stored as `free_up_space`. Set under **Settings → Files → Clean up**. See [Free up space](free-up-space.md). |
 | Recover deleted files | Off by default. On, the sidebar menu of a local drive that is not encrypted offers **Recover deleted files…**, which searches the drive with an installed PhotoRec and saves what it finds on another drive. Menus read it each time they open, so a change applies at once in every window. Stored as `recover_deleted_files`. Set under **Settings → Files → Clean up**. See [Recover deleted files](recover-deleted-files.md). |
 | Send to phone | Off by default. On, **Send to** in the file menu offers **Phone (Wi-Fi)…**, which shares the chosen files at a secret link on this computer's private network address, shown as a QR code, for 10 minutes or until stopped. Stored as `send_to_phone`. Set under **Settings → Files → Sharing**. See [Send to phone](send-to-phone.md). |
 | Default sort key/direction | The sort for folders without their own; see [Per-folder sort and thumbnail size](#per-folder-sort-and-thumbnail-size). Set under **Settings → Browsing → Default sort**; open columns that follow the default re-sort live in every window. With per-folder settings off, an explicit field sort updates the default instead and existing columns keep their own sort. Camera Photos libraries open in column-local Device order (see below). |
@@ -138,6 +139,7 @@ control that might be midway through synchronization.
 | Automatic updates | Eligibility checks read current preferences. Controls synchronize, and all windows clear outdated notices when this preference changes, even without opening Settings. A package-managed installation's tracked channel is enforced when read, not by constructing Settings. On by default. The switch controls the automatic check, which runs at every start once the first window paints and again when a window or **Settings → Updates** opens if no check has completed in the last 24 hours. Turning it off also locks the channel, hides shown update notices, and discards an in-flight check's result; turning it back on or changing the channel checks immediately. The Updates page reuses the latest completed check and follows later results in every open Settings window, without starting another request just to display them. Running or completed installations keep their own status. **Check now** and the release-notes card (fetched when the Updates page opens, unless cached) ignore the switch. |
 | Sidebar order | Existing sidebars bind to the shared order. |
 | Sidebar default-place visibility | Existing sidebars bind to the shared Overview, Home, Trash, Network, Recent, and standard-folder visibility (Desktop, Documents, Downloads, Music, Pictures, and Videos) and rebuild. Enabled by default; hiding removes that place from the sidebar without changing pins or devices. Recent is also omitted when GTK recent-file tracking or the runtime Recent VFS backend is unavailable, and from local-only sidebars, as is Overview (`sidebar_show_overview`). Toggle the location chips under General → Sidebar; existing default-place Unpin context actions remain available where supported. Re-enable a hidden place’s chip to restore it. |
+| Sidebar sections of your own | `sidebar_sections`, none by default. Each entry holds an id, the name, the folded state and the URIs of the pinned folders it lists. The folders themselves stay in the shared GTK bookmarks, so other apps see every pin and removing a section only returns its folders to Pinned. Existing sidebars rebuild when a section or its folders change, and only fold or unfold when that is all that changed. |
 | Sidebar expanded | Browser windows bind their header toggle at construction: a saved collapsed state starts closed without animation. The header toggle, `Ctrl+B`, or `Ctrl+N` in 10xer mode steps the sidebar from full to compact to hidden and back to full; each step persists and updates all open browser windows live. Expanded by default; not exposed in Settings. The portal chooser keeps its own unsaved sidebar state. |
 | Sidebar compact | The second step of the header toggle shows the icon rail and persists it; existing sidebars bind to it and change live, and a saved compact state starts as the rail at any window width. When the full sidebar does not fit beside the content (one column, or the preview and its minimum when a preview is present), a sidebar that is not compact by choice rails automatically; stepping from hidden to full shows the full sidebar anyway, and that stays until the window or the preview next runs out of room. Space that returns releases only an automatic rail. Off by default; not exposed in Settings. The portal chooser keeps its own unsaved compact state. |
 | Sidebar collapsed sections | Existing sidebars bind to the shared PINNED, DEVICES, PROJECTS and TAGS collapsed state (`sidebar_pinned_collapsed`, `sidebar_devices_collapsed`, `sidebar_projects_collapsed`, `sidebar_tags_collapsed`, all expanded by default) and fold or unfold in place without rebuilding. A collapsed section hides its rows except the selected pinned place, which stays under its header; the header shows the hidden count while collapsed. `g 1..9` chords and pin keycaps keep their numbers while a section is collapsed. The icon rail keeps the same state and each header's row, showing only its chevron, so toggling the sidebar moves no icon. Toggle with the section header. Not exposed in Settings. |
@@ -199,6 +201,31 @@ inherited by subfolders. A value equal to the default is not stored, so the fold
 follows later default changes. Every open column, tab, and window showing the same
 folder updates live. View mode, density, hidden files, grouping, folders first, and
 List column widths stay application-wide.
+
+### Photos by date
+
+In Icons, the sort menu's **Group by date taken** shows the folder by month, newest
+first, with subfolders on top and files without a date at the end. A heading gives each
+month's name, its number of items and **Select all**, which adds the month to the
+selection; the current heading stays at the top while scrolling, and the list of years and
+months at the side jumps to one. Panes narrower than about 600 pixels leave that list out.
+
+The date is the one the camera wrote into the photo or video, in the camera's own clock.
+A file without one uses its modification date. Files show under their own date first and
+move to the camera's date as it is read; moves wait while you scroll, drag files over the
+listing, draw a selection band or rename. Reading runs in the background inside the
+[preview sandbox](preview-sandbox.md), and the dates are kept in memory only.
+
+**Include subfolders**, below it, also lists the photos and videos of every folder below
+this one. Hidden folders, linked folders and other drives mounted inside are left out. The
+listing stops at 10,000 photos, or earlier when reading takes too long, and says so above
+the files.
+
+Both choices are kept for each folder, also when **Remember sort and icon size per
+folder** is off, and are stored as `group_by_date` and `include_subfolders` in
+`folder-views.toml`. They are offered for local folders and drives only. The other views
+ignore them; the file chooser groups by date but does not include subfolders. While
+grouping is on, the sort field orders the folders and the files of one moment.
 
 The sort menu lists Name, Size, Modified, Type, Extension and Created. Its **Name
 order** section chooses Natural or Alphabetical, with a separate **Case-sensitive

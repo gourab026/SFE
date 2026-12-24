@@ -334,15 +334,22 @@ impl PaneNavigation {
         self.applying = Some(pending);
         self.applied.set(true);
 
-        let view = &pane.section.view;
-        let cursor = focused.and_then(|source| {
-            view_position_for_source(&pane.model, Some(&pane.section.view_model), source)
-        });
+        let (section, cursor) = focused
+            .and_then(|source| pane.view_position_of(source))
+            .map_or_else(
+                || (pane.first_section(), None),
+                |(section, position)| (section, Some(position)),
+            );
+        let view = &section.view;
+        let groups = pane.date_groups.clone();
         let grabs_items = focus == FocusOwner::Items && may_take_focus;
         // Bind the cursor before restoring the viewport; focusing it afterwards
         // would otherwise reveal it at a different vertical offset.
         if grabs_items {
             super::focus_pane_surface(pane);
+            if let (Some(groups), Some(cursor)) = (&groups, cursor) {
+                groups.focus(view, cursor);
+            }
             if let Some(cursor) = cursor {
                 focus_collection_item(view, cursor);
             }
@@ -353,7 +360,7 @@ impl PaneNavigation {
             super::super::browser::refocus_filter_entry(entry);
         }
         let restoring = self.restoring.clone();
-        let items = pane.section.bound_items.clone();
+        let items = section.bound_items.clone();
         let frames = Cell::new(0u8);
         let settled = Cell::new(0u8);
         let last_upper = Cell::new(-1.0);
@@ -379,7 +386,10 @@ impl PaneNavigation {
                         && !grabs_items
                         && let Some(cursor) = cursor
                     {
-                        scroll_collection_to(view, cursor);
+                        match &groups {
+                            Some(groups) => groups.reveal(view, cursor),
+                            None => scroll_collection_to(view, cursor),
+                        }
                     }
                     same
                 });
@@ -463,12 +473,11 @@ fn capture_position(
 /// cursor's source position.
 fn restore_selection(pane: &Pane, browser: &Browser, saved: &PanePosition) -> Option<usize> {
     let selected: HashSet<_> = saved.selected.iter().collect();
+    // Groups are brought up to date before the listing is borrowed.
+    pane.item_sections();
     let (positions, focused, anchor) = browser
         .with_entries(pane.depth, 0..pane.model.n_items() as usize, |entries| {
-            let visible = |position: usize| {
-                view_position_for_source(&pane.model, Some(&pane.section.view_model), position)
-                    .is_some()
-            };
+            let visible = |position: usize| pane.view_position_of(position).is_some();
             let find = |location: &Option<Location>| {
                 location.as_ref().and_then(|location| {
                     entries

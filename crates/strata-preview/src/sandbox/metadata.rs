@@ -24,6 +24,7 @@ pub struct MediaMetadata {
     pub channel_layout: Option<String>,
     pub chapters: Vec<Chapter>,
     pub subtitle_tracks: Vec<SubtitleTrack>,
+    pub taken: Option<super::taken_date::TakenDate>,
 }
 
 #[derive(Clone, Debug, PartialEq)]

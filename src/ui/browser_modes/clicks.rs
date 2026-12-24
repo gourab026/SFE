@@ -12,6 +12,7 @@ use gtk::{gdk, gio, glib, prelude::*};
 
 use super::{
     ClickActivation, ClickCount,
+    pane::PaneSection,
     search_options::{FilteredFileClick, filtered_file_click, should_activate_filtered_pointer},
     source_index::{PanePositions, SourceIndexMap},
 };
@@ -278,6 +279,8 @@ pub(super) struct SelectionClick {
     pub(super) depth: usize,
     pub(super) positions: PanePositions,
     pub(super) slow_click: Rc<SlowClickRename>,
+    /// The pane's sections, for a pane that can have several.
+    pub(super) sections: Weak<RefCell<Vec<PaneSection>>>,
 }
 
 impl SelectionClick {
@@ -304,10 +307,18 @@ impl SelectionClick {
                 middle.clicked(position, modifiers);
             },
         );
+        let selection_click = Rc::new(self);
+        let released = selection_click.clone();
+        let released_item = item.downgrade();
+        pointer::connect_click_release(&click, item, move |gesture, count, _, _| {
+            if count == 1 && press_modifiers(gesture.current_event_state()) == (false, false) {
+                released.select_only(&released_item);
+            }
+        });
         let item = item.downgrade();
-        let weak_state_for_cancel = self.state.clone();
+        let weak_state_for_cancel = selection_click.state.clone();
         click.connect_pressed(move |gesture, count, x, y| {
-            self.pressed(gesture, &item, &sequence, (x, y));
+            selection_click.pressed(gesture, &item, &sequence, (x, y));
             sequence.claim_double_press(gesture, count, (x, y));
         });
         click.connect_cancel(move |_, _| {
@@ -343,12 +354,83 @@ impl SelectionClick {
             .set(self.selection.is_selected(position));
         self.slow_click
             .selected_count_before
-            .set(self.selection.selection().size());
-        self.select(gesture, &browser, position, modifiers);
+            .set(self.selected_count());
+        if self.has_sections() && shift {
+            self.extend_over_sections(&browser, position);
+        } else {
+            if !control && !self.slow_click.was_selected() {
+                self.clear_other_sections();
+            }
+            self.select(gesture, &browser, position, modifiers);
+        }
         if !control && !shift {
             return;
         }
         focus_clicked_card(gesture, at);
+    }
+
+    fn sections(&self) -> Vec<PaneSection> {
+        self.sections
+            .upgrade()
+            .map(|sections| sections.borrow().clone())
+            .unwrap_or_default()
+    }
+
+    fn has_sections(&self) -> bool {
+        self.sections
+            .upgrade()
+            .is_some_and(|sections| sections.borrow().len() > 1)
+    }
+
+    fn selected_count(&self) -> u64 {
+        if !self.has_sections() {
+            return self.selection.selection().size();
+        }
+        self.sections()
+            .iter()
+            .map(|section| section.selection.selection().size())
+            .sum()
+    }
+
+    /// GTK replaces the selection only within the section of the click.
+    fn clear_other_sections(&self) {
+        for section in self.sections() {
+            if section.selection != self.selection {
+                let was_syncing = section.syncing.replace(true);
+                section.selection.unselect_all();
+                section.syncing.set(was_syncing);
+            }
+        }
+    }
+
+    /// A plain click on one of several selected items leaves only that one.
+    fn select_only(&self, item: &glib::WeakRef<gtk::ListItem>) {
+        if !self.has_sections() || self.selected_count() < 2 {
+            return;
+        }
+        if let (Some(position), Some(browser)) = (listed_position(item), self.browser.upgrade())
+            && let Some(source) = self.positions.source_position(position)
+        {
+            browser.select(self.depth, source);
+        }
+    }
+
+    fn extend_over_sections(&self, browser: &Browser, position: u32) {
+        let order: Vec<usize> = self
+            .sections()
+            .iter()
+            .flat_map(|section| {
+                let positions = PanePositions {
+                    index: self.positions.index.clone(),
+                    view: section.view_model.clone(),
+                };
+                (0..section.view_model.n_items())
+                    .filter_map(move |position| positions.source_position(position))
+            })
+            .collect();
+        if let Some(source) = self.positions.source_position(position) {
+            browser.extend_visual_selection(self.depth, source, &order);
+        }
     }
 
     fn select(
@@ -418,6 +500,7 @@ pub(super) fn install_modified_selection_click(
         depth,
         positions,
         slow_click,
+        sections: Weak::new(),
     }
     .install(widget, item)
 }

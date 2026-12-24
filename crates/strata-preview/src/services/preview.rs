@@ -272,6 +272,19 @@ pub fn is_media_path(path: &Path) -> bool {
     content_type.starts_with("audio/") || content_type.starts_with("video/")
 }
 
+/// Whether the name is one of a photo or a video, as a camera or a phone would write it.
+pub fn is_photo_or_video(path: &Path) -> bool {
+    let content_type = content_type_for_path(path);
+    if content_type.starts_with("image/") {
+        return !content_type.starts_with("image/svg");
+    }
+    // The MIME database shares `.ts` between recordings and source code.
+    let source_code = path
+        .extension()
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("ts"));
+    content_type.starts_with("video/") && !source_code
+}
+
 pub fn read_head_sample(path: &Path) -> std::io::Result<Vec<u8>> {
     use std::io::Read;
     let file = super::file_activity::open(path)?;

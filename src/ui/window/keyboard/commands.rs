@@ -12,7 +12,7 @@ use crate::{
     app::Browser,
     ui::{
         browser::BrowserView,
-        keys::{Map, SHORTCUT_MODIFIERS, bindings::*},
+        keys::{KeyPress, Map, SHORTCUT_MODIFIERS, bindings::*},
         window::{apply_browser_mode, browser_mode_for_digit, is_browser_navigation_key},
     },
 };
@@ -119,6 +119,31 @@ impl Dispatcher {
             return Some(Propagation::Stop);
         }
         None
+    }
+
+    /// The heading of one of the user's sidebar sections takes its own keys,
+    /// and the field that names one keeps every key it can type.
+    pub(super) fn own_section_keys(&self, press: &KeyPress) -> KeyResult {
+        let sidebar = &self.sidebar.state;
+        if sidebar.naming_has_focus() {
+            if !press.is(ESCAPE_ANY) {
+                return Some(Propagation::Proceed);
+            }
+            sidebar.cancel_naming();
+            return Some(Propagation::Stop);
+        }
+        let section = sidebar.focused_section()?;
+        if press.is(RENAME) {
+            sidebar.rename_section(section);
+        } else if press.is(SECTION_UP) {
+            sidebar.move_section(section, false);
+        } else if press.is(SECTION_DOWN) {
+            sidebar.move_section(section, true);
+        } else {
+            return None;
+        }
+        self.shortcuts.cancel_chord();
+        Some(Propagation::Stop)
     }
 
     pub(super) fn sidebar_commands(&self, browser: &Browser, event: &KeyEvent) -> KeyResult {

@@ -64,6 +64,7 @@
   "%{keys} in the header": "%{keys}（標題列中）",
   "%{keys} in the preview": "%{keys}（預覽中）",
   "%{keys} in the sidebar": "%{keys}（側邊欄中）",
+  "%{keys} on your own sidebar section": "在自訂側邊欄區段上按 %{keys}",
   "%{keys} on the Back button": "在「上一頁」按鈕上按 %{keys}",
   "%{keys} in top bar": "%{keys}（頂端列）",
   "%{keys} on a file": "%{keys}（檔案上）",
@@ -976,6 +977,7 @@
   "Jump to the first item": "跳到第一個項目",
   "Jump to the last item": "跳到最後一個項目",
   "Move down": "向下移動",
+  "Move the section up / down": "上移 / 下移區段",
   "Move left": "向左移動",
   "Move right": "向右移動",
   "Move up": "向上移動",
@@ -1064,6 +1066,7 @@
   "Rename %{value1}": "重新命名 %{value1}",
   "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "已重新命名 %{done}/%{total} 項。「%{name}」無法重新命名：%{reason}",
   "Copy to %{name}": "複製到 %{name}",
+  "Folders in %{folder}": "%{folder} 中的資料夾",
   "Move to %{name}": "移動到 %{name}",
   "Copy or move to %{name}": "複製或移動到 %{name}",
   "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "背景上的文字難以閱讀（%{ratio}:1；需要 %{floor}:1）。",
@@ -1133,5 +1136,8 @@
   "From %{source} to %{destination}": "從 %{source} 到 %{destination}",
   "You often do this by hand: %{rule}": "您經常手動執行：%{rule}",
   "At least %{size}": "至少 %{size}",
-  "Branch %{branch}": "分支 %{branch}"
+  "Branch %{branch}": "分支 %{branch}",
+  "%{folder} (%{place})": "%{folder}（%{place}）",
+  "Select all in %{group}": "全選 %{group}",
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "子資料夾中的照片未全部顯示。清單最多顯示 %{limit} 項，讀取時間過長時會更早停止。"
 }

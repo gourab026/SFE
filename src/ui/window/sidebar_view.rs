@@ -80,6 +80,9 @@ impl SidebarView {
 
     pub(in crate::ui) fn disconnect(&self) {
         unparent_sidebar_popovers(self.state.widget.upcast_ref());
+        if let Some(menu) = self.state.blank_menu.take() {
+            menu.unparent();
+        }
         self.state.trash_monitor.take();
         self.bookmark_watch.take();
         for handler in self.handlers.take() {
@@ -99,6 +102,8 @@ pub(super) fn unparent_sidebar_popovers(widget: &gtk::Widget) {
     while let Some(current) = child {
         child = current.next_sibling();
         if widget.is::<gtk::Button>() && current.is::<gtk::Popover>() {
+            // A menu item may hold a further menu.
+            unparent_sidebar_popovers(&current);
             current.unparent();
         } else {
             unparent_sidebar_popovers(&current);
@@ -123,6 +128,7 @@ impl SidebarState {
 
     pub(super) fn rebuild(self: &Rc<Self>) {
         self.capture_scroll();
+        self.hold_draft();
         while let Some(child) = self.widget.first_child() {
             unparent_sidebar_popovers(&child);
             self.widget.remove(&child);
@@ -132,6 +138,7 @@ impl SidebarState {
         self.keycaps.borrow_mut().clear();
         self.visible_pins.borrow_mut().clear();
         self.pinned_section.replace(None);
+        self.own_sections.borrow_mut().clear();
         self.devices_section.replace(None);
         self.projects_section.replace(None);
         self.tags_section.replace(None);
@@ -141,8 +148,9 @@ impl SidebarState {
         self.append_projects();
         self.append_tags();
         self.sync_active_place();
-        self.schedule_scroll_restore();
         self.sync_rail_rows();
+        self.focus_after_rebuild();
+        self.schedule_scroll_restore();
         // Drives and places changed, and the Overview shows them too.
         self.view.refresh_overview();
     }

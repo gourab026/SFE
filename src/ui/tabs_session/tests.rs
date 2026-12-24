@@ -226,6 +226,7 @@ fn split_halves_follow_their_tabs_and_end_with_a_dropped_half() {
             start,
             end,
             stacked: true,
+            ..Default::default()
         })
     };
     for (tabs, saved, restored) in [
@@ -253,6 +254,57 @@ fn split_halves_follow_their_tabs_and_end_with_a_dropped_half() {
         let session = load_from(&path).expect("restored session");
         assert_eq!(session.split, restored, "{tabs:?} split as {saved:?}");
     }
+}
+
+#[test]
+fn four_panes_follow_their_tabs_and_fall_back_to_the_upper_two() {
+    let folder = |name: &str| Location::local(format!("/panes/{name}"));
+    let unsaved = Location::uri("https://example.test/");
+    let four = SessionSplit {
+        start: 1,
+        end: 2,
+        below: Some([3, 4]),
+        dividers: Some([400, 550]),
+        ..Default::default()
+    };
+    let restored = |tabs: &[Location]| {
+        parse(&session_contents(tabs, 0, Some(four)).expect("session"))
+            .expect("restored session")
+            .split
+    };
+    let kept = [
+        unsaved.clone(),
+        folder("a"),
+        folder("b"),
+        folder("c"),
+        folder("d"),
+    ];
+    assert_eq!(
+        restored(&kept),
+        Some(SessionSplit {
+            start: 0,
+            end: 1,
+            below: Some([2, 3]),
+            ..four
+        })
+    );
+    let lower_gone = [
+        folder("x"),
+        folder("a"),
+        folder("b"),
+        unsaved.clone(),
+        folder("d"),
+    ];
+    assert_eq!(
+        restored(&lower_gone),
+        Some(SessionSplit {
+            start: 1,
+            end: 2,
+            ..Default::default()
+        })
+    );
+    let upper_gone = [folder("x"), unsaved, folder("b"), folder("c"), folder("d")];
+    assert_eq!(restored(&upper_gone), None);
 }
 
 #[test]
@@ -303,6 +355,7 @@ fn project_pages_restore_and_tabs_follow_a_relocated_folder() {
         start: 1,
         end: 2,
         stacked: true,
+        ..Default::default()
     };
     let saved = session_contents(&tabs, 2, Some(split)).expect("session");
     let moved = relocate(

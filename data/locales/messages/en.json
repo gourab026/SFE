@@ -64,6 +64,7 @@
   "%{keys} in the header": "%{keys} in the header",
   "%{keys} in the preview": "%{keys} in the preview",
   "%{keys} in the sidebar": "%{keys} in the sidebar",
+  "%{keys} on your own sidebar section": "%{keys} on your own sidebar section",
   "%{keys} on the Back button": "%{keys} on the Back button",
   "%{keys} in top bar": "%{keys} in top bar",
   "%{keys} on a file": "%{keys} on a file",
@@ -976,6 +977,7 @@
   "Jump to the first item": "Jump to the first item",
   "Jump to the last item": "Jump to the last item",
   "Move down": "Move down",
+  "Move the section up / down": "Move the section up / down",
   "Move left": "Move left",
   "Move right": "Move right",
   "Move up": "Move up",
@@ -1064,6 +1066,7 @@
   "Rename %{value1}": "Rename %{value1}",
   "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}",
   "Copy to %{name}": "Copy to %{name}",
+  "Folders in %{folder}": "Folders in %{folder}",
   "Move to %{name}": "Move to %{name}",
   "Copy or move to %{name}": "Copy or move to %{name}",
   "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).",
@@ -1133,5 +1136,8 @@
   "From %{source} to %{destination}": "From %{source} to %{destination}",
   "You often do this by hand: %{rule}": "You often do this by hand: %{rule}",
   "At least %{size}": "At least %{size}",
-  "Branch %{branch}": "Branch %{branch}"
+  "Branch %{branch}": "Branch %{branch}",
+  "%{folder} (%{place})": "%{folder} (%{place})",
+  "Select all in %{group}": "Select all in %{group}",
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long."
 }

@@ -32,6 +32,7 @@ pub use crate::app::navigation::{ColumnEntryCounts, CursorToggle, VisualKind, Vi
 
 mod deferred;
 mod directory_changes;
+mod folder_sizes;
 mod folder_sorts;
 mod freshness;
 mod leftovers;
@@ -57,8 +58,11 @@ mod refresh;
 mod replay;
 mod selection;
 mod sort_settings;
+mod subfolder_photos;
+mod subfolders;
 mod tree;
 mod undo;
+pub use subfolder_photos::{PhotoListing, SUBFOLDER_PHOTOS_LIMIT};
 pub use undo::{UndoAction, UndoStep, undo_steps};
 
 use folder_sorts::SortOrigin;
@@ -531,6 +535,8 @@ struct ColumnMonitor {
     gap_check: Rc<RefCell<Option<LoadHandle>>>,
     freshness: Rc<RefCell<freshness::ColumnFreshness>>,
     open_folders: tree::OpenFolders,
+    /// Watches the subfolders whose photos the column lists.
+    photo_folders: RefCell<HashMap<Location, LoadHandle>>,
 }
 
 pub struct Browser {
@@ -624,6 +630,8 @@ pub struct Browser {
     observers: RefCell<Vec<Observer>>,
     preferences_observers: RefCell<Vec<PreferencesObserver>>,
     sort_resync: folder_sorts::SortResync,
+    folder_sizes: folder_sizes::FolderSizes,
+    subfolder_photos: subfolder_photos::SubfolderPhotos,
     _operations_ended: crate::services::file_activity::Subscription,
     self_weak: Weak<Browser>,
 }
@@ -711,6 +719,8 @@ impl Browser {
             observers: RefCell::new(Vec::new()),
             preferences_observers: RefCell::new(Vec::new()),
             sort_resync: folder_sorts::SortResync::default(),
+            folder_sizes: folder_sizes::FolderSizes::default(),
+            subfolder_photos: subfolder_photos::SubfolderPhotos::default(),
             _operations_ended: Self::follow_ended_operations(self_weak.clone()),
             self_weak: self_weak.clone(),
         });

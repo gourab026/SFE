@@ -153,6 +153,9 @@ struct PreviewState {
     // Dismissing content stops selection-following without reclaiming its column slot.
     enabled: Cell<bool>,
     dismissed: Cell<bool>,
+    /// Set while the window has no room for previews; called when one is asked for.
+    withheld: RefCell<Option<Rc<dyn Fn()>>>,
+    reopen_when_released: Cell<bool>,
     child_pane: Cell<bool>,
     pane: gtk::Box,
     header_handle: gtk::Box,
@@ -258,6 +261,9 @@ impl PreviewDrawer {
     }
 
     pub fn show(&self, entry: FileEntry, depth: Option<usize>) {
+        if self.state.refuses() {
+            return;
+        }
         self.state.reserve_columns.set(true);
         self.state.set_enabled(true);
         if let Some(entry) = preview_target(Some(entry)) {

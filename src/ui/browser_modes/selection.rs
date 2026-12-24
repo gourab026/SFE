@@ -11,6 +11,7 @@ use gtk::{glib, prelude::*};
 
 use super::{
     ModeViews,
+    date_groups::Step,
     pane::{BoundItems, BoundModeItem, Pane, PaneSection},
     source_index::{SPARSE_LOOKUP_LIMIT, SourceIndexMap, view_position_for_source},
 };
@@ -174,6 +175,14 @@ pub(super) fn select_all(pane: &Pane) {
 }
 
 pub(super) fn set_selections(pane: &Pane, positions: &[usize]) {
+    if let Some(groups) = &pane.date_groups {
+        let sections = pane.item_sections();
+        groups.select(positions);
+        for section in sections {
+            section.syncing.set(false);
+        }
+        return;
+    }
     let all_selected = positions.len() == pane.model.n_items() as usize;
     for section in pane.item_sections() {
         let total_items = section.selection.n_items();
@@ -207,6 +216,10 @@ fn section_selection(pane: &Pane, section: &PaneSection, positions: &[usize]) ->
 }
 
 pub(super) fn reset_native_range_origin(pane: &Pane, source_position: usize) {
+    // Arrow keys and ranges cross the months there without GTK's origin.
+    if pane.date_groups.is_some() {
+        return;
+    }
     for section in pane.item_sections() {
         let Some(position) =
             view_position_for_source(&pane.model, Some(&section.view_model), source_position)
@@ -228,6 +241,12 @@ pub(super) fn reset_native_range_origin(pane: &Pane, source_position: usize) {
 }
 
 pub(super) fn scroll_pane_to_source(pane: &Pane, source_position: usize) {
+    if pane.date_groups.is_some() {
+        if let Some((view, position)) = pane.cursor_view(source_position) {
+            pane.reveal_grouped(&view, position);
+        }
+        return;
+    }
     for section in pane.item_sections() {
         let Some(position) =
             view_position_for_source(&pane.model, Some(&section.view_model), source_position)
@@ -334,6 +353,37 @@ impl ModeViews {
         positions.sort_unstable();
         positions.dedup();
         Some((pane.depth, positions))
+    }
+
+    pub(in crate::ui) fn groups_by_date(&self, depth: usize) -> bool {
+        self.mode_pane(depth)
+            .is_some_and(|pane| pane.date_groups.is_some())
+    }
+
+    /// Where an arrow key moves in Icons grouped by date, with the entry focused and in
+    /// sight. The outer `None` leaves the key to GTK, the inner one is the listing's edge.
+    pub(in crate::ui) fn step_by_date(
+        &self,
+        direction: gtk::DirectionType,
+    ) -> Option<Option<(usize, usize)>> {
+        let pane = self.single_pane()?;
+        let groups = pane.date_groups.as_ref()?;
+        let mirrored = pane.shell.direction() == gtk::TextDirection::Rtl;
+        let step = match direction {
+            gtk::DirectionType::Up => Step::Up,
+            gtk::DirectionType::Down => Step::Down,
+            gtk::DirectionType::Left if mirrored => Step::Right,
+            gtk::DirectionType::Right if mirrored => Step::Left,
+            gtk::DirectionType::Left => Step::Left,
+            gtk::DirectionType::Right => Step::Right,
+            _ => return None,
+        };
+        let target = groups.step(step)?;
+        if let Some((view, position)) = target.and_then(|source| pane.cursor_view(source)) {
+            groups.focus(&view, position);
+            groups.reveal(&view, position);
+        }
+        Some(target.map(|source| (pane.depth, source)))
     }
 
     pub fn resume_native_selection(&self) -> bool {

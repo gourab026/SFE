@@ -6,7 +6,10 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use super::{InstallSource, ManagedInstall, marker_path_for_executable, replaced_executable_path};
+use super::{
+    InstallSource, ManagedInstall, marker_path_for_executable, replaced_executable_path,
+    running_appimage,
+};
 
 const PACKAGED_MARKER: &str = "manager = \"Nix\"
 package = \"strata\"
@@ -125,6 +128,34 @@ fn the_marker_is_resolved_relative_to_the_install_prefix() {
         ))
     );
     assert_eq!(marker_path_for_executable(Path::new("strata")), None);
+}
+
+#[test]
+fn only_the_program_inside_an_appimage_counts_as_one() {
+    let content = "/tmp/.mount_sfe1a2b3c";
+    let image = "/home/user/Apps/sfe-1.2.3-x86_64.AppImage";
+    let running = |executable: &str, file: Option<&str>, content: Option<&str>| {
+        running_appimage(
+            Some(Path::new(executable)),
+            file.map(Into::into),
+            content.map(Into::into),
+        )
+    };
+    let inside = "/tmp/.mount_sfe1a2b3c/usr/bin/sfe";
+
+    assert_eq!(
+        running(inside, Some(image), Some(content)),
+        Some(PathBuf::from(image))
+    );
+    assert_eq!(
+        running("/usr/bin/sfe", Some(image), Some(content)),
+        None,
+        "an installed SFE opened from the AppImage inherits its variables"
+    );
+    assert_eq!(running("/usr/bin/sfe", Some(image), Some("/")), None);
+    assert_eq!(running(inside, None, Some(content)), None);
+    assert_eq!(running(inside, Some(""), Some(content)), None);
+    assert_eq!(running(inside, Some(image), None), None);
 }
 
 #[test]

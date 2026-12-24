@@ -137,6 +137,7 @@ impl Browser {
             self.refresh_column(depth);
             return None;
         }
+        self.follow_photo_folders(depth, &change);
         Some(change)
     }
 

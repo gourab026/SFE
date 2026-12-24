@@ -16,10 +16,11 @@ pub mod user_fonts;
 
 pub(crate) use strata_fs::services::*;
 
-pub use install_source::{InstallSource, ManagedInstall, installed_executable};
+pub use install_source::{InstallSource, ManagedInstall, installed_executable, restart_program};
 pub use release_version::{BuildKind, Version};
 pub use update_check::{
     ReleaseMetadata, ReleaseNotes, UpdateCheck, check_for_updates, fetch_release_notes,
+    release_page_url,
 };
 pub use update_install::deb::{INSTALL_ARGUMENT, install_as_root};
 pub use update_install::{InstallCancel, InstallRequest, UpdateInstall, install_update};

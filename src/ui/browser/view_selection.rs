@@ -220,6 +220,9 @@ impl BrowserView {
         self.place_stepped_cursor(depth, position);
         self.state
             .mirror_focused_folder(depth, Some(position), false);
+        if self.reveal_date_cursor() {
+            return true;
+        }
         if let (Some(direction), Some((view, scroll))) = (key, collection) {
             let position = self.cursor_view_position(&view);
             crate::ui::scrolling::reveal_cursor(
@@ -383,12 +386,14 @@ impl BrowserView {
                 .page_along(direction, items, order.as_deref());
         }
         self.anchor_native_range();
-        crate::ui::scrolling::reveal_selection(&view, &scroll, direction, &page);
+        if !self.reveal_date_cursor() {
+            crate::ui::scrolling::reveal_selection(&view, &scroll, direction, &page);
+        }
         true
     }
 
-    /// Shift+Home and Shift+End in Columns, which extend from the anchor as its
-    /// Shift+arrows do; List and Icons leave them to GTK.
+    /// Shift+Home and Shift+End in Columns and in Icons grouped by date, which extend
+    /// from the anchor as their Shift+arrows do; other views leave them to GTK.
     pub fn extend_selection_to_edge(&self, direction: i32) -> bool {
         let focused = self.state.overlay.root().and_then(|root| root.focus());
         let Some((view, scroll)) = focused
@@ -423,8 +428,32 @@ impl BrowserView {
         self.state
             .browser
             .extend_page_selection(direction, items, order.as_deref());
+        if self.reveal_date_cursor() {
+            return;
+        }
         let position = self.cursor_view_position(view);
         crate::ui::scrolling::reveal_cursor(view, scroll, direction, motion, position);
+    }
+
+    pub(in crate::ui) fn groups_by_date(&self) -> bool {
+        self.state
+            .browser
+            .active_depth()
+            .is_some_and(|depth| self.state.mode_views.borrow().groups_by_date(depth))
+    }
+
+    /// Scrolls to the cursor in Icons grouped by date, where no single view scrolls.
+    fn reveal_date_cursor(&self) -> bool {
+        if !self.groups_by_date() {
+            return false;
+        }
+        if let Some((depth, position, _)) = self.state.browser.focused_item() {
+            self.state
+                .mode_views
+                .borrow()
+                .reveal_selected_entry(depth, position);
+        }
+        true
     }
 
     /// The model moved the cursor, selection and anchor without GTK.
@@ -494,6 +523,9 @@ impl BrowserView {
             self.state
                 .mirror_focused_folder(depth, Some(position), false);
         }
+        if self.reveal_date_cursor() {
+            return;
+        }
         if let Some((view, scroll)) = collection {
             let position = self.cursor_view_position(&view);
             crate::ui::scrolling::reveal_cursor(&view, &scroll, direction, motion, position);
@@ -555,6 +587,9 @@ impl BrowserView {
             .browser
             .page_along(direction, usize::MAX, order.as_deref());
         self.anchor_native_range();
+        if self.reveal_date_cursor() {
+            return true;
+        }
         if let Some((view, scroll)) = collection {
             crate::ui::scrolling::reveal_jump(&view, &scroll, direction);
         }

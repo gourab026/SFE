@@ -35,7 +35,7 @@ impl ChooserShortcuts {
         }
         let direction = arrow_direction(&context.press, FOCUS_MODIFIERS)?;
         let extend = context.held.contains(ModifierType::SHIFT_MASK) && context.multiple();
-        if context.view().cross_type_group(direction, extend) {
+        if context.view().cross_date_group(direction, extend) {
             return STOP;
         }
         if up_reaches_header(context, UP.ignoring(ModifierType::SUPER_MASK)) {

@@ -142,11 +142,24 @@ pub(super) fn apply_snapshot(pane: &Pane, snapshot: &BrowserColumnSnapshot, brow
     if let Some(&focused) = snapshot.selected_positions.last() {
         super::selection::scroll_pane_to_source(pane, focused);
     }
-    pane.truncated_hint.set_visible(snapshot.truncated);
+    show_truncated(pane, browser, snapshot.truncated);
     pane.leftovers_button
         .set_visible(!browser.column_leftovers(pane.depth).is_empty());
     pane.not_responding.set_visible(snapshot.not_responding);
     show_snapshot_progress(pane, snapshot, restarts_loading);
+}
+
+/// A folder that lists photos of its subfolders says so where the photos are.
+pub(super) fn show_truncated(pane: &Pane, browser: &Browser, truncated: bool) {
+    let photos = pane
+        .date_groups
+        .as_ref()
+        .filter(|_| browser.gathers_subfolders(pane.depth));
+    if let Some(groups) = &pane.date_groups {
+        groups.show_limit(truncated && photos.is_some());
+    }
+    pane.truncated_hint
+        .set_visible(truncated && photos.is_none());
 }
 
 fn show_snapshot_progress(pane: &Pane, snapshot: &BrowserColumnSnapshot, restarts_loading: bool) {

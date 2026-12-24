@@ -169,7 +169,7 @@ impl Browser {
 
     /// A sort that has not applied, or is still publishing its rows, would be
     /// superseded by the next one.
-    fn sort_in_flight(&self) -> bool {
+    pub(super) fn sort_in_flight(&self) -> bool {
         self.pending_sort.get().is_some_and(|(_, depth)| {
             !self.pending_sort_applied.get() || self.publishing_sort(depth)
         })

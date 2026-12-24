@@ -64,6 +64,7 @@
   "%{keys} in the header": "%{keys} в заголовке",
   "%{keys} in the preview": "%{keys} в предпросмотре",
   "%{keys} in the sidebar": "%{keys} в боковой панели",
+  "%{keys} on your own sidebar section": "%{keys} на своём разделе боковой панели",
   "%{keys} on the Back button": "%{keys} на кнопке «Назад»",
   "%{keys} in top bar": "%{keys} в верхней панели",
   "%{keys} on a file": "%{keys} на файле",
@@ -976,6 +977,7 @@
   "Jump to the first item": "Перейти сразу к первому элементу",
   "Jump to the last item": "Перейти сразу к последнему элементу",
   "Move down": "Вниз",
+  "Move the section up / down": "Переместить раздел вверх / вниз",
   "Move left": "Влево",
   "Move right": "Вправо",
   "Move up": "Вверх",
@@ -1064,6 +1066,7 @@
   "Rename %{value1}": "Переименовать: %{value1}",
   "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "Переименовано: %{done} из %{total}. Не удалось переименовать «%{name}»: %{reason}",
   "Copy to %{name}": "Копировать в %{name}",
+  "Folders in %{folder}": "Папки в «%{folder}»",
   "Move to %{name}": "Переместить в %{name}",
   "Copy or move to %{name}": "Копировать или переместить в %{name}",
   "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "Текст плохо читается на фоне (%{ratio}:1; нужно %{floor}:1).",
@@ -1133,5 +1136,8 @@
   "From %{source} to %{destination}": "Из %{source} в %{destination}",
   "You often do this by hand: %{rule}": "Вы часто делаете это вручную: %{rule}",
   "At least %{size}": "Не менее %{size}",
-  "Branch %{branch}": "Ветка %{branch}"
+  "Branch %{branch}": "Ветка %{branch}",
+  "%{folder} (%{place})": "%{folder} (%{place})",
+  "Select all in %{group}": "Выбрать всё: %{group}",
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Показаны не все фото из вложенных папок. Список останавливается на %{limit} или раньше, если чтение занимает слишком много времени."
 }

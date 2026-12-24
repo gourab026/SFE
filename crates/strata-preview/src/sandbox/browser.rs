@@ -16,7 +16,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use super::{Cancellation, ParseOperation, metadata::MediaMetadata};
+use super::{Cancellation, ParseOperation, metadata::MediaMetadata, taken_date::TakenDate};
 use crate::services::ModelFormat;
 use wire::{Operation, Response};
 
@@ -191,6 +191,14 @@ pub fn metadata(
         .ok_or_else(|| "Media details unavailable".into())
 }
 
+/// When the camera took the picture or video at `path`; empty when it does not say.
+pub fn taken_date(path: &Path, cancellation: &Cancellation) -> Result<TakenDate, String> {
+    request(pool(), path, Operation::TakenDate, cancellation)?
+        .metadata
+        .and_then(|metadata| metadata.taken)
+        .ok_or_else(|| "Date taken unavailable".into())
+}
+
 pub fn preview(
     path: &Path,
     operation: &ParseOperation,
@@ -235,6 +243,7 @@ fn parse_operation(operation: Operation) -> ParseOperation {
         Operation::GcodeThumbnail => ParseOperation::ThumbnailModel(ModelFormat::Gcode),
         Operation::ImageMetadata | Operation::MediaMetadata => ParseOperation::MediaMetadata,
         Operation::RawMetadata => ParseOperation::RawMetadata,
+        Operation::TakenDate => ParseOperation::TakenDate,
         Operation::PreviewImage => ParseOperation::PreviewImage,
         Operation::PreviewRaw => ParseOperation::PreviewRaw,
         Operation::DocumentMermaid => ParseOperation::DocumentMermaid,
@@ -273,10 +282,7 @@ fn request_held(
 ) -> Result<ResultParts, String> {
     let file = open_source(path).map_err(|e| crate::error_text::io_error_message(&e))?;
     let key = FileKey::read(path, &file).map_err(|e| crate::error_text::io_error_message(&e))?;
-    let metadata_only = matches!(
-        operation,
-        Operation::ImageMetadata | Operation::MediaMetadata | Operation::RawMetadata
-    );
+    let metadata_only = operation.is_metadata();
     let input_limit = if matches!(
         operation,
         Operation::ThreeMfThumbnail | Operation::FreeCadThumbnail
@@ -345,6 +351,11 @@ fn request_held(
                         dimensions: raw.dimensions,
                         ..MediaMetadata::default()
                     }
+                })
+            } else if operation == Operation::TakenDate {
+                TakenDate::from_json(&response.metadata).map(|taken| MediaMetadata {
+                    taken: Some(taken),
+                    ..MediaMetadata::default()
                 })
             } else {
                 let image = matches!(
@@ -551,22 +562,17 @@ impl Pool {
         operation: Operation,
         cancellation: &Cancellation,
     ) -> Result<Lease<'_>, String> {
-        let metadata = matches!(
-            operation,
-            Operation::ImageMetadata | Operation::MediaMetadata | Operation::RawMetadata
-        );
-        let slow = matches!(
-            operation,
-            Operation::Raw
-                | Operation::Pdf
-                | Operation::Video
-                | Operation::ThreeMfThumbnail
-                | Operation::FreeCadThumbnail
-                | Operation::GcodeThumbnail
-                | Operation::ImageMetadata
-                | Operation::MediaMetadata
-                | Operation::RawMetadata
-        );
+        let metadata = operation.is_metadata();
+        let slow = metadata
+            || matches!(
+                operation,
+                Operation::Raw
+                    | Operation::Pdf
+                    | Operation::Video
+                    | Operation::ThreeMfThumbnail
+                    | Operation::FreeCadThumbnail
+                    | Operation::GcodeThumbnail
+            );
         let mut state = self.state.lock().unwrap_or_else(|p| p.into_inner());
         if metadata {
             state.metadata_waiters += 1;
@@ -751,7 +757,9 @@ impl Worker {
                 Ok(
                     if matches!(
                         operation,
-                        ParseOperation::MediaMetadata | ParseOperation::RawMetadata
+                        ParseOperation::MediaMetadata
+                            | ParseOperation::RawMetadata
+                            | ParseOperation::TakenDate
                     ) {
                         Response {
                             png: Vec::new(),

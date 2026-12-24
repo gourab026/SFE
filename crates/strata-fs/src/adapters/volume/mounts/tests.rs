@@ -612,3 +612,22 @@ fn name_rules_follow_the_driver_its_options_and_its_name_length() {
         );
     }
 }
+
+#[test]
+fn only_folders_on_local_drives_without_a_share_inside_are_measurable() {
+    let table = MountTable::parse(
+        b"22 1 8:1 / / rw - ext4 /dev/sda1 rw\n\
+          23 22 0:5 / /proc rw - proc proc rw\n\
+          24 22 0:30 / /tmp rw - tmpfs tmpfs rw\n\
+          25 22 0:40 / /mnt/nas rw - nfs4 server:/export rw\n",
+    );
+    for (folder, measurable) in [
+        ("/home/user", true),
+        ("/tmp/work", true),
+        ("/mnt", false),
+        ("/mnt/nas/photos", false),
+        ("/proc/1", false),
+    ] {
+        assert_eq!(table.measurable(Path::new(folder)), measurable, "{folder}");
+    }
+}

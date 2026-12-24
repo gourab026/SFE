@@ -446,6 +446,9 @@ impl Dispatcher {
         if let Some(result) = self.rename_tab(press) {
             return result;
         }
+        if let Some(result) = self.own_section_keys(press) {
+            return result;
+        }
         if let Some(result) = self.zoom_shortcut(press) {
             return result;
         }

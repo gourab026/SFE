@@ -12,6 +12,7 @@ use gtk::{gio, glib, prelude::*};
 
 use super::{
     BrowserDensity, BrowserMode, DensityScale, ICONS_CARD_SPACING, ModeViews, TransferHandlerSlot,
+    date_groups::DateGroups,
     filter::{PaneFilter, attach_in_place},
     icons_card::CardRefresh,
     icons_card_extent, icons_card_icon_slot,
@@ -34,6 +35,7 @@ use crate::{
         icons_cell,
         inline_search::SearchPresentation,
         loading_skeleton,
+        marquee::{Marquee, MarqueeTargets},
         preferences::PreferenceManager,
     },
 };
@@ -55,6 +57,8 @@ pub(super) struct IconsContext {
     pub(super) sections: Weak<RefCell<Vec<PaneSection>>>,
     pub(super) density: Cell<BrowserDensity>,
     pub(super) scrolling: Rc<Cell<bool>>,
+    /// Sizes the views itself when the pane groups its entries by date.
+    pub(super) date_groups: RefCell<Weak<DateGroups>>,
     pub(super) filter_query: Rc<RefCell<String>>,
     pub(super) enter_target: Option<EnterTarget>,
 }
@@ -63,7 +67,38 @@ pub(super) struct IconsContext {
 pub(super) struct IconsOptions {
     pub(super) thumbnail_size: Rc<Cell<i32>>,
     pub(super) group_by_type: bool,
+    pub(super) group_by_date: bool,
     pub(super) density: BrowserDensity,
+}
+
+/// The scrolled grid, or the grids of every month with what surrounds them.
+fn icons_listing(
+    context: &Rc<IconsContext>,
+    section: &PaneSection,
+    groups: Option<&DateGroups>,
+    thumbnail_popover: &gtk::Popover,
+) -> (gtk::Widget, Marquee, MarqueeTargets) {
+    let (surface, scroll) = match groups {
+        Some(groups) => {
+            follow_icons_scroll(context, groups.scroll(), thumbnail_popover);
+            (groups.surface(), groups.scroll().clone())
+        }
+        None => (
+            section.view.clone(),
+            icons_scroll(context, section, thumbnail_popover),
+        ),
+    };
+    let (collection, marquee, targets) = collection_with_marquee(
+        &surface,
+        scroll,
+        false,
+        context.click.multiple_selection.clone(),
+    );
+    let listing = match groups {
+        Some(groups) => groups.frame(&collection, &targets, &marquee).upcast(),
+        None => collection.upcast(),
+    };
+    (listing, marquee, targets)
 }
 
 pub(super) fn build_icons_pane(inputs: &PaneBuild, options: IconsOptions) -> Pane {
@@ -95,20 +130,26 @@ pub(super) fn build_icons_pane(inputs: &PaneBuild, options: IconsOptions) -> Pan
     let type_group_sorter = options
         .group_by_type
         .then(|| pane_type_group_sorter(&context.browser, depth));
-    let view_model = icons_view_model(&filter.model, type_group_sorter.as_ref());
+    let view_model = if options.group_by_date {
+        gio::ListStore::new::<gtk::StringObject>().upcast()
+    } else {
+        icons_view_model(&filter.model, type_group_sorter.as_ref())
+    };
     let section = build_icons_view(&context, &view_model);
-    section.view.set_vexpand(true);
+    section.view.set_vexpand(!options.group_by_date);
     filter.connect_entry(&section, inputs, &context.source_index);
     sections.borrow_mut().push(section.clone());
     connect_thumbnail_size(&controls.thumbnail, &context, &base.stack);
-    let scroll = icons_scroll(&context, &section, &controls.thumbnail.popover);
-    let (collection, marquee, targets) = collection_with_marquee(
-        &section.view,
-        scroll,
-        false,
-        context.click.multiple_selection.clone(),
+    let groups = options
+        .group_by_date
+        .then(|| DateGroups::new(&context, &section, (&base.model, &filter.model)));
+    let (listing, marquee, targets) = icons_listing(
+        &context,
+        &section,
+        groups.as_deref(),
+        &controls.thumbnail.popover,
     );
-    let search = filter.wrap_search(&collection, inputs, search_presentation(&context));
+    let search = filter.wrap_search(&listing, inputs, search_presentation(&context));
     base.content.append(&search.widget);
     marquee.add_origin_surface(&base.header);
     let IconsControls {
@@ -129,6 +170,7 @@ pub(super) fn build_icons_pane(inputs: &PaneBuild, options: IconsOptions) -> Pan
     let mut pane = Pane::assemble(base, filter, listing);
     pane.type_group_sorter = type_group_sorter;
     pane.icons = Some(context);
+    pane.date_groups = groups;
     pane.thumbnail_scale = Some(thumbnail.scale);
     pane.sort_direction_button = Some(sort_direction_button);
     refresh_marquee_targets(&pane);
@@ -156,6 +198,7 @@ fn icons_context(
         sections: Rc::downgrade(&sections),
         density: Cell::new(options.density),
         scrolling: Rc::new(Cell::new(false)),
+        date_groups: RefCell::default(),
         filter_query: filter.query.clone(),
         enter_target: filter.enter_target.clone(),
     });
@@ -191,21 +234,10 @@ fn icons_scroll(
         .hscrollbar_policy(gtk::PolicyType::Automatic)
         .vexpand(true)
         .build();
-    scroll.add_css_class("browser-listing-scroll");
     if let Some(enter_target) = &context.enter_target {
         attach_in_place(enter_target, section, &scroll);
     }
-    crate::ui::scrolling::popover::dismiss_on_outside_scroll(thumbnail_popover);
-    let refresh = IconsScrollRefresh {
-        browser: Rc::downgrade(&context.browser),
-        source_index: context.source_index.clone(),
-        sections: context.sections.clone(),
-        marks: context.marks.clone(),
-        depth: context.depth,
-    };
-    install_scroll_refresh(&scroll, context.scrolling.clone(), move || {
-        refresh.refresh()
-    });
+    follow_icons_scroll(context, &scroll, thumbnail_popover);
     let width_view = section.view.downgrade();
     let width_context = Rc::downgrade(context);
     after_icons_viewport_width_changes(&scroll, move |width| {
@@ -215,6 +247,23 @@ fn icons_scroll(
         pin_view_columns(&context, &view, width);
     });
     scroll
+}
+
+fn follow_icons_scroll(
+    context: &IconsContext,
+    scroll: &gtk::ScrolledWindow,
+    thumbnail_popover: &gtk::Popover,
+) {
+    scroll.add_css_class("browser-listing-scroll");
+    crate::ui::scrolling::popover::dismiss_on_outside_scroll(thumbnail_popover);
+    let refresh = IconsScrollRefresh {
+        browser: Rc::downgrade(&context.browser),
+        source_index: context.source_index.clone(),
+        sections: context.sections.clone(),
+        marks: context.marks.clone(),
+        depth: context.depth,
+    };
+    install_scroll_refresh(scroll, context.scrolling.clone(), move || refresh.refresh());
 }
 
 fn pin_view_columns(context: &IconsContext, view: &gtk::Widget, width: i32) {
@@ -312,6 +361,14 @@ impl ThumbnailSizeChange {
         for section in sections.borrow().iter() {
             resize_icons_thumbnail_slots(section, size);
         }
+        if let Some(groups) = self
+            .context
+            .upgrade()
+            .and_then(|context| date_groups(&context))
+        {
+            groups.resized();
+            return;
+        }
         let density = self
             .context
             .upgrade()
@@ -341,6 +398,10 @@ impl ThumbnailSizeChange {
     }
 }
 
+fn date_groups(context: &IconsContext) -> Option<Rc<DateGroups>> {
+    context.date_groups.borrow().upgrade()
+}
+
 fn pin_ungrouped_icons_columns(section: &PaneSection, width: i32, density: BrowserDensity) {
     if width <= 0 {
         return;
@@ -354,7 +415,7 @@ fn pin_ungrouped_icons_columns(section: &PaneSection, width: i32, density: Brows
     pin_ungrouped_grid_columns(&icons, columns);
 }
 
-fn icons_columns_for_width(width: i32, column: i32, density: BrowserDensity) -> u32 {
+pub(super) fn icons_columns_for_width(width: i32, column: i32, density: BrowserDensity) -> u32 {
     (width / column.max(1)).clamp(1, density_icons_columns(density) as i32) as u32
 }
 
@@ -443,6 +504,10 @@ pub(super) fn configure_icons_density(pane: &Pane, density: BrowserDensity) {
     }
     if let Some(context) = pane.icons.as_ref() {
         context.density.set(density);
+    }
+    if let Some(groups) = &pane.date_groups {
+        groups.resized();
+        return;
     }
     for section in pane.all_sections() {
         if let Ok(icons) = section.view.clone().downcast::<gtk::GridView>() {

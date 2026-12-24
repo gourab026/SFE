@@ -308,7 +308,7 @@ pub(super) fn begin(
     true
 }
 
-fn kept_focus_in_inactive_window(field: &gtk::Entry) -> bool {
+pub(super) fn kept_focus_in_inactive_window(field: &gtk::Entry) -> bool {
     field
         .root()
         .and_downcast::<gtk::Window>()

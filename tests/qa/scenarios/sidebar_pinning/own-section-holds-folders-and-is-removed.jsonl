@@ -1,0 +1,20 @@
+{"scenario":"own-section-holds-folders-and-is-removed","modes":["columns"],"layout":"us","setup":[{"fs":{"path":"$config/gtk-3.0","mkdir":true,"parents":true}},{"fs":{"path":"$config/gtk-3.0/bookmarks","write":"file://$fixture_quoted/invoices invoices\nfile://$fixture_quoted/photos photos\n"}}],"tree":{"invoices":{},"photos":{}},"mutation":null,"known_bug":null}
+{"wait":{"present":{"sidebar":"photos"}},"message":"the saved pins to load"}
+{"click":{"sidebar":"invoices"},"button":3}
+{"click":{"menu_item":"Move to section"}}
+{"click":{"menu_item":"New section"}}
+{"wait":{"present":{"role":"text","name":"Section name"}},"message":"the field that names the new section"}
+{"key":"ctrl+a"}
+{"type":"Work"}
+{"key":"Return"}
+{"wait":{"all":[{"present":{"role":"button","name":"Work"}},{"present":{"role":"grouping","name":"Work"}}]},"message":"the named section"}
+{"drag":{"from":{"sidebar":"photos"},"to":{"role":"button","name":"Work"}}}
+{"wait":{"absent":{"role":"button","name":"Pinned"}},"message":"both folders in Work, so nothing is left under Pinned"}
+{"fs":{"path":"$config/gtk-3.0/bookmarks","lines_equal":["file://$fixture_quoted/invoices invoices","file://$fixture_quoted/photos photos"]},"message":"the shared bookmarks keep both folders in order"}
+{"restart":true}
+{"wait":{"present":{"role":"button","name":"Work"}},"message":"the section to be there after a restart"}
+{"click":{"role":"button","name":"Work"},"button":3}
+{"click":{"menu_item":"Remove section"}}
+{"wait":{"all":[{"absent":{"role":"button","name":"Work"}},{"present":{"role":"button","name":"Pinned"}},{"present":{"sidebar":"invoices"}},{"present":{"sidebar":"photos"}}]},"message":"both folders back under Pinned"}
+{"fs":{"path":"invoices","is":"dir"},"timeout_ms":0,"message":"removing a section must not touch its folders"}
+{"fs":{"path":"photos","is":"dir"},"timeout_ms":0,"message":"removing a section must not touch its folders"}

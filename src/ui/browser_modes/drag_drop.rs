@@ -16,7 +16,7 @@ use crate::{
     app::Browser,
     model::{FileEntry, Location},
     ui::{
-        browser::{self, ViewState, paths::is_trash_location},
+        browser::{self, ViewState, drop_panels::HeldRow, paths::is_trash_location},
         pointer,
     },
 };
@@ -212,11 +212,25 @@ impl ItemDragDrop {
                 row.remove_css_class("dragging");
             }
             cancel_peek(weak_state_for_end.as_ref());
+            if let Some(state) = weak_state_for_end.as_ref().and_then(Weak::upgrade) {
+                state.close_drop_panels();
+            }
         });
         row.add_controller(drag.clone());
         // Grouping requires both gestures already attached; claiming the modifier-click
         // on content must not deny this drag before it reaches the threshold.
         drag.group_with(start.content_click);
+    }
+
+    fn held_folder_opener(&self) -> Rc<dyn Fn(Location)> {
+        let (browser, view) = (self.browser.clone(), self.state.clone());
+        Rc::new(move |location| {
+            if let Some(view) = view.as_ref().and_then(Weak::upgrade) {
+                view.open_held_folder(location);
+            } else if let Some(browser) = browser.upgrade() {
+                browser.navigate_location(location, false);
+            }
+        })
     }
 
     fn install_drop_target(&self, row: &gtk::Widget, item: &gtk::ListItem) {
@@ -230,38 +244,39 @@ impl ItemDragDrop {
             target: drop,
             state: drop_state,
         } = browser::prepare_file_drop_target(move || destination.location());
-        let spring_navigate: Rc<dyn Fn(Location)> = {
-            let browser = self.browser.clone();
-            Rc::new(move |location| {
-                if let Some(browser) = browser.upgrade() {
-                    browser.navigate_location(location, false);
-                }
-            })
-        };
+        let spring_navigate = self.held_folder_opener();
         let hover = {
             let row = row.downgrade();
             let state = drop_state.clone();
-            Rc::new(move |target: &gtk::DropTarget| {
+            let view = self.state.clone();
+            Rc::new(move |target: &gtk::DropTarget, x: Option<f64>| {
                 let action = browser::file_drop_action(target, &state);
-                let hovered = browser::file_drag_hover_target(&state, target).is_some();
-                mark_drop_destination(&row, hovered);
+                let folder = browser::file_drag_hover_target(&state, target);
+                mark_drop_destination(&row, folder.is_some());
                 browser::arm_spring_load_navigation(&state, target, &spring_navigate);
+                if let (Some(view), Some(x)) = (view.as_ref().and_then(Weak::upgrade), x) {
+                    hold_drop_over(&view, folder, &row, x);
+                }
                 action
             })
         };
         let hover_on_enter = hover.clone();
-        drop.connect_enter(move |target, _, _| hover_on_enter(target));
+        drop.connect_enter(move |target, x, _| hover_on_enter(target, Some(x)));
         let hover_on_motion = hover.clone();
-        drop.connect_motion(move |target, _, _| hover_on_motion(target));
+        drop.connect_motion(move |target, x, _| hover_on_motion(target, Some(x)));
         drop.connect_value_notify(move |target| {
             if target.current_drop().is_some() {
-                hover(target);
+                hover(target, None);
             }
         });
         let highlighted_row = row.downgrade();
         let state_for_leave = drop_state.clone();
+        let view = self.state.clone();
         drop.connect_leave(move |_| {
             state_for_leave.cancel_spring_load_navigation();
+            if let Some(view) = view.as_ref().and_then(Weak::upgrade) {
+                view.leave_drop_panels();
+            }
             mark_drop_destination(&highlighted_row, false);
         });
         let handler = mode_drop_handler(&self.transfer);
@@ -286,6 +301,21 @@ impl ItemDragDrop {
             )
         });
         browser::attach_drop_target(row, &drop, &drop_state, handler);
+    }
+}
+
+fn hold_drop_over(
+    view: &Rc<ViewState>,
+    folder: Option<Location>,
+    row: &glib::WeakRef<gtk::Widget>,
+    x: f64,
+) {
+    match folder {
+        Some(folder) => {
+            let row = row.clone();
+            view.hold_drop_over(&folder, HeldRow { row, x });
+        }
+        None => view.leave_drop_panels(),
     }
 }
 

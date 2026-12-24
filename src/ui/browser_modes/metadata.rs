@@ -48,11 +48,10 @@ pub(in crate::ui) fn icon_details_need_fill(entry: &FileEntry) -> bool {
 }
 
 pub(in crate::ui) fn entry_size(entry: &FileEntry) -> String {
-    if entry.is_directory() {
-        return folder_item_info(entry).unwrap_or_default();
-    }
     match entry.size {
         MetadataValue::Known(bytes) => browser::format_file_size(bytes),
+        // Folders have a size only once Folder sizes in the list measured them.
+        _ if entry.is_directory() => folder_item_info(entry).unwrap_or_default(),
         MetadataValue::Unknown | MetadataValue::Unavailable => String::new(),
     }
 }

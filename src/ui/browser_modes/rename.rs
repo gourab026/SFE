@@ -138,7 +138,10 @@ impl ModeViews {
         self.icons_panes
             .iter()
             .find(|pane| self.mode == BrowserMode::Icons && pane.depth == depth)
-            .map(Pane::focus_view)
+            .map(|pane| match &pane.date_groups {
+                Some(groups) => groups.surface(),
+                None => pane.focus_view(),
+            })
     }
 
     pub(in crate::ui) fn icons_rename_row(
@@ -149,6 +152,9 @@ impl ModeViews {
         let pane = self.icons_panes.iter().find(|pane| pane.depth == depth)?;
         pane.item_sections().iter().find_map(|section| {
             let (position, row) = rename_row_in(pane, section, source_position)?;
+            if row.is_none() {
+                pane.reveal_grouped(&section.view, position);
+            }
             Some((section.view.clone(), position, row))
         })
     }
@@ -309,6 +315,7 @@ fn rename_target(pane: &Pane, source_position: usize) -> Option<RenameTarget> {
     pane.item_sections().iter().find_map(|section| {
         let position =
             view_position_for_source(&pane.model, Some(&section.view_model), source_position)?;
+        pane.reveal_grouped(&section.view, position);
         browser::prepare_collection_inline_edit(&section.view, position);
         let (widgets, row) = editable_item(pane, section, position)?;
         Some((widgets, row, section.view.clone()))

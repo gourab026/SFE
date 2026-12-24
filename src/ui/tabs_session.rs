@@ -43,21 +43,47 @@ struct StoredSession {
     tabs: Vec<StoredTab>,
 }
 
-/// The two tabs split view shows, by their position in the session.
-#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+/// The tabs split view shows, by their position in the session.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
 pub(crate) struct SessionSplit {
     pub start: usize,
     pub end: usize,
     #[serde(default)]
     pub stacked: bool,
+    /// The lower two of four panes. Versions without them show the upper two.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub below: Option<[usize; 2]>,
+    /// Moved dividers in thousandths of the area: the first, then the one between
+    /// the columns of four panes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dividers: Option<[u16; 2]>,
 }
 
 impl SessionSplit {
-    /// Follows both halves to their new positions; a half that was left out ends the split.
+    /// Follows the panes to their new positions. An upper pane that was left out ends
+    /// the split; a lower one leaves the upper two.
     fn remap(self, positions: &[Option<usize>]) -> Option<Self> {
-        let start = (*positions.get(self.start)?)?;
-        let end = (*positions.get(self.end)?)?;
-        (start != end).then_some(Self { start, end, ..self })
+        let position = |saved: usize| positions.get(saved).copied().flatten();
+        let (start, end) = (position(self.start)?, position(self.end)?);
+        let below = self
+            .below
+            .and_then(|[left, right]| Some([position(left)?, position(right)?]))
+            .filter(|[left, right]| {
+                left != right
+                    && [left, right]
+                        .iter()
+                        .all(|pane| ![start, end].contains(pane))
+            });
+        let dividers = self
+            .dividers
+            .filter(|_| below.is_some() == self.below.is_some());
+        (start != end).then_some(Self {
+            start,
+            end,
+            stacked: self.stacked,
+            below,
+            dividers,
+        })
     }
 }
 

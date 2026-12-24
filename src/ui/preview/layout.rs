@@ -255,7 +255,7 @@ impl PreviewState {
     }
 
     pub(super) fn reserves_column_space(&self) -> bool {
-        self.reserve_columns.get() && self.browsing_columns()
+        self.reserve_columns.get() && self.browsing_columns() && self.withheld.borrow().is_none()
     }
 
     // Columns may use the whole browser area; the slot yields down to zero

@@ -168,6 +168,7 @@ pub enum ParseOperation {
     },
     MediaMetadata,
     RawMetadata,
+    TakenDate,
     PreviewWorkbook,
     PreviewDocument(DocumentFormat),
     PreviewPdf(PdfRenderSize),
@@ -208,6 +209,7 @@ impl ParseOperation {
             Self::DocumentMath { display: false } => "document-inline-math",
             Self::MediaMetadata => "media-metadata",
             Self::RawMetadata => "raw-metadata",
+            Self::TakenDate => "taken-date",
             Self::PreviewWorkbook => "preview-workbook",
             Self::PreviewDocument(_) => "preview-document",
             Self::PreviewPdf(_) => "preview-pdf",
@@ -253,6 +255,7 @@ impl ParseOperation {
             Self::MediaMetadata
                 | Self::AudioTags
                 | Self::RawMetadata
+                | Self::TakenDate
                 | Self::PreviewWorkbook
                 | Self::PreviewDocument(_)
                 | Self::PreviewRoute(_)
@@ -302,6 +305,7 @@ impl ParseOperation {
             | Self::AudioTags
             | Self::MediaMetadata
             | Self::RawMetadata
+            | Self::TakenDate
             | Self::PreviewWorkbook
             | Self::PreviewDocument(_)
             | Self::ArchiveList { .. } => None,
@@ -352,6 +356,7 @@ impl ParseOperation {
             | Self::AudioTags
             | Self::AudioCover
             | Self::MediaMetadata
+            | Self::TakenDate
             | Self::ArchiveList { .. } => None,
         }
     }

@@ -847,6 +847,11 @@ pub(super) const DEFAULT_TOOLS: &[Shortcut] = &[
         One(SIDEBAR_FOCUS.shown()),
         "Switch focus between sidebar and browser",
     ),
+    within(
+        "%{keys} on your own sidebar section",
+        Any(shown![SECTION_UP, SECTION_DOWN]),
+        "Move the section up / down",
+    ),
     row(
         One(ARROW_SCOPE.shown()),
         "Keep arrows in the file list on or off",
@@ -960,6 +965,11 @@ pub(super) const TENXER_HEADER_AND_SIDEBAR: &[Shortcut] = &[
         "%{keys} in the sidebar",
         Any(shown![LEFT.alternate(1), LEFT.alternate(0), BACKSPACE]),
         "Return to the files",
+    ),
+    within(
+        "%{keys} on your own sidebar section",
+        Any(shown![SECTION_UP, SECTION_DOWN]),
+        "Move the section up / down",
     ),
 ];
 

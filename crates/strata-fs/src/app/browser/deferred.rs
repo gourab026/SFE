@@ -54,6 +54,7 @@ impl Browser {
             fill.depth < len
                 && state.request_id_for_depth(fill.depth) == Some(fill.directory_request)
         });
+        self.folder_sizes.retain_listed(&state);
     }
 
     fn retain_sort_work(&self, len: usize) {
@@ -102,6 +103,7 @@ impl Browser {
         self.folder_counts_after_load.borrow_mut().clear();
         self.metadata_loads.borrow_mut().clear();
         self.fill_tokens.borrow_mut().clear();
+        self.folder_sizes.clear();
         self.cancel_sort_work();
         self.remote.borrow_mut().clear();
         self.last_batch_selection.borrow_mut().clear();

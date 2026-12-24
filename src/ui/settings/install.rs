@@ -5,9 +5,9 @@
 
 use std::{cell::Cell, rc::Rc, sync::mpsc::TryRecvError, time::Duration};
 
-use gtk::glib;
+use gtk::{gio, glib, prelude::*};
 
-use crate::services::{self, InstallCancel, InstallRequest, UpdateInstall};
+use crate::services::{self, InstallCancel, InstallRequest, InstallSource, UpdateInstall};
 
 /// Shared "an install is running" guard across the update row and update
 /// dialog, the two places [`services::install_update`] is called. Without one
@@ -35,6 +35,32 @@ thread_local! {
 /// happening to still hold a strong reference.
 pub(crate) fn install_guard() -> InstallGuard {
     INSTALL_GUARD.with(|guard| guard.clone())
+}
+
+/// An AppImage is a file the user keeps anywhere, so SFE only leads to the new one.
+pub(super) fn updates_by_hand() -> bool {
+    matches!(InstallSource::detect(), InstallSource::AppImage(_))
+}
+
+/// The button of an offered update. `installing` is its text where SFE installs it.
+pub(super) fn offer_label(installing: &str) -> String {
+    crate::i18n::tr(if updates_by_hand() {
+        "Open download page"
+    } else {
+        installing
+    })
+}
+
+/// Opens a release's page in the browser. `status` shows why it did not open.
+pub(super) fn open_download_page(button: &gtk::Button, url: &str, status: &gtk::Label) -> bool {
+    let context = crate::ui::launch_context::for_display(&button.display());
+    match gio::AppInfo::launch_default_for_uri(url, Some(&context)) {
+        Ok(()) => true,
+        Err(error) => {
+            status.set_text(error.message());
+            false
+        }
+    }
 }
 
 pub(super) type InstallLauncher =

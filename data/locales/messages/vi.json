@@ -64,6 +64,7 @@
   "%{keys} in the header": "%{keys} ở tiêu đề",
   "%{keys} in the preview": "%{keys} trong bản xem trước",
   "%{keys} in the sidebar": "%{keys} ở thanh bên",
+  "%{keys} on your own sidebar section": "%{keys} trên mục thanh bên của bạn",
   "%{keys} on the Back button": "%{keys} trên nút Quay lại",
   "%{keys} in top bar": "%{keys} ở thanh trên cùng",
   "%{keys} on a file": "%{keys} trên một tệp",
@@ -976,6 +977,7 @@
   "Jump to the first item": "Nhảy đến mục đầu tiên",
   "Jump to the last item": "Nhảy đến mục cuối cùng",
   "Move down": "Di chuyển xuống",
+  "Move the section up / down": "Chuyển mục lên / xuống",
   "Move left": "Di chuyển sang trái",
   "Move right": "Di chuyển sang phải",
   "Move up": "Di chuyển lên",
@@ -1064,6 +1066,7 @@
   "Rename %{value1}": "Đổi tên %{value1}",
   "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "Đã đổi tên %{done}/%{total}. Không đổi tên được “%{name}”: %{reason}",
   "Copy to %{name}": "Sao chép vào %{name}",
+  "Folders in %{folder}": "Thư mục trong %{folder}",
   "Move to %{name}": "Di chuyển vào %{name}",
   "Copy or move to %{name}": "Sao chép hoặc di chuyển vào %{name}",
   "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "Văn bản khó đọc trên nền (%{ratio}:1; cần %{floor}:1).",
@@ -1133,5 +1136,8 @@
   "From %{source} to %{destination}": "Từ %{source} đến %{destination}",
   "You often do this by hand: %{rule}": "Bạn thường làm việc này bằng tay: %{rule}",
   "At least %{size}": "Ít nhất %{size}",
-  "Branch %{branch}": "Nhánh %{branch}"
+  "Branch %{branch}": "Nhánh %{branch}",
+  "%{folder} (%{place})": "%{folder} (%{place})",
+  "Select all in %{group}": "Chọn tất cả trong %{group}",
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Không phải mọi ảnh trong thư mục con đều được hiển thị. Danh sách dừng ở %{limit}, hoặc sớm hơn nếu đọc quá lâu."
 }

@@ -93,11 +93,20 @@ fn local_path(path: &Path) -> Option<PathBuf> {
 pub(in crate::ui) struct FolderView {
     pub(in crate::ui) sort: Option<crate::model::SortOptions>,
     pub(in crate::ui) icons_size: Option<i32>,
+    pub(in crate::ui) photos: PhotoView,
+}
+
+/// How Icons shows the photos of one folder.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(in crate::ui) struct PhotoView {
+    pub(in crate::ui) by_date: bool,
+    /// Kept while `by_date` is off, which alone makes it apply.
+    pub(in crate::ui) subfolders: bool,
 }
 
 impl FolderView {
     fn is_empty(&self) -> bool {
-        self.sort.is_none() && self.icons_size.is_none()
+        self.sort.is_none() && self.icons_size.is_none() && self.photos == PhotoView::default()
     }
 }
 
@@ -494,6 +503,8 @@ impl FolderViews {
                     natural_sort: sort.map(|(_, _, comparison)| comparison.natural),
                     case_sensitive_sort: sort.map(|(_, _, comparison)| comparison.case_sensitive),
                     icons_size: entry.view.icons_size,
+                    group_by_date: entry.view.photos.by_date.then_some(true),
+                    include_subfolders: entry.view.photos.subfolders.then_some(true),
                     used: entry.used,
                 })
             })
@@ -527,6 +538,10 @@ struct StoredFolder<'a> {
     case_sensitive_sort: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     icons_size: Option<i32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    group_by_date: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    include_subfolders: Option<bool>,
     used: u64,
 }
 
@@ -579,7 +594,13 @@ fn parse_entry(value: &toml::Value) -> Option<(FolderKey, Entry, bool)> {
             0
         }
     };
-    let view = FolderView { sort, icons_size };
+    let (photos, valid) = parse_photos(table);
+    clean &= valid;
+    let view = FolderView {
+        sort,
+        icons_size,
+        photos,
+    };
     if view.is_empty() {
         return None;
     }
@@ -589,18 +610,39 @@ fn parse_entry(value: &toml::Value) -> Option<(FolderKey, Entry, bool)> {
 #[cfg(test)]
 mod tests;
 
+fn parse_photos(table: &toml::Table) -> (PhotoView, bool) {
+    let mut photos = PhotoView::default();
+    let clean = read_flags(
+        table,
+        [
+            ("group_by_date", &mut photos.by_date),
+            ("include_subfolders", &mut photos.subfolders),
+        ],
+    );
+    (photos, clean)
+}
+
 fn parse_comparison(table: &toml::Table) -> (crate::model::NameComparison, bool) {
     let mut comparison = crate::model::NameComparison::default();
+    let clean = read_flags(
+        table,
+        [
+            ("natural_sort", &mut comparison.natural),
+            ("case_sensitive_sort", &mut comparison.case_sensitive),
+        ],
+    );
+    (comparison, clean)
+}
+
+/// Sets the flags the table has; false when one of them is not a boolean.
+fn read_flags(table: &toml::Table, flags: [(&str, &mut bool); 2]) -> bool {
     let mut clean = true;
-    for (name, target) in [
-        ("natural_sort", &mut comparison.natural),
-        ("case_sensitive_sort", &mut comparison.case_sensitive),
-    ] {
+    for (name, target) in flags {
         match table.get(name) {
             Some(toml::Value::Boolean(value)) => *target = *value,
             Some(_) => clean = false,
             None => {}
         }
     }
-    (comparison, clean)
+    clean
 }

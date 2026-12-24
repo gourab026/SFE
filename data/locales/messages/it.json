@@ -64,6 +64,7 @@
   "%{keys} in the header": "%{keys} nell’intestazione",
   "%{keys} in the preview": "%{keys} nell’anteprima",
   "%{keys} in the sidebar": "%{keys} nella barra laterale",
+  "%{keys} on your own sidebar section": "%{keys} su una propria sezione della barra laterale",
   "%{keys} on the Back button": "%{keys} sul pulsante Indietro",
   "%{keys} in top bar": "%{keys} nella barra superiore",
   "%{keys} on a file": "%{keys} su un file",
@@ -976,6 +977,7 @@
   "Jump to the first item": "Salta al primo elemento",
   "Jump to the last item": "Salta all’ultimo elemento",
   "Move down": "Sposta giù",
+  "Move the section up / down": "Sposta la sezione su / giù",
   "Move left": "Sposta a sinistra",
   "Move right": "Sposta a destra",
   "Move up": "Sposta su",
@@ -1064,6 +1066,7 @@
   "Rename %{value1}": "Rinomina %{value1}",
   "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "Rinominati: %{done} su %{total}. “%{name}” non è stato rinominato: %{reason}",
   "Copy to %{name}": "Copia in %{name}",
+  "Folders in %{folder}": "Cartelle in %{folder}",
   "Move to %{name}": "Sposta in %{name}",
   "Copy or move to %{name}": "Copia o sposta in %{name}",
   "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "Il testo è difficile da leggere sullo sfondo (%{ratio}:1; serve %{floor}:1).",
@@ -1133,5 +1136,8 @@
   "From %{source} to %{destination}": "Da %{source} a %{destination}",
   "You often do this by hand: %{rule}": "Lo fai spesso a mano: %{rule}",
   "At least %{size}": "Almeno %{size}",
-  "Branch %{branch}": "Ramo %{branch}"
+  "Branch %{branch}": "Ramo %{branch}",
+  "%{folder} (%{place})": "%{folder} (%{place})",
+  "Select all in %{group}": "Seleziona tutto in %{group}",
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Non tutte le foto delle sottocartelle sono mostrate. L’elenco si ferma a %{limit}, o prima se la lettura richiede troppo tempo."
 }

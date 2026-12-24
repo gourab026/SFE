@@ -610,12 +610,13 @@ fn copy_report(
 
 fn environment(anchor: &impl IsA<gtk::Widget>) -> Vec<(String, String)> {
     let tr = crate::i18n::tr;
-    let installation = match InstallSource::detect().managed() {
-        Some(managed) => managed.ownership_summary(),
-        None if !crate::build_info::updater_enabled() => {
+    let installation = match InstallSource::detect() {
+        InstallSource::Managed(managed) => managed.ownership_summary(),
+        InstallSource::AppImage(_) => tr("Running from an AppImage."),
+        InstallSource::SelfManaged if !crate::build_info::updater_enabled() => {
             tr("In-app updates are disabled in this build.")
         }
-        None => tr("Self-managed"),
+        InstallSource::SelfManaged => tr("Self-managed"),
     };
     let kernel = ["ostype", "osrelease"]
         .map(|name| {

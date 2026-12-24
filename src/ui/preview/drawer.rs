@@ -164,7 +164,7 @@ impl PreviewDrawer {
     pub fn handle_browser_event(&self, browser: &Browser, event: &BrowserEvent) {
         match event {
             BrowserEvent::PreviewRequested { entry, automatic } => {
-                if *automatic && self.state.dismissed.get() {
+                if *automatic && (self.state.dismissed.get() || self.is_withheld()) {
                     return;
                 }
                 self.show(entry.clone(), browser.active_depth());
@@ -281,6 +281,8 @@ impl PreviewState {
             reserve_columns: Cell::new(true),
             enabled: Cell::new(false),
             dismissed: Cell::new(false),
+            withheld: RefCell::new(None),
+            reopen_when_released: Cell::new(false),
             child_pane: Cell::new(false),
             pane: parts.pane,
             header_handle: header.handle.clone(),

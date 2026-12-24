@@ -41,7 +41,7 @@ impl Dispatcher {
             });
             return true;
         }
-        crate::ui::focus_navigation::activate_native_arrow(&self.window, arrow);
+        self.move_in_icons(arrow);
         if let Some((depth, positions, _)) = preserved {
             let cursor = browser
                 .focused_item()
@@ -51,6 +51,19 @@ impl Dispatcher {
             browser.install_pane_fill(depth, &positions, cursor);
         }
         true
+    }
+
+    fn move_in_icons(&self, arrow: Key) {
+        let direction = match arrow {
+            Key::Up => Some(gtk::DirectionType::Up),
+            Key::Down => Some(gtk::DirectionType::Down),
+            Key::Left => Some(gtk::DirectionType::Left),
+            Key::Right => Some(gtk::DirectionType::Right),
+            _ => None,
+        };
+        if !direction.is_some_and(|direction| self.view.cross_date_group(direction, false)) {
+            crate::ui::focus_navigation::activate_native_arrow(&self.window, arrow);
+        }
     }
 
     /// GTK moves the grid cursor over a single-item selection; the walked range
@@ -63,7 +76,7 @@ impl Dispatcher {
         // GTK's selection echo would otherwise end the range as a pointer change.
         let range = browser.take_visual();
         browser.install_pane_fill(depth, &[cursor], cursor);
-        crate::ui::focus_navigation::activate_native_arrow(&self.window, arrow);
+        self.move_in_icons(arrow);
         browser.restore_visual(range);
         self.view.refresh_visual();
     }

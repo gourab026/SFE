@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-//! Free up space: caches, thumbnails and old downloads in the home folder,
-//! with the chosen ones sent to the Trash.
+//! Free up space: caches, thumbnails, old downloads and rebuildable project folders
+//! in the home folder, with the chosen ones sent to the Trash.
 
 use std::rc::Rc;
 
@@ -35,7 +35,9 @@ impl ViewState {
         let layout = modal_layout_with_tone(
             crate::assets::icons::HARD_DRIVE,
             &crate::i18n::tr("Free up space"),
-            &crate::i18n::tr("Caches, thumbnails and old downloads in your home folder"),
+            &crate::i18n::tr(
+                "Caches, thumbnails, old downloads and rebuildable project folders in your home folder",
+            ),
             &crate::i18n::tr("Move to Trash"),
             ModalTone::Accent,
         );

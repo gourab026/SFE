@@ -167,6 +167,32 @@ fn watching_network_folders_applies_before_settings_and_follows_changes_across_w
 }
 
 #[test]
+fn folder_sizes_apply_before_settings_and_only_while_the_list_shows_them() {
+    gtk_test(
+        "ui::window::tests::preferences::browsing_prefs::folder_sizes_apply_before_settings_and_only_while_the_list_shows_them",
+        || {
+            write_settings("folder_sizes = true\nbrowser_mode = \"list\"\n");
+            let manager = PreferenceManager::shared();
+            let first = OpenWindow::open();
+            let second = OpenWindow::open();
+            let measuring = || {
+                [&first, &second].map(|open| open.content.browser.browser().measures_folder_sizes())
+            };
+            assert!(settings_closed(&first) && settings_closed(&second));
+            assert_eq!(measuring(), [true, true]);
+
+            first.content.browser.set_view_mode(BrowserMode::Columns);
+            assert!(!first.content.browser.browser().measures_folder_sizes());
+            first.content.browser.set_view_mode(BrowserMode::List);
+            assert!(first.content.browser.browser().measures_folder_sizes());
+
+            manager.set_folder_sizes(false);
+            assert_eq!(measuring(), [false, false]);
+        },
+    );
+}
+
+#[test]
 fn verifying_copies_applies_before_settings_and_follows_changes_across_windows() {
     gtk_test(
         "ui::window::tests::preferences::browsing_prefs::verifying_copies_applies_before_settings_and_follows_changes_across_windows",

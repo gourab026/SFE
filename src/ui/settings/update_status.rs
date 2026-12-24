@@ -100,7 +100,8 @@ impl View {
         if let UpdateCheck::Available { release, install } = result {
             show_release_notes(&self.notes, release);
             self.pending.replace(Some(install.clone()));
-            self.button.set_label(&crate::i18n::tr("Install update"));
+            self.button
+                .set_label(&super::install::offer_label("Install update"));
         }
         self.button.set_sensitive(true);
         self.checking.set(false);

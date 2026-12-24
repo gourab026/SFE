@@ -64,6 +64,7 @@
   "%{keys} in the header": "%{keys} im Fensterkopf",
   "%{keys} in the preview": "%{keys} in der Vorschau",
   "%{keys} in the sidebar": "%{keys} in der Seitenleiste",
+  "%{keys} on your own sidebar section": "%{keys} auf eigenem Seitenleistenabschnitt",
   "%{keys} on the Back button": "%{keys} auf der Zurück-Schaltfläche",
   "%{keys} in top bar": "%{keys} in der oberen Leiste",
   "%{keys} on a file": "%{keys} auf einer Datei",
@@ -976,6 +977,7 @@
   "Jump to the first item": "Zum ersten Element springen",
   "Jump to the last item": "Zum letzten Element springen",
   "Move down": "Nach unten",
+  "Move the section up / down": "Abschnitt nach oben / unten verschieben",
   "Move left": "Nach links",
   "Move right": "Nach rechts",
   "Move up": "Nach oben",
@@ -1064,6 +1066,7 @@
   "Rename %{value1}": "%{value1} umbenennen",
   "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "%{done} von %{total} umbenannt. „%{name}“ wurde nicht umbenannt: %{reason}",
   "Copy to %{name}": "Nach %{name} kopieren",
+  "Folders in %{folder}": "Ordner in %{folder}",
   "Move to %{name}": "Nach %{name} verschieben",
   "Copy or move to %{name}": "Nach %{name} kopieren oder verschieben",
   "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "Text ist auf dem Hintergrund schwer lesbar (%{ratio}:1; benötigt %{floor}:1).",
@@ -1133,5 +1136,8 @@
   "From %{source} to %{destination}": "Von %{source} nach %{destination}",
   "You often do this by hand: %{rule}": "Das machen Sie oft von Hand: %{rule}",
   "At least %{size}": "Mindestens %{size}",
-  "Branch %{branch}": "Branch %{branch}"
+  "Branch %{branch}": "Branch %{branch}",
+  "%{folder} (%{place})": "%{folder} (%{place})",
+  "Select all in %{group}": "Alle in %{group} auswählen",
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Nicht alle Fotos der Unterordner werden angezeigt. Die Liste endet bei %{limit} oder früher, wenn das Lesen zu lange dauert."
 }

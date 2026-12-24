@@ -64,6 +64,7 @@
   "%{keys} in the header": "%{keys} a fejlécben",
   "%{keys} in the preview": "%{keys} az előnézetben",
   "%{keys} in the sidebar": "%{keys} az oldalsávban",
+  "%{keys} on your own sidebar section": "%{keys} saját oldalsávszakaszon",
   "%{keys} on the Back button": "%{keys} a „Vissza” gombon",
   "%{keys} in top bar": "%{keys} a felső sávban",
   "%{keys} on a file": "%{keys} egy fájlon",
@@ -976,6 +977,7 @@
   "Jump to the first item": "Ugrás az első elemre",
   "Jump to the last item": "Ugrás az utolsó elemre",
   "Move down": "Mozgatás lefelé",
+  "Move the section up / down": "Szakasz mozgatása fel / le",
   "Move left": "Mozgatás balra",
   "Move right": "Mozgatás jobbra",
   "Move up": "Mozgatás felfelé",
@@ -1064,6 +1066,7 @@
   "Rename %{value1}": "%{value1} átnevezése",
   "Renamed %{done} of %{total}. “%{name}” was not renamed: %{reason}": "Átnevezve: %{done} / %{total}. „%{name}” átnevezése nem sikerült: %{reason}",
   "Copy to %{name}": "Másolás ide: %{name}",
+  "Folders in %{folder}": "Mappák itt: %{folder}",
   "Move to %{name}": "Áthelyezés ide: %{name}",
   "Copy or move to %{name}": "Másolás vagy áthelyezés ide: %{name}",
   "Text is hard to read on the background (%{ratio}:1; needs %{floor}:1).": "A szöveg nehezen olvasható a háttéren (%{ratio}:1; legalább %{floor}:1 kell).",
@@ -1133,5 +1136,8 @@
   "From %{source} to %{destination}": "Innen: %{source} ide: %{destination}",
   "You often do this by hand: %{rule}": "Ezt gyakran kézzel végzi: %{rule}",
   "At least %{size}": "Legalább %{size}",
-  "Branch %{branch}": "%{branch} ág"
+  "Branch %{branch}": "%{branch} ág",
+  "%{folder} (%{place})": "%{folder} (%{place})",
+  "Select all in %{group}": "Összes kijelölése itt: %{group}",
+  "Not every photo in the subfolders is shown. The list stops at %{limit}, or earlier when reading takes too long.": "Az almappák nem minden fotója látható. A lista %{limit} elemnél megáll, vagy korábban, ha az olvasás túl sokáig tart."
 }

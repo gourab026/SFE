@@ -2,6 +2,7 @@
 
 use std::path::Path;
 
+use super::super::panes::PaneLayout;
 use super::*;
 
 /// Hands Escape to the window's key controllers, as GTK does, until one claims it.
@@ -131,6 +132,7 @@ fn split_view_and_its_direction_return_with_the_saved_tabs() {
                 start: 0,
                 end: 1,
                 stacked: true,
+                ..Default::default()
             });
             let saved_split = || {
                 crate::storage::writer::settle();
@@ -175,17 +177,17 @@ fn a_tab_dropped_on_an_edge_joins_the_tab_in_view_on_that_side() {
                 tabs.split
                     .borrow()
                     .as_ref()
-                    .map(|split| (split.start, split.end, split.paned.orientation()))
+                    .map(|split| (split.panes.clone(), split.layout()))
             };
             assert_eq!(
                 ends(&tabs),
-                Some((second, first, gtk::Orientation::Horizontal))
+                Some((vec![second, first], PaneLayout::SideBySide))
             );
             tabs.select_pane(first);
             tabs.snap(second, super::super::snap::Side::Bottom);
             assert_eq!(
                 ends(&tabs),
-                Some((first, second, gtk::Orientation::Vertical)),
+                Some((vec![first, second], PaneLayout::Stacked)),
                 "dropping again replaces the split"
             );
             window.destroy();
@@ -245,15 +247,248 @@ fn split_halves_share_one_toolbar_that_follows_the_focused_half() {
             wait_until(|| toolbar_owners() == [second]);
             tabs.select_pane(first);
             wait_until(|| toolbar_owners() == [first]);
-            tabs.active_tab().content.header.split.emit_clicked();
-            assert!(
-                tabs.split.borrow().is_none(),
-                "the shared button closes the split"
-            );
+            tabs.set_layout(PaneLayout::One);
+            assert!(tabs.split.borrow().is_none());
             assert!(!window.is_action_enabled("compare-halves"));
             wait_until(|| toolbar_owners() == [first]);
             tabs.select_pane(second);
             wait_until(|| toolbar_owners() == [second]);
+            window.destroy();
+        },
+    );
+}
+
+/// A window with room for four panes, whose first tab shows `folder`.
+fn open_wide(folder: &Path) -> (gtk::ApplicationWindow, Rc<TabWindow>) {
+    let (window, tabs) = open();
+    window.set_default_size(1400, 900);
+    load(&tabs.active_browser(), Location::local(folder));
+    wait_until(|| tabs.stack.width() >= 1000 && tabs.stack.height() >= 600);
+    (window, tabs)
+}
+
+fn shown(tabs: &TabWindow) -> (PaneLayout, Vec<u64>) {
+    (tabs.layout(), tabs.shown_panes())
+}
+
+#[test]
+fn four_panes_show_the_open_tabs_and_give_them_back() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::four_panes_show_the_open_tabs_and_give_them_back",
+        || {
+            let folder = tempfile::tempdir().expect("pane folder");
+            let (window, tabs) = open_wide(folder.path());
+            let first = tabs.active.get();
+            tabs.add(Some(Location::local(folder.path())));
+            let second = tabs.active.get();
+            tabs.select(first);
+
+            tabs.set_layout(PaneLayout::Four);
+            let (layout, panes) = shown(&tabs);
+            assert_eq!(layout, PaneLayout::Four);
+            assert_eq!(
+                panes[..2],
+                [first, second],
+                "open tabs come before new ones"
+            );
+            assert_eq!(tabs.tabs.borrow().len(), 4);
+            assert_eq!(tabs.active.get(), first);
+            assert!(!window.is_action_enabled("compare-halves"));
+            wait_until(|| {
+                tabs.tabs
+                    .borrow()
+                    .iter()
+                    .all(|tab| tab.content.overlay.is_mapped())
+            });
+
+            tabs.select_pane(panes[3]);
+            let sidebars = || {
+                tabs.tabs
+                    .borrow()
+                    .iter()
+                    .filter(|tab| tab.content.sidebar.widget.parent().is_some())
+                    .map(|tab| tab.id)
+                    .collect::<Vec<_>>()
+            };
+            assert_eq!(
+                sidebars(),
+                [panes[3]],
+                "only the active pane's sidebar shows"
+            );
+
+            tabs.set_layout(PaneLayout::Stacked);
+            assert_eq!(
+                shown(&tabs),
+                (PaneLayout::Stacked, vec![panes[1], panes[3]])
+            );
+            tabs.set_layout(PaneLayout::One);
+            assert_eq!(shown(&tabs), (PaneLayout::One, vec![panes[3]]));
+            assert_eq!(tabs.tabs.borrow().len(), 4, "every pane is a tab again");
+            assert_eq!(sidebars(), panes, "each tab has its own sidebar back");
+            window.destroy();
+        },
+    );
+}
+
+#[test]
+fn closing_one_of_four_panes_leaves_two() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::closing_one_of_four_panes_leaves_two",
+        || {
+            let folder = tempfile::tempdir().expect("pane folder");
+            let (window, tabs) = open_wide(folder.path());
+            tabs.set_layout(PaneLayout::Four);
+            let panes = tabs.shown_panes();
+            wait_until(|| {
+                tabs.tabs
+                    .borrow()
+                    .iter()
+                    .all(|tab| tab.location().is_some())
+            });
+            tabs.close(panes[0]);
+            assert_eq!(
+                shown(&tabs),
+                (PaneLayout::SideBySide, vec![panes[2], panes[3]])
+            );
+            assert_eq!(tabs.active.get(), panes[2]);
+            assert_eq!(tabs.tabs.borrow().len(), 3);
+            window.destroy();
+        },
+    );
+}
+
+#[test]
+fn four_panes_return_with_the_session_and_a_dropped_tab_takes_a_place() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::four_panes_return_with_the_session_and_a_dropped_tab_takes_a_place",
+        || {
+            let folder = tempfile::tempdir().expect("pane folder");
+            let (window, tabs) = open_wide(folder.path());
+            tabs.set_layout(PaneLayout::Four);
+            let panes = tabs.shown_panes();
+            tabs.place_in_pane(panes[0], panes[3]);
+            let swapped = vec![panes[3], panes[1], panes[2], panes[0]];
+            assert_eq!(shown(&tabs), (PaneLayout::Four, swapped));
+            wait_until(|| {
+                crate::storage::writer::settle();
+                saved_session()
+                    .and_then(|session| session.split)
+                    .is_some_and(|split| split.below == Some([2, 0]))
+            });
+            window.destroy();
+
+            let (window, tabs) = open_in(&application());
+            window.set_default_size(1400, 900);
+            assert!(tabs.try_restore());
+            let ids: Vec<u64> = tabs.tabs.borrow().iter().map(|tab| tab.id).collect();
+            assert_eq!(
+                shown(&tabs),
+                (PaneLayout::Four, vec![ids[3], ids[1], ids[2], ids[0]])
+            );
+            window.destroy();
+        },
+    );
+}
+
+#[test]
+fn previews_stay_closed_with_four_panes_and_return_afterwards() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::previews_stay_closed_with_four_panes_and_return_afterwards",
+        || {
+            let folder = tempfile::tempdir().expect("pane folder");
+            std::fs::write(folder.path().join("a.txt"), b"pane").expect("pane file");
+            let (window, tabs) = open_wide(folder.path());
+            let browser = tabs.active_browser();
+            wait_until(|| {
+                browser
+                    .browser()
+                    .column_snapshot(0)
+                    .is_some_and(|column| !column.loading)
+            });
+            browser.browser().select(0, 0);
+            let entry = browser
+                .browser()
+                .deletion_entries()
+                .pop()
+                .expect("selected file");
+            let preview = tabs.active_tab().content.preview.clone();
+            preview.show(entry.clone(), Some(0));
+            assert!(preview.is_enabled());
+
+            tabs.set_layout(PaneLayout::Four);
+            assert!(!preview.is_enabled(), "four panes close it");
+            preview.show(entry, Some(0));
+            assert!(!preview.is_enabled(), "and keep it closed");
+            tabs.set_layout(PaneLayout::One);
+            assert!(preview.is_enabled(), "it returns with the room for it");
+            window.destroy();
+        },
+    );
+}
+
+#[test]
+fn a_small_window_says_why_it_does_not_offer_four_panes() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::a_small_window_says_why_it_does_not_offer_four_panes",
+        || {
+            let (window, tabs) = open();
+            window.set_default_size(500, 400);
+            wait_until(|| tabs.stack.width() > 0);
+            let rows = super::super::layout_choice::LayoutRows::new();
+            rows.sync(&tabs);
+            assert!(!rows.row(PaneLayout::Four).is_sensitive());
+            assert!(rows.row(PaneLayout::Stacked).is_sensitive());
+            let reason = crate::i18n::tr("This window is too small for four panes");
+            assert!(rows.widgets().iter().any(|widget| {
+                widget.get_visible()
+                    && widget
+                        .downcast_ref::<gtk::Label>()
+                        .is_some_and(|label| label.text() == reason)
+            }));
+            tabs.set_layout(PaneLayout::Four);
+            assert_eq!(tabs.layout(), PaneLayout::One);
+            window.destroy();
+        },
+    );
+}
+
+#[test]
+fn a_pane_names_the_others_with_their_place_and_copies_into_them() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::a_pane_names_the_others_with_their_place_and_copies_into_them",
+        || {
+            let root = tempfile::tempdir().expect("pane folders");
+            let [from, to] = ["From", "To"].map(|name| root.path().join(name));
+            for folder in [&from, &to] {
+                std::fs::create_dir(folder).expect("pane folder");
+            }
+            std::fs::write(from.join("note.txt"), b"pane").expect("pane file");
+            let (window, tabs) = open_wide(&from);
+            let source = tabs.active.get();
+            tabs.set_layout(PaneLayout::Four);
+            let panes = tabs.shown_panes();
+            let lower = tabs.tabs.borrow()[3].content.browser.clone();
+            load(&lower, Location::local(&to));
+            let named = || {
+                tabs.pane_targets(source)
+                    .iter()
+                    .map(|target| (target.id, target.folder.clone(), target.place))
+                    .collect::<Vec<_>>()
+            };
+            wait_until(|| {
+                named()
+                    == [
+                        (panes[1], "From".to_owned(), "top right"),
+                        (panes[2], "From".to_owned(), "bottom left"),
+                        (panes[3], "To".to_owned(), "bottom right"),
+                    ]
+            });
+            let browser = tabs.active_browser();
+            browser.browser().select(0, 0);
+            let entries = browser.browser().deletion_entries();
+            tabs.send_to_pane((source, panes[3]), entries, false);
+            wait_until(|| to.join("note.txt").is_file());
+            assert!(from.join("note.txt").is_file());
             window.destroy();
         },
     );

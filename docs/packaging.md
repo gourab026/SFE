@@ -1,7 +1,8 @@
 # Distribution packaging
 
-SFE ships a Debian package, which updates itself from Settings, and a Fedora package and a
-Nix package, which their package managers update. The upstream Strata packaging (AUR, COPR and
+SFE ships a Debian package, which updates itself from Settings, a Fedora package and a Nix
+package, which their package managers update, and an AppImage, which the user replaces by
+hand. The upstream Strata packaging (AUR, COPR and
 the release-archive installer) is not part of SFE.
 
 ## Install-source marker
@@ -103,17 +104,18 @@ sudo apt install ./target/package/sfe_*.deb
 
 `.github/workflows/build.yml` runs on every push to `main`: formatting, Clippy, and the
 whole test suite on Debian testing, then the package on Debian 13, which it installs and
-opens on Debian 13, Debian testing, Ubuntu 26.04 and Kali. It has no secrets and cannot
-publish. `scripts/build-container.sh` and `scripts/test-deb-install.sh` run the same steps
+opens on Debian 13, Debian testing, Ubuntu 26.04 and Kali, and an [AppImage](#appimage) from
+that package. It has no secrets and cannot publish. `scripts/build-container.sh` and `scripts/test-deb-install.sh` run the same steps
 locally with Docker.
 
 To release, set the version in `Cargo.toml` and `Cargo.lock`, push `main`, and wait for
-the workflow to pass. Then take the packages it built for that commit, sign the `.deb` on the
-machine that holds the key, and upload everything:
+the workflow to pass. Then take the packages and the AppImage it built for that commit, sign
+the `.deb` on the machine that holds the key, and upload everything:
 
 ```bash
 gh run download <run id> --name sfe-deb --dir release
 gh run download <run id> --name sfe-rpm --dir release
+gh run download <run id> --name sfe-appimage --dir release
 scripts/sign_deb_update.py --key <private key> release/sfe_*.deb
 gh release create v<version> --target <commit> release/*
 ```
@@ -147,9 +149,65 @@ from `packaging/deb/README.Debian`, gives the per-user copies that enable each o
 and the udiskie `event_hook` entry that the **Unlock encrypted volumes** row points
 to. The bus names are still Strata's, which the binary claims.
 
+## AppImage
+
+`scripts/package-appimage.sh` builds `target/package/sfe-<version>-<arch>.AppImage` from the
+files of the Debian package, so both hold the same program. It needs `squashfs-tools` and
+`curl`, and downloads the AppImage runtime (the part that opens the file) in a pinned
+version whose checksum it verifies.
+
+```bash
+./scripts/package-appimage.sh                              # builds the Debian package first
+./scripts/package-appimage.sh target/package/sfe_*.deb     # or takes one that exists
+```
+
+The `appimage` job in `.github/workflows/build.yml` does the same with the package it just
+built, and `scripts/test-appimage.sh` starts the result on Debian 13. Like the package, it
+is only uploaded as `sfe-appimage` for a maintainer to add to the release.
+
+### What it takes from the system
+
+The AppImage holds only SFE itself. Everything else comes from the system it runs on:
+
+| Part | From the system | Without it |
+| --- | --- | --- |
+| glibc | At least the version the Debian package needs | SFE does not start |
+| GTK 4, GtkSourceView 5, Poppler, GStreamer | The libraries in the Debian package's `Depends` | SFE does not start, and says in a terminal which library is missing |
+| Audio and video | GStreamer's plugins, `ffmpeg` and `ffmpegthumbnailer` | No playback or thumbnails for those formats |
+| Preview sandbox | `bubblewrap` in a system folder | No previews and no thumbnails |
+| Phones and network folders | GVfs | Those locations are missing |
+| Opening the AppImage | FUSE 3 (`fusermount3`) | Start it with `--appimage-extract-and-run` |
+
+It is therefore for systems that already have a recent GTK 4 but no package format SFE
+offers. Bundling GTK, GStreamer and their modules would make the file many times larger, and
+their security fixes would no longer come from the system.
+
+### Preview sandbox
+
+Files are read in the same [preview sandbox](preview-sandbox.md) as in the packages.
+Bubblewrap is never bundled and never optional: SFE accepts only the system's own, resolved
+as [described there](preview-sandbox.md#host-helper-directories), and binds its program from
+the opened AppImage read-only into the sandbox. When bubblewrap is missing or cannot create
+namespaces, previews stay off; there is no switch that reads files without it. Do not add
+one to make the AppImage work on more systems.
+
+### Updates and desktop integration
+
+`AppRun`, from `packaging/appimage/`, passes the AppImage's path to SFE as `SFE_APPIMAGE`
+and the folder it is opened in as `SFE_APPDIR`, and removes the runtime's own variables so
+that programs opened from SFE do not see them. `InstallSource` counts a run as an AppImage only
+when the program really is inside that folder. **Settings → Updates** and the update notice
+then still announce a new release, but their button opens its page on GitHub instead of
+installing the `.deb`. Diagnostics says that SFE runs from an AppImage.
+
+The FileManager1 and file chooser services, the Xfce helper and the polkit policy are left
+out, because they must name a program in a fixed place. **Settings → General → Default file
+manager** stays off until an SFE launcher is installed, and then uses the program that
+launcher starts, never the folder the AppImage is opened in.
+
 ## Other distributions
 
-Flatpak and AppImage each have their own dependency, sandboxing, update, and review requirements and are tracked as separate issues. The install-source marker must not be reused for them until those provider-specific semantics are designed; the Nix and Fedora packages rely on the updater being compiled out, not on such a design.
+Flatpak has its own dependency, sandboxing, update, and review requirements and is tracked as a separate issue. The install-source marker must not be reused for it until those provider-specific semantics are designed; the Nix and Fedora packages rely on the updater being compiled out, not on such a design.
 
 ### Building without the in-app updater
 

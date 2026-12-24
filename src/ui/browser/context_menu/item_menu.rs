@@ -803,6 +803,8 @@ impl ItemMenuTrigger {
             .iter()
             .map(|entry| (&entry.location, entry.is_directory()));
         self.action_section.offer_projects(&state, chosen, false);
+        self.action_section
+            .offer_panes(&state, &entries, target.removable());
         // Claim before popup() changes GTK's grab and pointer-focus state.
         if let Some(gesture) = gesture {
             gesture.set_state(gtk::EventSequenceState::Claimed);

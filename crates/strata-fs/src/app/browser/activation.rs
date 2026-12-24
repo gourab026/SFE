@@ -221,7 +221,10 @@ impl Browser {
             let depths = (0..)
                 .map_while(|depth| self.location_at(depth).map(|location| (depth, location)))
                 .filter(|(depth, location)| {
-                    *location == parent || self.state.borrow().has_open_folder(*depth, &parent)
+                    let state = self.state.borrow();
+                    *location == parent
+                        || state.has_open_folder(*depth, &parent)
+                        || state.gathers_from(*depth, &parent)
                 })
                 .collect::<Vec<_>>();
             for (depth, location) in depths {

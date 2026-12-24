@@ -9,7 +9,7 @@ use crate::{
     ui::browser::{PinStatus, show_error_dialog},
 };
 
-use super::{SidebarState, places::is_standard_place_location};
+use super::{SidebarState, pinned_drop::PinPlace, places::is_standard_place_location};
 
 impl SidebarState {
     pub(super) fn pin_location(self: &Rc<Self>, location: Location, name: String) {
@@ -24,6 +24,10 @@ impl SidebarState {
     ) {
         let expected = location.clone();
         let weak = Rc::downgrade(self);
+        if pin_status(&self.pinned_places.borrow(), &location) == PinStatus::Available {
+            // A folder pinned anew starts under Pinned, whatever listed it before.
+            self.file_under(None, std::slice::from_ref(&location));
+        }
         self.update_pinned_places(
             move |places| {
                 if pin_status(places, &location) != PinStatus::Available {
@@ -42,7 +46,39 @@ impl SidebarState {
 
     pub(super) fn unpin_location(self: &Rc<Self>, location: &Location) {
         let location = location.clone();
-        self.update_pinned_places(move |places| remove_pinned_place(places, &location), |_| {});
+        let unpinned = location.clone();
+        let weak = Rc::downgrade(self);
+        self.update_pinned_places(
+            move |places| remove_pinned_place(places, &location),
+            move |removed| {
+                if removed && let Some(state) = weak.upgrade() {
+                    state.file_under(None, &[unpinned]);
+                }
+            },
+        );
+    }
+
+    /// Pins or moves dropped folders to `place`. Folders already pinned only
+    /// change section.
+    pub(super) fn drop_folders(
+        self: &Rc<Self>,
+        reorder: bool,
+        folders: &[(Location, String)],
+        place: &PinPlace,
+        done: impl FnOnce(bool) + 'static,
+    ) {
+        let locations: Vec<_> = folders
+            .iter()
+            .map(|(location, _)| location.clone())
+            .collect();
+        let filed = self.file_under(place.section, &locations);
+        let done = move |changed: bool| done(changed || filed);
+        let gap = (place.after.as_ref(), place.before.as_ref());
+        match (reorder, locations.first()) {
+            (true, Some(source)) => self.reorder_pinned_into(source, gap, done),
+            (true, None) => done(false),
+            (false, _) => self.pin_folders_into(folders, gap, done),
+        }
     }
 
     pub(super) fn pin_folders_into(

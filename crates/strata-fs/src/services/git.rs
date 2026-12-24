@@ -48,6 +48,14 @@ pub struct Tracking {
     pub behind: usize,
 }
 
+/// What Git says about one folder of a repository.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct FolderState {
+    /// Git tracks at least one file inside.
+    pub tracked: bool,
+    pub ignored: bool,
+}
+
 /// The repository `path` is in, by the nearest folder holding `.git`.
 pub fn repository_of(path: &Path) -> Option<PathBuf> {
     path.ancestors()
@@ -68,6 +76,24 @@ pub fn status(top: &Path, cancel: &AtomicBool) -> Option<Status> {
         cancel,
     };
     git.status()
+}
+
+/// How the repository at `top` treats `folder` inside it. `None` for the reasons
+/// [`status`] has none, and when `folder` is outside `top`.
+pub fn folder_state(top: &Path, folder: &Path, cancel: &AtomicBool) -> Option<FolderState> {
+    let inside = folder
+        .strip_prefix(top)
+        .ok()
+        .filter(|inside| !inside.as_os_str().is_empty())?;
+    let mut git = Git {
+        program: program()?,
+        top,
+        settings: Settings::base(),
+        deadline: Instant::now() + TIME_LIMIT,
+        max_output: MAX_OUTPUT,
+        cancel,
+    };
+    git.folder_state(inside)
 }
 
 fn program() -> Option<&'static Path> {
@@ -134,7 +160,8 @@ struct Git<'a> {
 }
 
 impl Git<'_> {
-    fn status(&mut self) -> Option<Status> {
+    /// Turns off the commands the repository names, before anything reads its files.
+    fn disarm(&mut self) -> Option<()> {
         // Exits with 1 when nothing matches.
         let listing = self.run(
             &[
@@ -147,7 +174,11 @@ impl Git<'_> {
             ],
             &[0, 1],
         )?;
-        self.settings.disarm(&listing)?;
+        self.settings.disarm(&listing)
+    }
+
+    fn status(&mut self) -> Option<Status> {
+        self.disarm()?;
         let output = self.run(
             &[
                 "status",
@@ -163,7 +194,28 @@ impl Git<'_> {
         Some(parse_status(&output))
     }
 
-    fn run(&self, arguments: &[&str], accepted: &[i32]) -> Option<Vec<u8>> {
+    fn folder_state(&mut self, inside: &Path) -> Option<FolderState> {
+        self.disarm()?;
+        // `check-ignore` refuses literal pathspecs; `./` keeps a leading `:` a plain name.
+        let folder = Path::new(".").join(inside);
+        let query = |arguments: &[&str]| -> Vec<OsString> {
+            let mut query: Vec<OsString> = arguments.iter().map(OsString::from).collect();
+            query.push(folder.clone().into_os_string());
+            query
+        };
+        let tracked = self.run(
+            &query(&["--literal-pathspecs", "ls-files", "-z", "--cached", "--"]),
+            &[0],
+        )?;
+        // Exits with 1 when the folder is not ignored.
+        let ignored = self.run(&query(&["check-ignore", "--"]), &[0, 1])?;
+        Some(FolderState {
+            tracked: !tracked.is_empty(),
+            ignored: !ignored.is_empty(),
+        })
+    }
+
+    fn run(&self, arguments: &[impl AsRef<OsStr>], accepted: &[i32]) -> Option<Vec<u8>> {
         let mut child = self.command(arguments).spawn().ok()?;
         let output = child
             .stdout
@@ -176,7 +228,7 @@ impl Git<'_> {
         output
     }
 
-    fn command(&self, arguments: &[&str]) -> Command {
+    fn command(&self, arguments: &[impl AsRef<OsStr>]) -> Command {
         let mut command = Command::new(self.program);
         crate::child_environment::restore_command(&mut command);
         for (name, _) in std::env::vars_os() {
