@@ -30,6 +30,11 @@ slides an unreserved drawer open or closed with the pane pinned at its resting
 width. A slot that Columns reserves never slides: content appears in it and
 leaves it in place.
 
+With four panes in the window there is no room for a preview: `PreviewDrawer::withhold`
+closes each pane's drawer, releases the slot Columns reserves and answers a request for a
+preview with a message. A drawer that was open returns with the next smaller layout. The
+four panes share one sidebar beside them, the active pane's own.
+
 ## Terms
 
 - **Navigated columns**: the columns from the root through the active column,

@@ -102,6 +102,16 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    /// Whether List view shows how much space folders take instead of their item count.
+    pub fn folder_sizes(&self) -> bool {
+        self.preferences.borrow().folder_sizes
+    }
+
+    pub fn set_folder_sizes(&self, enabled: bool) {
+        self.preferences.borrow_mut().folder_sizes = enabled;
+        self.save_preferences();
+    }
+
     /// Whether the sidebar's Trash menu offers Free up space.
     pub fn free_up_space(&self) -> bool {
         self.preferences.borrow().free_up_space

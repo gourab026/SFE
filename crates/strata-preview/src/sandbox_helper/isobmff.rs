@@ -67,6 +67,36 @@ pub(super) fn dimensions(reader: &mut (impl Read + Seek)) -> Option<(i32, i32)> 
     None
 }
 
+/// When a movie was recorded, in seconds since 1970. Cameras that do not know write zero.
+pub(super) fn recorded(reader: &mut (impl Read + Seek)) -> Option<i64> {
+    const SECONDS_FROM_1904_TO_1970: i64 = 2_082_844_800;
+    let mut end = reader.seek(SeekFrom::End(0)).ok()?;
+    reader.rewind().ok()?;
+    for _ in 0..MAX_BOXES {
+        let start = reader.stream_position().ok()?;
+        let header = read_box(reader, end.checked_sub(start)?)?;
+        match &header.kind {
+            b"moov" => end = reader.stream_position().ok()? + header.payload_size,
+            b"mvhd" => {
+                let mut version = [0; 4];
+                reader.read_exact(&mut version).ok()?;
+                let mut created = [0; 8];
+                // Version 1 widens the times to 64 bits.
+                let field = if version[0] == 1 { 0 } else { 4 };
+                reader.read_exact(&mut created[field..]).ok()?;
+                let seconds = i64::try_from(u64::from_be_bytes(created)).ok()?;
+                return (seconds > 0).then(|| seconds - SECONDS_FROM_1904_TO_1970);
+            }
+            _ => {
+                reader
+                    .seek(SeekFrom::Current(i64::try_from(header.payload_size).ok()?))
+                    .ok()?;
+            }
+        }
+    }
+    None
+}
+
 struct ImageBox<'a> {
     kind: [u8; 4],
     data: &'a [u8],

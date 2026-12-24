@@ -19,7 +19,7 @@ use crate::{
 use super::{
     MAX_ICONS_THUMBNAIL_SIZE, MIN_ICONS_THUMBNAIL_SIZE, PreferenceManager, SHARED_MANAGER,
     file_stamp,
-    folder_views::{FolderKey, FolderViews, TakenViews, key_for_location},
+    folder_views::{FolderKey, FolderViews, PhotoView, TakenViews, key_for_location},
     parse_preferences, read_state_file, settings_path, store_sort,
     trashed::TrashedValues,
 };
@@ -38,7 +38,7 @@ const EXIT_LOCK_WAIT: Duration = Duration::from_secs(1);
 #[derive(Clone, Copy, Eq, PartialEq)]
 enum Affects {
     Sorts,
-    IconsSizesOnly,
+    IconsOnly,
 }
 
 pub(super) struct FolderViewStore {
@@ -281,7 +281,7 @@ impl PreferenceManager {
             return;
         };
         let icons_size = (size != self.icons_thumbnail_size()).then_some(size);
-        self.change_folder_views(Affects::IconsSizesOnly, |views| {
+        self.change_folder_views(Affects::IconsOnly, |views| {
             views.update(&key, |view| view.icons_size = icons_size)
         });
     }
@@ -290,7 +290,7 @@ impl PreferenceManager {
         let Some(key) = self.remembered_key(location) else {
             return;
         };
-        self.change_folder_views(Affects::IconsSizesOnly, |views| {
+        self.change_folder_views(Affects::IconsOnly, |views| {
             views.update(&key, |view| view.icons_size = None)
         });
     }
@@ -299,10 +299,36 @@ impl PreferenceManager {
         let size = size.clamp(MIN_ICONS_THUMBNAIL_SIZE, MAX_ICONS_THUMBNAIL_SIZE);
         self.set_icons_thumbnail_size(size);
         if self.remember_folder_views() {
-            self.change_folder_views(Affects::IconsSizesOnly, |views| {
+            self.change_folder_views(Affects::IconsOnly, |views| {
                 views.prune_default_icons_size(size)
             });
         }
+    }
+
+    /// Folders reached over the network or through a device have no camera data to read.
+    pub(in crate::ui) fn can_group_by_date(&self, location: &Location) -> bool {
+        location.native_path().is_some() && key_for_location(location).is_some()
+    }
+
+    /// Kept for each folder even while other view settings are not remembered: it says
+    /// what the folder holds, and has no default for all folders.
+    pub(in crate::ui) fn photo_view(&self, location: &Location) -> PhotoView {
+        if !self.can_group_by_date(location) {
+            return PhotoView::default();
+        }
+        key_for_location(location)
+            .map(|key| self.folder_view_store().views.borrow().view(&key).photos)
+            .unwrap_or_default()
+    }
+
+    pub(in crate::ui) fn set_photo_view(&self, location: &Location, photos: PhotoView) {
+        let Some(key) = key_for_location(location).filter(|_| self.can_group_by_date(location))
+        else {
+            return;
+        };
+        self.change_folder_views(Affects::IconsOnly, |views| {
+            views.update(&key, |view| view.photos = photos)
+        });
     }
 
     pub(in crate::ui) fn has_folder_views(&self) -> bool {

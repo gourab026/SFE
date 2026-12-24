@@ -29,6 +29,7 @@ mod process;
 mod raster;
 mod raw_metadata;
 mod route;
+mod taken_date;
 
 pub use browser::browser_render;
 #[cfg(test)]

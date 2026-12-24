@@ -109,6 +109,7 @@ impl RowHandle {
             }
             if let Some(state) = weak_state_for_end.upgrade() {
                 state.cancel_peek();
+                state.close_drop_panels();
                 state.stop_drag_autoscroll();
             }
         });

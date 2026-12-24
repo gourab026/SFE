@@ -16,7 +16,8 @@ use super::{
     append_heading, bind_switch,
     install::{
         FINALIZING_STATUS, InstallCallbacks, InstallGuard, InstallLauncher, InstallProgress,
-        apply_install_progress, default_install_launcher, start_install,
+        apply_install_progress, default_install_launcher, open_download_page, start_install,
+        updates_by_hand,
     },
     page_content,
     release_notes::{
@@ -404,6 +405,11 @@ impl UpdateRow {
         // Both branches can reborrow this cell; an `if let` scrutinee would retain the RefMut.
         let pending = self.state.pending_download.take();
         match pending {
+            Some(pending) if updates_by_hand() => {
+                let page = services::release_page_url(&pending.tag);
+                open_download_page(button, &page, &self.view.status);
+                self.state.pending_download.replace(Some(pending));
+            }
             Some(pending) => self.install_offer(pending),
             None => self.start_check(true),
         }

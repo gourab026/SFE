@@ -3,6 +3,7 @@
 //! View modes, presentation settings and the focus a view switch restores.
 
 use super::*;
+use crate::ui::preferences::{ListColumnId, PreferenceManager};
 
 impl BrowserView {
     pub fn view_mode(&self) -> BrowserMode {
@@ -80,6 +81,30 @@ impl BrowserView {
         self.state.sync_displayed_location();
         self.state.carry_listing_search(searching);
         self.restore_view_switch_focus(filter_focus);
+        self.sync_folder_sizes();
+        self.state.browser.update_subfolder_photos();
+    }
+
+    pub(super) fn follow_date_grouping(&self) {
+        let views = &self.state.mode_views;
+        let filter = views.borrow().capture_active_filter();
+        let rebuilt = views.borrow_mut().follow_date_grouping();
+        let Some((depth, had_focus)) = rebuilt else {
+            return;
+        };
+        views.borrow().restore_active_filter(&filter);
+        if had_focus {
+            views.borrow().focus_visible_pane(depth);
+        }
+    }
+
+    /// Folder totals are worked out only where a Size column shows them.
+    pub(super) fn sync_folder_sizes(&self) {
+        let manager = PreferenceManager::shared();
+        let shown = self.state.mode.get() == BrowserMode::List
+            && manager.folder_sizes()
+            && manager.is_list_column_visible(ListColumnId::Size);
+        self.state.browser.set_folder_sizes(shown);
     }
 
     /// Rebuilds Columns with the active column's child following the selection

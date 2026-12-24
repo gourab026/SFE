@@ -623,6 +623,14 @@ RAW preview labels remain in place during selection debounce and metadata loadin
 only their values reset to `N/A` and update when inspection completes.
 Detailed RAW inspection does not run for browser thumbnails.
 
+### Date taken
+
+[Photos by date](preferences.md#photos-by-date) asks for one value per file: when it was
+taken. The operation runs in the [browser worker pool](#browser-worker-pool) with the
+limits of the other browser work. It reads the EXIF tags of pictures and the movie header
+of videos, decodes no pixels and starts no other program. The answer is at most 256 bytes
+of JSON, and an impossible date counts as none.
+
 ## Incremental media playback
 
 ```text

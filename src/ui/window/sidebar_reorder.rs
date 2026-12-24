@@ -10,6 +10,7 @@ use crate::model::Location;
 
 use super::{
     SidebarState,
+    pinned_drop::Dragged,
     places::STANDARD_PLACE_IDS,
     sidebar,
     sidebar::PlaceNavigation,
@@ -119,13 +120,12 @@ impl SidebarState {
                     .map(|(location, _)| (location.clone(), location.display_path()))
             });
         if let Some(folder) = folder {
-            sidebar::install_drag(
-                row,
-                folder,
-                payload.clone(),
-                pinned.is_some(),
-                self.drop_feedback.clone(),
-            );
+            let item = if pinned.is_some() {
+                Dragged::Pin(folder)
+            } else {
+                Dragged::Place(folder)
+            };
+            sidebar::install_drag(row, item, payload.clone(), self.drop_feedback.clone());
         }
 
         let on_drop: SidebarReorder = Rc::new(on_drop);
@@ -308,6 +308,7 @@ impl SidebarState {
                 _ => return,
             }
         };
+        self.file_under(self.section_of(&target), std::slice::from_ref(&source));
         self.update_pinned_places(
             move |places| {
                 let position =

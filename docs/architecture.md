@@ -152,7 +152,11 @@ Outside List, selected-row whitespace is reserved for file dragging only when th
 drag source. Otherwise it remains marquee space, and a repeated tap there stays in the surface's
 gesture group.
 Returning a folder drag to that same folder does not spring-open it; other destination folders
-retain hover navigation.
+retain hover navigation. In List and Icons, `browser/drop_panels.rs` first lists the held folder's
+subfolders in a panel beside the pointer (400 ms; a folder without any gets none). Panels nest,
+close 250 ms after the pointer leaves the folder and every panel, and end with the drag. While
+its panel shows, a folder opens in place only after a longer hold. Columns keeps its own next
+column instead.
 Browser and chooser sidebar splits share the same confined handle configuration, including
 in compact rail mode. Marquees anchor and cache mapped item geometry in scroll-content
 coordinates, independent of native GtkScrollable or GtkViewport layout. Edge and wheel scrolling
@@ -539,6 +543,15 @@ through to its target under the same ownership rules as `settings.toml`. Only th
 sidebar reads the file before the first window shows; later windows start from the
 last adopted pins and re-read the file in the background. Outside edits are picked up
 by the next update or new window, not by a live monitor.
+
+`ui/window/own_sections.rs` adds the sections the user names. They are an overlay on
+the shared bookmarks: `sidebar_sections` in the preferences lists which pinned URIs
+show under which heading, and a pin in no section shows under Pinned. Order within a
+section follows the bookmarks file. Dropping a folder on a section's gap or heading
+first files it there and then pins or reorders it through the same bookmark job as any
+other pin, so a failed save never loses a pin. A section being named is a draft until
+Enter or a focus change keeps it; a rebuild meanwhile carries the typed text over. The
+file chooser shows the sections without their menus.
 
 `ui/window/pinned_drop.rs` owns folder pinning through dedicated gaps between pinned
 rows, including an empty section. Existing pins reorder through the same gaps and

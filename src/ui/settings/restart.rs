@@ -64,7 +64,7 @@ pub(super) fn restart(application: Option<&gtk::Application>) {
 }
 
 fn start_restart_waiter() -> Option<std::process::Child> {
-    let current_exe = crate::services::installed_executable().ok()?;
+    let program = crate::services::restart_program().ok()?;
     // Wait for this process to exit completely before relaunching. A fixed
     // delay could overlap the old and new GTK/Wayland clients and rapidly hand
     // keyboard focus through an underlying terminal. Besides re-activating the
@@ -72,9 +72,7 @@ fn start_restart_waiter() -> Option<std::process::Child> {
     // affected systems. Detach the waiter from inherited terminal streams and
     // put it in its own process group so applying an update cannot disturb the
     // terminal that launched Strata.
-    restart_waiter(&current_exe, std::process::id())?
-        .spawn()
-        .ok()
+    restart_waiter(&program, std::process::id())?.spawn().ok()
 }
 
 thread_local! {

@@ -291,6 +291,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "performance network share nfs smb sftp remote changes check refresh reload monitor",
     },
     Target {
+        id: "folder-sizes",
+        page: "files",
+        title: "Folder sizes in the list",
+        aliases: "folder size total space column disk usage directory large sort by size",
+    },
+    Target {
         id: "video",
         page: "files",
         title: "Hardware-accelerated video previews",

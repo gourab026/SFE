@@ -40,8 +40,8 @@ The regular-mode terminal shortcut is **Ctrl+Alt+T**; 10xer keeps **;**, then **
 Each tab retains its location, selection, navigation history, preview and search
 state. Tab locations persist across restarts: a plain launch (no folder
 argument, reveal request, or unlock target) reopens the previous tabs in order
-with the previously active tab selected, and split view with its direction when
-both halves are restored, when **Settings → General → Startup → Restore open
+with the previously active tab selected, and split view with its layout and moved
+dividers when all its panes are restored, when **Settings → General → Startup → Restore open
 tabs** is on (the default). Credential-bearing URIs and transient
 locations such as trashed-item children, non-root Recent entries, and camera
 roots are skipped; with nothing restorable the window opens at the default
@@ -78,7 +78,9 @@ Drop files or folders from a listing onto an existing tab to transfer them into
 its current directory, or hover there during the drag to switch tabs and choose
 a folder in its listing. Files, folders, and mixed selections use the same
 transfer behavior. Existing copy/move modifiers, conflict handling, and undo
-apply. Escape cancels a drag before it dismisses anything else: nothing transfers
+apply. In List and Icons, holding files over a folder for a moment lists its
+subfolders in a small panel: drop on one, or hold over it to go deeper. Moving away
+closes the panels, and holding on longer opens the folder itself. Escape cancels a drag before it dismisses anything else: nothing transfers
 on release, and the selection, preview, and filter stay as they were.
 On X11, Escape may not cancel after a drag hover switches tabs
 ([#2091](https://github.com/lgse/strata/issues/2091)); move away from drop targets
@@ -449,6 +451,9 @@ In Icons and List, plain arrows move interface focus rather than changing direct
 | Up / Down | Move by visual rows | Move through file rows |
 | Enter | Open the current item | Open the current item |
 
+With [Group by date taken](preferences.md#photos-by-date) on, Icons arrows go from one
+month to the next as if the months were one grid.
+
 Enter on a previewed video, from the listing or inside the preview, pauses the
 preview and asks the default player to start where it stopped. mpv, VLC,
 Celluloid and MPlayer take the position on their command line; other players
@@ -462,6 +467,8 @@ From the sidebar, Right returns to the item you left (or the current file view i
 In the default map each file listing is one **Tab** stop; arrows move inside it. **Tab** from the listing goes to the next interface control (the open preview's controls, then **F1 Shortcuts**), and **Shift+Tab** goes back through the List sort headings, an open filter and the pane header actions, then the sidebar. **Tab** or **Shift+Tab** into a listing lands on the keyboard cursor, so **Enter**, **Space** and **Ctrl+C** act on the item that shows focus. In Columns the whole strip is one stop: **Tab** into it lands on the active column's cursor without changing the active column, **Tab** from any column leaves the strip, and **Shift+Tab** reaches the active column's open filter, then its header actions, then the control before the strip.
 
 An empty, unreadable or still-loading directory has no rows to focus, so the pane itself takes focus. It draws the accent focus ring, is named after the directory, and is described by what it shows ("This directory is empty", the error, or "Loading"). **Tab** and **Shift+Tab** leave it as they leave a listing. In Columns, an unreadable directory's **Retry** button is the next **Tab** stop inside it. When the entries appear, focus moves back to the keyboard cursor.
+
+**Your own sidebar sections:** right-click the sidebar, or press the **Menu** key on a section heading, and choose **New section**. Pinned folders move in by dragging them onto the section or its heading, or with **Move to section** in their menu. With a section's heading focused, **F2** renames it and **Alt+Up** / **Alt+Down** moves it; dragging the heading does the same. **Remove section** moves its folders back to Pinned and deletes nothing.
 
 **Settings → Browsing → Keep arrows in file list** (off by default) stops arrow keys from leaving the file list. Use **Ctrl+Shift+B** to focus the sidebar, or use the mouse. **Ctrl+\\** toggles it live. The file chooser respects the same preference.
 

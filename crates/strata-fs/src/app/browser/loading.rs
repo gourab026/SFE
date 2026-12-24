@@ -258,6 +258,8 @@ impl Browser {
             .filter(|staged| staged.request_id == request_id)
             .map_or(0, |staged| staged.entries.len());
         listed < super::MAX_DIRECTORY_ENTRIES
+            // Subfolders stop at their own, lower limit.
+            && !self.gathers_subfolders(depth)
             && self
                 .kept_listings
                 .borrow()

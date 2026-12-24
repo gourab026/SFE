@@ -11,8 +11,9 @@ use std::{
 use gtk::{gio, glib, prelude::*};
 
 use super::{
-    filter::PaneFilter, icons_pane::IconsContext, list_columns::ListColumnLayout,
-    list_headings::ListSorting, source_index::SourceIndexMap, type_groups::TypeGroupSorter,
+    date_groups::DateGroups, filter::PaneFilter, icons_pane::IconsContext,
+    list_columns::ListColumnLayout, list_headings::ListSorting, source_index::SourceIndexMap,
+    type_groups::TypeGroupSorter,
 };
 use crate::{
     app::Browser,
@@ -26,7 +27,7 @@ pub(super) use super::pane_shell::{
 };
 pub(super) use super::pane_state::{
     apply_snapshot, clear_box, deactivate_pane_models, detach_pane_models, reconnect_pane_model,
-    refresh_mark_pane, replace_entries, set_mode_mark_style, show_count,
+    refresh_mark_pane, replace_entries, set_mode_mark_style, show_count, show_truncated,
 };
 
 /// The page a List or Icons pane shows for an empty or unreadable directory.
@@ -41,7 +42,7 @@ pub(super) struct BoundModeItem {
 
 pub(super) type BoundItems = Rc<RefCell<Vec<BoundModeItem>>>;
 
-/// One collection view inside a pane. Icons and List each keep a single section.
+/// One collection view inside a pane. Only an Icons pane grouped by date has several.
 #[derive(Clone)]
 pub(super) struct PaneSection {
     pub(super) view: gtk::Widget,
@@ -98,6 +99,8 @@ pub(super) struct Pane {
     pub(super) section: PaneSection,
     pub(super) sections: Rc<RefCell<Vec<PaneSection>>>,
     pub(super) icons: Option<Rc<IconsContext>>,
+    /// Splits an Icons pane's sections by month.
+    pub(super) date_groups: Option<Rc<DateGroups>>,
     pub(super) thumbnail_scale: Option<gtk::Scale>,
     pub(super) targets: marquee::MarqueeTargets,
     /// Set while a reload has detached the pane's models from their views.
@@ -128,6 +131,9 @@ pub(super) struct Pane {
 impl Pane {
     /// The sections that render entries, in visual order.
     pub(super) fn item_sections(&self) -> Vec<PaneSection> {
+        if let Some(groups) = &self.date_groups {
+            groups.settle();
+        }
         self.sections.borrow().clone()
     }
 
@@ -144,13 +150,34 @@ impl Pane {
     }
 
     pub(super) fn focus_view(&self) -> gtk::Widget {
-        self.item_sections()
-            .first()
-            .map_or_else(|| self.section.view.clone(), |section| section.view.clone())
+        self.first_section().view
+    }
+
+    /// The section of the first entry shown, or the primary one without entries.
+    pub(super) fn first_section(&self) -> PaneSection {
+        let sections = self.item_sections();
+        sections
+            .iter()
+            .find(|section| section.view_model.n_items() > 0)
+            .or(sections.first())
+            .unwrap_or(&self.section)
+            .clone()
+    }
+
+    /// Scrolls to an entry of a pane whose sections do not scroll themselves.
+    pub(super) fn reveal_grouped(&self, view: &gtk::Widget, position: u32) -> bool {
+        if let Some(groups) = &self.date_groups {
+            groups.reveal(view, position);
+        }
+        self.date_groups.is_some()
     }
 
     /// The view and position the browser's cursor at `source` shows in.
     pub(super) fn cursor_view(&self, source: usize) -> Option<(gtk::Widget, u32)> {
+        if let Some(groups) = &self.date_groups {
+            let (section, position) = groups.view_position_of(source)?;
+            return Some((section.view, position));
+        }
         self.item_sections().into_iter().find_map(|section| {
             let position = section.source_to_view(&self.model, source)?;
             (position < section.view_model.n_items()).then_some((section.view, position))
@@ -164,6 +191,9 @@ impl Pane {
 
     /// The section view position of a directory entry, with its section.
     pub(super) fn view_position_of(&self, source_position: usize) -> Option<(PaneSection, u32)> {
+        if let Some(groups) = &self.date_groups {
+            return groups.view_position_of(source_position);
+        }
         self.item_sections().into_iter().find_map(|section| {
             let position = super::source_index::view_position_for_source(
                 &self.model,
@@ -203,6 +233,7 @@ impl Pane {
             section: listing.section,
             sections: listing.sections,
             icons: None,
+            date_groups: None,
             thumbnail_scale: None,
             targets: listing.targets,
             detached: Rc::new(Cell::new(false)),

@@ -65,6 +65,12 @@ impl ModeViews {
             .filter(|pane| pane.depth == depth)
             .find_map(|pane| pane.view_position_of(source_position));
         if let Some((section, position)) = target {
+            if self
+                .mode_pane(depth)
+                .is_some_and(|pane| pane.reveal_grouped(&section.view, position))
+            {
+                return;
+            }
             crate::ui::browser::reveal_collection_after_layout(
                 &section.view,
                 position,

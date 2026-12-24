@@ -100,3 +100,43 @@ fn an_empty_home_says_there_is_nothing_to_clean() {
         },
     );
 }
+
+#[test]
+fn a_project_folder_names_its_project_size_and_last_change() {
+    crate::test_support::gtk_test(
+        "ui::browser::free_up_space::view::tests::a_project_folder_names_its_project_size_and_last_change",
+        || {
+            let dir = tempfile::tempdir().expect("home");
+            let home = dir.path().join("home");
+            let modules = home.join("code/shop/node_modules");
+            fs::create_dir_all(&modules).expect("modules");
+            fs::write(modules.join("a.js"), vec![1u8; 2 << 20]).expect("module");
+            fs::write(home.join("code/shop/yarn.lock"), "").expect("lock");
+            let roots = Roots {
+                cache: home.join(".cache"),
+                downloads: None,
+                trash: home.join(".local/share/Trash/files"),
+                keep: Vec::new(),
+                home,
+            };
+            let report = cleanup::scan(
+                &roots,
+                SystemTime::now(),
+                &AtomicBool::new(false),
+                &mut |_| {},
+            )
+            .expect("report");
+            let trash = gtk::Button::new();
+            let view = FreeUpSpaceView::new(trash.clone());
+            view.show(report);
+
+            let listed = checks(&view);
+            assert_eq!(listed.len(), 1);
+            let text = listed[0].label().unwrap_or_default();
+            for part in ["code/shop", "node_modules", "last changed", "in use"] {
+                assert!(text.contains(part), "{part}: {text}");
+            }
+            assert!(!listed[0].is_active() && !trash.is_sensitive());
+        },
+    );
+}

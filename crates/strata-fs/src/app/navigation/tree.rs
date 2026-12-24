@@ -67,7 +67,8 @@ impl ColumnState {
 
     /// Lists items that live in other folders.
     fn gathers_items(&self) -> bool {
-        self.location.is_collection()
+        self.gathered.is_some()
+            || self.location.is_collection()
             || self.location.is_camera_photo_root()
             || self
                 .location
@@ -337,6 +338,40 @@ impl NavigationState {
         self.columns
             .get(depth)
             .is_some_and(|column| column.tree.open.contains(folder))
+    }
+
+    /// Says whether the column is about to list the photos of its subfolders too.
+    pub fn set_gathers(&mut self, depth: usize, gathers: bool) {
+        if let Some(column) = self.columns.get_mut(depth) {
+            column.gathered = match gathers {
+                true => Some(column.gathered.take().unwrap_or_default()),
+                false => None,
+            };
+        }
+    }
+
+    pub fn set_gathered_folders(&mut self, depth: usize, folders: HashSet<Location>) {
+        if let Some(gathered) = self
+            .columns
+            .get_mut(depth)
+            .and_then(|column| column.gathered.as_mut())
+        {
+            *gathered = folders;
+        }
+    }
+
+    pub fn gathers(&self, depth: usize) -> bool {
+        self.columns
+            .get(depth)
+            .is_some_and(|column| column.gathered.is_some())
+    }
+
+    /// Whether the column lists the photos of `folder`, which is below its own.
+    pub fn gathers_from(&self, depth: usize, folder: &Location) -> bool {
+        self.columns
+            .get(depth)
+            .and_then(|column| column.gathered.as_ref())
+            .is_some_and(|folders| folders.contains(folder))
     }
 
     pub fn has_tree(&self, depth: usize) -> bool {

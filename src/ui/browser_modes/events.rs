@@ -9,7 +9,7 @@ use super::{
     navigation::{FocusOwner, RestoreFocus},
     pane::{
         BoundModeItem, Pane, PaneSection, STATUS_PAGE, reconnect_pane_model, replace_entries,
-        show_count,
+        show_count, show_truncated,
     },
     selection::{select_all, set_selections},
     type_groups::{pane_type_group_sorter, type_group_header_factory},
@@ -302,7 +302,8 @@ impl ModeViews {
             .any(|pane| pane.stack.is_focus());
         let positions = self.browser.selected_positions(depth);
         self.update_panes(depth, |pane| {
-            pane.finish_loading(truncated, defer_empty, &positions)
+            pane.finish_loading(defer_empty, &positions);
+            show_truncated(pane, &self.browser, truncated);
         });
         let first_visit = self
             .pane_navigation
@@ -668,19 +669,21 @@ impl Pane {
         }
         self.model.splice(0, self.model.n_items(), &[]);
         self.truncated_hint.set_visible(false);
+        if let Some(groups) = &self.date_groups {
+            groups.show_limit(false);
+        }
         self.spinner.set_visible(true);
         self.spinner.start();
         self.loading.start();
     }
 
-    fn finish_loading(&self, truncated: bool, defer_empty: bool, positions: &[usize]) {
+    fn finish_loading(&self, defer_empty: bool, positions: &[usize]) {
         reconnect_pane_model(self);
         set_selections(self, positions);
         for section in self.all_sections() {
             section.syncing.set(false);
         }
         self.hide_spinner();
-        self.truncated_hint.set_visible(truncated);
         self.show_count_after_update(defer_empty);
     }
 

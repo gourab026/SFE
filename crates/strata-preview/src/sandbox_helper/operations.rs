@@ -6,7 +6,7 @@ use std::{fs, os::fd::RawFd, path::Path};
 use super::{
     appimage, archive_cover, document_media, image_conversion, media, model, pdf,
     raster::{render_camera_raw, render_camera_raw_preview, render_raw},
-    raw_metadata, render_media, route, run_archive_list, write_media_metadata,
+    raw_metadata, render_media, route, run_archive_list, taken_date, write_media_metadata,
 };
 use crate::sandbox::{CoverFormat, DocumentFormat, MAX_OUTPUT_BYTES, MediaPreviewBackend};
 
@@ -66,6 +66,9 @@ const WRITES: &[(&[&str], Write)] = &[
     }),
     (&["raw-metadata"], |request| {
         write_output(request.output, raw_metadata::read(request.input)?)
+    }),
+    (&["taken-date"], |request| {
+        write_output(request.output, taken_date::read(request.input)?)
     }),
     (&["archive-list"], |request| {
         run_archive_list(

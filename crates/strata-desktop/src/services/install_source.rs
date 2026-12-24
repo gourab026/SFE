@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use std::{
-    ffi::OsStr,
+    ffi::{OsStr, OsString},
     io,
     os::unix::ffi::OsStrExt as _,
     path::{Path, PathBuf},
@@ -12,6 +12,10 @@ use serde::Deserialize;
 
 const MARKER_RELATIVE_PATH: &str = "share/strata/install-source.toml";
 
+/// Set by `packaging/appimage/AppRun`: the AppImage file, and the folder it is opened in.
+const APPIMAGE_FILE: &str = "SFE_APPIMAGE";
+const APPIMAGE_CONTENT: &str = "SFE_APPDIR";
+
 const UNNAMED_MANAGER: &str = "your package manager";
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -19,6 +23,8 @@ pub enum InstallSource {
     #[default]
     SelfManaged,
     Managed(ManagedInstall),
+    /// Running from this AppImage file, which the user replaces by hand.
+    AppImage(PathBuf),
 }
 
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq)]
@@ -34,7 +40,12 @@ impl InstallSource {
         DETECTED.get_or_init(|| {
             #[cfg(not(any(test, feature = "test-support")))]
             crate::util::ui_thread::assert_off();
-            Self::from_marker_path(marker_path())
+            running_appimage(
+                installed_executable().ok().as_deref(),
+                std::env::var_os(APPIMAGE_FILE),
+                std::env::var_os(APPIMAGE_CONTENT),
+            )
+            .map_or_else(|| Self::from_marker_path(marker_path()), Self::AppImage)
         })
     }
 
@@ -64,7 +75,7 @@ impl InstallSource {
 
     pub fn managed(&self) -> Option<&ManagedInstall> {
         match self {
-            Self::SelfManaged => None,
+            Self::SelfManaged | Self::AppImage(_) => None,
             Self::Managed(managed) => Some(managed),
         }
     }
@@ -104,6 +115,26 @@ impl ManagedInstall {
             manager: present(self.manager),
             package: present(self.package),
         }
+    }
+}
+
+/// Programs opened from the AppImage inherit both variables, so an installed SFE among
+/// them must not take itself for the AppImage.
+fn running_appimage(
+    executable: Option<&Path>,
+    file: Option<OsString>,
+    content: Option<OsString>,
+) -> Option<PathBuf> {
+    let (file, content) = (PathBuf::from(file?), PathBuf::from(content?));
+    let inside = content.parent().is_some() && executable?.starts_with(&content);
+    (inside && file.is_absolute()).then_some(file)
+}
+
+/// What starts this copy of SFE again after it quit. An AppImage's content is gone then.
+pub fn restart_program() -> io::Result<PathBuf> {
+    match InstallSource::detect() {
+        InstallSource::AppImage(file) => Ok(file.clone()),
+        InstallSource::SelfManaged | InstallSource::Managed(_) => installed_executable(),
     }
 }
 

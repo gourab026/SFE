@@ -5,7 +5,7 @@
 use gtk::{glib, prelude::*};
 
 /// A popover anchored to `row` that shows `menu`.
-pub(super) fn context_popover(row: &gtk::Button, menu: &gtk::Box) -> gtk::Popover {
+pub(super) fn context_popover(row: &impl IsA<gtk::Widget>, menu: &gtk::Box) -> gtk::Popover {
     let popover = gtk::Popover::builder()
         .child(menu)
         .autohide(true)

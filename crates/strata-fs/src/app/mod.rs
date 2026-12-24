@@ -8,8 +8,8 @@ mod peek;
 pub mod type_ahead;
 
 pub use browser::{
-    Browser, BrowserColumnSnapshot, BrowserEvent, CursorToggle, FreshnessInput, Presence,
-    SelectionUpdate, VisibleDepths, VisualKind,
+    Browser, BrowserColumnSnapshot, BrowserEvent, CursorToggle, FreshnessInput, PhotoListing,
+    Presence, SUBFOLDER_PHOTOS_LIMIT, SelectionUpdate, VisibleDepths, VisualKind,
 };
 pub use browser::{UndoAction, UndoStep, undo_steps};
 pub use browser::{folder_destination_texts, trash_destination_texts, typed_location_uri};

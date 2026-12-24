@@ -139,9 +139,8 @@ impl ModeViews {
         };
         self.icons_panes
             .iter()
-            .flat_map(Pane::item_sections)
-            .find_map(|section| focused_section_item(&section, &focused))
-            .is_none_or(|(position, _)| position == 0)
+            .find_map(|pane| focused_item_is_first(pane, &focused))
+            .unwrap_or(true)
     }
 
     /// Whether the listing of `depth` holds focus, rather than its filter session.
@@ -209,17 +208,14 @@ impl ModeViews {
         let Some(pane) = panes.first() else {
             return false;
         };
-        let Some(section) = pane
+        let in_items = pane
             .item_sections()
-            .into_iter()
-            .find(|section| widget_has_focus(&section.view, Some(&focused)))
-        else {
-            return false;
-        };
-        if self.mode == BrowserMode::List {
-            return true;
+            .iter()
+            .any(|section| widget_has_focus(&section.view, Some(&focused)));
+        if !in_items || self.mode == BrowserMode::List {
+            return in_items;
         }
-        focused_section_item(&section, &focused).is_some_and(|(position, _)| position == 0)
+        focused_item_is_first(pane, &focused).unwrap_or(false)
     }
 
     /// Filter results count as outside: they belong to the filter session, which a
@@ -265,6 +261,15 @@ impl ModeViews {
             .focused_item()
             .filter(|(focused_depth, _, _)| *focused_depth == depth);
         let target = focus_target(pane, focused.as_ref(), first_row);
+        if let Some(groups) = &pane.date_groups {
+            let scrolls = !self.suppress_focus_scroll.replace(false);
+            if let Some(position) = target.position {
+                groups.focus(&target.view, position);
+                if scrolls {
+                    groups.reveal(&target.view, position);
+                }
+            }
+        }
         let generation = self.cursor_focus_generation.get();
         let had_live_focus = target
             .view
@@ -324,6 +329,15 @@ impl ModeViews {
         }
         .focus_when_bound();
     }
+}
+
+/// Whether the focused item is the first one shown; `None` when no item has focus.
+fn focused_item_is_first(pane: &Pane, focused: &gtk::Widget) -> Option<bool> {
+    let first = pane.first_section().view;
+    pane.item_sections().iter().find_map(|section| {
+        let (position, _) = focused_section_item(section, focused)?;
+        Some(position == 0 && section.view == first)
+    })
 }
 
 fn cursor_target(pane: &Pane, focused: Option<&FocusedItem>) -> CursorTarget {

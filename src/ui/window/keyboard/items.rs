@@ -185,9 +185,10 @@ impl Dispatcher {
     }
 
     fn native_arrow(&self, event: &KeyEvent) -> Propagation {
-        if let Some(direction) = sidebar_focus_direction(&event.press, Modifiers::empty())
-            && self.view.cross_type_group(direction, false)
+        if let Some(direction) = sidebar_focus_direction(&event.press, SHIFT)
+            && self.view.cross_date_group(direction, event.shift())
         {
+            self.view.cancel_pending_click_rename();
             return Propagation::Stop;
         }
         let Some((arrow, alias)) = event
@@ -253,7 +254,7 @@ impl Dispatcher {
         };
         self.view.commit_selection();
         if extend {
-            self.view.view_mode() == BrowserMode::Columns
+            (self.view.view_mode() == BrowserMode::Columns || self.view.groups_by_date())
                 && self.view.extend_selection_to_edge(direction)
         } else {
             self.view.jump_selection(direction)

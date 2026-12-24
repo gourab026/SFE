@@ -21,6 +21,7 @@ fn sorted(key: SortKey, direction: SortDirection) -> FolderView {
     FolderView {
         sort: Some((key, direction, crate::model::NameComparison::default())),
         icons_size: None,
+        photos: PhotoView::default(),
     }
 }
 
@@ -52,6 +53,10 @@ fn saved_views_round_trip_through_the_state_file() {
                 },
             )),
             icons_size: Some(208),
+            photos: PhotoView {
+                by_date: true,
+                subfolders: true,
+            },
         },
     );
     set(
@@ -60,15 +65,22 @@ fn saved_views_round_trip_through_the_state_file() {
         FolderView {
             sort: None,
             icons_size: Some(64),
+            photos: PhotoView::default(),
         },
     );
+    let shots = local("/home/me/Shots");
+    let by_date = PhotoView {
+        by_date: true,
+        subfolders: false,
+    };
+    views.update(&shots, |view| view.photos = by_date);
 
     let (loaded, repaired) =
         FolderViews::parse(&views.to_toml().expect("serializes")).expect("parses");
 
     assert!(!repaired);
-    assert_eq!(loaded.len(), 3);
-    for key in [&downloads, &photos, &drive_root] {
+    assert_eq!(loaded.len(), 4);
+    for key in [&downloads, &photos, &drive_root, &shots] {
         assert_eq!(loaded.view(key), views.view(key), "{key:?}");
     }
 }
@@ -120,6 +132,11 @@ fn invalid_entries_and_fields_are_skipped_while_valid_ones_load() {
         icons_size = "huge"
 
         [[folder]]
+        path = "/dates-without-subfolders"
+        group_by_date = true
+        include_subfolders = "yes"
+
+        [[folder]]
         path = "/nothing-valid"
         sort = "type"
         icons_size = false
@@ -134,7 +151,14 @@ fn invalid_entries_and_fields_are_skipped_while_valid_ones_load() {
     .expect("valid TOML loads");
 
     assert!(repaired);
-    assert_eq!(views.len(), 4);
+    assert_eq!(views.len(), 5);
+    assert_eq!(
+        views.view(&local("/dates-without-subfolders")).photos,
+        PhotoView {
+            by_date: true,
+            subfolders: false,
+        }
+    );
     assert_eq!(
         views.view(&local("/kept")),
         sorted(SortKey::Size, SortDirection::Descending),
@@ -145,6 +169,7 @@ fn invalid_entries_and_fields_are_skipped_while_valid_ones_load() {
         FolderView {
             sort: None,
             icons_size: Some(128),
+            photos: PhotoView::default(),
         }
     );
     assert_eq!(
@@ -207,6 +232,7 @@ fn defaults_prune_matching_values_without_touching_other_fields() {
     let view = |sort, icons_size| FolderView {
         sort: Some(sort),
         icons_size,
+        photos: PhotoView::default(),
     };
     set(&mut views, &local("/default-sort"), view(default, None));
     set(
@@ -229,6 +255,7 @@ fn defaults_prune_matching_values_without_touching_other_fields() {
         FolderView {
             sort: None,
             icons_size: Some(160),
+            photos: PhotoView::default(),
         }
     );
 
@@ -509,6 +536,7 @@ fn saving_merges_unsaved_changes_over_what_another_process_wrote() {
     let after_snapshot = FolderView {
         sort: None,
         icons_size: Some(224),
+        photos: PhotoView::default(),
     };
     assert!(merged.update(&local("/after"), |view| *view = after_snapshot));
     merged.mark_saved_through(saving);

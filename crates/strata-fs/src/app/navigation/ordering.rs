@@ -114,6 +114,11 @@ pub fn sort_entries(entries: Vec<FileEntry>, preferences: ViewPreferences) -> Ve
     items.into_iter().map(|item| item.entry).collect()
 }
 
+pub(crate) fn in_order(entries: &[FileEntry], preferences: ViewPreferences) -> bool {
+    entries
+        .is_sorted_by(|left, right| compare_entries(left, right, preferences) != Ordering::Greater)
+}
+
 enum FoldedName {
     Ascii,
     Folded(glib::GString),

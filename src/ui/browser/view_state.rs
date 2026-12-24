@@ -114,6 +114,7 @@ impl ViewState {
     }
 
     pub(super) fn refresh_browser(&self) {
+        self.browser.forget_folder_sizes();
         if self.mode.get() == BrowserMode::Columns {
             self.browser.refresh_all();
         } else {

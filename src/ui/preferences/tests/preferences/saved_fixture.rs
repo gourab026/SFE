@@ -206,6 +206,10 @@ fn assert_saved_sidebar(manager: &PreferenceManager) {
         "(expanded, pinned, devices, tags and projects collapsed, compact)"
     );
     assert_eq!(manager.sidebar_places_visibility(), [false; 11]);
+    assert_eq!(
+        manager.sidebar_sections(),
+        non_default_preferences().sidebar_sections
+    );
 }
 
 fn assert_saved_views_and_updates(manager: &PreferenceManager) {
@@ -272,9 +276,10 @@ fn assert_saved_list_and_drops(manager: &PreferenceManager) {
         (
             manager.swipe_navigation(),
             manager.expand_folders(),
+            manager.folder_sizes(),
             manager.welcomed()
         ),
-        (false, false, true)
+        (false, false, true, true)
     );
     assert_eq!(
         manager.list_column_order(),

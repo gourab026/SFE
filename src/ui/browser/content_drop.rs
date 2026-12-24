@@ -456,6 +456,7 @@ async fn read_file_contents(offered: &gdk::Drop, mime: &str) -> Result<Vec<u8>, 
 
 impl ViewState {
     pub(super) fn commit_drop(self: &Rc<Self>, destination: Location, request: DropRequest) {
+        self.close_drop_panels();
         match request {
             DropRequest::Files(sources, commit) => {
                 self.commit_file_drop(destination, sources, commit);

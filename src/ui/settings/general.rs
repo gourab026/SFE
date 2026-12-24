@@ -180,6 +180,16 @@ pub(super) fn files_page(manager: &Rc<PreferenceManager>) -> (gtk::Widget, Vec<g
             write: PreferenceManager::set_watch_network_folders,
         },
     );
+    append_preference_switch(
+        &performance,
+        &manager,
+        PreferenceSwitch {
+            title: "Folder sizes in the list",
+            description: "Show how much space each folder in view takes instead of its number of items. Large folders take a while. Not on network drives.",
+            read: PreferenceManager::folder_sizes,
+            write: PreferenceManager::set_folder_sizes,
+        },
+    );
     append_thumbnail_workers_option(&performance, &manager);
     append_video_preview_option(&performance, &manager);
 
@@ -384,7 +394,7 @@ const FOLDER_PEEKING: PreferenceSwitch = PreferenceSwitch {
 
 const FREE_UP_SPACE: PreferenceSwitch = PreferenceSwitch {
     title: "Free up space",
-    description: "Add Free up space… to the Trash menu in the sidebar. It finds caches, thumbnails and old downloads in your home folder that you can move to the Trash. Nothing is moved until you choose it.",
+    description: "Add Free up space… to the Trash menu in the sidebar. It finds caches, thumbnails, old downloads and rebuildable project folders in your home folder that you can move to the Trash. Nothing is moved until you choose it.",
     read: PreferenceManager::free_up_space,
     write: PreferenceManager::set_free_up_space,
 };

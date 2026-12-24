@@ -61,8 +61,19 @@ impl BrowserView {
         }
     }
 
-    pub fn cross_type_group(&self, _direction: gtk::DirectionType, _extend: bool) -> bool {
-        false
+    /// GTK's arrows stop at the edge of one grid. Icons grouped by date have many, so
+    /// every arrow is taken over there. False leaves the key to GTK.
+    pub fn cross_date_group(&self, direction: gtk::DirectionType, extend: bool) -> bool {
+        let target = self.state.mode_views.borrow().step_by_date(direction);
+        match target {
+            None => false,
+            // Up from the first row goes on to the header.
+            Some(None) => direction != gtk::DirectionType::Up,
+            Some(Some((depth, position))) => {
+                self.select_native_target(depth, position, extend);
+                true
+            }
+        }
     }
 
     pub(super) fn select_native_target(&self, depth: usize, focused: usize, extend: bool) {

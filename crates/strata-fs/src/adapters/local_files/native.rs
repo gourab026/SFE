@@ -33,7 +33,12 @@ struct ListedName {
     mounted: Option<u64>,
 }
 
-fn bare_entry(path: PathBuf, native_name: OsString, kind: EntryKind, is_hidden: bool) -> FileEntry {
+pub(super) fn bare_entry(
+    path: PathBuf,
+    native_name: OsString,
+    kind: EntryKind,
+    is_hidden: bool,
+) -> FileEntry {
     FileEntry {
         location: Location::local(path),
         display_name: native_name.to_string_lossy().into_owned(),

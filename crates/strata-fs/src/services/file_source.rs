@@ -42,6 +42,24 @@ pub struct DirectoryRequest {
     pub background: bool,
 }
 
+/// Asks for the photos and videos in the folders below `location`.
+#[derive(Clone, Debug)]
+pub struct SubfolderRequest {
+    pub location: Location,
+    pub include_metadata: bool,
+    pub max_entries: usize,
+    pub time_budget: Duration,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct SubfolderListing {
+    pub entries: Vec<FileEntry>,
+    /// Every folder that was looked into, except the one asked for.
+    pub folders: Vec<Location>,
+    /// A limit of the request ended it early.
+    pub truncated: bool,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum LocationValidationError {
     Empty,
@@ -614,6 +632,18 @@ pub trait FileSource {
     }
 
     fn enumerate(&self, request: DirectoryRequest, emit: Rc<dyn Fn(DirectoryEvent)>) -> LoadHandle;
+
+    /// Looks through the folders below a native folder and answers once. Links, hidden
+    /// folders and other drives are left out.
+    fn enumerate_below(
+        &self,
+        _request: SubfolderRequest,
+        emit: Rc<dyn Fn(SubfolderListing)>,
+    ) -> LoadHandle {
+        emit(SubfolderListing::default());
+        LoadHandle::new(|| {})
+    }
+
     fn supports_metadata_fill(&self, _location: &Location) -> bool {
         false
     }

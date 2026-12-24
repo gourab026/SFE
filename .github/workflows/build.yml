@@ -1,6 +1,6 @@
 name: Build
 
-# Checks every pull request and push to main and builds the .deb. Nothing here can publish:
+# Checks every pull request and push to main and builds the .deb and the AppImage. Nothing here can publish:
 # a maintainer downloads the package, signs it offline and creates the release
 # (docs/packaging.md). Pull requests run without path filters because main requires
 # these checks, and a skipped required check never reports.
@@ -144,3 +144,29 @@ jobs:
           name: sfe-deb
           path: package
       - run: scripts/test-deb-install.sh "${{ matrix.base }}" package/sfe_*.deb
+
+  appimage:
+    name: AppImage
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sfe-deb
+          path: package
+      - name: Install squashfs-tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq squashfs-tools
+      - name: Build from the Debian package
+        run: scripts/package-appimage.sh package/sfe_*.deb
+      - name: Start it
+        run: scripts/test-appimage.sh debian:13 package/sfe_*.deb target/package/sfe-*.AppImage
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sfe-appimage
+          path: target/package/sfe-*.AppImage
+          if-no-files-found: error
+          compression-level: 0

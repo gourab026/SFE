@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
 
-//! Free up space: finds thumbnails, app caches and old downloads in the home
-//! folder that can go to the Trash. It only reads; moving is the caller's.
+//! Free up space: finds thumbnails, app caches, old downloads and rebuildable
+//! project folders in the home folder that can go to the Trash. It only reads;
+//! moving is the caller's.
 //!
 //! Every root must be a real folder inside the home folder, owned by the same
 //! user. Links are never followed and other drives are never entered.
 
 use std::{
+    collections::HashSet,
     fs,
     os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
@@ -14,11 +16,13 @@ use std::{
     time::{Duration, Instant, SystemTime},
 };
 
+mod developer;
+
 /// Downloads not changed for this long are offered.
 pub const OLD_DOWNLOAD_AGE: Duration = Duration::from_secs(90 * 24 * 60 * 60);
 /// A cache written this recently probably belongs to a running app.
 pub const IN_USE_WINDOW: Duration = Duration::from_secs(60 * 60);
-/// Smaller app caches are left out so the list stays short.
+/// Smaller app caches and project folders are left out so the list stays short.
 pub const MIN_CACHE_SIZE: u64 = 1024 * 1024;
 /// The most items listed in each group, largest first.
 pub const MAX_ITEMS: usize = 300;
@@ -55,6 +59,7 @@ pub enum Kind {
     Thumbnails,
     AppCache,
     OldDownload,
+    ProjectFolder,
 }
 
 /// One item as the scan saw it, so a later change can be noticed before moving it.
@@ -68,6 +73,10 @@ pub struct Item {
     pub at_least: bool,
     /// Something inside changed within [`IN_USE_WINDOW`].
     pub in_use: bool,
+    /// The newest change found inside.
+    pub changed: SystemTime,
+    /// The project a [`Kind::ProjectFolder`] belongs to.
+    pub project: Option<PathBuf>,
     identity: (u64, u64),
 }
 
@@ -77,6 +86,13 @@ impl Item {
         fs::symlink_metadata(&self.path).is_ok_and(|metadata| {
             !metadata.file_type().is_symlink() && (metadata.dev(), metadata.ino()) == self.identity
         })
+    }
+
+    /// A project may have changed around the folder, or its files been added to Git.
+    fn still_offered(&self) -> bool {
+        self.unchanged()
+            && (self.kind != Kind::ProjectFolder
+                || developer::is_rebuildable(&self.path, &AtomicBool::new(false)))
     }
 }
 
@@ -135,6 +151,9 @@ pub fn scan(
         scan.report.trash_size = children(&trash.path, trash.dev)
             .map(|(path, metadata)| measure(&path, &metadata, &mut scan.budget).size)
             .sum();
+    }
+    if let Some(home) = home.as_deref().and_then(checked_home) {
+        scan.project_folders(&home)?;
     }
     Some(scan.finish())
 }
@@ -196,6 +215,38 @@ impl Scan<'_> {
         Some(())
     }
 
+    /// Runs last and on its own budget, so that a large home folder never costs the
+    /// other groups their time.
+    fn project_folders(&mut self, home: &CheckedRoot) -> Option<()> {
+        let offered: HashSet<PathBuf> = self
+            .report
+            .items
+            .iter()
+            .map(|item| item.path.clone())
+            .collect();
+        let mut budget = Budget::new();
+        for found in developer::find(home, &offered, &mut budget, self.cancel)? {
+            if self.cancel.load(Ordering::Relaxed) {
+                return None;
+            }
+            let measured = measure(&found.path, &found.metadata, &mut budget);
+            // A folder not read to the end may hide another drive or a repository.
+            let safe = !measured.other_drive && !measured.at_least && !measured.repository;
+            if safe
+                && measured.size >= MIN_CACHE_SIZE
+                && developer::is_rebuildable(&found.path, self.cancel)
+            {
+                let item =
+                    measured.item(Kind::ProjectFolder, found.path, &found.metadata, self.now);
+                self.add(Item {
+                    project: Some(found.project),
+                    ..item
+                });
+            }
+        }
+        Some(())
+    }
+
     fn add(&mut self, item: Item) {
         self.report.items.push(item);
         (self.progress)(self.report.items.len());
@@ -221,7 +272,7 @@ pub fn still_safe(items: &[Item], chosen: &[PathBuf]) -> (Vec<PathBuf>, bool) {
     let mut dropped = false;
     for path in chosen {
         match items.iter().find(|item| &item.path == path) {
-            Some(item) if item.unchanged() => safe.push(path.clone()),
+            Some(item) if item.still_offered() => safe.push(path.clone()),
             _ => dropped = true,
         }
     }
@@ -242,6 +293,14 @@ fn safe_root(root: &Path, home: &Path, owner: u32) -> Option<CheckedRoot> {
     let path = fs::canonicalize(root).ok()?;
     (path != home && path.starts_with(home)).then_some(CheckedRoot {
         path,
+        dev: metadata.dev(),
+    })
+}
+
+fn checked_home(home: &Path) -> Option<CheckedRoot> {
+    let metadata = fs::symlink_metadata(home).ok()?;
+    metadata.is_dir().then(|| CheckedRoot {
+        path: home.to_path_buf(),
         dev: metadata.dev(),
     })
 }
@@ -308,6 +367,8 @@ struct Measured {
     at_least: bool,
     /// Another drive is mounted somewhere inside; such an item is never offered.
     other_drive: bool,
+    /// A Git repository is inside, which may hold work kept nowhere else.
+    repository: bool,
 }
 
 impl Measured {
@@ -322,6 +383,8 @@ impl Measured {
                 || now
                     .duration_since(self.newest)
                     .map_or(true, |age| age < IN_USE_WINDOW),
+            changed: self.newest,
+            project: None,
             identity: (metadata.dev(), metadata.ino()),
         }
     }
@@ -336,6 +399,7 @@ fn measure(path: &Path, metadata: &fs::Metadata, budget: &mut Budget) -> Measure
         newest: changed(metadata),
         at_least: false,
         other_drive: false,
+        repository: false,
     };
     let mut folders = if metadata.is_dir() {
         vec![path.to_path_buf()]
@@ -360,6 +424,7 @@ fn measure(path: &Path, metadata: &fs::Metadata, budget: &mut Budget) -> Measure
                 measured.other_drive = true;
                 continue;
             }
+            measured.repository |= entry.file_name() == ".git";
             measured.size += inner.blocks() * 512;
             measured.newest = measured.newest.max(changed(&inner));
             if inner.is_dir() {

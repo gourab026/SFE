@@ -26,6 +26,7 @@ pub mod metadata;
 mod model;
 pub mod raw_metadata;
 pub mod runtime;
+pub mod taken_date;
 
 mod command;
 mod decoders;
@@ -330,6 +331,7 @@ fn renderer_failure(operation: &ParseOperation, output: &Path) -> String {
 fn output_limit(operation: &ParseOperation) -> u64 {
     match operation {
         ParseOperation::InspectImage => 32,
+        ParseOperation::TakenDate => taken_date::MAX_BYTES,
         ParseOperation::MediaMetadata | ParseOperation::AudioTags | ParseOperation::RawMetadata => {
             metadata::MAX_METADATA_BYTES
         }

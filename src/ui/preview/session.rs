@@ -7,6 +7,35 @@ impl PreviewDrawer {
         self.state.is_enabled()
     }
 
+    /// Closes the preview and keeps it closed until called with `None`; `refused`
+    /// runs whenever someone asks for a preview meanwhile.
+    pub(in crate::ui) fn withhold(&self, refused: Option<Rc<dyn Fn()>>) {
+        let state = &self.state;
+        let withheld = refused.is_some();
+        if withheld == self.is_withheld() {
+            return;
+        }
+        state.withheld.replace(refused);
+        state.enabled_action.set_enabled(!withheld);
+        if withheld {
+            state.reopen_when_released.set(state.is_enabled());
+            state.stop();
+        } else if state.reopen_when_released.take() {
+            match state.selected_entry() {
+                (Some(entry), depth) => state.show(entry, depth),
+                _ => {
+                    state.set_enabled(true);
+                    state.clear_target();
+                }
+            }
+        }
+        state.refresh_panel_action();
+    }
+
+    pub(in crate::ui) fn is_withheld(&self) -> bool {
+        self.state.withheld.borrow().is_some()
+    }
+
     /// Whether the full sidebar fits, by the rule the preview applies each frame.
     pub(in crate::ui) fn sidebar_fit(
         &self,
@@ -29,6 +58,15 @@ impl PreviewState {
         self.enabled.get()
     }
 
+    /// Tells the person why there is no preview; false while previews are available.
+    pub(super) fn refuses(&self) -> bool {
+        let refused = self.withheld.borrow().clone();
+        if let Some(refused) = &refused {
+            refused();
+        }
+        refused.is_some()
+    }
+
     pub(super) fn set_enabled(&self, enabled: bool) -> bool {
         let previous = self.enabled.replace(enabled);
         self.refresh_panel_action();
@@ -41,6 +79,9 @@ impl PreviewState {
     }
 
     pub(super) fn toggle_panel(self: &Rc<Self>, entry: Option<FileEntry>, depth: Option<usize>) {
+        if self.refuses() {
+            return;
+        }
         let enabled = self.is_enabled() || self.reserves_column_space();
         self.reserve_columns.set(!enabled);
         if enabled {
@@ -52,6 +93,9 @@ impl PreviewState {
     }
 
     pub(super) fn toggle(self: &Rc<Self>, entry: Option<FileEntry>, depth: Option<usize>) {
+        if self.refuses() {
+            return;
+        }
         if self.is_enabled() {
             self.close();
         } else {

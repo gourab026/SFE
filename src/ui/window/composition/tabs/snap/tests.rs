@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use super::Side;
+use super::{PaneLayout, Side};
 
 #[test]
 fn the_nearest_edge_decides_the_side() {
@@ -20,6 +20,6 @@ fn the_nearest_edge_decides_the_side() {
 fn left_and_top_put_the_dragged_tab_first() {
     assert!(Side::Left.leads() && Side::Top.leads());
     assert!(!Side::Right.leads() && !Side::Bottom.leads());
-    assert_eq!(Side::Top.orientation(), gtk::Orientation::Vertical);
-    assert_eq!(Side::Right.orientation(), gtk::Orientation::Horizontal);
+    assert_eq!(Side::Top.layout(), PaneLayout::Stacked);
+    assert_eq!(Side::Right.layout(), PaneLayout::SideBySide);
 }

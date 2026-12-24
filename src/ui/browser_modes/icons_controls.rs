@@ -42,7 +42,7 @@ pub(super) fn icons_controls(
     actions.append(&thumbnail.menu);
     let sort_direction_button = browser::column_sort_direction_toggle(browser, depth);
     actions.append(&sort_direction_button);
-    actions.append(&browser::column_sort_menu(browser, depth));
+    actions.append(&browser::icons_sort_menu(browser, depth));
 
     let (filter_entry, filter_revealer, filter_button) = filter_controls("Filter icons (%{keys})");
     actions.append(&filter_button);

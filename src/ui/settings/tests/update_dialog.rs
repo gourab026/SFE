@@ -4,7 +4,7 @@ use gtk::gdk;
 
 use super::super::*;
 use super::{FakeInstaller, GUARD_REJECTION, offered_request, page_text, wait_until};
-use crate::test_support::gtk_test;
+use crate::test_support::{gtk_test, gtk_test_with_env};
 
 #[derive(Clone, Copy, Debug)]
 enum Dismisser {
@@ -412,6 +412,58 @@ fn update_dialog_notes_hide_html_comments() {
                 assert!(!text.contains("<!--"), "comment shown in {text:?}");
                 window.destroy();
             }
+        },
+    );
+}
+
+/// Makes a script of the test's own the web browser. It writes the address it opens.
+fn record_opened_pages() -> std::path::PathBuf {
+    let opened = glib::user_data_dir().join("opened-page");
+    let applications = glib::user_data_dir().join("applications");
+    std::fs::create_dir_all(&applications).expect("applications folder");
+    std::fs::create_dir_all(glib::user_config_dir()).expect("configuration folder");
+    let script = glib::user_data_dir().join("record");
+    let text = format!("#!/bin/sh\nprintf %s \"$1\" > '{}'\n", opened.display());
+    std::fs::write(&script, text).expect("browser script");
+    std::fs::set_permissions(&script, std::os::unix::fs::PermissionsExt::from_mode(0o755))
+        .expect("executable script");
+    let entry = format!(
+        "[Desktop Entry]\nType=Application\nName=Browser\nExec={} %u\nMimeType=x-scheme-handler/https;\n",
+        script.display()
+    );
+    std::fs::write(applications.join("recorder.desktop"), entry).expect("browser entry");
+    std::fs::write(
+        glib::user_config_dir().join("mimeapps.list"),
+        "[Default Applications]\nx-scheme-handler/https=recorder.desktop;\n",
+    )
+    .expect("default browser");
+    opened
+}
+
+#[test]
+fn an_appimage_leads_to_the_download_page_instead_of_installing() {
+    let program = std::env::current_exe().expect("test executable");
+    let content = program.parent().expect("its folder").to_path_buf();
+    gtk_test_with_env(
+        "ui::settings::tests::update_dialog::an_appimage_leads_to_the_download_page_instead_of_installing",
+        [
+            ("SFE_APPIMAGE", std::path::Path::new("/opt/sfe.AppImage")),
+            ("SFE_APPDIR", content.as_path()),
+        ],
+        || {
+            let opened = record_opened_pages();
+            let installer = FakeInstaller::default();
+            let (window, dialog) = open_dialog(&installer);
+
+            dialog.action.emit_clicked();
+
+            wait_until("the release page to open", || {
+                std::fs::read_to_string(&opened).is_ok_and(|page| page == release().url)
+            });
+            wait_until_dismissed(&dialog);
+            assert!(installer.requests().is_empty());
+            assert!(!install_guard().get());
+            window.destroy();
         },
     );
 }

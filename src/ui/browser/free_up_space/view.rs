@@ -19,7 +19,10 @@ use gtk::{gio, glib, prelude::*};
 
 use crate::{
     services::cleanup::{self, Item, Kind, Report, Roots},
-    ui::{browser::entry::format_file_size, controls::form_check_button},
+    ui::{
+        browser::entry::format_file_size, controls::form_check_button, settings::abbreviate_home,
+    },
+    util::{DateDisplay, modified_date_for_seconds},
 };
 
 enum Update {
@@ -141,7 +144,12 @@ impl FreeUpSpaceView {
 
     pub(super) fn show(self: &Rc<Self>, report: Report) {
         self.status.set_text(&summary_text(&report));
-        for kind in [Kind::Thumbnails, Kind::AppCache, Kind::OldDownload] {
+        for kind in [
+            Kind::Thumbnails,
+            Kind::AppCache,
+            Kind::OldDownload,
+            Kind::ProjectFolder,
+        ] {
             let items: Vec<&Item> = report.of(kind).collect();
             if !items.is_empty() {
                 self.groups_box.append(&self.group_widget(kind, &items));
@@ -168,6 +176,10 @@ impl FreeUpSpaceView {
         let widget = section(title, &about);
         for item in items {
             let check = form_check_button(&item_text(item));
+            if let Some(label) = check.last_child().and_downcast::<gtk::Label>() {
+                label.set_wrap(true);
+                label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+            }
             let weak = Rc::downgrade(self);
             let path = item.path.clone();
             check.connect_toggled(move |check| {
@@ -262,6 +274,10 @@ fn group_text(kind: Kind) -> (&'static str, String) {
             "Old downloads",
             "Not changed in 90 days. Look at each one: this can include documents and photos.",
         ),
+        Kind::ProjectFolder => (
+            "Project folders",
+            "Made again by the next install or build. This can take time and need the internet.",
+        ),
     };
     (title, crate::i18n::tr(about))
 }
@@ -277,11 +293,26 @@ fn item_text(item: &Item) -> String {
     } else {
         format_file_size(item.size)
     };
-    if item.kind == Kind::AppCache && item.in_use {
-        format!("{name} · {size} · {}", crate::i18n::tr("in use"))
-    } else {
-        format!("{name} · {size}")
+    let mut parts = vec![name, size];
+    if let Some(project) = &item.project {
+        parts.insert(0, abbreviate_home(project));
+        parts.push(changed_text(item.changed));
     }
+    if matches!(item.kind, Kind::AppCache | Kind::ProjectFolder) && item.in_use {
+        parts.push(crate::i18n::tr("in use"));
+    }
+    parts.join(" · ")
+}
+
+fn changed_text(changed: SystemTime) -> String {
+    let seconds = changed
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |since| since.as_secs() as i64);
+    rust_i18n::t!(
+        "last changed %{date}",
+        date = modified_date_for_seconds(seconds, DateDisplay::Preferred)
+    )
+    .into_owned()
 }
 
 fn summary_text(report: &Report) -> String {

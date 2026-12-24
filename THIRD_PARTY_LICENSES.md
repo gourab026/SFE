@@ -115,6 +115,14 @@ The experimental patch kit preserves upstream source notices and identifies pinn
 source archives. It does not bundle toolkit binaries or alter Strata's release
 artifacts. See its [build and redistribution requirements](packaging/media-runtime/README.md).
 
+## AppImage runtime
+
+- Project: <https://github.com/AppImage/type2-runtime>
+- Version: release `20251108`, added unchanged to the front of SFE's AppImage only
+- Copyright: probonopd
+- License: MIT, with statically linked musl, libfuse (LGPL-2.1), squashfuse, zstd and zlib
+- Full license and notices: [`packaging/appimage/RUNTIME-LICENSE`](packaging/appimage/RUNTIME-LICENSE), also shipped inside the AppImage
+
 ## UnRAR
 
 - Project: <https://www.rarlab.com/rar_add.htm>

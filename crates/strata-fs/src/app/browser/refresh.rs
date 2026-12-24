@@ -36,6 +36,7 @@ impl Browser {
             if locations.iter().any(|location| {
                 &open_location == *location
                     || state.has_open_folder(depth, location)
+                    || state.gathers_from(depth, location)
                     || (open_location.is_recent_root() && location.is_recent_root())
                     || open_location.contains_camera_photo_location(location)
             }) {
@@ -70,11 +71,13 @@ impl Browser {
 
     pub(super) fn refresh_columns_at_or_below(self: &Rc<Self>, roots: &HashSet<Location>) {
         for (depth, location) in self.open_locations() {
+            let gathers = self.gathers_subfolders(depth);
             let affected = location_or_ancestor_is_affected(&location, roots)
-                || roots
-                    .iter()
-                    .any(|root| location.contains_camera_photo_location(root));
-            if affected && !self.column_has_monitor(depth) {
+                || roots.iter().any(|root| {
+                    location.contains_camera_photo_location(root)
+                        || (gathers && root.is_within(&location))
+                });
+            if affected && (gathers || !self.column_has_monitor(depth)) {
                 self.refresh_column(depth);
             }
         }
@@ -92,7 +95,8 @@ impl Browser {
         for (depth, watched) in open_locations {
             let aggregate = watched.is_recent_root()
                 || watched.is_tag_location()
-                || watched.is_camera_photo_root();
+                || watched.is_camera_photo_root()
+                || self.gathers_subfolders(depth);
             if aggregate && locations.len() > MAX_INCREMENTAL_OPERATION_UPDATES {
                 if !rescanning.contains(&depth) {
                     self.refresh_column(depth);
@@ -262,6 +266,7 @@ impl Browser {
         self.fill_tokens.borrow_mut().retain(|_, fill| {
             self.state.borrow().request_id_for_depth(fill.depth) == Some(fill.directory_request)
         });
+        self.folder_sizes.retain_listed(&self.state.borrow());
     }
 
     pub fn reload_active(self: &Rc<Self>) {
@@ -314,7 +319,8 @@ fn group_by_deletion_parent(locations: &[Location]) -> HashMap<Location, Vec<Loc
     by_folder
 }
 
-/// Recent lists every removed item; a camera view lists those under it.
+/// Recent lists every removed item; a camera view or a folder with its subfolders lists
+/// those under it.
 fn aggregated_removals(watched: &Location, locations: &[Location]) -> Vec<Location> {
     locations
         .iter()
@@ -322,6 +328,7 @@ fn aggregated_removals(watched: &Location, locations: &[Location]) -> Vec<Locati
             watched.is_recent_root()
                 || watched.is_tag_location()
                 || watched.contains_camera_photo_location(location)
+                || (watched.native_path().is_some() && location.is_within(watched))
         })
         .cloned()
         .collect()

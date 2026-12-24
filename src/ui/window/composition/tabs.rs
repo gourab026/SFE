@@ -22,6 +22,9 @@ use crate::{
 
 use super::{WindowContent, layout, tenxer_splash};
 
+mod layout_choice;
+mod pane_transfer;
+mod panes;
 mod projects;
 mod snap;
 mod split;
@@ -69,6 +72,8 @@ pub(in crate::ui::window) struct TabWindow {
     restoring: Cell<bool>,
     persist: bool,
     split: RefCell<Option<split::Split>>,
+    /// A moved divider is waiting to be saved with the session.
+    divider_save: Cell<bool>,
     projects_watch: RefCell<Option<crate::ui::projects::Watch>>,
     shelf: RefCell<Option<Rc<crate::ui::shelf::Bar>>>,
 }
@@ -107,6 +112,7 @@ impl TabWindow {
             restoring: Cell::new(false),
             persist,
             split: RefCell::new(None),
+            divider_save: Cell::new(false),
             projects_watch: RefCell::new(None),
             shelf: RefCell::default(),
             drag_token: glib::uuid_string_random().to_string(),
@@ -316,11 +322,12 @@ impl TabWindow {
             }
         });
         let weak = Rc::downgrade(self);
-        content.header.split.connect_clicked(move |_| {
+        content.header.split.connect_clicked(move |button| {
             if let Some(state) = weak.upgrade() {
-                state.toggle_split();
+                state.open_layout_menu(button);
             }
         });
+        self.link_panes(id, &content.browser);
         self.tabs.borrow_mut().push(tab);
         self.strip.add(self, id, &content.browser);
         strip::install_new_tab_drop(self, &content.header.new_tab);
@@ -407,7 +414,7 @@ impl TabWindow {
         self.persist_session();
     }
 
-    fn close(&self, id: u64) {
+    fn close(self: &Rc<Self>, id: u64) {
         if self.blocked() {
             return;
         }
@@ -443,7 +450,7 @@ impl TabWindow {
         self.discard(id);
     }
 
-    fn discard(&self, id: u64) {
+    fn discard(self: &Rc<Self>, id: u64) {
         let tabs = self.tabs.borrow();
         let Some(index) = tabs.iter().position(|tab| tab.id == id) else {
             return;
@@ -456,17 +463,18 @@ impl TabWindow {
         }]
         .id;
         drop(tabs);
-        if self.split_contains(id) {
-            self.leave_split();
-        }
+        let remaining = self.drop_pane(id);
         if self.active.get() == id {
-            self.select(next);
+            self.select(remaining.as_ref().map_or(next, |panes| panes.next));
         }
         self.tabs.borrow_mut().retain(|tab| tab.id != id);
         self.stack.remove(&tab.content.overlay);
         tab.content.destroy();
         self.strip.remove(id);
         self.refresh_chrome();
+        if let Some(remaining) = remaining {
+            self.show_panes(remaining.layout, &remaining.panes);
+        }
         self.persist_session();
     }
 

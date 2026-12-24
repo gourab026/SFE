@@ -18,6 +18,36 @@ impl BrowserView {
         });
     }
 
+    fn bind_photo_views(&self, manager: &PreferenceManager) {
+        let weak = Rc::downgrade(&self.state);
+        self.state.browser.set_photo_listing(move |location| {
+            let photos = weak
+                .upgrade()
+                .filter(|state| state.mode.get() == BrowserMode::Icons)
+                .map(|_| PreferenceManager::shared().photo_view(location))
+                .unwrap_or_default();
+            crate::app::PhotoListing {
+                dates: photos.by_date,
+                subfolders: photos.by_date && photos.subfolders,
+            }
+        });
+        let weak = Rc::downgrade(&self.state);
+        self.bind_view_preference(
+            manager,
+            move |manager| {
+                let state = weak.upgrade()?;
+                let browser = &state.browser;
+                let location = browser.location_at(browser.active_depth()?)?;
+                let photos = manager.photo_view(&location);
+                Some((location, photos))
+            },
+            |view, _| {
+                view.follow_date_grouping();
+                view.state.browser.update_subfolder_photos();
+            },
+        );
+    }
+
     pub(super) fn bind_preferences(&self, manager: &PreferenceManager) {
         self.bind_view_preference(
             manager,
@@ -41,6 +71,7 @@ impl BrowserView {
             },
             |view, (_, size)| view.apply_resolved_icons_size(size),
         );
+        self.bind_photo_views(manager);
         self.bind_view_preference(
             manager,
             PreferenceManager::browser_mode,
@@ -71,8 +102,14 @@ impl BrowserView {
         self.bind_view_preference(
             manager,
             PreferenceManager::list_visible_columns,
-            |view, _| view.set_list_columns(),
+            |view, _| {
+                view.set_list_columns();
+                view.sync_folder_sizes();
+            },
         );
+        self.bind_view_preference(manager, PreferenceManager::folder_sizes, |view, _| {
+            view.sync_folder_sizes()
+        });
         self.bind_view_preference(
             manager,
             PreferenceManager::watch_network_folders,
