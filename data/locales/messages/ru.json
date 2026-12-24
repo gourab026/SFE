@@ -1077,6 +1077,7 @@
   "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "Заменить свой CSS на «%{name}»? Текущий файл сохранится как style.css.bak.",
   "Could not change the custom CSS: %{error}": "Не удалось изменить свой CSS: %{error}",
   "Use the %{theme} accent": "Использовать акцент %{theme}",
+  "Set by %{theme}. Your choice, %{value}, comes back with any other theme.": "Задано темой %{theme}. Ваш выбор (%{value}) вернётся с любой другой темой.",
   "Added %{family}. Restart SFE to use it.": "Добавлен шрифт %{family}. Перезапустите SFE, чтобы использовать его.",
   "Removed %{family}.": "Шрифт %{family} удалён.",
   "Removed %{family}. The interface font is back to the default.": "Шрифт %{family} удалён. Для интерфейса снова используется шрифт по умолчанию.",

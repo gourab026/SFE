@@ -15,7 +15,10 @@ use std::rc::Rc;
 use super::{ThemeManager, ThemeTokens};
 use gtk::prelude::*;
 
-fn save_custom_theme(manager: &Rc<ThemeManager>, tokens: ThemeTokens) -> std::io::Result<String> {
+pub(super) fn save_custom_theme(
+    manager: &Rc<ThemeManager>,
+    tokens: ThemeTokens,
+) -> std::io::Result<String> {
     let saved = Rc::new(std::cell::RefCell::new(None));
     let done = saved.clone();
     manager.save_custom_theme(tokens, move |result| {
@@ -25,7 +28,7 @@ fn save_custom_theme(manager: &Rc<ThemeManager>, tokens: ThemeTokens) -> std::io
     saved.take().expect("theme save finished")
 }
 
-fn wait_for_live_theme(mut ready: impl FnMut() -> bool) {
+pub(super) fn wait_for_live_theme(mut ready: impl FnMut() -> bool) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
     while !ready() {
         assert!(

@@ -285,7 +285,7 @@ impl ViewState {
         for (entry, kind) in &leftovers {
             let card = gtk::Box::new(gtk::Orientation::Horizontal, 12);
             card.add_css_class("leftover-card");
-            let icon = crate::assets::primary_icon(entry_icon(entry), 16);
+            let icon = crate::assets::file_icon(entry_icon(entry), 16);
             icon.set_valign(gtk::Align::Start);
             card.append(&icon);
             let body = gtk::Box::new(gtk::Orientation::Vertical, 4);

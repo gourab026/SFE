@@ -14,6 +14,7 @@ use gtk::{gdk, gio, glib, prelude::*};
 
 pub(crate) mod folder_art;
 pub(crate) mod folder_symbols;
+pub(crate) mod pixel;
 mod vector;
 
 pub mod icons {
@@ -217,6 +218,7 @@ const RED_HAT_TEXT: &[u8] = include_bytes!("../data/fonts/RedHatText[wght].ttf")
 const RED_HAT_DISPLAY: &[u8] = include_bytes!("../data/fonts/RedHatDisplay[wght].ttf");
 const SOURCE_SANS: &[u8] = include_bytes!("../data/fonts/SourceSans3[wght].ttf");
 const SOURCE_CODE: &[u8] = include_bytes!("../data/fonts/SourceCodePro[wght].ttf");
+const COZETTE: &[u8] = include_bytes!("../data/fonts/CozetteVector.ttf");
 
 /// Interface icon sizes (docs/settings-controls/design.md): status marks inside text,
 /// icons in buttons and inline with text, and navigation or row-leading icons.
@@ -228,6 +230,21 @@ pub const TOOLBAR_ICON_PX: i32 = 20;
 struct PrimaryIcon {
     image: glib::WeakRef<gtk::Image>,
     name: String,
+    /// Stands for a file, whose kind has its own color in the pixel themes.
+    file: bool,
+}
+
+impl PrimaryIcon {
+    fn draw(&self, image: &gtk::Image, color: &str) {
+        let file = self
+            .file
+            .then(|| pixel::PixelIcon::for_file(image, &self.name));
+        if let Some(icon) = file.flatten() {
+            image.set_paintable(Some(&icon));
+        } else {
+            apply_primary_icon(image, &self.name, color);
+        }
+    }
 }
 
 thread_local! {
@@ -243,6 +260,7 @@ thread_local! {
     static DANGER_ICONS: RefCell<Vec<PrimaryIcon>> = const { RefCell::new(Vec::new()) };
     static ON_ACCENT_ICON_COLOR: RefCell<String> = RefCell::new("#0b1015".to_owned());
     static ON_ACCENT_ICONS: RefCell<Vec<PrimaryIcon>> = const { RefCell::new(Vec::new()) };
+    static CUSTOM_COLOR_ICONS: RefCell<Vec<(PrimaryIcon, String)>> = const { RefCell::new(Vec::new()) };
     static ICON_TEXTURES: RefCell<IconTextureCache> = RefCell::new(IconTextureCache::default());
     static CATPPUCCIN_FLAVOR: Cell<CatppuccinFlavor> = const { Cell::new(CatppuccinFlavor::Mocha) };
     static CATPPUCCIN_THEME_COLORS: Cell<bool> = const { Cell::new(false) };
@@ -268,6 +286,9 @@ pub fn interface_icon_pack_id() -> Option<String> {
 
 /// The pack's version of `name` with its `currentColor` drawn in `color`, if it has one.
 fn pack_icon_source(name: &str, color: &str) -> Option<(String, String)> {
+    if pixel::is_active() {
+        return None;
+    }
     let short = name.strip_prefix("strata-")?;
     INTERFACE_ICON_PACK.with(|current| {
         let current = current.borrow();
@@ -304,6 +325,7 @@ pub fn prepare() -> Result<(), Box<dyn std::error::Error>> {
         ("RedHatDisplay.ttf", RED_HAT_DISPLAY),
         ("SourceSans3.ttf", SOURCE_SANS),
         ("SourceCodePro.ttf", SOURCE_CODE),
+        ("CozetteVector.ttf", COZETTE),
     ] {
         let path = font_directory.join(name);
         write_if_changed(&path, bytes)?;
@@ -349,24 +371,68 @@ pub fn set_interface_icon_scale(scale: f64) {
             let Some(image) = weak.upgrade() else {
                 return false;
             };
-            image.set_pixel_size((f64::from(*base) * scale).round().max(1.0) as i32);
+            image.set_pixel_size(interface_icon_px(*base));
+            true
+        });
+    });
+}
+
+fn interface_icon_px(base: i32) -> i32 {
+    let scale = INTERFACE_ICON_SCALE.get();
+    if pixel::is_active() {
+        return pixel::slot_px(base, scale);
+    }
+    (f64::from(base) * scale).round().max(1.0) as i32
+}
+
+/// The size of an icon that does not follow the text size, as the active theme draws it.
+pub fn fixed_icon_px(base: i32) -> i32 {
+    if pixel::is_active() {
+        pixel::slot_px(base, 1.0)
+    } else {
+        base
+    }
+}
+
+/// Applies a text scale and, with file colors, the pixel drawings. The icon colors, set
+/// after it, redraw the icons already on screen.
+pub fn set_interface_icons(scale: f64, pixel_colors: Option<pixel::FileColors>) {
+    let pixels = pixel_colors.is_some();
+    let switched = pixel::set_active(pixel_colors);
+    if switched {
+        pixel::replace_named_icons(pixels);
+    }
+    set_interface_icon_scale(scale);
+    if switched {
+        redraw_custom_colored_icons();
+    }
+}
+
+fn redraw_custom_colored_icons() {
+    CUSTOM_COLOR_ICONS.with_borrow_mut(|icons| {
+        icons.retain(|(icon, color)| {
+            let Some(image) = icon.image.upgrade() else {
+                return false;
+            };
+            apply_primary_icon(&image, &icon.name, color);
             true
         });
     });
 }
 
 fn register_interface_icon(image: &gtk::Image, base: i32) {
-    image.set_pixel_size(
-        (f64::from(base) * INTERFACE_ICON_SCALE.get())
-            .round()
-            .max(1.0) as i32,
-    );
+    image.set_pixel_size(interface_icon_px(base));
     INTERFACE_ICONS.with(|icons| {
         let mut icons = icons.borrow_mut();
         icons.retain(|(image, _)| image.upgrade().is_some());
         icons.push((image.downgrade(), base));
     });
     image.connect_scale_factor_notify(|image| {
+        // Pixel drawings look up the scale each time they are drawn.
+        let paintable = image.paintable();
+        if paintable.is_some_and(|icon| icon.is::<pixel::PixelIcon>()) {
+            return;
+        }
         for (registry, color) in [
             (&PRIMARY_ICONS, primary_icon_color()),
             (
@@ -452,24 +518,32 @@ pub fn use_bundled_spin_icons(root: &impl IsA<gtk::Widget>) {
 }
 
 pub fn set_primary_icon(image: &gtk::Image, name: &str) {
+    forget_custom_color(image);
     let color = PRIMARY_ICON_COLOR.with(|color| color.borrow().clone());
     apply_primary_icon(image, name, &color);
-    PRIMARY_ICONS.with(|icons| {
-        let mut icons = icons.borrow_mut();
-        icons.retain(|icon| icon.image.upgrade().is_some());
+    PRIMARY_ICONS.with(|icons| register_icon(icons, image, name));
+}
+
+/// An icon that stands for a file outside the file views: like any primary icon, but in
+/// the color of its kind while a pixel theme is on.
+pub fn file_icon(name: &str, pixel_size: i32) -> gtk::Image {
+    let image = gtk::Image::new();
+    register_interface_icon(&image, pixel_size);
+    set_file_icon(&image, name);
+    image
+}
+
+pub fn set_file_icon(image: &gtk::Image, name: &str) {
+    set_primary_icon(image, name);
+    let color = primary_icon_color();
+    PRIMARY_ICONS.with_borrow_mut(|icons| {
         if let Some(icon) = icons
             .iter_mut()
             .find(|icon| icon.image.upgrade().as_ref() == Some(image))
         {
-            icon.name = name.to_owned();
-            return;
+            icon.file = true;
+            icon.draw(image, &color);
         }
-        let image_ref = glib::WeakRef::new();
-        image_ref.set(Some(image));
-        icons.push(PrimaryIcon {
-            image: image_ref,
-            name: name.to_owned(),
-        });
     });
 }
 
@@ -488,12 +562,30 @@ pub fn remove_primary_icon(image: &gtk::Image) {
 
 pub fn set_custom_colored_icon(image: &gtk::Image, name: &str, color: &str) {
     remove_primary_icon(image);
+    forget_custom_color(image);
     apply_primary_icon(image, name, color);
+    let icon = PrimaryIcon {
+        image: image.downgrade(),
+        name: name.to_owned(),
+        file: false,
+    };
+    CUSTOM_COLOR_ICONS.with_borrow_mut(|icons| icons.push((icon, color.to_owned())));
+}
+
+fn forget_custom_color(image: &gtk::Image) {
+    CUSTOM_COLOR_ICONS.with_borrow_mut(|icons| {
+        icons.retain(|(icon, _)| {
+            icon.image
+                .upgrade()
+                .is_some_and(|registered| registered != *image)
+        });
+    });
 }
 
 /// Shows a finished texture that does not follow the theme's accent.
 pub fn set_fixed_icon(image: &gtk::Image, texture: &gdk::Texture) {
     remove_primary_icon(image);
+    forget_custom_color(image);
     image.set_paintable(Some(texture));
 }
 
@@ -504,6 +596,9 @@ pub fn set_entry_icon_colors(folder: &str, file: &str) {
 
 /// The color a file view draws `icon` in when the user has not colored it.
 pub fn entry_icon_color(icon: &str) -> String {
+    if let Some(color) = pixel::file_color(icon) {
+        return color;
+    }
     ENTRY_ICON_COLORS.with(|colors| {
         let (folder, file) = &*colors.borrow();
         if icon.starts_with(icons::FOLDER) {
@@ -555,6 +650,7 @@ fn register_icon(icons: &RefCell<Vec<PrimaryIcon>>, image: &gtk::Image, name: &s
         .find(|icon| icon.image.upgrade().as_ref() == Some(image))
     {
         icon.name = name.to_owned();
+        icon.file = false;
         return;
     }
     let image_ref = glib::WeakRef::new();
@@ -562,6 +658,7 @@ fn register_icon(icons: &RefCell<Vec<PrimaryIcon>>, image: &gtk::Image, name: &s
     icons.push(PrimaryIcon {
         image: image_ref,
         name: name.to_owned(),
+        file: false,
     });
 }
 
@@ -570,12 +667,16 @@ fn recolor_registered_icons(icons: &RefCell<Vec<PrimaryIcon>>, color: &str) {
         let Some(image) = icon.image.upgrade() else {
             return false;
         };
-        apply_primary_icon(&image, &icon.name, color);
+        icon.draw(&image, color);
         true
     });
 }
 
 fn apply_primary_icon(image: &gtk::Image, name: &str, color: &str) {
+    if let Some(icon) = pixel::PixelIcon::new(image, name, color) {
+        image.set_paintable(Some(&icon));
+        return;
+    }
     let texture_px = if image.has_css_class("chrome-icon") {
         texture_px_for_pixel_size(image.pixel_size())
             .max(image.pixel_size().saturating_mul(image.scale_factor()))
@@ -614,6 +715,9 @@ pub(crate) fn sized_icon_paintable(
     scale_factor: i32,
     context: IconContext,
 ) -> Option<gdk::Texture> {
+    if let Some(texture) = pixel::file_texture(name, color, logical_px, scale_factor) {
+        return Some(texture);
+    }
     let texture_px = texture_px_for(logical_px, scale_factor);
     primary_icon_texture_at(name, color, texture_px, logical_px, context)
 }

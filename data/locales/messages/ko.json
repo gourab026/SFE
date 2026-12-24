@@ -1077,6 +1077,7 @@
   "Replace your custom CSS with “%{name}”? Your current file is kept as style.css.bak.": "사용자 CSS를 “%{name}”(으)로 바꿀까요? 현재 파일은 style.css.bak으로 보관됩니다.",
   "Could not change the custom CSS: %{error}": "사용자 CSS를 변경할 수 없습니다: %{error}",
   "Use the %{theme} accent": "%{theme} 강조색 사용",
+  "Set by %{theme}. Your choice, %{value}, comes back with any other theme.": "%{theme} 테마가 정한 값입니다. 다른 테마로 바꾸면 직접 선택한 값(%{value})으로 돌아갑니다.",
   "Added %{family}. Restart SFE to use it.": "%{family}을(를) 추가했습니다. 사용하려면 SFE를 다시 시작하세요.",
   "Removed %{family}.": "%{family}을(를) 제거했습니다.",
   "Removed %{family}. The interface font is back to the default.": "%{family}을(를) 제거했습니다. 인터페이스 글꼴이 기본값으로 돌아갔습니다.",

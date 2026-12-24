@@ -58,6 +58,17 @@ The font is distributed unmodified and materialized in SFE's private cache at ru
 
 The font is distributed unmodified and materialized in SFE's private cache at runtime, like JetBrains Mono.
 
+## Cozette
+
+- Project: <https://github.com/slavfox/Cozette>
+- Version: 1.30.0
+- Copyright: 2020 Ines
+- License: MIT
+- Included asset: `data/fonts/CozetteVector.ttf`, the font of the 8-bit themes
+- Full license: [`data/licenses/Cozette-MIT.txt`](data/licenses/Cozette-MIT.txt)
+
+The font is distributed unmodified and materialized in SFE's private cache at runtime, like JetBrains Mono.
+
 ## Lucide
 
 - Project: <https://github.com/lucide-icons/lucide>
@@ -99,6 +110,17 @@ Downloaded icons are unmodified; at render time `currentColor` becomes the accen
 | Iconoir | <https://github.com/iconoir-icons/iconoir> | `39834e3f193bc0cca2c36bebb6a650471977433d` | 2021 Luca Burgio | MIT, [`data/licenses/Iconoir-MIT.txt`](data/licenses/Iconoir-MIT.txt) |
 
 No icons from either pack are in the source tree or packages. `data/icons/packs.toml` pins the regular-weight icons SFE downloads when one of these packs is chosen, and they are used unmodified apart from drawing `currentColor` in the accent.
+
+## Pixelarticons
+
+- Project: <https://github.com/halfmage/pixelarticons>
+- Revision: `c9ecc2da61afde85dbe539025e3d931c6152ad75`
+- Copyright: 2019 Gerrit Halfmann
+- License: MIT
+- Included assets: the icons of the pixel themes, `data/icons/pixelarticons/strata-px-*.svg`, copied and renamed from the free upstream `svg/` set by `scripts/pixel_icons.py`
+- Full license: [`data/licenses/Pixelarticons-MIT.txt`](data/licenses/Pixelarticons-MIT.txt)
+
+The SVG files are unchanged. At render time each drawing is read from its 24-unit grid and painted in the theme's color on whole screen pixels.
 
 ## Tinted Theming schemes
 

@@ -157,6 +157,11 @@ pub(super) fn set_code_span_face(face: Face) {
     CODE_SPAN_FAMILY.set(face.code_span_family());
 }
 
+/// For a look with one face for everything, code included.
+pub(super) fn set_code_span_family(family: &'static str) {
+    CODE_SPAN_FAMILY.set(family);
+}
+
 pub(super) fn code_span_family() -> &'static str {
     CODE_SPAN_FAMILY.get()
 }

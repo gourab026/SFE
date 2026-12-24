@@ -266,12 +266,13 @@ fn card_icon(entries: &[FileEntry]) -> gtk::Image {
         .map(super::entry::entry_icon)
         .unwrap_or(crate::assets::icons::DOCUMENTS);
     let image = gtk::Image::new();
-    image.set_pixel_size(CARD_ICON_PX);
+    let size = crate::assets::fixed_icon_px(CARD_ICON_PX);
+    image.set_pixel_size(size);
     image.add_css_class("drag-card-icon");
     if let Some(texture) = crate::assets::sized_icon_paintable(
         name,
         &crate::assets::entry_icon_color(name),
-        CARD_ICON_PX,
+        size,
         image.scale_factor().max(1),
         crate::assets::IconContext::Interface,
     ) {

@@ -1042,7 +1042,7 @@ fn logo_tile(icon: Option<&[u8]>, category: Category) -> gtk::Widget {
         Some(texture) => gtk::Image::from_paintable(Some(&texture)),
         None => assets::primary_icon(crate::ui::file_providers::category_icon(Some(category)), 20),
     };
-    image.set_pixel_size(20);
+    image.set_pixel_size(assets::fixed_icon_px(20));
     image.set_halign(gtk::Align::Center);
     image.set_valign(gtk::Align::Center);
     image.set_hexpand(true);

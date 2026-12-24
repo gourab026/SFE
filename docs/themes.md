@@ -1,6 +1,6 @@
 # Themes
 
-SFE styles the interface with nine semantic color tokens and optional [component colors](#custom-theme-files). Bundled themes are the fallback on any Linux desktop; SFE Tide is the default, and Azure Glow is used when a saved theme ID is not recognized. Settings presents all 109 bundled themes in one searchable, light/dark-filterable scrolling catalog.
+SFE styles the interface with nine semantic color tokens and optional [component colors](#custom-theme-files). Bundled themes are the fallback on any Linux desktop; SFE Tide is the default, and Azure Glow is used when a saved theme ID is not recognized. Settings presents all 113 bundled themes in one searchable scrolling catalog with filters for light, dark and pixel themes.
 
 ## System light/dark mode
 
@@ -8,11 +8,39 @@ SFE styles the interface with nine semantic color tokens and optional [component
 
 The saved `theme` remains the family anchor. The effective selection can therefore be its paired theme, and Settings shows that effective palette as both **Current theme** and the selected catalog card. Clicking a catalog card while following the system changes the anchor and keeps following enabled. A custom theme file that overrides a paired stable ID participates in the same family. Unpaired bundled and custom IDs deliberately resolve to themselves for both appearances.
 
-Curated pairs cover Atelier Cave, Dune, Forest, Heath, Lakeside and Seaside; Ayu; Catppuccin Mocha/Latte; Classic; Everforest Hard and Soft/Medium; Flexoki; GitHub default and high contrast; Google; Grayscale; Gruvbox Hard and Material Medium; Horizon; Material Darker/Lighter; Neovim; Nord; One; Oxocarbon; PaperColor; Rosé Pine/Dawn; Solarized; and Tomorrow/Night.
+Curated pairs cover 8-bit; Atelier Cave, Dune, Forest, Heath, Lakeside and Seaside; Ayu; Catppuccin Mocha/Latte; Classic; Everforest Hard and Soft/Medium; Flexoki; GitHub default and high contrast; Google; Grayscale; Gruvbox Hard and Material Medium; Horizon; Material Darker/Lighter; Neovim; Nord; One; Oxocarbon; PaperColor; Pixel; Rosé Pine/Dawn; Solarized; and Tomorrow/Night.
 
 The serialized theme `mode` accepts `"theme"`, `"system"`, and `"omarchy"`. If that schema or key is unavailable, SFE hides the switch and repairs a saved `"system"` mode to `"theme"` at startup. Light/dark mode following and Omarchy following are mutually exclusive.
 
 Tinted Base16 entries map colors to SFE tokens as follows: `base00` to background, `base01` to surface, `base05` to text, `base0D` to accent, `base08` to danger, `base02` to muted and highlight, `base03` to border, and `base04` to dim text. A few bundled entries override the mapped foreground values so body text stays readable: text is at least 4.5:1 on background and 3:1 on surface; the catalog comments each override next to the value. Where the upstream dim text is also unreadable, loading the bundled theme lifts it to the same floors, stopping as soon as they are met so it stays dimmer than text. Source revision and licensing details are recorded in [`THIRD_PARTY_LICENSES.md`](../THIRD_PARTY_LICENSES.md).
+
+## Pixel themes
+
+Pixel Dark, Pixel Light, 8-bit Dark and 8-bit Light change more than colors. Each has a
+`look` in the bundled catalog, which `ThemeManager` lays over the saved preferences every
+time it applies the theme:
+
+| | Pixel | 8-bit |
+| --- | --- | --- |
+| Icons | Pixelarticons, outlined in the text color; files in the colors of their kind | The same |
+| Corners and lines | Stepped corners, two pixel outlines, dotted dividers | Square corners, two pixel outlines, denser dotted dividers |
+| Font and text size | Your own | CozetteVector at 13 px, or 26 px from a text size of 20 px |
+| Progress and disk space | Rows of blocks | The same |
+| Element glow | Off | Off |
+
+The saved font, text size, corner roundness, icon pack, file icon colors and glow are
+never changed. While a pixel theme is on, Settings shows what the theme uses and what
+your own choice is in place of the controls it overrides, and the text size shortcuts do
+nothing with 8-bit. Any other theme brings your choices back.
+
+Icons are drawn from their 24 by 24 grid at a multiple of 12 device pixels, so their edges
+stay sharp at every display scale; at 125% and 150% some lines and text are slightly
+softer than at 100% and 200%. Icons that you give a folder keep your color. File types
+that Pixelarticons has no drawing for use the nearest general one, and custom symbols
+without a counterpart keep their Lucide shape.
+
+The look belongs to the bundled themes. A theme you make from one, export, or save under
+the same ID in `~/.config/sfe/themes` has its colors only.
 
 ## GTK CSS precedence
 

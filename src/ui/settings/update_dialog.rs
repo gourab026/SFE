@@ -271,7 +271,7 @@ fn append_dialog_body(
     body.append(&notes_scroll);
     body.append(&fallback);
     body.append(&status);
-    body.append(&progress);
+    body.append(&crate::ui::block_bar::with_blocks(&progress));
     (status, progress)
 }
 
@@ -465,7 +465,7 @@ fn download_status(progress: &gtk::ProgressBar, downloaded: u64, total: Option<u
         )
         .into_owned()
     } else {
-        progress.pulse();
+        crate::ui::block_bar::pulse(progress);
         rust_i18n::t!(
             "Downloading… %{value1} MB",
             value1 = crate::i18n::decimal(downloaded as f64 / 1_048_576.0, 1)

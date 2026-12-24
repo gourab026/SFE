@@ -13,7 +13,11 @@ use super::{
 };
 use crate::ui::{
     preferences::{CornerRoundness, PreferenceManager, TextSize},
-    settings::{NAVIGATION, SettingsLayer, page_shown, theme::library_theme_selected, translated},
+    settings::{
+        NAVIGATION, SettingsLayer, page_shown,
+        theme::{is_locked, library_theme_selected},
+        translated,
+    },
     theme::ThemeManager,
 };
 
@@ -407,6 +411,10 @@ fn choice(id: &str) -> Option<Control> {
 }
 
 fn control(id: &str) -> Control {
+    // Its row in Settings says which theme decides it.
+    if is_locked(id) {
+        return Control::InSettings;
+    }
     switch(id)
         .or_else(|| choice(id))
         .unwrap_or(Control::InSettings)

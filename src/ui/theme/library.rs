@@ -11,7 +11,7 @@ use std::{
 use gtk::{gdk, gio, prelude::*};
 use serde::Deserialize;
 
-use super::{Theme, ThemeTokens, canonical_color, default_danger, omarchy};
+use super::{Theme, ThemeLook, ThemeTokens, canonical_color, default_danger, omarchy};
 
 const THEME_CATALOG: &str = include_str!("../../../data/themes/catalog.toml");
 
@@ -23,6 +23,7 @@ struct ThemeCatalog {
 #[derive(Deserialize)]
 struct CatalogTheme {
     id: String,
+    look: Option<ThemeLook>,
     #[serde(flatten)]
     tokens: ThemeTokens,
 }
@@ -37,6 +38,7 @@ pub(super) fn builtins() -> Vec<Theme> {
                     id: theme.id,
                     tokens: theme.tokens,
                     custom: false,
+                    look: theme.look,
                 })
                 .collect()
         })
@@ -115,6 +117,7 @@ pub(super) fn load_custom_themes() -> Vec<Theme> {
                 id,
                 tokens,
                 custom: true,
+                look: None,
             })
         })
         .collect();

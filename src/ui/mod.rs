@@ -3,6 +3,7 @@
 mod accessibility;
 mod actions;
 mod background_readers;
+mod block_bar;
 mod blur;
 mod browser;
 mod browser_modes;

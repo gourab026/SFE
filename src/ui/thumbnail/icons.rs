@@ -82,6 +82,20 @@ impl IconSizing {
     }
 }
 
+/// The icon a slot shows for an item without a thumbnail.
+struct PathIcon {
+    texture: Option<gdk::Texture>,
+    /// Came from the pixel theme's drawings.
+    pixels: bool,
+    customized: bool,
+}
+
+impl PathIcon {
+    fn show(&self, image: &ThumbnailSlot, icon: &str) {
+        image.set_fallback(icon, self.texture.as_ref(), self.pixels);
+    }
+}
+
 /// How an item is drawn: its look and symbol, whether or not it is a folder.
 struct Customization {
     look: FolderLook,
@@ -202,10 +216,10 @@ pub(super) fn set_fallback_icon(
 ) -> (usize, u64) {
     let ids = prepare_thumbnail_target(image, size);
     clear_displayed_thumbnail(image);
-    let (texture, customized) = path_icon_texture(path, icon, IconSizing::of(image));
-    image.set_fallback(icon, texture.as_ref());
+    let drawn = path_icon(path, icon, IconSizing::of(image));
+    drawn.show(image, icon);
     if let Some(p) = path {
-        register_tracked_icon(image, p, icon, customized);
+        register_tracked_icon(image, p, icon, drawn.customized);
     } else {
         TRACKED_CUSTOMIZED_ICONS.with_borrow_mut(|icons| {
             icons.remove(&(image.as_ptr() as usize));
@@ -233,8 +247,7 @@ pub(in crate::ui) fn show_locked_folder(image: &ThumbnailSlot) {
     if customized {
         return;
     }
-    let (texture, _) = path_icon_texture(None, FOLDER_LOCK, IconSizing::of(image));
-    image.set_fallback(FOLDER_LOCK, texture.as_ref());
+    path_icon(None, FOLDER_LOCK, IconSizing::of(image)).show(image, FOLDER_LOCK);
 }
 
 pub(in crate::ui) fn show_customized_icon(
@@ -269,6 +282,7 @@ pub(in crate::ui) fn show_customized_folder_image(
 }
 
 fn size_image(image: &gtk::Image, size: i32) {
+    let size = assets::fixed_icon_px(size);
     if image.pixel_size() != size {
         image.set_pixel_size(size);
     }
@@ -298,41 +312,36 @@ fn track_image(image: &gtk::Image, subject: ImageSubject, default_icon: &str, ki
     });
 }
 
-fn path_icon_texture(
-    path: Option<&Path>,
-    fallback_icon: &str,
-    sizing: IconSizing,
-) -> (Option<gdk::Texture>, bool) {
+fn path_icon(path: Option<&Path>, fallback_icon: &str, sizing: IconSizing) -> PathIcon {
     let Some(path) = path else {
-        return (
-            sizing.paint(fallback_icon, &assets::entry_icon_color(fallback_icon)),
-            false,
-        );
+        return PathIcon {
+            texture: sizing.paint(fallback_icon, &assets::entry_icon_color(fallback_icon)),
+            pixels: assets::pixel::draws_file(fallback_icon),
+            customized: false,
+        };
     };
     let customization = Customization::of(path, is_folder_icon(fallback_icon));
-    let texture = customized_icon_texture(&customization, fallback_icon, sizing);
-    (texture, customization.set)
-}
-
-fn customized_icon_texture(
-    customization: &Customization,
-    fallback_icon: &str,
-    sizing: IconSizing,
-) -> Option<gdk::Texture> {
     let theme_color = || assets::entry_icon_color(fallback_icon);
-    customization.artwork(sizing, theme_color).or_else(|| {
-        let icon = customization.icon(fallback_icon);
-        sizing.paint(
-            icon,
-            &customization.color_or(|| assets::entry_icon_color(icon)),
-        )
-    })
+    if let Some(artwork) = customization.artwork(sizing, theme_color) {
+        return PathIcon {
+            texture: Some(artwork),
+            pixels: false,
+            customized: customization.set,
+        };
+    }
+    let icon = customization.icon(fallback_icon);
+    let color = customization.color_or(|| assets::entry_icon_color(icon));
+    PathIcon {
+        texture: sizing.paint(icon, &color),
+        pixels: assets::pixel::draws_file(icon),
+        customized: customization.set,
+    }
 }
 
 fn apply_path_customization(image: &ThumbnailSlot, path: &Path, fallback_icon: &str) -> bool {
-    let (texture, customized) = path_icon_texture(Some(path), fallback_icon, IconSizing::of(image));
-    image.set_fallback(fallback_icon, texture.as_ref());
-    customized
+    let drawn = path_icon(Some(path), fallback_icon, IconSizing::of(image));
+    drawn.show(image, fallback_icon);
+    drawn.customized
 }
 
 fn draw_image(image: &gtk::Image, subject: &ImageSubject, default_icon: &str, kind: ImageIconKind) {
@@ -341,13 +350,14 @@ fn draw_image(image: &gtk::Image, subject: &ImageSubject, default_icon: &str, ki
         ImageSubject::Path(path) => Customization::of(path, folder),
         ImageSubject::Style(style) => Customization::from_style(style, folder),
     };
-    set_customized_image_icon(image, &customization, default_icon);
+    set_customized_image_icon(image, &customization, default_icon, kind);
 }
 
 fn set_customized_image_icon(
     image: &gtk::Image,
     customization: &Customization,
     default_icon: &str,
+    kind: ImageIconKind,
 ) {
     let sizing = IconSizing {
         size: image.pixel_size(),
@@ -359,9 +369,10 @@ fn set_customized_image_icon(
         return;
     }
     let icon = customization.icon(default_icon);
-    match &customization.look.color {
-        Some(color) => assets::set_custom_colored_icon(image, icon, color.hex()),
-        None => assets::set_primary_icon(image, icon),
+    match (&customization.look.color, kind) {
+        (Some(color), _) => assets::set_custom_colored_icon(image, icon, color.hex()),
+        (None, ImageIconKind::Default) => assets::set_file_icon(image, icon),
+        (None, ImageIconKind::Folder) => assets::set_primary_icon(image, icon),
     }
 }
 
@@ -399,8 +410,7 @@ pub(in crate::ui) fn refresh_slot_icon(image: &ThumbnailSlot) {
     if let Some((path, icon)) = tracked {
         apply_path_customization(image, &path, &icon);
     } else if let Some(icon) = image.fallback_icon() {
-        let (texture, _) = path_icon_texture(None, &icon, IconSizing::of(image));
-        image.set_fallback(&icon, texture.as_ref());
+        path_icon(None, &icon, IconSizing::of(image)).show(image, &icon);
     }
 }
 

@@ -54,7 +54,7 @@ The latest features, all in the current release:
 - **Rename many files at once.** Select several items and press F2: find and replace, add numbers, and check every new name in a live preview before anything changes. Names that would clash are refused.
 - **Tabs**, global search, custom actions, network shares and phones through GVfs.
 - **Every command has a key.** F1 lists them all, and Settings → Keyboard rebinds them.
-- **109 themes, and a Theme page to make your own.** A new install follows your desktop's theme. SFE Tide is its own look: deep navy and a cyan accent. Edit any theme's colors part by part, try another theme's accent in one click, import and export theme files, or add your own CSS.
+- **113 themes, and a Theme page to make your own.** A new install follows your desktop's theme. SFE Tide is its own look: deep navy and a cyan accent. Edit any theme's colors part by part, try another theme's accent in one click, import and export theme files, or add your own CSS.
 - **Fonts and icons on request.** Add font files for SFE alone, or download free fonts (interface, monospace, pixel and Noto). Swap the interface icons for Tabler, Phosphor or Iconoir. Nothing is fetched until you choose it, and every file is checked against a pinned fingerprint.
 
 ![A project page: the folders, files and link that belong to a master's thesis, what opens with it, and its notes](docs/assets/sfe-project-page.png)
@@ -281,13 +281,13 @@ Use the release build for everyday use: debug builds (`target/debug`) play video
 - A terminal version (TUI) that shares the same engine, settings and themes
 - Sandboxed WebAssembly plugins
 - Flatpak and AppImage packages
-- Retro themes: 8-bit, 1-bit and green phosphor
+- Retro themes: 1-bit and green phosphor
 
 Design notes live in [`docs/design/`](docs/design/) and [`docs/sfe-visual/design.md`](docs/sfe-visual/design.md).
 
 ## Credits
 
-SFE is a fork of [Strata](https://github.com/lgse/strata) by LGSE Ltd., released under the MIT licence; Strata's original README is kept in [`docs/upstream-strata-readme.md`](docs/upstream-strata-readme.md). Interface text uses Source Sans 3 and code uses Source Code Pro; JetBrains Mono, Red Hat Text and Red Hat Display are bundled too (all SIL Open Font License). The optional models are the Ocrs models (CC BY-SA 4.0) and all-MiniLM-L6-v2 by sentence-transformers (Apache 2.0), downloaded only on request and run with rten. Icons come from Lucide and Catppuccin; the optional icon packs come from Tabler, Phosphor and Iconoir, and the optional palettes from their own projects. Full notices are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
+SFE is a fork of [Strata](https://github.com/lgse/strata) by LGSE Ltd., released under the MIT licence; Strata's original README is kept in [`docs/upstream-strata-readme.md`](docs/upstream-strata-readme.md). Interface text uses Source Sans 3 and code uses Source Code Pro; JetBrains Mono, Red Hat Text and Red Hat Display are bundled too (all SIL Open Font License), and so is CozetteVector (MIT) for the 8-bit themes. The optional models are the Ocrs models (CC BY-SA 4.0) and all-MiniLM-L6-v2 by sentence-transformers (Apache 2.0), downloaded only on request and run with rten. Icons come from Lucide and Catppuccin, and from Pixelarticons (MIT) in the pixel themes; the optional icon packs come from Tabler, Phosphor and Iconoir, and the optional palettes from their own projects. Full notices are in [`THIRD_PARTY_LICENSES.md`](THIRD_PARTY_LICENSES.md).
 
 ## Licence
 

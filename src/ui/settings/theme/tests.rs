@@ -363,3 +363,49 @@ fn every_accent_swatch_comes_from_a_bundled_theme() {
         );
     }
 }
+
+#[test]
+fn the_pixel_filter_shows_the_themes_with_a_look_and_no_copy_of_them() {
+    gtk_test(
+        "ui::settings::theme::tests::the_pixel_filter_shows_the_themes_with_a_look_and_no_copy_of_them",
+        || {
+            let themes = ThemeManager::shared();
+            let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
+            let catalog = append_theme_catalog(&content);
+            let custom = theme_grid();
+            fill_theme_grids(&catalog.packaged, &custom, &themes);
+            let mut copy = themes
+                .themes()
+                .into_iter()
+                .find(|theme| theme.id == "pixel-dark")
+                .expect("Pixel theme");
+            copy.look = None;
+            append_theme_card(&custom, copy, &themes);
+            let pixel = catalog.appearance_buttons.last().expect("filter").clone();
+            let (packaged, search) = (catalog.packaged.clone(), catalog.search.clone());
+            bind_catalog_filter(
+                [&catalog.packaged, &custom],
+                catalog.search,
+                catalog.clear,
+                catalog.appearance_buttons,
+            );
+            let shown = |flow: &gtk::FlowBox| {
+                std::iter::successors(flow.first_child(), gtk::Widget::next_sibling)
+                    .filter(gtk::Widget::is_child_visible)
+                    .filter_map(|card| card.first_child())
+                    .map(|card| card.widget_name().to_string())
+                    .collect::<Vec<_>>()
+            };
+            assert!(shown(&packaged).len() > 4);
+
+            pixel.set_active(true);
+            assert_eq!(
+                shown(&packaged),
+                ["8-bit Dark", "8-bit Light", "Pixel Dark", "Pixel Light"]
+            );
+            assert!(shown(&custom).is_empty());
+            search.set_text("light");
+            assert_eq!(shown(&packaged), ["8-bit Light", "Pixel Light"]);
+        },
+    );
+}

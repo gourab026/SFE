@@ -28,6 +28,7 @@ mod gtk_settings;
 mod icon_pack;
 mod library;
 mod listeners;
+mod look;
 mod omarchy;
 mod omarchy_state;
 mod portal_text_scale;
@@ -52,6 +53,7 @@ use library::{
     load_custom_themes, merge_builtin_and_custom_themes, themes_directory, validate_tokens,
 };
 use listeners::{ThemeListeners, on_change};
+pub(in crate::ui) use look::{EIGHT_BIT_FAMILY, Look, ThemeLook, save_picked_text_size};
 use omarchy_state::{OmarchyRefresh, OmarchyState, is_omarchy_theme_event};
 pub(super) use source_style::{new_source_buffer, source_languages};
 use source_style::{resolved_source_palette, stage_source_style_scheme};
@@ -80,8 +82,10 @@ const RESET_CSS: &str = "* { all: unset; }";
 /// Above the static stylesheet so generated density spacing wins over its presets.
 const DENSITY_STYLE_PRIORITY: u32 = STYLE_PRIORITY + 1;
 const TOKEN_STYLE_PRIORITY: u32 = DENSITY_STYLE_PRIORITY + 1;
+/// Above every other generated style, whose sizes and corners a look replaces.
+const LOOK_STYLE_PRIORITY: u32 = TOKEN_STYLE_PRIORITY + 1;
 /// Above the token and roundness styles so the uncomposited fallback wins over them.
-const UNCOMPOSITED_STYLE_PRIORITY: u32 = TOKEN_STYLE_PRIORITY + 1;
+const UNCOMPOSITED_STYLE_PRIORITY: u32 = LOOK_STYLE_PRIORITY + 1;
 /// Above every Strata stylesheet, so `~/.config/sfe/style.css` has the final word.
 const USER_STYLE_PRIORITY: u32 = UNCOMPOSITED_STYLE_PRIORITY + 1;
 
@@ -104,6 +108,9 @@ thread_local! {
 
 /// Whether the chosen interface font keeps the look from before the default sans.
 pub(super) fn keeps_jetbrains_look() -> bool {
+    if Look::active().is_some_and(|look| look.font_family().is_some()) {
+        return false;
+    }
     let family = PreferenceManager::shared().interface_font();
     font::Face::of(family.as_deref()) == font::Face::JetBrains
 }
@@ -165,6 +172,8 @@ pub struct Theme {
     pub id: String,
     pub tokens: ThemeTokens,
     pub custom: bool,
+    /// Icons, corners and font that come with the bundled pixel themes.
+    pub look: Option<ThemeLook>,
 }
 
 /// Appearance preferences that change the shared CSS or icon rendering the manager applies.
@@ -204,6 +213,8 @@ pub struct ThemeManager {
     font_provider: gtk::CssProvider,
     base_provider: gtk::CssProvider,
     density_provider: gtk::CssProvider,
+    look_provider: gtk::CssProvider,
+    look_stylesheet: RefCell<String>,
     density: Cell<
         Option<(
             super::browser_modes::BrowserDensity,
@@ -302,6 +313,8 @@ impl ThemeManager {
             font_provider: gtk::CssProvider::new(),
             base_provider: gtk::CssProvider::new(),
             density_provider: gtk::CssProvider::new(),
+            look_provider: gtk::CssProvider::new(),
+            look_stylesheet: RefCell::default(),
             density: Cell::new(None),
             uncomposited_provider: gtk::CssProvider::new(),
             user_provider: gtk::CssProvider::new(),
@@ -503,6 +516,7 @@ impl ThemeManager {
                         id: id.clone(),
                         tokens,
                         custom: true,
+                        look: None,
                     });
                     manager.select_theme(&id);
                     done(Ok(id));
@@ -559,6 +573,11 @@ impl ThemeManager {
                 &display,
                 &self.provider,
                 TOKEN_STYLE_PRIORITY,
+            );
+            gtk::style_context_add_provider_for_display(
+                &display,
+                &self.look_provider,
+                LOOK_STYLE_PRIORITY,
             );
             gtk::style_context_add_provider_for_display(
                 &display,
@@ -697,13 +716,22 @@ impl ThemeManager {
         super::document_media::apply_theme(tokens);
         super::browser::find::apply_theme(&tokens.accent, &tokens.background);
         super::preview::audio::apply_theme(tokens);
-        let family = self.preferences.interface_font();
+        let theme_look = self.theme_look();
+        let look = theme_look.as_ref().map(|look| look.kind);
+        Look::set_active(look);
+        let family = look
+            .and_then(Look::font_family)
+            .map(str::to_owned)
+            .or_else(|| self.preferences.interface_font());
         let face = font::Face::of(family.as_deref());
         let text_size = self.preferences.text_size().root_font_px();
-        let root_font_px = snapped_root_font_px(text_size, desktop_text_scale_factor());
-        let text_px =
-            snapped_root_font_px(text_size, desktop_text_scale_factor() * face.text_scale());
-        let glow = if self.preferences.element_glow() {
+        let look_px = look.and_then(|look| look.text_px(self.preferences.text_size()));
+        let root_font_px =
+            look_px.unwrap_or_else(|| snapped_root_font_px(text_size, desktop_text_scale_factor()));
+        let text_px = look_px.unwrap_or_else(|| {
+            snapped_root_font_px(text_size, desktop_text_scale_factor() * face.text_scale())
+        });
+        let glow = if self.preferences.element_glow() && look.is_none() {
             "@strata_accent"
         } else {
             "transparent"
@@ -716,14 +744,21 @@ impl ThemeManager {
         };
         self.provider.load_from_string(&format!(
             "{}\n@define-color strata_glow {glow};\n{}",
-            tokens_css(tokens, root_font_px, text_px),
+            tokens_css(tokens, root_font_px, text_px, look.is_some()),
             small_text
         ));
+        self.apply_look_stylesheet(theme_look.as_ref(), root_font_px, text_px);
         font::set_code_span_face(face);
+        if let Some(family) = look.and_then(Look::font_family) {
+            font::set_code_span_family(family);
+        }
         self.font_provider
             .load_from_string(&font::stylesheet(family.as_deref()));
         apply_interface_font(family.as_deref(), text_px);
-        crate::assets::set_interface_icon_scale(root_font_px / 13.0);
+        crate::assets::set_interface_icons(
+            root_font_px / 13.0,
+            theme_look.map(|look| look.file_colors(&tokens.background)),
+        );
         let dark_background =
             parse_rgb_channels(&tokens.background).is_none_or(|[red, green, blue]| {
                 u32::from(red) * 299 + u32::from(green) * 587 + u32::from(blue) * 114 < 128_000
@@ -733,14 +768,29 @@ impl ThemeManager {
             self.base_theme_provider
                 .load_from_string(&base_theme_import(dark_background));
         }
+        self.apply_icon_colors(tokens, dark_background);
+        super::thumbnail::refresh_all_customized_icons();
+        stage_source_style_scheme(tokens, source_palette);
+        style_document_buffers(tokens);
+        style_document_views(tokens);
+        self.theme_listeners.notify(self);
+    }
+
+    fn apply_icon_colors(&self, tokens: &ThemeTokens, dark_background: bool) {
         crate::assets::set_catppuccin_flavor(crate::assets::CatppuccinFlavor::for_dark_background(
             dark_background,
         ));
         crate::assets::set_catppuccin_theme_colors(
             self.preferences.file_icon_colors() == FileIconColors::Theme,
         );
+        // Pixel themes leave color to the files and draw their controls in the text color.
+        let control_icon = if Look::active().is_some() {
+            &tokens.text
+        } else {
+            &tokens.accent
+        };
         // SVG strokes accept fewer color forms than GTK does.
-        crate::assets::set_primary_icon_color(&color_to_hex(&tokens.accent));
+        crate::assets::set_primary_icon_color(&color_to_hex(control_icon));
         let entry_icon =
             |color: &Option<String>| color_to_hex(color.as_ref().unwrap_or(&tokens.accent));
         crate::assets::set_entry_icon_colors(
@@ -750,11 +800,18 @@ impl ThemeManager {
         crate::assets::set_text_icon_color(&color_to_hex(&tokens.text));
         crate::assets::set_danger_icon_color(&color_to_hex(&tokens.danger));
         crate::assets::set_on_accent_icon_color(&color_to_hex(&generated_css::on_accent(tokens)));
-        super::thumbnail::refresh_all_customized_icons();
-        stage_source_style_scheme(tokens, source_palette);
-        style_document_buffers(tokens);
-        style_document_views(tokens);
-        self.theme_listeners.notify(self);
+    }
+
+    fn apply_look_stylesheet(&self, look: Option<&ThemeLook>, root_font_px: f64, text_px: f64) {
+        let control_px = generated_css::control_px(root_font_px, true);
+        let toolbar_px = generated_css::toolbar_control_px(root_font_px / 13.0);
+        let css = look.map_or_else(String::new, |look| {
+            look.stylesheet(text_px, control_px, toolbar_px)
+        });
+        if *self.look_stylesheet.borrow() != css {
+            self.look_provider.load_from_string(&css);
+            self.look_stylesheet.replace(css);
+        }
     }
 
     fn on_preferences_changed(self: &Rc<Self>) {

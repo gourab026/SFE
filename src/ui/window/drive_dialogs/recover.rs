@@ -331,7 +331,7 @@ impl RecoveryCard {
                     self.card
                         .meta
                         .set_text(&crate::i18n::tr("Waiting for an administrator password…"));
-                    self.card.progress.pulse();
+                    crate::ui::block_bar::pulse(&self.card.progress);
                 }
                 Status::Running(progress) => self.show_progress(progress),
                 Status::Done(ending, files) => return self.finish(ending, files),
@@ -343,7 +343,7 @@ impl RecoveryCard {
 
     fn show_progress(&self, progress: Progress) {
         self.card.meta.set_text(&progress_text(progress));
-        self.card.progress.pulse();
+        crate::ui::block_bar::pulse(&self.card.progress);
     }
 
     fn finish(self, ending: Ending, files: usize) {

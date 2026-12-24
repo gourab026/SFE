@@ -4,6 +4,9 @@ use gtk::cairo;
 use gtk::prelude::*;
 
 use super::rate::SpeedHistory;
+use crate::ui::theme::Look;
+
+mod squares;
 
 const HEIGHT: i32 = 40;
 const LINE_WIDTH: f64 = 1.5;
@@ -22,6 +25,10 @@ pub(super) fn speed_graph(history: SpeedHistory) -> gtk::DrawingArea {
     area.add_css_class("transfer-speed-graph");
     area.set_draw_func(move |area, context, width, height| {
         let speeds = history.speeds();
+        if Look::active().is_some() {
+            squares::draw(area, context, (width, height), speeds.iter().copied());
+            return;
+        }
         let points = curve_points(
             speeds.iter().copied(),
             (f64::from(width), f64::from(height)),
