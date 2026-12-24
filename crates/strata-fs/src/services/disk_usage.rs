@@ -3,20 +3,19 @@
 //! What fills a folder or a drive: the space every folder and large file takes on disk.
 
 use std::{
-    collections::HashSet,
     ffi::{OsStr, OsString},
     fs, io,
-    os::unix::{
-        ffi::OsStrExt,
-        fs::{DirEntryExt, MetadataExt},
-    },
+    os::unix::{ffi::OsStrExt, fs::MetadataExt},
     path::Path,
-    sync::atomic::{AtomicBool, Ordering},
+    sync::atomic::AtomicBool,
 };
+
+mod walk;
+
+pub(super) use walk::{Found, Walk};
 
 /// Anything smaller is counted with its folder's other small items.
 const LISTED_BYTES: u64 = 1024 * 1024;
-const PROGRESS_INTERVAL: usize = 2_000;
 
 /// One folder or file and the space it takes, counting everything inside it.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -70,31 +69,22 @@ pub fn scan(
     cancel: &AtomicBool,
     progress: &mut dyn FnMut(Progress),
 ) -> io::Result<Option<Report>> {
-    let metadata = fs::metadata(root)?;
-    fs::read_dir(root)?;
-    let mut scan = Scan {
-        device: metadata.dev(),
-        linked: HashSet::new(),
-        report: Report::default(),
-        bytes: 0,
-        cancel,
-        progress,
-    };
+    let (walk, metadata) = Walk::start(root, cancel, progress)?;
+    let mut scan = Scan { walk };
     let name = root.file_name().unwrap_or(OsStr::new("/")).to_owned();
     let Some(item) = scan.folder(root, name, &metadata) else {
         return Ok(None);
     };
-    scan.report.root = item;
-    Ok(Some(scan.report))
+    Ok(Some(Report {
+        root: item,
+        files: scan.walk.files,
+        unreadable: scan.walk.unreadable,
+        other_drives: scan.walk.other_drives,
+    }))
 }
 
 struct Scan<'a> {
-    device: u64,
-    linked: HashSet<u64>,
-    report: Report,
-    bytes: u64,
-    cancel: &'a AtomicBool,
-    progress: &'a mut dyn FnMut(Progress),
+    walk: Walk<'a>,
 }
 
 impl Scan<'_> {
@@ -105,20 +95,10 @@ impl Scan<'_> {
             is_directory: true,
             ..Item::default()
         };
-        self.bytes += folder.bytes;
-        // Collected first, so that deep trees do not hold a descriptor per level.
-        let Ok(entries) = fs::read_dir(path).map(Iterator::collect::<Vec<_>>) else {
-            self.report.unreadable += 1;
-            return Some(folder);
-        };
-        for entry in entries {
-            if self.cancel.load(Ordering::Relaxed) {
+        for entry in self.walk.open(path, metadata) {
+            if self.walk.is_cancelled() {
                 return None;
             }
-            let Ok(entry) = entry else {
-                self.report.unreadable += 1;
-                continue;
-            };
             if let Some(item) = self.entry(&entry)? {
                 folder.bytes += item.bytes;
                 if item.bytes >= LISTED_BYTES {
@@ -138,39 +118,16 @@ impl Scan<'_> {
 
     /// `Some(None)` for something that does not count; `None` when cancelled.
     fn entry(&mut self, entry: &fs::DirEntry) -> Option<Option<Item>> {
-        let Ok(metadata) = entry.metadata() else {
-            self.report.unreadable += 1;
-            return Some(None);
-        };
-        if metadata.is_dir() {
-            if metadata.dev() != self.device {
-                self.report.other_drives += 1;
-                return Some(None);
-            }
-            return self
+        match self.walk.found(entry) {
+            Some(Found::Folder(metadata)) => self
                 .folder(&entry.path(), entry.file_name(), &metadata)
-                .map(Some);
-        }
-        self.count_file();
-        if metadata.nlink() > 1 && !self.linked.insert(entry.ino()) {
-            return Some(None);
-        }
-        let bytes = allocated(&metadata);
-        self.bytes += bytes;
-        Some(Some(Item {
-            name: entry.file_name(),
-            bytes,
-            ..Item::default()
-        }))
-    }
-
-    fn count_file(&mut self) {
-        self.report.files += 1;
-        if self.report.files.is_multiple_of(PROGRESS_INTERVAL) {
-            (self.progress)(Progress {
-                files: self.report.files,
-                bytes: self.bytes,
-            });
+                .map(Some),
+            Some(Found::File { bytes, .. }) => Some(Some(Item {
+                name: entry.file_name(),
+                bytes,
+                ..Item::default()
+            })),
+            None => Some(None),
         }
     }
 }

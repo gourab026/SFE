@@ -17,6 +17,7 @@ mod rules;
 mod store;
 mod summary;
 
+pub(super) use recent::GENERATED;
 pub use recent::{RecentFile, recent_files};
 pub use rules::{Rule, WaitingFile, parse_extensions};
 pub use store::{Snapshot, change, load};

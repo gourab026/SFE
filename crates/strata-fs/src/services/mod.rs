@@ -6,6 +6,7 @@ pub mod cleanup;
 pub mod compare;
 pub mod disk_usage;
 pub mod download_agent;
+pub mod drive_summary;
 mod dropped_content;
 pub mod duplicates;
 #[cfg(test)]
