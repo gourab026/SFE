@@ -313,6 +313,17 @@ impl ViewState {
         panels.closing.replace(Some(source));
     }
 
+    /// GTK still finishes the drop on the panel's own row when its handler returns.
+    pub(super) fn close_drop_panels_after_drop(self: &Rc<Self>) {
+        self.drop_panels.held.take();
+        let state = Rc::downgrade(self);
+        glib::idle_add_local_once(move || {
+            if let Some(state) = state.upgrade() {
+                state.close_drop_panels();
+            }
+        });
+    }
+
     pub(in crate::ui) fn close_drop_panels(&self) {
         self.drop_panels.held.take();
         cancel_source(&self.drop_panels.closing);

@@ -1,7 +1,7 @@
 {"scenario":"photos-grouped-by-date-taken","modes":["icons"],"prefs":{"browser_mode":"icons"},"layout":"us","mutation":null,"known_bug":null,"tree":{"trip":{"notes.txt":"notes\n","day":{}}},"setup":[{"fs":{"path":"trip/may.mp4","ffmpeg":["-f","lavfi","-i","color=c=blue:s=320x180:r=12:d=1","-metadata","creation_time=2024-05-10T12:00:00Z","-c:v","libx264","-pix_fmt","yuv420p","-threads","1"]}},{"fs":{"path":"trip/june.mp4","ffmpeg":["-f","lavfi","-i","color=c=red:s=320x180:r=12:d=1","-metadata","creation_time=2024-06-15T12:00:00Z","-c:v","libx264","-pix_fmt","yuv420p","-threads","1"]}},{"fs":{"path":"trip/day/july.mp4","ffmpeg":["-f","lavfi","-i","color=c=green:s=320x180:r=12:d=1","-metadata","creation_time=2024-07-20T12:00:00Z","-c:v","libx264","-pix_fmt","yuv420p","-threads","1"]}}]}
 {"click":{"entry":"trip"},"count":2}
 {"wait":{"directory":"trip"},"message":"the browser to be working in 'trip'"}
-{"click":{"header":"Choose sort field"}}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"wait":{"present":{"role":"check menu item","name":"Group by date taken"}},"message":"the grouping option"}
 {"click":{"role":"check menu item","name":"Group by date taken"}}
 {"wait":{"all":[{"absent":{"role":"check menu item","name":"Group by date taken"}},{"present":{"role":"label","name":"June 2024"}},{"present":{"role":"label","name":"May 2024"}},{"present":{"role":"label","name":"November 2023"}}]},"message":"the menu to close and a heading for every month"}
@@ -13,7 +13,7 @@
 {"wait":{"selected":["may.mp4"],"dir":"trip"},"message":"the arrow to cross into the next month"}
 {"key":"shift+Right"}
 {"wait":{"selected":["may.mp4","notes.txt"],"dir":"trip"},"message":"the selection to reach over two months"}
-{"click":{"header":"Choose sort field"}}
+{"click":{"role":"button","name_matches":"^(Sort: |Choose sort field)"}}
 {"click":{"role":"check menu item","name":"Include subfolders"}}
 {"key":"Escape"}
 {"wait":{"entries":["day","july.mp4","june.mp4","may.mp4","notes.txt"],"dir":"trip"},"message":"the video in the subfolder to join its month"}
