@@ -129,7 +129,7 @@ fn a_photo_is_renamed_in_its_own_folder() {
         .expect("a photo of a subfolder");
     let done = Rc::new(Cell::new(false));
     let finished = done.clone();
-    let _load = crate::adapters::LocalOperationProvider::default().rename(
+    let _load = crate::adapters::LocalOperationProvider.rename(
         RenameRequest {
             id: crate::services::OperationRequestId(1),
             entry,

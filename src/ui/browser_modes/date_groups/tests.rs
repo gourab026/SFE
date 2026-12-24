@@ -46,6 +46,8 @@ fn write_dated(folder: &Path, name: &str, seconds: u64) {
 
 /// Icons grouped by date in a window of its own.
 struct Shown {
+    /// The shared settings last only while something holds them.
+    _preferences: Rc<PreferenceManager>,
     view: BrowserView,
     window: gtk::Window,
     folder: Location,
@@ -54,6 +56,7 @@ struct Shown {
 impl Shown {
     fn open(folder: &Path) -> Self {
         let location = Location::local(folder);
+        let preferences = PreferenceManager::shared();
         group(&location, true);
         let view = BrowserView::new(
             Rc::new(crate::adapters::LocalFileSource),
@@ -71,6 +74,7 @@ impl Shown {
         window.present();
         view.browser().navigate(location.clone());
         let shown = Self {
+            _preferences: preferences,
             view,
             window,
             folder: location,
@@ -233,6 +237,7 @@ fn select_all_adds_a_month_and_a_new_file_joins_its_own() {
             let shown = Shown::open(folder.path());
             shown.wait_for_months(&["March 2026", "January 2026"]);
             let browser = shown.view.browser();
+            browser.select(0, shown.position_of("c-new.txt"));
 
             shown.select_all_in(0);
             assert_eq!(browser.selected_positions(0).len(), 2);
@@ -279,8 +284,11 @@ fn only_the_part_of_a_long_month_in_sight_has_cards() {
                 "some grids wait without cards",
             );
 
-            assert!(shown.view.jump_selection(1));
-            assert_eq!(shown.cursor(), "599.txt");
+            // A long folder arrives in parts, so the end moves until all are grouped.
+            pump_until(
+                || shown.view.jump_selection(1) && shown.cursor() == "599.txt",
+                "End reaches the oldest photo",
+            );
             pump_until(
                 || {
                     let focused = gtk::prelude::GtkWindowExt::focus(&shown.window);
