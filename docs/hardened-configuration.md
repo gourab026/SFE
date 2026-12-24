@@ -9,11 +9,8 @@ hardware acceleration. None of them are required.
 
 ## Installation
 
-- If you can, authenticate GitHub CLI before running the
-  [installer](../README.md#interactive-installation). The installer then also
-  verifies the release archive's provenance instead of relying on its checksum
-  alone. A [manual installation](../README.md#manual-installation) can run the
-  same `gh attestation verify` check before extracting the archive.
+- Install the package for your system from Releases, as described in
+  [Install, update and uninstall](install.md).
 - Package-managed installations are updated only by the system package manager.
 
 ## Updates
