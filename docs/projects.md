@@ -59,6 +59,9 @@ next start. Window positions are not restored.
   system's `git` (2.31 or newer), never contacts a server, and turns off every
   command the repository's own settings name. The Git integration is not needed;
   it adds badges to files and folders.
+- **Security scan** has the pushed code of a repository on GitHub checked by an online
+  service. It is shown only when it is turned on in Settings; see
+  [Security scans](security-scans.md).
 - **Notes** save themselves shortly after typing stops.
 - **Recent files** looks through the project's folders on this computer, not on
   network shares.

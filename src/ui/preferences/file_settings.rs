@@ -142,6 +142,16 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    /// Whether SFE offers security scans. While off, nothing of them runs.
+    pub fn security_scans(&self) -> bool {
+        self.preferences.borrow().security_scans
+    }
+
+    pub fn set_security_scans(&self, enabled: bool) {
+        self.preferences.borrow_mut().security_scans = enabled;
+        self.save_preferences();
+    }
+
     /// Whether jump to folder also lists the folders zoxide ranks.
     pub fn zoxide_folders(&self) -> bool {
         self.preferences.borrow().zoxide_folders

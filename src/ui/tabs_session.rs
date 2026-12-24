@@ -239,7 +239,11 @@ fn restorable_uri(value: &str) -> Option<Location> {
     match scheme.as_str() {
         "trash" if value != "trash:///" => return None,
         "recent" if value != "recent:///" => return None,
-        "overview" if value != crate::model::OVERVIEW_URI => return None,
+        "overview" if value != crate::model::OVERVIEW_URI => {
+            return Location::uri(value)
+                .scan_page()
+                .map(|_| Location::overview());
+        }
         "tags" => {
             return Location::uri(value)
                 .tag_view_id()
@@ -247,7 +251,7 @@ fn restorable_uri(value: &str) -> Option<Location> {
         }
         "project" => {
             return Location::uri(value)
-                .project_id()
+                .project_shown()
                 .and_then(Location::project);
         }
         _ => {}

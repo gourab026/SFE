@@ -57,6 +57,7 @@ mod resize_feedback;
 mod scrolling;
 mod search;
 mod search_session;
+mod security_scan;
 mod settings;
 mod shelf;
 mod shortcut_footer;

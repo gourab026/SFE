@@ -349,6 +349,8 @@ pub(in crate::ui) struct Preferences {
     recover_deleted_files: bool,
     #[serde(default)]
     send_to_phone: bool,
+    #[serde(default)]
+    security_scans: bool,
     #[serde(default = "default_enabled")]
     zoxide_folders: bool,
     #[serde(default = "crate::sandbox::browser::default_worker_limit")]

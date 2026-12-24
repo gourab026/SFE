@@ -100,6 +100,7 @@ pub(super) fn tokens_css(
     crate::ui::tag_colours::set_light_theme(light);
     colors
         + &component_colors_css(tokens)
+        + &super::scan_colors::css(tokens)
         + &crate::ui::tag_colours::palette_css(light)
         + &sizing
         + &toolbar_css(scale)

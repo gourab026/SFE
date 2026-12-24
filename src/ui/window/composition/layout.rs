@@ -564,6 +564,8 @@ impl FooterBinding {
         let jobs = crate::ui::jobs::JobsIndicator::new();
         jobs.bind_window(window);
         shortcuts.set_activity(jobs.widget());
+        let security_scan = crate::ui::security_scan::Chip::new(browser, preferences);
+        shortcuts.set_security_scan(security_scan.widget());
         let clipboard = window.clipboard();
         let clipboard_handler = RefCell::new(Some(shortcuts.connect_clipboard(&clipboard)));
         root.append(shortcuts.widget());

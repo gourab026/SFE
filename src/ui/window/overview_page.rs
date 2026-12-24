@@ -23,7 +23,7 @@ use crate::{
         disk_space::is_network_mount,
         drive_summary::{self, Change},
         preferences::PreferenceManager,
-        projects,
+        projects, security_scan,
         settings::WrapRow,
     },
 };
@@ -43,9 +43,10 @@ pub(super) fn install(state: &Rc<SidebarState>) {
     state
         .view
         .set_overview_builder(move |location| match weak.upgrade() {
-            Some(state) => match location.project_id() {
-                Some(id) => projects::build_page(&state.view, id),
-                None => state.overview_page(),
+            Some(state) => match (location.scan_page(), location.project_id()) {
+                (Some(page), _) => security_scan::build_page(&state.view, page),
+                (None, Some(id)) => projects::build_page(&state.view, id),
+                (None, None) => state.overview_page(),
             },
             None => gtk::Box::new(gtk::Orientation::Vertical, 0).upcast(),
         });

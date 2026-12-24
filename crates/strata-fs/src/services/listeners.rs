@@ -44,8 +44,7 @@ impl<T> Listeners<T> {
         }
     }
 
-    #[cfg(test)]
-    pub(crate) fn is_empty(&self) -> bool {
+    pub fn is_empty(&self) -> bool {
         self.entries.borrow().is_empty()
     }
 

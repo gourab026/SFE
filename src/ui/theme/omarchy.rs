@@ -71,7 +71,7 @@ fn apply_contrast(tokens: &mut ThemeTokens, light: bool, source_palette: Option<
 }
 
 /// Moves `color` toward `pole` until `done` holds; only luminance changes, so hue is kept.
-fn toward(color: &str, pole: &str, done: impl Fn(&str) -> bool) -> String {
+pub(super) fn toward(color: &str, pole: &str, done: impl Fn(&str) -> bool) -> String {
     (0..=255)
         .map(|step| blend(color, pole, f64::from(step) / 255.0))
         .find(|color| done(color))

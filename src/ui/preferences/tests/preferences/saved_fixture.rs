@@ -259,15 +259,16 @@ fn assert_saved_previews(manager: &PreferenceManager) {
             manager.learn_from_moves(),
             manager.free_up_space(),
             manager.send_to_phone(),
+            manager.security_scans(),
             manager.thumbnail_workers(),
             manager.show_thumbnails(),
             manager.stl_thumbnails(),
             manager.network_thumbnails(),
         ),
         (
-            false, true, false, false, false, true, true, 6, false, true, true
+            false, true, false, false, false, true, true, true, 6, false, true, true
         ),
-        "(watch network folders, verify copies, notify when finished, free up space, thumbnail workers, thumbnails, STL thumbnails, network thumbnails)"
+        "(watch network folders, verify copies, notify when finished, free up space, send to phone, security scans, thumbnail workers, thumbnails, STL thumbnails, network thumbnails)"
     );
 }
 

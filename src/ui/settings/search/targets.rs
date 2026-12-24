@@ -495,6 +495,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "add-ons addons plugins extensions providers catalog install kde connect localsend nextcloud dropbox cloud devices phone",
     },
     Target {
+        id: "security-scans",
+        page: "integrations",
+        title: "Security scans",
+        aliases: "security vulnerabilities secrets leaked passwords github repository sentrint key account",
+    },
+    Target {
         id: "diagnostics",
         page: "diagnostics",
         title: "Run diagnostics",

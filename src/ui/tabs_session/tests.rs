@@ -376,3 +376,16 @@ fn project_pages_restore_and_tabs_follow_a_relocated_folder() {
     assert_eq!((restored.active, restored.split), (2, Some(split)));
     assert!(restorable_location(KIND_URI, "project:///../etc").is_none());
 }
+
+#[test]
+fn a_scan_page_restores_as_the_page_it_was_opened_from() {
+    let project = Location::project("a1b2").expect("project page");
+    for (uri, restored) in [
+        ("project:///a1b2/scan", Some(project.clone())),
+        ("project:///a1b2/connect", Some(project)),
+        ("overview:///connect", Some(Location::overview())),
+        ("overview:///other", None),
+    ] {
+        assert_eq!(restorable_location(KIND_URI, uri), restored, "{uri}");
+    }
+}

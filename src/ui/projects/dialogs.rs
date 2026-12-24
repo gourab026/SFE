@@ -23,11 +23,14 @@ use crate::{
     },
 };
 
-pub(super) type Close = Rc<dyn Fn()>;
+pub(in crate::ui) type Close = Rc<dyn Fn()>;
 
 /// Shows `layout` over the window and returns what closes it. A click outside
 /// does not, so typed text is not lost by accident.
-pub(super) fn present(anchor: &impl IsA<gtk::Widget>, layout: &ModalLayout) -> Option<Close> {
+pub(in crate::ui) fn present(
+    anchor: &impl IsA<gtk::Widget>,
+    layout: &ModalLayout,
+) -> Option<Close> {
     let ModalHost {
         overlay,
         blurred_root,

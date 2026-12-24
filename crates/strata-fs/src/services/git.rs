@@ -24,6 +24,12 @@ use rustix::process::{Pid, Signal, kill_process_group};
 
 use strata_core::trusted_command;
 
+mod published;
+
+pub use published::{
+    Commit, GitHubRepository, Published, Upstream, published, remote_branches, remote_commits,
+};
+
 const TIME_LIMIT: Duration = Duration::from_secs(5);
 const POLL: Duration = Duration::from_millis(20);
 const MAX_OUTPUT: u64 = 32 * 1024 * 1024;
@@ -66,16 +72,7 @@ pub fn repository_of(path: &Path) -> Option<PathBuf> {
 /// The state of the repository at `top`, or `None` when Git is missing or too old,
 /// refuses the repository, takes too long, or `cancel` is set.
 pub fn status(top: &Path, cancel: &AtomicBool) -> Option<Status> {
-    let program = program()?;
-    let mut git = Git {
-        program,
-        top,
-        settings: Settings::base(),
-        deadline: Instant::now() + TIME_LIMIT,
-        max_output: MAX_OUTPUT,
-        cancel,
-    };
-    git.status()
+    Git::new(program()?, top, cancel).status()
 }
 
 /// How the repository at `top` treats `folder` inside it. `None` for the reasons
@@ -85,15 +82,7 @@ pub fn folder_state(top: &Path, folder: &Path, cancel: &AtomicBool) -> Option<Fo
         .strip_prefix(top)
         .ok()
         .filter(|inside| !inside.as_os_str().is_empty())?;
-    let mut git = Git {
-        program: program()?,
-        top,
-        settings: Settings::base(),
-        deadline: Instant::now() + TIME_LIMIT,
-        max_output: MAX_OUTPUT,
-        cancel,
-    };
-    git.folder_state(inside)
+    Git::new(program()?, top, cancel).folder_state(inside)
 }
 
 fn program() -> Option<&'static Path> {
@@ -101,14 +90,8 @@ fn program() -> Option<&'static Path> {
     PROGRAM
         .get_or_init(|| {
             let program = trusted_command::resolve("git").ok()?;
-            let git = Git {
-                program: &program,
-                top: Path::new("/"),
-                settings: Settings::base(),
-                deadline: Instant::now() + TIME_LIMIT,
-                max_output: MAX_OUTPUT,
-                cancel: &AtomicBool::new(false),
-            };
+            let cancel = AtomicBool::new(false);
+            let git = Git::new(&program, Path::new("/"), &cancel);
             let version = parse_version(&git.run(&["version"], &[0])?)?;
             (version >= MINIMUM_VERSION).then_some(program)
         })
@@ -159,7 +142,18 @@ struct Git<'a> {
     cancel: &'a AtomicBool,
 }
 
-impl Git<'_> {
+impl<'a> Git<'a> {
+    fn new(program: &'a Path, top: &'a Path, cancel: &'a AtomicBool) -> Self {
+        Self {
+            program,
+            top,
+            settings: Settings::base(),
+            deadline: Instant::now() + TIME_LIMIT,
+            max_output: MAX_OUTPUT,
+            cancel,
+        }
+    }
+
     /// Turns off the commands the repository names, before anything reads its files.
     fn disarm(&mut self) -> Option<()> {
         // Exits with 1 when nothing matches.

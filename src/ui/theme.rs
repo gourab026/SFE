@@ -34,6 +34,7 @@ mod omarchy_state;
 mod portal_text_scale;
 pub(crate) mod readability;
 mod roundness;
+mod scan_colors;
 mod small_text;
 mod source_style;
 mod system_appearance;
@@ -89,7 +90,10 @@ const UNCOMPOSITED_STYLE_PRIORITY: u32 = LOOK_STYLE_PRIORITY + 1;
 /// Above every Strata stylesheet, so `~/.config/sfe/style.css` has the final word.
 const USER_STYLE_PRIORITY: u32 = UNCOMPOSITED_STYLE_PRIORITY + 1;
 
-const STYLE_CSS: &str = include_str!("../style.css");
+const STYLE_CSS: &str = concat!(
+    include_str!("../style.css"),
+    include_str!("../security_scan.css")
+);
 
 /// Without a compositor (X11 with no compositing manager) the transparent
 /// shadow and corner pixels of popup surfaces render solid black.

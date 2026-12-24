@@ -91,7 +91,7 @@ use super::{
 };
 
 /// Shows a directory in the hosting window's browser.
-pub(crate) type OpenFolder = Rc<dyn Fn(std::path::PathBuf)>;
+pub(crate) type OpenLocation = Rc<dyn Fn(crate::model::Location)>;
 
 #[derive(Clone)]
 pub struct SettingsLayer {
@@ -122,7 +122,7 @@ pub fn build_layer(
     preferences: Rc<PreferenceManager>,
     update_notice: UpdateNoticeHandler,
     install_guard: InstallGuard,
-    open_folder: OpenFolder,
+    open_location: OpenLocation,
 ) -> SettingsLayer {
     let layer = backdrop_layer();
     let panel = gtk::Box::new(gtk::Orientation::Horizontal, 0);
@@ -196,7 +196,7 @@ pub fn build_layer(
         responsive_panel: responsive_panel.clone(),
         search_state: settings_search.state.clone(),
         dismiss_hooks: dismiss_hooks.clone(),
-        open_folder,
+        open_location,
         close_settings: close_settings.clone(),
     };
     // Navigation entries register as their buttons are created, so the
@@ -395,7 +395,7 @@ struct PageHost {
     responsive_panel: ResponsiveBin,
     search_state: search::State,
     dismiss_hooks: DismissHooks,
-    open_folder: OpenFolder,
+    open_location: OpenLocation,
     close_settings: Rc<dyn Fn()>,
 }
 
@@ -468,11 +468,11 @@ impl PageHost {
     }
 
     fn build_integrations_page(&self) {
-        let open_folder = self.open_folder.clone();
+        let open_location = self.open_location.clone();
         let close_settings = self.close_settings.clone();
-        let page = integrations::integrations_page(Some(Rc::new(move |path| {
+        let page = integrations::integrations_page(Some(Rc::new(move |location| {
             close_settings();
-            open_folder(path);
+            open_location(location);
         })));
         self.add_page("integrations", &page);
     }

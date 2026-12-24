@@ -4,6 +4,8 @@ use std::{fs, io::Write, os::unix::fs::PermissionsExt};
 
 use super::*;
 
+mod published;
+
 struct Repository {
     directory: tempfile::TempDir,
     top: PathBuf,

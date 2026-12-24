@@ -23,7 +23,7 @@ ICON_DIR = REPO / "data/icons/scalable/actions"
 CATALOG = REPO / "data/icons/packs.toml"
 SIZE_LIMIT = 64 * 1024
 # Icons GTK recolors itself or that carry SFE's own artwork are never replaced.
-KEPT = {"caret", "check-on-primary", "settings-active"}
+KEPT = {"caret", "check-on-primary", "settings-active", "sentrint"}
 
 PACKS = [
     {

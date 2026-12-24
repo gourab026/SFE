@@ -527,6 +527,15 @@ levelbar.sidebar-usage trough, levelbar.sidebar-usage block.filled { min-height:
 .sidebar-heading-toggle image, .settings-dialog .settings-navigation image,
 .settings-dialog .settings-close image { -gtk-icon-filter: none; }
 
+/* The security page. */
+.security-panel, .security-card, .security-table {
+  margin: 2px;
+  border: none;
+  box-shadow: $outline-line;
+}
+.security-panel-footer { border-top: none; $dotted-top; }
+.security-table-header { border-bottom: none; $dotted-bottom; }
+
 /* File lists. */
 .date-heading.sticky { border-bottom: none; $dotted-bottom; }
 .date-groups-limit { border-bottom: none; $dotted-bottom; }

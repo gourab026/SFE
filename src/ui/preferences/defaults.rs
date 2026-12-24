@@ -106,6 +106,7 @@ impl Default for Preferences {
             free_up_space: false,
             recover_deleted_files: false,
             send_to_phone: false,
+            security_scans: false,
             zoxide_folders: true,
             thumbnail_workers: crate::sandbox::browser::default_worker_limit(),
             show_thumbnails: true,

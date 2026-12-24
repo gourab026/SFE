@@ -7,6 +7,7 @@ use std::{
 };
 
 use super::devices::normalize_luks_uuid;
+use crate::services::keyring::Keyring;
 use zbus::zvariant::OwnedObjectPath;
 
 #[cfg(test)]
@@ -73,10 +74,6 @@ fn delete_error_is_item_locked(name: &str) -> bool {
 
 // GVfs and GNOME Disks use different Secret Service attribute names.
 const LUKS_PASSWORD_ATTRIBUTES: [&str; 2] = ["gvfs-luks-uuid", "gvfs.crypto.luks.uuid"];
-const SECRET_SERVICE: &str = "org.freedesktop.secrets";
-const SECRET_SERVICE_PATH: &str = "/org/freedesktop/secrets";
-const SECRET_SERVICE_INTERFACE: &str = "org.freedesktop.Secret.Service";
-const SECRET_ITEM_INTERFACE: &str = "org.freedesktop.Secret.Item";
 const SECRET_METHOD_TIMEOUT: Duration = Duration::from_secs(2);
 
 pub(super) fn volume_password_is_cached(uuid: &str) -> bool {
@@ -112,27 +109,21 @@ async fn search_cached_luks_items(uuid: &str) -> zbus::Result<Vec<OwnedObjectPat
     if luks_password_lookups(uuid).is_empty() {
         return Ok(Vec::new());
     }
-    let connection = secret_connection().await?;
-    search_cached_luks_items_on(&connection, uuid).await
+    let keyring = Keyring::connect(SECRET_METHOD_TIMEOUT).await?;
+    search_cached_luks_items_on(&keyring, uuid).await
 }
 
 async fn search_cached_luks_items_on(
-    connection: &zbus::Connection,
+    keyring: &Keyring,
     uuid: &str,
 ) -> zbus::Result<Vec<OwnedObjectPath>> {
-    let lookups = luks_password_lookups(uuid);
-    if lookups.is_empty() {
-        return Ok(Vec::new());
-    }
-    let proxy = secret_service_proxy(connection).await?;
     let mut items = Vec::new();
-    for (key, value) in lookups {
-        let mut attributes = HashMap::new();
-        attributes.insert(key, value.as_str());
-        let (unlocked, locked): (Vec<OwnedObjectPath>, Vec<OwnedObjectPath>) =
-            proxy.call("SearchItems", &(attributes,)).await?;
-        items.extend(unlocked);
-        items.extend(locked);
+    for (key, value) in luks_password_lookups(uuid) {
+        let found = keyring
+            .search(&HashMap::from([(key, value.as_str())]))
+            .await?;
+        items.extend(found.unlocked);
+        items.extend(found.locked);
     }
     let mut seen = HashSet::new();
     items.retain(|path| seen.insert(path.as_str().to_owned()));
@@ -155,62 +146,35 @@ fn zbus_error_name(error: &zbus::Error) -> &str {
 }
 
 async fn delete_cached_luks_items(uuid: &str) -> Result<(), ForgetCachedPasswordError> {
-    let connection = secret_connection()
+    let keyring = Keyring::connect(SECRET_METHOD_TIMEOUT)
         .await
         .map_err(forget_failure_from_zbus)?;
-    let lookups = luks_password_lookups(uuid);
-    if lookups.is_empty() {
-        return Ok(());
-    }
-    let proxy = secret_service_proxy(&connection)
-        .await
-        .map_err(forget_failure_from_zbus)?;
+    delete_cached_luks_items_on(&keyring, uuid).await
+}
+
+async fn delete_cached_luks_items_on(
+    keyring: &Keyring,
+    uuid: &str,
+) -> Result<(), ForgetCachedPasswordError> {
     let mut unlocked = Vec::new();
     let mut locked = Vec::new();
-    for (key, value) in lookups {
-        let mut attributes = HashMap::new();
-        attributes.insert(key, value.as_str());
-        let (found_unlocked, found_locked): (Vec<OwnedObjectPath>, Vec<OwnedObjectPath>) = proxy
-            .call("SearchItems", &(attributes,))
+    for (key, value) in luks_password_lookups(uuid) {
+        let found = keyring
+            .search(&HashMap::from([(key, value.as_str())]))
             .await
             .map_err(forget_failure_from_zbus)?;
-        unlocked.extend(found_unlocked);
-        locked.extend(found_locked);
+        unlocked.extend(found.unlocked);
+        locked.extend(found.locked);
     }
     forget_failure_from_search(locked.len())?;
     let mut seen = HashSet::new();
     unlocked.retain(|path| seen.insert(path.as_str().to_owned()));
     for path in unlocked {
-        let item = zbus::Proxy::new(
-            &connection,
-            SECRET_SERVICE,
-            path.as_str(),
-            SECRET_ITEM_INTERFACE,
-        )
-        .await
-        .map_err(forget_failure_from_zbus)?;
-        let prompt: OwnedObjectPath = item
-            .call("Delete", &())
+        let prompt = keyring
+            .delete(&path)
             .await
             .map_err(forget_failure_from_zbus)?;
         forget_failure_from_delete_prompt(prompt.as_str())?;
     }
     Ok(())
-}
-
-async fn secret_connection() -> zbus::Result<zbus::Connection> {
-    zbus::connection::Builder::session()?
-        .method_timeout(SECRET_METHOD_TIMEOUT)
-        .build()
-        .await
-}
-
-async fn secret_service_proxy(connection: &zbus::Connection) -> zbus::Result<zbus::Proxy<'static>> {
-    zbus::Proxy::new(
-        connection,
-        SECRET_SERVICE,
-        SECRET_SERVICE_PATH,
-        SECRET_SERVICE_INTERFACE,
-    )
-    .await
 }

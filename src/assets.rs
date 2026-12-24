@@ -113,9 +113,15 @@ pub mod icons {
     pub const PRINTER: &str = "strata-printer";
     pub const PICTURES: &str = "strata-image";
     pub const ROUTE: &str = "strata-route";
+    pub const SCAN_ATTENTION: &str = "strata-scan-attention-symbolic";
+    pub const SCAN_CLEAN: &str = "strata-scan-clean-symbolic";
+    pub const SCAN_PROBLEM: &str = "strata-scan-problem-symbolic";
+    pub const SCAN_RUNNING: &str = "strata-scan-running-symbolic";
+    pub const SCAN_WAITING: &str = "strata-scan-waiting-symbolic";
     pub const SCISSORS: &str = "strata-scissors";
     pub const SEARCH: &str = "strata-search";
     pub const SEND_HORIZONTAL: &str = "strata-send-horizontal";
+    pub const SENTRINT: &str = "strata-sentrint";
     pub const SETTINGS: &str = "strata-settings";
     pub const SETTINGS_2: &str = "strata-settings-2";
     pub const REFRESH: &str = "strata-refresh";

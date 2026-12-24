@@ -36,6 +36,7 @@ pub mod projects;
 pub mod recovery;
 mod remote_download;
 mod search;
+pub mod sentrint;
 pub mod templates;
 mod transfer_action;
 pub mod zoxide;

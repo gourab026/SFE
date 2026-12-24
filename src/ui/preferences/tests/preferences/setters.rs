@@ -125,6 +125,7 @@ fn all_preference_setters_publish_and_persist_without_duplicate_notifications() 
                 |m| m.set_free_up_space(false),
                 |m| m.set_recover_deleted_files(false),
                 |m| m.set_send_to_phone(false),
+                |m| m.set_security_scans(false),
                 |m| m.set_thumbnail_workers(3),
                 |m| m.set_show_thumbnails(true),
                 |m| m.set_stl_thumbnails(false),

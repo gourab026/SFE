@@ -122,6 +122,21 @@ No icons from either pack are in the source tree or packages. `data/icons/packs.
 
 The SVG files are unchanged. At render time each drawing is read from its 24-unit grid and painted in the theme's color on whole screen pixels.
 
+## IBM Carbon icons
+
+- Project: <https://github.com/carbon-design-system/carbon>
+- Version: `@carbon/icons` 11.94.0
+- Copyright: IBM Corp.
+- License: Apache License 2.0
+- Included assets: `strata-scan-attention-symbolic.svg` (upstream `warning--alt--filled`), `strata-scan-clean-symbolic.svg` (`checkmark--filled`), `strata-scan-problem-symbolic.svg` (`warning--filled`), `strata-scan-running-symbolic.svg` (`in-progress`) and `strata-scan-waiting-symbolic.svg` (`circle-dash`) under `data/icons/scalable/actions/`
+- Full license: [`data/licenses/Carbon-Icons-Apache-2.0.txt`](data/licenses/Carbon-Icons-Apache-2.0.txt)
+
+The visible geometry is unchanged. The invisible inner paths were removed, and the foreground color was set to GTK's symbolic foreground color so GTK can recolor the icons according to the active theme.
+
+## Sentrint logo
+
+`data/icons/scalable/actions/strata-sentrint.svg` is the logo of the Sentrint service, taken from its website and used only to name that service. It is not covered by SFE's license.
+
 ## Tinted Theming schemes
 
 - Project: <https://github.com/tinted-theming/schemes>

@@ -122,6 +122,7 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         free_up_space: true,
         recover_deleted_files: true,
         send_to_phone: true,
+        security_scans: true,
         zoxide_folders: false,
         thumbnail_workers: 6,
         show_thumbnails: false,

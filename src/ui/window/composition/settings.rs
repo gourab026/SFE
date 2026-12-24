@@ -2,14 +2,12 @@
 
 use std::{
     cell::{Cell, RefCell},
-    path::PathBuf,
     rc::Rc,
 };
 
 use gtk::{gio, glib, prelude::*};
 
 use crate::{
-    model::Location,
     services::{InstallRequest, ReleaseMetadata},
     ui::{
         blur::BlurBin,
@@ -152,9 +150,9 @@ impl SettingsLauncher {
             return layer;
         }
         let browser = self.browser.clone();
-        let open_folder: settings::OpenFolder = Rc::new(move |path: PathBuf| {
+        let open_location: settings::OpenLocation = Rc::new(move |location| {
             if let Some(browser) = browser.upgrade() {
-                browser.navigate_location(Location::local(path));
+                browser.navigate_location(location);
             }
         });
         let layer = settings::build_layer(
@@ -163,7 +161,7 @@ impl SettingsLauncher {
             self.preferences.clone(),
             self.notice.clone(),
             self.guard.clone(),
-            open_folder,
+            open_location,
         );
         self.overlay.add_overlay(&layer.widget);
         self.focus_restore

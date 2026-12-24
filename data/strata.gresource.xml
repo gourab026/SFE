@@ -64,6 +64,12 @@
     <file>icons/scalable/actions/strata-box.svg</file>
     <file>icons/scalable/actions/strata-bug.svg</file>
     <file>icons/scalable/actions/strata-scale.svg</file>
+    <file>icons/scalable/actions/strata-scan-problem-symbolic.svg</file>
+    <file>icons/scalable/actions/strata-scan-clean-symbolic.svg</file>
+    <file>icons/scalable/actions/strata-scan-attention-symbolic.svg</file>
+    <file>icons/scalable/actions/strata-scan-running-symbolic.svg</file>
+    <file>icons/scalable/actions/strata-scan-waiting-symbolic.svg</file>
+    <file>icons/scalable/actions/strata-sentrint.svg</file>
     <file>icons/scalable/actions/strata-ellipsis.svg</file>
     <file>icons/scalable/actions/strata-corner-down-right.svg</file>
     <file>icons/scalable/actions/strata-link.svg</file>

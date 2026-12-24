@@ -1,0 +1,194 @@
+
+/* Security scan. The @strata_scan_* colours are readable on the page, on a card and on a
+   selected row in every theme. */
+
+.security-page {
+  color: @strata_scan_text;
+}
+
+.security-headline {
+  font-size: 1.85em;
+  font-weight: 600;
+}
+
+.security-title {
+  color: @strata_scan_text;
+  font-size: 1.15em;
+  font-weight: 600;
+}
+
+.security-term {
+  color: @strata_scan_text;
+  font-weight: 600;
+}
+
+.security-body,
+.security-fact,
+.security-bar-name,
+.security-bar-count {
+  color: @strata_scan_text;
+}
+
+.security-detail,
+.security-fact-name,
+.security-column,
+.security-empty {
+  color: @strata_scan_dim;
+}
+
+button.security-link {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: @strata_scan_link;
+  min-height: 0;
+  padding: 2px 0;
+}
+
+button.security-link label {
+  color: @strata_scan_link;
+  text-decoration-line: underline;
+}
+
+button.security-link:hover label,
+button.security-link:active label {
+  color: @strata_scan_text;
+}
+
+button.security-link:focus-visible {
+  outline: 2px solid @strata_scan_accent;
+  outline-offset: 2px;
+}
+
+.security-panel,
+.security-card,
+.security-table {
+  background: @strata_surface;
+  border: 1px solid @strata_scan_border;
+  border-radius: 10px;
+}
+
+.security-card {
+  padding: 16px;
+}
+
+.security-panel-header,
+.security-panel-steps,
+.security-panel-problems {
+  padding: 14px 16px;
+}
+
+.security-panel-steps,
+.security-panel-problems {
+  padding-top: 0;
+}
+
+.security-panel-footer {
+  background: @strata_bg;
+  border-radius: 0 0 9px 9px;
+  border-top: 1px solid @strata_scan_border;
+  padding: 10px 16px;
+}
+
+/* Marks: icons take `color`, bars and swatches `background`. */
+
+.security-mark.scan-critical { color: @strata_scan_critical; }
+.security-mark.scan-medium { color: @strata_scan_medium; }
+.security-mark.scan-ok { color: @strata_scan_ok; }
+.security-mark.scan-accent { color: @strata_scan_accent; }
+.security-mark.scan-dim { color: @strata_scan_dim; }
+
+.security-meter-part,
+.security-swatch {
+  background: @strata_scan_low;
+  border-radius: 2px;
+}
+
+.security-meter-part { margin-right: 2px; min-height: 6px; }
+.security-swatch { min-height: 10px; min-width: 10px; }
+
+.security-panel .security-meter-part { min-height: 10px; }
+
+.security-meter-part.scan-critical,
+.security-swatch.scan-critical { background: @strata_scan_critical; }
+.security-meter-part.scan-high,
+.security-swatch.scan-high { background: @strata_scan_high; }
+.security-meter-part.scan-medium,
+.security-swatch.scan-medium { background: @strata_scan_medium; }
+.security-meter-part.scan-accent { background: @strata_scan_accent; }
+.security-meter-part.security-track { background: @strata_muted; }
+
+.security-step,
+.security-chip-step {
+  background: @strata_scan_border;
+  border-radius: 2px;
+  min-height: 4px;
+}
+
+.security-chip-step { min-width: 14px; }
+
+.security-step.reached,
+.security-chip-step.reached { background: @strata_scan_accent; }
+
+.security-grade {
+  color: @strata_scan_text;
+  font-size: 3.6em;
+  font-weight: 600;
+}
+
+.security-chart { color: @strata_scan_accent; }
+
+button.security-bar {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  box-shadow: none;
+  color: @strata_scan_text;
+  min-height: 0;
+  padding: 4px 6px;
+}
+
+button.security-bar:hover,
+button.security-bar:active { border-color: @strata_scan_border; }
+
+button.security-bar:checked {
+  background: @strata_scan_selected;
+  border-color: @strata_scan_accent;
+}
+
+button.security-bar:focus-visible {
+  outline: 2px solid @strata_scan_accent;
+  outline-offset: -1px;
+}
+
+.security-row { padding: 9px 14px; }
+
+.security-table-header { border-bottom: 1px solid @strata_scan_border; }
+
+.security-table-rows { background: transparent; }
+
+.security-table-rows > row {
+  background: transparent;
+  color: @strata_scan_text;
+}
+
+.security-table-rows > row:hover {
+  background: mix(@strata_surface, @strata_scan_selected, 0.4);
+}
+
+.security-table-rows > row:selected {
+  background: @strata_scan_selected;
+  color: @strata_scan_text;
+}
+
+.security-table-rows > row:focus-visible {
+  outline: 2px solid @strata_scan_accent;
+  outline-offset: -2px;
+}
+
+.security-row-severity,
+.security-row-title { color: @strata_scan_text; }
+
+.security-row-file { color: @strata_scan_dim; }
+
+.security-empty { padding: 20px 14px; }

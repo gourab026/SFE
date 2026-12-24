@@ -6,10 +6,7 @@ use std::{
     cell::{Cell, RefCell},
     path::{Path, PathBuf},
     rc::Rc,
-    sync::{
-        Arc,
-        atomic::{AtomicBool, Ordering},
-    },
+    sync::atomic::{AtomicBool, Ordering},
     time::{Duration, Instant},
 };
 
@@ -23,7 +20,10 @@ use crate::{
         git::{self, Tracking},
         projects::{Item, Summary, TypeUse, summarize},
     },
-    ui::{browser::format_file_size, disk_space::is_network_mount, settings::abbreviate_home},
+    ui::{
+        browser::format_file_size, disk_space::is_network_mount, latest::Latest,
+        settings::abbreviate_home,
+    },
 };
 
 const TYPES_SHOWN: usize = 5;
@@ -43,30 +43,6 @@ pub(super) struct Section {
 struct Measured {
     roots: Vec<PathBuf>,
     at: Instant,
-}
-
-/// Keeps only the newest of a kind of background work going.
-#[derive(Default)]
-struct Latest(RefCell<Arc<AtomicBool>>);
-
-impl Latest {
-    fn start(&self) -> Arc<AtomicBool> {
-        let cancel = Arc::new(AtomicBool::new(false));
-        self.0
-            .replace(cancel.clone())
-            .store(true, Ordering::Relaxed);
-        cancel
-    }
-
-    fn cancel(&self) {
-        self.0.borrow().store(true, Ordering::Relaxed);
-    }
-}
-
-impl Drop for Latest {
-    fn drop(&mut self) {
-        self.cancel();
-    }
 }
 
 impl Section {
