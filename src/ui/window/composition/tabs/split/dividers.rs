@@ -39,18 +39,36 @@ pub(super) fn share(paned: &gtk::Paned) -> Option<u16> {
 
 /// Places the divider as soon as the area has a size.
 pub(super) fn place(paned: &gtk::Paned, share: u16) {
+    once_sized(paned, move |extent| {
+        extent * i32::from(share).min(WHOLE) / WHOLE
+    });
+}
+
+fn once_sized(paned: &gtk::Paned, position: impl Fn(i32) -> i32 + 'static) {
     paned.add_tick_callback(move |paned, _| {
         let extent = extent(paned);
         if extent <= 0 {
             return glib::ControlFlow::Continue;
         }
-        paned.set_position(extent * i32::from(share).min(WHOLE) / WHOLE);
+        paned.set_position(position(extent));
         glib::ControlFlow::Break
     });
 }
 
 pub(super) fn halve(paned: &gtk::Paned) {
     place(paned, HALF);
+}
+
+/// Halves what `sidebar`, which is part of the first pane, leaves for the files.
+pub(super) fn halve_beside(paned: &gtk::Paned, sidebar: &gtk::Widget) {
+    let sidebar = sidebar.downgrade();
+    once_sized(paned, move |extent| {
+        let taken = sidebar
+            .upgrade()
+            .filter(|sidebar| sidebar.is_visible())
+            .map_or(0, |sidebar| sidebar.width());
+        taken + (extent - taken) / 2
+    });
 }
 
 /// Keeps the dividers of two rows in line, whichever of them is dragged.

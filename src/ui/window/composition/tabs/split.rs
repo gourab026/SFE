@@ -358,6 +358,11 @@ impl TabWindow {
             dividers::align([&rows[0], &rows[1]]);
         } else {
             fill(&paned, [&tabs[0].content.overlay, &tabs[1].content.overlay]);
+            if layout == PaneLayout::SideBySide {
+                dividers::halve_beside(&paned, &tabs[0].content.sidebar.widget);
+            } else {
+                dividers::halve(&paned);
+            }
         }
         let sidebar = four.then(|| {
             let states = tabs
