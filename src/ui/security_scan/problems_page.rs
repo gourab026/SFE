@@ -267,7 +267,7 @@ impl Page {
 
     fn draw(self: &Rc<Self>, last: &FinishedScan, found: &Found) {
         widgets::clear(&self.body);
-        let cards = WrapRow::new(12);
+        let cards = WrapRow::new(12).with_equal_heights();
         cards.append(&cards::grade(&found.report));
         let (severities, mut bars) = cards::severities(&found.report);
         cards.append(&severities);

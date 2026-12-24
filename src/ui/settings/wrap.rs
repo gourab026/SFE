@@ -3,6 +3,15 @@
 use gtk::{glib, prelude::*, subclass::prelude::*};
 use std::cell::Cell;
 
+/// What children of different heights do in a line.
+#[derive(Clone, Copy, Default, Eq, PartialEq)]
+enum Heights {
+    #[default]
+    Middle,
+    Top,
+    Equal,
+}
+
 mod imp {
     use super::*;
 
@@ -10,12 +19,12 @@ mod imp {
     pub struct WrapRow {
         pub spacing: Cell<i32>,
         pub end_align: Cell<bool>,
-        pub top_align: Cell<bool>,
+        pub(super) heights: Cell<Heights>,
     }
 
     impl WrapRow {
-        pub(super) fn aligns(&self) -> (bool, bool) {
-            (self.end_align.get(), self.top_align.get())
+        pub(super) fn aligns(&self) -> (bool, Heights) {
+            (self.end_align.get(), self.heights.get())
         }
     }
 
@@ -112,7 +121,13 @@ impl WrapRow {
 
     /// Lines up children of different heights at their top instead of their middle.
     pub(in crate::ui) fn aligned_to_top(self) -> Self {
-        self.imp().top_align.set(true);
+        self.imp().heights.set(Heights::Top);
+        self
+    }
+
+    /// Makes the children of a line as tall as the tallest one.
+    pub(in crate::ui) fn with_equal_heights(self) -> Self {
+        self.imp().heights.set(Heights::Equal);
         self
     }
 
@@ -159,7 +174,7 @@ impl WrapRow {
 fn align_line(
     line: &mut [(gtk::Widget, i32, i32, i32, i32)],
     width: i32,
-    (end, top): (bool, bool),
+    (end, heights): (bool, Heights),
 ) -> i32 {
     let spare = line
         .last()
@@ -180,9 +195,11 @@ fn align_line(
         *child_height = child.measure(gtk::Orientation::Vertical, *width).1;
         height = height.max(*child_height);
     }
-    if !top {
-        for (_, _, y, _, child_height) in line {
-            *y += (height - *child_height) / 2;
+    for (_, _, y, _, child_height) in line {
+        match heights {
+            Heights::Middle => *y += (height - *child_height) / 2,
+            Heights::Top => {}
+            Heights::Equal => *child_height = height,
         }
     }
     height

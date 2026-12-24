@@ -5,7 +5,7 @@
 use gtk::prelude::*;
 
 use super::{
-    super::widgets,
+    super::{meter, widgets},
     rows::{Filter, folders},
 };
 use crate::{
@@ -63,7 +63,7 @@ pub(super) fn grade(report: &Report) -> gtk::Box {
     words.set_hexpand(true);
     words.set_valign(gtk::Align::Center);
     words.append(&widgets::text(&tr(band(report.grade)), "security-title"));
-    words.append(&widgets::meter(&[
+    words.append(&meter::meter(&[
         ("scan-accent", report.score.min(100)),
         ("security-track", 100_u32.saturating_sub(report.score)),
     ]));

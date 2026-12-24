@@ -4,7 +4,7 @@
 
 use gtk::{gio, glib, prelude::*};
 
-use super::{is_enabled, trouble::SITE};
+use super::{is_enabled, meter, trouble::SITE};
 use crate::{
     assets,
     i18n::{self, tr},
@@ -15,9 +15,6 @@ use crate::{
         browser::{BrowserView, WeakBrowserView},
     },
 };
-
-/// The width of a meter in columns.
-const METER_PARTS: u32 = 100;
 
 /// A line of text that wraps. The text is shown as it is, never as markup.
 pub(super) fn text(text: &str, class: &str) -> gtk::Label {
@@ -87,29 +84,6 @@ pub(super) fn severity_class(severity: Severity) -> &'static str {
 
 pub(super) fn problems(count: u32) -> String {
     i18n::count_u64("security_problems", count.into())
-}
-
-/// A bar split by `parts`, each with its colour class. The text beside it says the same.
-pub(super) fn meter(parts: &[(&str, u32)]) -> gtk::Grid {
-    let bar = gtk::Grid::builder()
-        .column_homogeneous(true)
-        .hexpand(true)
-        .valign(gtk::Align::Center)
-        .accessible_role(gtk::AccessibleRole::Presentation)
-        .build();
-    bar.add_css_class("security-meter");
-    let total: u32 = parts.iter().map(|(_, amount)| amount).sum();
-    let mut column = 0;
-    for (class, amount) in parts.iter().filter(|(_, amount)| *amount > 0) {
-        // Even the smallest part stays visible.
-        let width = (amount * METER_PARTS / total.max(1)).max(2) as i32;
-        let part = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        part.add_css_class("security-meter-part");
-        part.add_css_class(class);
-        bar.attach(&part, column, 0, width, 1);
-        column += width;
-    }
-    bar
 }
 
 pub(super) fn open_website(anchor: &impl IsA<gtk::Widget>, address: &str) {
@@ -194,7 +168,7 @@ pub(super) fn labelled_bar(name: &str, class: &str, (count, most): (u32, u32)) -
     label.set_max_width_chars(10);
     label.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
     row.append(&label);
-    row.append(&meter(&[
+    row.append(&meter::meter(&[
         (class, count),
         ("security-track", most.saturating_sub(count)),
     ]));

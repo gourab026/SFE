@@ -26,6 +26,7 @@ use crate::{
 mod account;
 mod chip;
 mod connect_page;
+mod meter;
 mod new_scan;
 mod panel;
 mod problems_page;

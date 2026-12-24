@@ -425,7 +425,7 @@ fn severities(problems: Problems) -> gtk::Box {
     let parts = problems
         .by_severity()
         .map(|(severity, count)| (widgets::severity_class(severity), count));
-    content.append(&widgets::meter(&parts));
+    content.append(&super::meter::meter(&parts));
     let legend = crate::ui::settings::WrapRow::new(16);
     for (severity, count) in problems.by_severity() {
         if count == 0 {
