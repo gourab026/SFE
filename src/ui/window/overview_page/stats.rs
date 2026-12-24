@@ -92,7 +92,7 @@ impl Page {
 
     pub(super) fn show_unused_files(self: &Rc<Self>) {
         let stat = &self.stats.unused;
-        if !self.offers_clean_up() {
+        if !self.offers_clean_up() || !drive_summary::is_loaded() {
             stat.set_visible(false);
             return;
         }

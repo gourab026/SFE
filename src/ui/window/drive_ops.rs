@@ -319,6 +319,9 @@ async fn unmount_for_exclusive_access(
     let Some(mount) = volume.get_mount() else {
         return Ok(device);
     };
+    if let Some(root) = mount.root().path() {
+        crate::ui::drive_summary::release(&root);
+    }
     let window = parent.root().and_downcast::<gtk::Window>();
     let operation = gtk::MountOperation::new(window.as_ref());
     mount

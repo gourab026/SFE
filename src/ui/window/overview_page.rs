@@ -77,7 +77,6 @@ impl SidebarState {
         content.add_css_class("overview-page");
         let scroll = gtk::ScrolledWindow::builder()
             .child(&content)
-            .hscrollbar_policy(gtk::PolicyType::Never)
             .hexpand(true)
             .vexpand(true)
             .build();

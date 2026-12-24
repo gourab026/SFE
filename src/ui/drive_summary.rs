@@ -65,6 +65,9 @@ struct Running {
 #[derive(Default)]
 struct Hub {
     saved: RefCell<Rc<Saved>>,
+    is_loaded: Cell<bool>,
+    /// Counts that could not be saved, for as long as SFE runs.
+    unsaved: RefCell<HashMap<String, Count>>,
     mounted: RefCell<HashMap<PathBuf, Mounted>>,
     running: RefCell<Option<Running>>,
     failed: RefCell<Option<PathBuf>>,
@@ -98,7 +101,8 @@ pub(in crate::ui) fn note_trash_change() {
 
 fn adopt(saved: Saved) {
     let changed = hub(|hub| {
-        let changed = **hub.saved.borrow() != saved;
+        let is_first = !hub.is_loaded.replace(true);
+        let changed = is_first || **hub.saved.borrow() != saved;
         if changed {
             hub.saved.replace(Rc::new(saved));
         }
@@ -114,16 +118,47 @@ pub(in crate::ui) fn load() {
     glib::spawn_future_local(async {
         match service::load().await {
             Ok(saved) => adopt(saved),
-            Err(error) => tracing::warn!(%error, "unable to read the drive summary"),
+            Err(error) => {
+                tracing::warn!(%error, "unable to read the drive summary");
+                hub(|hub| hub.is_loaded.set(true));
+                notify(Change::State);
+            }
         }
     });
 }
 
-async fn change(apply: impl FnOnce(&mut Saved) + Send + 'static) {
+/// Whether what was saved is known, so that nothing found means nothing was saved.
+pub(in crate::ui) fn is_loaded() -> bool {
+    hub(|hub| hub.is_loaded.get())
+}
+
+/// Whether the change was saved.
+async fn change(apply: impl FnOnce(&mut Saved) + Send + 'static) -> bool {
     match service::change(apply).await {
-        Ok(saved) => adopt(saved),
-        Err(error) => tracing::warn!(%error, "unable to save the drive summary"),
+        Ok(saved) => {
+            adopt(saved);
+            true
+        }
+        Err(error) => {
+            tracing::warn!(%error, "unable to save the drive summary");
+            false
+        }
     }
+}
+
+/// A full drive may have no room for the result, which is still worth showing.
+async fn keep_count(key: String, count: Count) {
+    let (drive, added) = (key.clone(), count.clone());
+    let is_saved =
+        change(move |saved| saved.drives.entry(drive).or_default().add_count(added)).await;
+    hub(|hub| {
+        let mut unsaved = hub.unsaved.borrow_mut();
+        if is_saved {
+            unsaved.remove(&key);
+        } else {
+            unsaved.insert(key, count);
+        }
+    });
 }
 
 pub(in crate::ui) fn mounted(root: &Path) -> Option<Mounted> {
@@ -159,7 +194,15 @@ pub(in crate::ui) fn look_up(root: PathBuf) {
 /// What is saved about the drive at `root`.
 pub(in crate::ui) fn drive(root: &Path) -> Option<Drive> {
     let key = mounted(root)?.key;
-    hub(|hub| hub.saved.borrow().drives.get(&key).cloned())
+    hub(|hub| {
+        let saved = hub.saved.borrow().drives.get(&key).cloned();
+        let Some(count) = hub.unsaved.borrow().get(&key).cloned() else {
+            return saved;
+        };
+        let mut drive = saved.unwrap_or_default();
+        drive.add_count(count);
+        Some(drive)
+    })
 }
 
 pub(in crate::ui) fn clean_up() -> Option<CleanUp> {
@@ -172,18 +215,21 @@ pub(in crate::ui) fn note_clean_up(bytes: u64) {
         return;
     };
     let at = now.to_unix();
-    glib::spawn_future_local(change(move |saved| {
-        saved.clean_up = Some(CleanUp { at, bytes });
-    }));
+    glib::spawn_future_local(async move {
+        change(move |saved| saved.clean_up = Some(CleanUp { at, bytes })).await;
+    });
 }
 
 /// `bytes` of the unused files found went to the Trash.
 pub(in crate::ui) fn note_cleaned(bytes: u64) {
-    glib::spawn_future_local(change(move |saved| {
-        if let Some(clean_up) = &mut saved.clean_up {
-            clean_up.bytes = clean_up.bytes.saturating_sub(bytes);
-        }
-    }));
+    glib::spawn_future_local(async move {
+        change(move |saved| {
+            if let Some(clean_up) = &mut saved.clean_up {
+                clean_up.bytes = clean_up.bytes.saturating_sub(bytes);
+            }
+        })
+        .await;
+    });
 }
 
 pub(in crate::ui) fn chosen() -> Option<PathBuf> {
@@ -250,9 +296,7 @@ pub(in crate::ui) fn count(root: PathBuf) {
             return;
         }
         match found {
-            Ok(Some((key, count))) => {
-                change(move |saved| saved.drives.entry(key).or_default().add_count(count)).await;
-            }
+            Ok(Some((key, count))) => keep_count(key, count).await,
             _ => {
                 hub(|hub| hub.failed.replace(Some(root)));
             }

@@ -18,6 +18,7 @@ use super::{
     parts::{ItemRow, heading, item_row, link, note},
 };
 use crate::{
+    adapters::mount_watch,
     i18n::tr,
     model::Location,
     ui::{
@@ -138,6 +139,8 @@ fn recent_files() -> Vec<RecentFile> {
             (!is_network_mount(&path)).then_some(RecentFile { path, at })
         })
         .collect();
+    let shares = mount_watch::latest();
+    files.retain(|file: &RecentFile| !shares.is_remote_share(&file.path));
     files.sort_by_key(|file| std::cmp::Reverse(file.at));
     files.truncate(ASKED);
     files

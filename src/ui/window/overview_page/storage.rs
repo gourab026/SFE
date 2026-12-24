@@ -33,9 +33,10 @@ use crate::{
 };
 
 const SPACE_WIDTH: i32 = 272;
-const FILL_WIDTH: i32 = 340;
+const FILL_WIDTH: i32 = 300;
 const ROWS_SHOWN: usize = 5;
 const NAME_CHARS: i32 = 16;
+const LEAST_NAME_CHARS: i32 = 10;
 
 pub(super) struct Storage {
     tabs: WrapRow,
@@ -195,6 +196,8 @@ impl Page {
             self.show_counting();
         } else if drive_summary::has_failed(root) {
             self.show_failure(root);
+        } else if mounted.is_none() || !drive_summary::is_loaded() {
+            // The answer is on its way, and may be a count.
         } else if self.should_free_space(root, mounted) {
             self.show_clean_up_offer(root, count.is_some());
         } else if count.is_none() {
@@ -273,7 +276,7 @@ impl Page {
         };
         let detail = match baseline {
             _ if shows_kinds => tr("Files"),
-            Some(baseline) if baseline.is_a_week_old => tr("This week"),
+            Some(baseline) if baseline.is_a_week_old && count.day >= today() - 1 => tr("This week"),
             Some(baseline) => {
                 let date = day_name(baseline.count.day);
                 rust_i18n::t!("Since %{date}", date = date).into_owned()
@@ -439,7 +442,8 @@ fn folder_rows(root: &Path, count: &Count, baseline: Option<Baseline<'_>>) -> Ve
             })
         })
         .collect();
-    let rest = count.bytes - shown.iter().map(|folder| folder.bytes).sum::<u64>();
+    let listed: u64 = shown.iter().map(|folder| folder.bytes).sum();
+    let rest = count.bytes.saturating_sub(listed);
     let growth = baseline.map(|baseline| {
         let known = baseline.count.folders.iter();
         let before: u64 = known
@@ -546,7 +550,7 @@ impl Columns {
     fn line(&self, row: &Row, share: f64) -> gtk::Box {
         let name = label(&row.name, "overview-fill-name");
         name.set_ellipsize(gtk::pango::EllipsizeMode::Middle);
-        name.set_width_chars(NAME_CHARS);
+        name.set_width_chars(LEAST_NAME_CHARS);
         name.set_max_width_chars(NAME_CHARS);
         self.names.add_widget(&name);
         let class = if row.is_rest {
