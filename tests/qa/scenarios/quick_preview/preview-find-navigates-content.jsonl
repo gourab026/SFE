@@ -21,7 +21,8 @@
 {"clipboard":"NEEDLE","message":"the second match to stay selected in the rendered document","variants":["default"]}
 {"key":"ctrl+f","variants":["default"]}
 {"wait":{"present":{"role":"text","name":"Find in preview","within":{"preview":true}}},"message":"Ctrl+F to reopen find","variants":["default"]}
-{"activate":{"role":"button","name":"View source","within":{"preview":true}},"message":"the View source button","variants":["default"]}
+{"open_menu":{"role":"toggle button","name":"More","within":{"preview":true}},"until":{"present":{"role":"menu item","name":"View source","within":{"preview":true}}},"message":"the preview's More menu to open","variants":["default"]}
+{"activate":{"role":"menu item","name":"View source","within":{"preview":true}},"variants":["default"]}
 {"wait":{"preview":"Match 1 of 2"},"message":"the kept query to search the source view","variants":["default"]}
 {"key":"ctrl+f","variants":["default"]}
 {"wait":{"field":{"name":"Find in preview","selection":[0,6],"focused":true}},"message":"Ctrl+F to focus find with the query selected","variants":["default"]}
@@ -31,12 +32,14 @@
 {"wait":{"absent":{"role":"text","name":"Find in preview","within":{"preview":true}}},"message":"Escape to close find without closing the document","variants":["default"]}
 {"expect":{"preview":"second NEEDLE line"},"message":"the document must stay open after find closes","variants":["default"]}
 {"expect":{"entries":"$entries_before"},"message":"find in the preview must not filter the file list","variants":["default"]}
-{"click":{"role":"button","name":"Close preview (Space)","within":{"preview":true}},"variants":["default"]}
+{"open_menu":{"role":"toggle button","name":"More","within":{"preview":true}},"until":{"present":{"role":"menu item","name":"Close preview","within":{"preview":true}}},"message":"the preview's More menu to open","variants":["default"]}
+{"click":{"role":"menu item","name":"Close preview","within":{"preview":true}},"variants":["default"]}
 {"wait":{"preview":null},"message":"the Markdown preview to close","variants":["default"]}
 {"select_with_keyboard":"find.txt","variants":["default"]}
 {"key":"space","variants":["default"]}
 {"wait":{"preview":"alpha needle omega"},"message":"the long plain-text preview","variants":["default"]}
-{"click":{"role":"button","name":"Find in preview (Ctrl+F)","within":{"preview":true}},"variants":["default"]}
+{"open_menu":{"role":"toggle button","name":"More","within":{"preview":true}},"until":{"present":{"role":"menu item","name":"Find in preview","within":{"preview":true}}},"message":"the preview's More menu to open","variants":["default"]}
+{"click":{"role":"menu item","name":"Find in preview","within":{"preview":true}},"variants":["default"]}
 {"wait":{"field":{"name":"Find in preview","text":"","focused":true}},"message":"the header button to open an empty find in the next preview","variants":["default"]}
 {"type":"needle","variants":["default"]}
 {"wait":{"preview":"Match 1 of 2"},"message":"both matches in the virtual text document","variants":["default"]}
@@ -46,7 +49,8 @@
 {"wait":{"absent":{"role":"text","name":"Find in preview","within":{"preview":true}}},"message":"Escape to close find in the virtual text document","variants":["default"]}
 {"key":"ctrl+c","variants":["default"]}
 {"clipboard":"NEEDLE","message":"the far match to be selected in the virtual text document","variants":["default"]}
-{"click":{"role":"button","name":"Close preview (Space)","within":{"preview":true}},"variants":["default"]}
+{"open_menu":{"role":"toggle button","name":"More","within":{"preview":true}},"until":{"present":{"role":"menu item","name":"Close preview","within":{"preview":true}}},"message":"the preview's More menu to open","variants":["default"]}
+{"click":{"role":"menu item","name":"Close preview","within":{"preview":true}},"variants":["default"]}
 {"wait":{"preview":null},"message":"the text preview to close","variants":["default"]}
 {"select_with_keyboard":"find.py","variants":["default"]}
 {"key":"space","variants":["default"]}

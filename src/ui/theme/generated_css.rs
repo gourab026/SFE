@@ -21,6 +21,22 @@ pub(super) fn frame_density_css(inset: u8) -> String {
     )
 }
 
+/// The window's one row of tools, whose targets are larger than a pane header's.
+fn toolbar_css(scale: f64) -> String {
+    let row = (52.0 * scale).round();
+    let button = (36.0 * scale).round();
+    // The path field draws its border outside this height.
+    let field = button - 2.0;
+    let window_button = (32.0 * scale).round();
+    format!(
+        "headerbar.toolbar-row, headerbar.toolbar-row > windowhandle > box {{ min-height: {row}px; }}\n\
+         headerbar.toolbar-row .sidebar-toggle, headerbar.toolbar-row button.header-action, headerbar.toolbar-row menubutton.header-action > button {{ min-width: {button}px; min-height: {button}px; }}\n\
+         headerbar.toolbar-row .path-field {{ min-height: {field}px; }}\n\
+         headerbar.toolbar-row .path-field button.header-action {{ min-height: {field}px; }}\n\
+         headerbar.toolbar-row button.window-button {{ min-width: {window_button}px; min-height: {window_button}px; }}\n"
+    )
+}
+
 pub(super) fn tokens_css(tokens: &ThemeTokens, root_font_px: f64) -> String {
     let scale = root_font_px / 13.0;
     let header = (40.0 * scale).round();
@@ -53,7 +69,11 @@ pub(super) fn tokens_css(tokens: &ThemeTokens, root_font_px: f64) -> String {
     );
     let light = is_light(tokens);
     crate::ui::tag_colours::set_light_theme(light);
-    colors + &component_colors_css(tokens) + &crate::ui::tag_colours::palette_css(light) + &sizing
+    colors
+        + &component_colors_css(tokens)
+        + &crate::ui::tag_colours::palette_css(light)
+        + &sizing
+        + &toolbar_css(scale)
 }
 
 /// Whether the theme is light: its background is brighter than its text.

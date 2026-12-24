@@ -497,16 +497,27 @@ fn wait_for_viewport(fixture: &KeyboardFixture) -> Option<gtk::Adjustment> {
     found.into_inner()
 }
 
-fn history_button(fixture: &KeyboardFixture, index: usize) -> Result<gtk::Button, String> {
-    mapped_button(fixture.window.upcast_ref(), &|button| {
-        button.has_css_class("list-navigation-button")
-            && button
-                .parent()
-                .is_some_and(|parent| parent.has_css_class("list-navigation"))
-            && std::iter::successors(button.prev_sibling(), |widget| widget.prev_sibling()).count()
-                == index
-    })
-    .ok_or_else(|| format!("setup: no history button {index} in the pane header"))
+/// Back (0) and Forward (1) of the window's toolbar, which the fixture's header lacks.
+fn history_button(fixture: &KeyboardFixture, index: u32) -> Result<gtk::Button, String> {
+    let header = fixture
+        .view
+        .location_widget()
+        .parent()
+        .and_downcast::<gtk::Box>()
+        .ok_or("setup: the location bar is in no header")?;
+    let existing = header
+        .last_child()
+        .filter(|child| child.has_css_class("history-buttons"));
+    let buttons = existing.unwrap_or_else(|| {
+        let buttons = super::super::super::composition::history_buttons(&fixture.view.browser());
+        header.append(&buttons);
+        buttons.upcast()
+    });
+    buttons
+        .observe_children()
+        .item(index)
+        .and_downcast::<gtk::Button>()
+        .ok_or_else(|| format!("setup: no history button {index}"))
 }
 
 fn settled_value(adjustment: &gtk::Adjustment) -> f64 {
@@ -677,20 +688,14 @@ fn icons_return_case(
                 .and_then(|name| name.to_str())
                 .unwrap_or_default()
                 .to_owned();
-            let button = mapped_button(fixture.window.upcast_ref(), &|button| match route {
-                // Back leads the pane header's history buttons.
-                Return::BackButton => {
-                    button.has_css_class("list-navigation-button")
-                        && button.prev_sibling().is_none()
-                        && button
-                            .parent()
-                            .is_some_and(|parent| parent.has_css_class("list-navigation"))
-                }
-                _ => {
+            let button = if route == Return::BackButton {
+                history_button(&fixture, 0)?
+            } else {
+                mapped_button(fixture.window.upcast_ref(), &|button| {
                     button.has_css_class("breadcrumb") && button.label().as_deref() == Some(&parent)
-                }
-            })
-            .ok_or_else(|| format!("setup: no {route:?} to click"))?;
+                })
+                .ok_or("setup: no breadcrumb to click")?
+            };
             button.grab_focus();
             button.emit_clicked();
         }
@@ -726,7 +731,8 @@ fn icons_return_case(
                 // Focus that must stay put has no settle condition.
                 pump(300);
                 !focus(&fixture)
-                    .is_some_and(|focused| focused.has_css_class("list-navigation-button"))
+                    .and_then(|focused| focused.parent())
+                    .is_some_and(|parent| parent.has_css_class("history-buttons"))
             } =>
         {
             failures.push(format!(

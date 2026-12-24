@@ -89,4 +89,11 @@ impl ContentActions {
             empty_trash: is_trash.then_some(empty_trash),
         }
     }
+
+    pub(super) fn widgets(&self) -> Vec<gtk::Widget> {
+        std::iter::once(&self.leftovers)
+            .chain(&self.empty_trash)
+            .map(|button| button.clone().upcast())
+            .collect()
+    }
 }

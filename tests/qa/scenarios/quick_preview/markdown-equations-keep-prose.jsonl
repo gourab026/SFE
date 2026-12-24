@@ -5,7 +5,9 @@
 {"wait":{"compare":{"left":{"count":{"role":"image","description":"LaTeX equation","within":{"preview":true}}},"op":"==","right":3}},"message":"inline, display, and fenced equations rendered through the sandbox"}
 {"expect":[{"preview":"Energy"},{"preview":"in prose."}]}
 {"wait":{"preview":"$$\\unknowncommand{x}$$"},"message":"unsupported equation fallback"}
-{"click":{"role":"button","name":"View source","within":{"preview":true}}}
+{"open_menu":{"role":"toggle button","name":"More","within":{"preview":true}},"until":{"present":{"role":"menu item","name":"View source","within":{"preview":true}}},"message":"the preview's More menu to open"}
+{"click":{"role":"menu item","name":"View source","within":{"preview":true}}}
 {"wait":{"preview":"$$E=mc^2$$"},"message":"unchanged equation source"}
-{"click":{"role":"button","name":"View rendered","within":{"preview":true}}}
+{"open_menu":{"role":"toggle button","name":"More","within":{"preview":true}},"until":{"present":{"role":"menu item","name":"View rendered","within":{"preview":true}}},"message":"the preview's More menu to open"}
+{"click":{"role":"menu item","name":"View rendered","within":{"preview":true}}}
 {"wait":{"compare":{"left":{"count":{"role":"image","description":"LaTeX equation","within":{"preview":true}}},"op":"==","right":3}},"message":"equations retained across view switching"}

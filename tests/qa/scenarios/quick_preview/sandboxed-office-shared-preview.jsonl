@@ -3,4 +3,7 @@
 {"key":"space"}
 {"wait":{"preview":"$shown"},"message":"the sandboxed document content"}
 {"expect":{"absent":{"role":"button","name":"Copy table","within":{"preview":true}}}}
-{"expect":{"absent":{"role":"button","name":"View source","within":{"preview":true}}}}
+{"open_menu":{"role":"toggle button","name":"More","within":{"preview":true}},"until":{"present":{"role":"menu item","name":"Close preview","within":{"preview":true}}},"message":"the preview's More menu to open"}
+{"expect":{"absent":{"role":"menu item","name":"View source","within":{"preview":true}}}}
+{"key":"Escape"}
+{"wait":{"menu_items":null},"message":"the menu to close"}

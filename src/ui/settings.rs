@@ -113,7 +113,7 @@ impl SettingsLayer {
 }
 
 pub fn build_layer(
-    settings_button: &gtk::Button,
+    settings_button: &impl IsA<gtk::Widget>,
     root: &BlurBin,
     preferences: Rc<PreferenceManager>,
     update_notice: UpdateNoticeHandler,
@@ -165,7 +165,7 @@ pub fn build_layer(
     let dismiss_hooks = DismissHooks::default();
     let close_settings: Rc<dyn Fn()> = {
         let layer = layer.clone();
-        let button = settings_button.clone();
+        let button = settings_button.as_ref().clone();
         let root = root.clone();
         let hooks = dismiss_hooks.clone();
         Rc::new(move || hide(&layer, &button, &root, &hooks))
@@ -506,7 +506,7 @@ impl DismissHooks {
     }
 }
 
-fn hide(layer: &gtk::Box, button: &gtk::Button, root: &BlurBin, hooks: &DismissHooks) {
+fn hide(layer: &gtk::Box, button: &gtk::Widget, root: &BlurBin, hooks: &DismissHooks) {
     hooks.run();
     if !layer.is_visible() {
         return;

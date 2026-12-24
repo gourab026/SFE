@@ -19,11 +19,11 @@ use super::{
     list_factory::{ListFactory, refresh_list_section},
     list_headings::{ListSorting, list_headings},
     pane::{
-        BoundItems, CollectionActivation, Pane, PaneBuild, PaneChrome, PaneListing, PaneSection,
-        bound_item_visitor, collection_with_marquee, install_tab_landing, pane_base,
+        BoundItems, CollectionActivation, HeaderKind, Pane, PaneBuild, PaneChrome, PaneListing,
+        PaneSection, bound_item_visitor, collection_with_marquee, install_tab_landing, pane_base,
         pane_directory_name, refresh_marquee_targets,
     },
-    pane_header::{ContentActions, list_navigation},
+    pane_header::ContentActions,
     scroll_settle::install_scroll_refresh,
     selection::{SectionOwner, connect_selection},
     source_index::{PanePositions, SourceIndexMap},
@@ -39,7 +39,6 @@ use crate::ui::{
 
 /// The headings and column layout a List pane's rows follow.
 struct ListTable {
-    navigation: gtk::Box,
     columns: ListColumnLayout,
     bound_items: BoundItems,
     headings: gtk::Box,
@@ -48,13 +47,11 @@ struct ListTable {
 
 impl ListTable {
     fn new(inputs: &PaneBuild) -> Self {
-        let navigation = list_navigation(&inputs.browser);
         let columns = ListColumnLayout::new(&inputs.browser);
         let bound_items: BoundItems = Rc::new(RefCell::new(Vec::new()));
         let (headings, sorting) =
             list_headings(&inputs.browser, inputs.depth, columns.clone(), &bound_items);
         Self {
-            navigation,
             columns,
             bound_items,
             headings,
@@ -90,7 +87,8 @@ impl ListTable {
 struct ListActions {
     widget: gtk::Box,
     content: ContentActions,
-    sort_menu: gtk::MenuButton,
+    /// Only in a file chooser; a window sorts from its toolbar.
+    sort_menu: Option<gtk::MenuButton>,
 }
 
 impl ListActions {
@@ -99,22 +97,29 @@ impl ListActions {
         let depth = inputs.depth;
         let widget = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         widget.add_css_class("icons-header-actions");
-        let sort_menu = browser::list_sort_menu(browser, depth);
-        browser::sync_list_sort_menu(browser, depth, &sort_menu);
-        sort_menu.set_margin_end(12);
-        widget.append(&sort_menu);
+        let chooser = browser.is_chooser_mode();
+        let sort_menu = chooser.then(|| {
+            let sort_menu = browser::list_sort_menu(browser, depth);
+            browser::sync_list_sort_menu(browser, depth, &sort_menu);
+            sort_menu.set_margin_end(12);
+            widget.append(&sort_menu);
+            sort_menu
+        });
         let content = ContentActions::append(&widget, browser, depth);
         if let Some(state) = inputs.new_folder_state.as_ref() {
             widget.append(&browser::pane_new_folder_button(state.clone(), depth));
         }
-        widget.append(&browser::pane_refresh_button(browser, depth));
         let actions = Self {
             widget,
             content,
             sort_menu,
         };
-        actions.append_sort_controls(inputs);
-        actions.append_columns_menu(table);
+        if chooser {
+            let refresh = browser::pane_refresh_button(browser, depth);
+            actions.widget.append(&refresh);
+            actions.append_sort_controls(inputs);
+            actions.append_columns_menu(table);
+        }
         actions
     }
 
@@ -151,7 +156,9 @@ pub(super) fn build_list_pane(inputs: &PaneBuild, group_by_type: bool) -> Pane {
     let table = ListTable::new(inputs);
     let actions = ListActions::new(inputs, &table);
     let (filter_entry, filter_revealer, filter_button) = filter_controls("Filter list (%{keys})");
-    actions.widget.append(&filter_button);
+    if inputs.browser.is_chooser_mode() {
+        actions.widget.append(&filter_button);
+    }
     let base = pane_base(PaneChrome {
         depth: inputs.depth,
         location: inputs.location(),
@@ -159,7 +166,7 @@ pub(super) fn build_list_pane(inputs: &PaneBuild, group_by_type: bool) -> Pane {
         mode: BrowserMode::List,
         class: "list-pane",
         loading: list_loading_skeleton(&table.columns),
-        leading: table.navigation.clone().upcast(),
+        header: HeaderKind::new(&inputs.browser, &actions.content),
         actions: actions.widget.clone().upcast(),
     });
     base.prepare_listing(inputs, &filter_revealer);
@@ -179,7 +186,7 @@ pub(super) fn build_list_pane(inputs: &PaneBuild, group_by_type: bool) -> Pane {
     pane.group_by_type = group_by_type;
     pane.type_group_sorter = type_group_sorter;
     pane.sorting = Some(table.sorting);
-    pane.sort_menu = Some(actions.sort_menu);
+    pane.sort_menu = actions.sort_menu;
     pane.list_headings = Some(table.headings);
     pane.list_columns = Some(table.columns);
     refresh_marquee_targets(&pane);

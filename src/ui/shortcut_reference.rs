@@ -191,7 +191,6 @@ const KEYLESS: &[(&str, &str)] = &[
     ("Back (%{keys})", "Back"),
     ("Cancel (%{keys})", "Cancel"),
     ("Cancel file selection (%{keys})", "Cancel file selection"),
-    ("Close preview (%{keys})", "Close preview"),
     ("Close tab (%{keys})", "Close tab"),
     ("Compact sidebar (%{keys})", "Compact sidebar"),
     ("Decrease text size (%{keys})", "Decrease text size"),

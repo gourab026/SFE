@@ -4,7 +4,8 @@
 {"wait":{"entries":{"contains":["a-truncated.stl","b-oversized.stl","c-valid.stl","photo.png"]}},"message":"the models and the photo to be listed"}
 {"fs":{"path":"stl-thumbnails/photo.png","cached_in":"$cache/thumbnails/large","is":"file"},"message":"the photo's thumbnail while STL thumbnails are off"}
 {"fs":{"path":"stl-thumbnails/c-valid.stl","cached_in":"$cache/thumbnails/large","exists":false},"timeout_ms":0,"message":"STL thumbnails to stay off by default"}
-{"activate":{"role":"button","name":"Settings"}}
+{"open_menu":{"role":"toggle button","name":"More"},"until":{"present":{"role":"menu item","name":"Settings"}},"message":"the More menu to open"}
+{"activate":{"role":"menu item","name":"Settings"}}
 {"wait":{"present":{"role":"text","name":"Search settings"}},"message":"the settings search"}
 {"click":{"role":"text","name":"Search settings"}}
 {"type":"stl"}

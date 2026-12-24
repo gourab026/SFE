@@ -382,6 +382,13 @@ fn file_panes_have_focus(fixture: &KeyboardFixture) -> bool {
         .is_some_and(|focused| focused == panes || focused.is_ancestor(&panes))
 }
 
+fn toolbar_has_focus(fixture: &KeyboardFixture) -> bool {
+    let toolbar = fixture.view.location_widget().parent();
+    gtk::prelude::RootExt::focus(&fixture.window)
+        .zip(toolbar)
+        .is_some_and(|(focused, toolbar)| focused.is_ancestor(&toolbar))
+}
+
 fn sidebar_has_focus(fixture: &KeyboardFixture) -> bool {
     gtk::prelude::RootExt::focus(&fixture.window).is_some_and(|focused| {
         focused == fixture.sidebar.widget || focused.is_ancestor(&fixture.sidebar.widget)

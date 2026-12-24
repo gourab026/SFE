@@ -37,7 +37,7 @@ The latest features, all in the current release:
 | **Send to phone** | Right-click → Send to → Phone (Wi-Fi)… shows a QR code; your phone downloads the files, or a folder as one zip, over your own Wi-Fi. A secret link, private network only, ends after 10 minutes. Off until you turn it on. |
 | **Overview start page** | SFE opens on a page of your places, drives and tools. |
 | **Drive space at a glance** | Every drive in the sidebar shows a usage bar with "X free of Y" under it, red when nearly full; unmounted drives say so. |
-| **Snap tabs side by side** | Drag a tab onto the left, right, top or bottom of the window to split beside it; F3 or the highlighted split button unsnaps. |
+| **Snap tabs side by side** | Drag a tab onto the left, right, top or bottom of the window to split beside it; F3 or More → Split the view unsnaps. |
 | **Free up space** | Finds thumbnails, app caches and old downloads; you choose what goes to the Trash. Off until you turn it on. |
 | **Colour tags** | Coloured dots on files and folders, and a sidebar list of everything with each colour. |
 | **Easy Connect to server** | Windows/NAS shares, SSH, FTP, WebDAV/Nextcloud and NFS with simple fields; `~/.ssh/config` hosts in one click, saved servers, and an optional remembered password. |
@@ -48,9 +48,9 @@ The latest features, all in the current release:
 ## What it does
 
 - **Columns, list and icon views.** Folders open to the right, and the arrow keys move between them.
-- **Split view.** F3 opens the current folder beside the one you're in. Shift+F3 stacks the two halves instead. With several tabs open, drag one onto the left, right, top or bottom of the window to show it there beside the current tab. F3 or the highlighted split button closes the split again. Shift+F5 copies the selection to the other half, Shift+F6 moves it.
+- **Split view.** F3 opens the current folder beside the one you're in. Shift+F3 stacks the two halves instead. With several tabs open, drag one onto the left, right, top or bottom of the window to show it there beside the current tab. F3 or **More → Split the view** closes the split again. Shift+F5 copies the selection to the other half, Shift+F6 moves it.
 - **Previews without opening anything.** Space previews video, audio, images, PDFs, code, Markdown and archives. Two halves of a split view can preview two files at once.
-- **Your own players and editors.** The arrow next to a preview's open button lists the apps installed for that file type. Picking one pauses the preview; in mpv, VLC, Celluloid or MPlayer the video continues from the same second.
+- **Your own players and editors.** A preview's **More** menu lists the apps installed for that file type. Picking one pauses the preview; in mpv, VLC, Celluloid or MPlayer the video continues from the same second.
 - **Rename many files at once.** Select several items and press F2: find and replace, add numbers, and check every new name in a live preview before anything changes. Names that would clash are refused.
 - **Tabs**, global search, custom actions, network shares and phones through GVfs.
 - **Every command has a key.** F1 lists them all, and Settings → Keyboard rebinds them.
@@ -183,7 +183,7 @@ Both packages hold the same program. On an older system the installer refuses wi
 
 ### Set it up
 
-Everything is in **Settings** (the gear at the top right):
+Everything is in **Settings** (in **More** at the top right):
 
 - **General → Default file manager** makes SFE open your folders from other apps, Super+E and “Show in folder”. **Undo** gives them back.
 - **General → Start in Overview** chooses whether SFE opens on the Overview page or your home folder.

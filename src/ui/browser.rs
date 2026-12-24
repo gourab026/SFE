@@ -81,6 +81,7 @@ mod swipe;
 mod tab_location;
 mod tab_stops;
 mod text_recognition;
+mod toolbar;
 mod transfer;
 mod transfer_report;
 mod trash;
@@ -142,7 +143,7 @@ pub(in crate::ui) use crate::ui::browser::overview::keeps_overview;
 pub(super) use crate::ui::browser::pane_header::{
     attach_back_history, column_sort_direction_toggle, column_sort_menu, empty_trash_button,
     leftovers_button, list_sort_menu, lists_back_history, pane_new_folder_button,
-    pane_refresh_button, sync_column_sort_direction, sync_list_sort_menu,
+    pane_refresh_button, sort_summary, sync_column_sort_direction, sync_list_sort_menu,
 };
 pub(super) use crate::ui::browser::paths::is_trash_root;
 pub use crate::ui::browser::peek::PeekBehavior;
@@ -300,6 +301,7 @@ pub(super) struct ViewState {
     unpin_handler: RefCell<Option<UnpinHandler>>,
     pin_status_handler: RefCell<Option<PinStatusHandler>>,
     search_selection_handlers: RefCell<Vec<Rc<dyn Fn()>>>,
+    toolbar_handler: RefCell<Option<Rc<dyn Fn()>>>,
     pending_select: RefCell<Vec<String>>,
     pending_properties: RefCell<Option<Location>>,
     pending_location_selection: RefCell<Option<(Location, Vec<Location>)>>,

@@ -61,6 +61,13 @@ impl ModeViews {
         false
     }
 
+    pub fn pane_focus_is_at_top(&self) -> bool {
+        let focused = self.stack.root().and_then(|root| root.focus());
+        self.single_pane()
+            .zip(focused)
+            .is_some_and(|(pane, focused)| self.focus_is_at_top(pane, &focused))
+    }
+
     /// Focus is on the pane surface, on an empty listing, or on its first item.
     fn focus_is_at_top(&self, pane: &Pane, focused: &gtk::Widget) -> bool {
         if *focused == *pane.stack.upcast_ref::<gtk::Widget>() {

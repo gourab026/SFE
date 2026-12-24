@@ -187,7 +187,7 @@ previews do not parse geometry for badges. Dimensions and units are not shown.
 The first loading view already shows the filename, listing position and file
 format. The triangle count appears once parsing reports it, and the camera
 controls become active when the first mesh image is ready. A spinner in the
-preview header beside the open button is the only loading indicator, for both
+preview header beside its buttons is the only loading indicator, for both
 the first load and later view changes; its accessible label follows the loading
 stage. While another view renders, the last image dims. Failed view changes
 retain that image with a visible error so the controls can retry. Completed
@@ -821,7 +821,7 @@ or partial boards are cached in memory for the last 8 clips (at most about 14
 MB); a partial board keeps its decoded cells while the next visit decodes the
 board again.
 
-Opening a previewed video externally, with **Enter**, the header's Open button
+Opening a previewed video externally, with **Enter**, an application in the preview's More menu
 or activation in the listing, pauses the preview and hands its position to the
 default player. A file opened while its preview is still loading, as the second
 click of a double-click does, stays paused once that preview lands instead of

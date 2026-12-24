@@ -295,11 +295,13 @@ impl ViewState {
         );
         self.overlay.set_cursor(None::<&gtk::gdk::Cursor>);
         if let Some(column) = self.columns.borrow().get(depth) {
-            crate::ui::browser::pane_header::sync_column_sort_direction(
-                &self.browser,
-                depth,
-                &column.sort_direction_button,
-            );
+            if let Some(button) = &column.sort_direction_button {
+                crate::ui::browser::pane_header::sync_column_sort_direction(
+                    &self.browser,
+                    depth,
+                    button,
+                );
+            }
             stop_column_spinner(column);
             crate::ui::accessibility::set_description(&column.spinner, None);
             set_column_busy(column, false);
@@ -402,11 +404,13 @@ impl ViewState {
         let Some(column) = columns.get(depth) else {
             return;
         };
-        crate::ui::browser::pane_header::sync_column_sort_direction(
-            &self.browser,
-            depth,
-            &column.sort_direction_button,
-        );
+        if let Some(button) = &column.sort_direction_button {
+            crate::ui::browser::pane_header::sync_column_sort_direction(
+                &self.browser,
+                depth,
+                button,
+            );
+        }
         // Filters and searches outlive the monitor rescans of a busy
         // folder. Their hits come from the search, not this listing.
         let preserve_search = column.recursive_search_active.get();

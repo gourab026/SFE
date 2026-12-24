@@ -6,16 +6,7 @@ use super::video::{pump, wait_until};
 use super::*;
 
 fn menu_rows(preview: &PreviewDrawer) -> usize {
-    let rows = preview
-        .state
-        .open_with
-        .popover()
-        .and_then(|popover| popover.child())
-        .and_downcast::<gtk::ScrolledWindow>()
-        .and_then(|scroll| scroll.child())
-        .and_downcast::<gtk::Viewport>()
-        .and_then(|viewport| viewport.child())
-        .expect("open with rows");
+    let rows = &preview.state.applications;
     std::iter::successors(rows.first_child(), gtk::Widget::next_sibling).count()
 }
 
@@ -50,8 +41,8 @@ fn open_with_lists_the_previewed_file_once_per_opening() {
             notes.location = Location::local(&path);
             preview.show(notes, None);
             preview.state.open.set_sensitive(true);
-            let menu = preview.state.open_with.clone();
-            wait_until("the open with button", || menu.is_mapped());
+            let menu = preview.state.more.clone();
+            wait_until("the More button", || menu.is_mapped());
 
             // The first opening is closed before its applications are listed.
             menu.popup();

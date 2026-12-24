@@ -28,7 +28,7 @@ fn tab_fixture() -> TabFixture {
             crate::ui::browser::PeekBehavior::default(),
         )
         .downgrade(),
-        button: gtk::Button::new(),
+        button: gtk::Button::new().upcast(),
         blurred_root,
         overlay: overlay.clone(),
         preferences: PreferenceManager::shared(),

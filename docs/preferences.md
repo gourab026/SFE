@@ -87,7 +87,7 @@ control that might be midway through synchronization.
 | Default directory | New windows without an explicit target read the current choice before navigating, without opening Settings. Existing windows and explicit targets are unchanged. The folder is checked off the interface thread: one proven missing or not a folder falls back to home and clears the saved choice, while one that cannot be checked, such as on a server that does not answer, opens with its error and keeps the choice. Reset also restores home. |
 | Folder peeking, single-click previews, columns selection mirror, mode, density, grouping, per-mode click counts | Every browser binds at construction, including lazily rebuilt view modes. Miller columns disallow folder-peek popovers regardless of the saved value; Icons and List retain the preference. The chooser explicitly disallows folder peeking and the columns selection mirror regardless of the saved values. |
 | Watch network folders | On by default. Every browser and the portal chooser bind it at construction, before Settings opens, and follow changes live across windows, tabs and rebuilt views. On, open folders on mounts that other computers or programs also change (NFS, SMB, sshfs and other FUSE mounts except `fuseblk`, and GVfs network locations) are checked every few seconds while their window shows them and at once when it regains focus, and re-read when a check finds a change. Off, those folders are not checked or re-read, so other computers' changes show only after a refresh. Those with a working change monitor still show this computer's changes at once; those without one (GVfs SMB and SFTP locations, or a folder whose monitor could not be created) show them only after a refresh too. Local folders without a working change monitor are checked either way. It replaces the former Auto-refresh setting: a saved `auto_refresh_interval` is ignored and dropped on the next save. Set under **Settings → Files → Performance**. See [Changes made elsewhere](filesystem-compatibility.md#changes-made-elsewhere) for the cadence and what a check costs. |
-| Show sizes in Columns view | Enabled by default. Miller columns bind file-size and immediate folder-item-count visibility at construction, across windows and rebuilt columns. The existing badge appears on hover, selection, or the active path; disabling it hides the badge. Column widths and the row presentation are unchanged. Settings → Browsing and the Columns Appearance menu edit the same saved choice. List and Icons metadata are unchanged. |
+| Show sizes in Columns view | Enabled by default. Miller columns bind file-size and immediate folder-item-count visibility at construction, across windows and rebuilt columns. The existing badge appears on hover, selection, or the active path; disabling it hides the badge. Column widths and the row presentation are unchanged. Settings → Browsing and the View menu in Columns edit the same saved choice. List and Icons metadata are unchanged. |
 | Hidden files | Shared across existing browsers and new columns. Hidden entries stay in the model and filesystem monitor stream even while hidden, so revealing them is an in-memory filter change, not a directory rescan. |
 | Open folder after dropping files | Drop dispatch reads the saved choice (off by default), including confirmation of cross-device drops. Successful drops reveal the destination only when enabled and the user is still at the transfer origin. Paste and Move/Copy to remain unchanged. |
 | Cross-device drag and drop | Drop dispatch reads the current Copy, Move, or Ask strategy; unresolved volume lookups follow the same cross-device policy. |
@@ -102,7 +102,7 @@ control that might be midway through synchronization.
 | Recover deleted files | Off by default. On, the sidebar menu of a local drive that is not encrypted offers **Recover deleted files…**, which searches the drive with an installed PhotoRec and saves what it finds on another drive. Menus read it each time they open, so a change applies at once in every window. Stored as `recover_deleted_files`. Set under **Settings → Files → Clean up**. See [Recover deleted files](recover-deleted-files.md). |
 | Send to phone | Off by default. On, **Send to** in the file menu offers **Phone (Wi-Fi)…**, which shares the chosen files at a secret link on this computer's private network address, shown as a QR code, for 10 minutes or until stopped. Stored as `send_to_phone`. Set under **Settings → Files → Sharing**. See [Send to phone](send-to-phone.md). |
 | Default sort key/direction | The sort for folders without their own; see [Per-folder sort and thumbnail size](#per-folder-sort-and-thumbnail-size). Set under **Settings → Browsing → Default sort**; open columns that follow the default re-sort live in every window. With per-folder settings off, an explicit field sort updates the default instead and existing columns keep their own sort. Camera Photos libraries open in column-local Device order (see below). |
-| Folders first | Application-wide: toggling it in any pane's sort menu re-sorts every open column in every window and applies to new columns. Recent keeps its fixed order. |
+| Folders first | Application-wide: toggling it in the Sort menu re-sorts every open column in every window and applies to new columns. Recent keeps its fixed order. |
 | Remember sort and icon size per folder | On by default. Browsers and the portal chooser bind at construction, before Settings opens, and resolve each column's folder sort and the Icons folder's size live. Off restores the last-sort-wins defaults; saved folder values stay stored but unused. See [Per-folder sort and thumbnail size](#per-folder-sort-and-thumbnail-size). |
 | Typing in a file list, opening search results directly | Keyboard/search actions read the current manager value at dispatch. `type_to_search` stores whether typing is used at all and `type_to_jump` whether it goes to a name (the default) or filters; see [Typing in a file list](keyboard-navigation.md#typing-in-a-file-list). |
 | Global search exclusions | Each global-search invocation reads the current rules before indexing, including before Settings opens. Existing search snapshots keep their rules until reopened. Exclusion editors synchronize across windows. Pane filters, 10xer path search, folder-history search, and destination pickers retain their explicit browsing scope and ignore these rules. |
@@ -125,7 +125,7 @@ control that might be midway through synchronization.
 | STL model thumbnails | Off by default. **Settings → Text & icons → File icons** enables fixed-view, software-rendered thumbnails of local STL models when Show thumbnails is also enabled. Applies before Settings opens and live to bound slots across browser windows, the portal chooser, searches, peeks, and rebuilt views; disabling also hides cached STL artwork and cancels pending requests. Rendering uses the existing queue and sandbox, with at most one background STL render at a time across the application process, within the general worker budget. Cancellation and timeout release the background slot after sending SIGKILL; a detached waiter reaps the helper, so a killed process stuck in I/O does not stop the queue. Quick Preview is independent and may render concurrently. Existing input and geometry limits apply; failures leave the file icon. 3MF, FreeCAD, and G-code continue to use embedded images only for file thumbnails. |
 | Thumbnails on network drives | Off by default (SFE). **Settings → Text & icons → File icons**. When off, pictures and videos on GVfs network locations (SMB, SFTP, WebDAV and similar) show their file-type icon instead of being read through the GVfs mount for a thumbnail. Requires Show thumbnails. Bound by every thumbnail slot, so changes apply live across windows, the chooser and rebuilt views. Network shares mounted as local paths (NFS, sshfs) are not detected and keep thumbnails. |
 | Thumbnail workers | Browser construction binds the shared decoder limit before Settings opens. Changes apply across windows and rebuilt views; lowering the limit lets active work finish and retires excess idle supervisors. |
-| List column order and visibility | Browser windows and the portal chooser share column order and visibility, including newly opened List panes. Dragging a heading previews its destination with an accent-colored line; column order changes only on release. Cancelling or releasing outside the headings leaves the order unchanged. The Columns menu, heading context menu, and Appearance → Customize columns edit the same saved choices. Name cannot be hidden. Hiding, showing, reordering, or resetting columns changes only their presentation, never the sort key or direction. A hidden sort column remains active, including for saved folder sorts, newly opened folders, and view switches; showing it again restores its sort indicator. Widths retain their independent browser and chooser scopes below. |
+| List column order and visibility | Browser windows and the portal chooser share column order and visibility, including newly opened List panes. Dragging a heading previews its destination with an accent-colored line; column order changes only on release. Cancelling or releasing outside the headings leaves the order unchanged. More → Customize columns, the heading context menu and the chooser's Columns menu edit the same saved choices. Name cannot be hidden. Hiding, showing, reordering, or resetting columns changes only their presentation, never the sort key or direction. A hidden sort column remains active, including for saved folder sorts, newly opened folders, and view switches; showing it again restores its sort indicator. Widths retain their independent browser and chooser scopes below. |
 | Browser and chooser column widths | A Columns resize or a List heading resize, including double-click autofit, saves the unscaled width. A Columns drag or autofit stops at the visible browser area: the window minus the preview divider and the sidebar at its full width, so while a narrow window rails the sidebar, columns stop short of the window edge by the width the rail gives up. Columns opened later, including a saved width from before, are narrowed to the current area, and so are open columns when the window first lays out and after a text-size change; returning to the earlier text size restores the dragged width. Resizing the window does not narrow open columns; dragging the edge of one that is wider than the area snaps it to the area. New columns and rebuilt List panes read the latest saved defaults before Settings opens. Dragging a Columns edge resizes that column as the pointer moves, with a **Column width** caption that appears once the pointer rests on the edge and follows it through the drag, and when the drag ends the window's other open columns ease to the same width; double-click autofit changes only its own column. Other windows keep their widths. Browser defaults (`browser_column_width`, `browser_list_columns`) and chooser defaults (`chooser_column_width`, `chooser_list_columns`) are independent. The Name column keeps expanding until it is resized itself. Not exposed in Settings. |
 | Icons view thumbnail size | The default size for folders without their own; see [Per-folder sort and thumbnail size](#per-folder-sort-and-thumbnail-size). Every browser binds at construction, and an Icons pane resolves its folder's size before it is built, so it opens at that size. With per-folder settings off, the popover slider sets the default. Visible Icons panes in other windows resize when their folder's size or the default changes. Clamped to 32–256 px; not exposed in Settings. |
 | Hardware video acceleration/backend | Preview providers read the current choice when requesting a preview; changing it does not restart an already playing file. Settings controls and backend availability synchronize live. |
@@ -215,11 +215,11 @@ discovery order, retaining that order within the folder/file groups when Folders
 first is on. Returning to Unsorted reloads the directory. Its direction and
 name-comparison controls are disabled.
 
-List view keeps an icon-only sort menu before Refresh. A labelled **Sort** control
-appears when the active field has no visible matching column, or Name uses a
-non-default comparison. Unsorted and camera device order have no label or column
-arrow; a hidden sort column remains active. The List sort menu includes Ascending
-and Descending, including for fields without a matching column header.
+The toolbar's **Sort** button acts on the active pane. Its name and tooltip give the
+active field, name order and direction; Unsorted and camera device order have none.
+Its menu includes Ascending and Descending in every view. A hidden sort column
+remains active. File chooser panes keep their own sort buttons, and in List a
+labelled one appears when the active field has no visible matching column.
 
 The column picker also offers **Duration** for audio and video, **Dimensions**
 for images and video, and **Created** for files and folders. These start hidden.
@@ -237,9 +237,9 @@ default, and with per-folder settings off the default returns to 64 px. These
 change the size exactly as the slider does and change no size in Columns or List.
 Each change briefly shows the new size in the bottom-right corner.
 
-A pane's sort menu shows **Make default** when its sort differs from
+The Sort menu shows **Make default** when its sort differs from
 the default and **Reset to default sort** when the folder has its own sort; the
-thumbnail popover has the matching size actions. Making a value the default leaves
+thumbnail size section of the View menu has the matching size actions. Making a value the default leaves
 other folders' values alone, except those now equal to it, which are dropped. With
 per-folder settings off, a new default drops nothing; turning them back on drops
 the values that equal the defaults at that point. **Forget all folder settings**
@@ -304,11 +304,11 @@ discovery order, with no automatic reshuffle when loading finishes. Newer
 date-named folders are visited first, but files within them are not guaranteed
 chronological order; this is not a creation-date or capture-date sort.
 
-Choose **Name**, **Size**, **Modified**, or **Type** from the pane's sort menu
+Choose **Name**, **Size**, **Modified**, or **Type** from the Sort menu
 (or a sortable List heading) to explicitly sort. Later batches then follow that
 sort. Choose **Device order** again to reload the library in discovery order.
 Refresh retains the current column's ordering choice; reopening the Photos
-library starts in Device order. The direction button and List type grouping are
+library starts in Device order. The direction choices and List type grouping are
 disabled in Device order; the saved grouping choice is retained for explicitly
 sorted, fully loaded libraries and ordinary folders. Camera subfolders and saved
 folder defaults are not changed by entering Device order.
@@ -318,7 +318,7 @@ folder defaults are not changed by entering Device order.
 In **Settings → Text & icons → Text**, enter an integer text size
 from **8 to 48 logical pixels**. The default is **13 px**. The setting applies
 immediately across windows, file views, settings, menus, dialogs, and text
-previews; opening Settings is not required to initialize it. **Appearance** also
+previews; opening Settings is not required to initialize it. The **View** menu also
 has decrease/increase controls and a size button that resets to the default.
 Use **Ctrl++** (or **Ctrl+=**), **Ctrl+−**, and **Ctrl+0** to increase, decrease,
 and reset, including while an inline editor or Settings is open; **Ctrl+wheel**
@@ -643,7 +643,7 @@ launch.
 
 ## Content and Frame density
 
-The Appearance menu's DENSITY section has two sliders, Frame above Content. Each one stores a logical px
+The View menu's DENSITY section has two sliders, Frame above Content. Each one stores a logical px
 value, with tick marks at its Compact and Airy values. The clickable labels under the
 ticks snap to those presets. Any other value counts as Custom. A slider position
 updates live in every window and is saved immediately; the menu stays open.
@@ -667,8 +667,8 @@ linearly through those two rules, so the slider never jumps at a preset. Those
 properties are row margins and minimum heights, plus the Icons grid padding, cell
 margins, and card padding.
 
-**Frame** is one extra vertical inset applied in lock step to the browser header,
-tab strip, Icons/List pane header, Miller column headers, preview header, and
+**Frame** is one extra vertical inset applied in lock step to the toolbar,
+tab strip, the chooser's Icons/List pane header, Miller column headers, preview header, and
 sidebar rows, so their heights stay aligned. Miller headers keep the two extra
 bottom pixels that balance their top indicator. The same value spaces out the icon
 buttons in those bars through `margin-left`. At 0 px, which is Compact, no rule is

@@ -1,9 +1,12 @@
 {"scenario":"preferences-sync-windows-restart","modes":["columns"],"prefs":{"folder_peeking":false,"type_to_search":false,"single_click_previews":false,"columns_mirror_selection":false,"filter_include_subfolders":false,"open_folder_after_drop":false},"layout":"us","mutation":null,"known_bug":null,"session_bus":true,"cost":{"columns":1.6},"quality":{"impact":4,"coverage":4,"criticality":4,"diagnostic":3,"score":52,"note":"Live sync of five prefs across two windows plus restart persistence; sole GUI guard, unit tests cover only bindings; long repetitive walk-through"}}
 {"launch":["$fixture"]}
 {"wait":{"windows":{"title":"SFE","count":2}},"message":"two windows in the same Strata application"}
-{"activate":{"role":"button","name":"Settings"}}
+{"open_menu":{"role":"toggle button","name":"More"},"until":{"present":{"role":"menu item","name":"Settings"}},"message":"the More menu to open"}
+{"activate":{"role":"menu item","name":"Settings"}}
 {"wait":{"presented":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false}},"message":"General settings to exist"}
-{"activate":{"role":"button","name":"Settings","within":{"other_window":"SFE"}}}
+{"activate":{"role":"toggle button","name":"More","within":{"other_window":"SFE"}}}
+{"wait":{"present":{"role":"menu item","name":"Settings","within":{"other_window":"SFE"}}},"message":"the More menu to open"}
+{"activate":{"role":"menu item","name":"Settings","within":{"other_window":"SFE"}}}
 {"wait":{"presented":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false,"within":{"other_window":"SFE"}}},"message":"General settings to exist"}
 {"expect":[{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false},"checked":false}},{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false,"within":{"other_window":"SFE"}},"checked":false}}]}
 {"activate":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false}}
@@ -42,7 +45,8 @@
 {"wait":{"all":[{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Open folder after dropping files","rendered":false},"checked":false}},{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Open folder after dropping files","rendered":false,"within":{"other_window":"SFE"}},"checked":false}}]},"message":"Open folder after dropping files to disable in both windows"}
 {"wait":{"pref":{"key":"open_folder_after_drop","value":false}},"message":"Open folder after dropping files to be saved"}
 {"restart":true}
-{"activate":{"role":"button","name":"Settings"}}
+{"open_menu":{"role":"toggle button","name":"More"},"until":{"present":{"role":"menu item","name":"Settings"}},"message":"the More menu to open"}
+{"activate":{"role":"menu item","name":"Settings"}}
 {"wait":{"presented":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false}},"message":"General settings to exist"}
 {"expect":{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false},"checked":false}}}
 {"expect":{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Open search results directly","rendered":false},"checked":false}}}
