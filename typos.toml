@@ -34,7 +34,7 @@ extend-ignore-re = [
   # An option of setpriv.
   '"--inh-caps=-all"',
   # Deliberately misspelled input in the Settings closest-match regression.
-  '"relase chanel"',
+  '"relase notes"',
   # French caption exercised by the restart-to-apply regression.
   '"Redémarrer maintenant"',
   # German F1 row exercised by the localized shortcut reference regression.

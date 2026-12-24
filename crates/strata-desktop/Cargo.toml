@@ -18,7 +18,6 @@ test-support = ["strata-core/test-support", "strata-fs/test-support"]
 [dependencies]
 strata-core.workspace = true
 strata-fs.workspace = true
-flate2.workspace = true
 gio.workspace = true
 gio-unix.workspace = true
 glib.workspace = true
@@ -38,16 +37,13 @@ serde_json.workspace = true
 serde_norway.workspace = true
 sha2.workspace = true
 skrifa.workspace = true
-tar.workspace = true
 tempfile.workspace = true
 toml.workspace = true
 tracing.workspace = true
 ureq.workspace = true
-zstd.workspace = true
 
 [dev-dependencies]
 strata-core = { workspace = true, features = ["test-support"] }
 strata-fs = { workspace = true, features = ["test-support"] }
 strata-test-support.workspace = true
 libc.workspace = true
-rustls.workspace = true

@@ -477,18 +477,6 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "startup github release",
     },
     Target {
-        id: "channel",
-        page: "updates",
-        title: "Release channel",
-        aliases: "stable preview nightly builds",
-    },
-    Target {
-        id: "release",
-        page: "updates",
-        title: "Install a specific release",
-        aliases: "rollback roll back downgrade older previous version choose pick",
-    },
-    Target {
         id: "notes",
         page: "updates",
         title: "Release notes",

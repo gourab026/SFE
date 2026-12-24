@@ -160,7 +160,6 @@ fn package_builds_show_package_notes_and_refuse_runtime_setup() {
                 assert_eq!(result, Err(refused.clone()));
             }
             assert_eq!(portal_setup::refresh_stale_portal(), Ok(()));
-            assert_eq!(portal_setup::refresh_after_in_place_update(), Ok(()));
             for path in [
                 glib::user_config_dir().join("strata/portal-opt-in-v1"),
                 glib::user_config_dir().join("xdg-desktop-portal"),

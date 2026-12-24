@@ -13,7 +13,6 @@ use super::{InstallCancel, InstallLauncher, InstallRequest, UpdateInstall};
 
 mod dismissal;
 mod general;
-mod release_picker;
 mod restart;
 mod update_dialog;
 mod updates;
@@ -23,11 +22,8 @@ const GUARD_REJECTION: &str = "Another install is already running — try again 
 fn offered_request() -> InstallRequest {
     InstallRequest {
         tag: "v99.0.0".to_owned(),
-        asset_name: format!(
-            "strata-99.0.0-{}-unknown-linux-gnu.tar.gz",
-            std::env::consts::ARCH
-        ),
-        advertised_url: "http://127.0.0.1:9/strata.tar.gz".to_owned(),
+        asset_name: "sfe_99.0.0_amd64.deb".to_owned(),
+        advertised_url: "http://127.0.0.1:9/sfe.deb".to_owned(),
     }
 }
 
@@ -104,14 +100,4 @@ pub(super) fn page_text(root: &gtk::Widget) -> String {
         text.push(page_text(&widget));
     }
     text.join("\n")
-}
-
-fn descendants(widget: &gtk::Widget) -> Vec<gtk::Widget> {
-    let mut found = vec![widget.clone()];
-    let mut child = widget.first_child();
-    while let Some(widget) = child {
-        child = widget.next_sibling();
-        found.extend(descendants(&widget));
-    }
-    found
 }

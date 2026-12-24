@@ -183,3 +183,29 @@ fn settings_launcher_refuses_to_open_over_another_modal() {
         },
     );
 }
+
+#[test]
+fn changing_automatic_checks_clears_an_offered_update_but_opening_a_window_does_not() {
+    crate::test_support::gtk_test(
+        "ui::window::composition::settings::tests::changing_automatic_checks_clears_an_offered_update_but_opening_a_window_does_not",
+        || {
+            let manager = PreferenceManager::shared();
+            manager.set_checks_for_updates(true);
+            let cleared = Rc::new(Cell::new(0));
+            let notice: UpdateNoticeHandler = Rc::new({
+                let cleared = cleared.clone();
+                move |offer| {
+                    assert!(offer.is_none());
+                    cleared.set(cleared.get() + 1);
+                }
+            });
+            let anchor = gtk::Box::new(gtk::Orientation::Vertical, 0);
+            bind_update_notice_preferences(&anchor, &manager, &notice);
+            assert_eq!(cleared.get(), 0);
+
+            manager.set_checks_for_updates(false);
+
+            assert_eq!(cleared.get(), 1);
+        },
+    );
+}

@@ -21,7 +21,6 @@ use crate::{
     services::projects::{Item, RecentFile, recent_files},
     ui::{
         disk_space::is_network_mount,
-        file_providers,
         settings::abbreviate_home,
         thumbnail::{ThumbnailSlot, show_customized_icon},
     },
@@ -30,21 +29,13 @@ use crate::{
 const SHOWN: usize = 8;
 const ICON_SIZE: i32 = 18;
 
-struct Scan {
-    files: Vec<RecentFile>,
-    has_repository: bool,
-}
-
-fn scan(roots: &[PathBuf], cancel: &AtomicBool) -> Scan {
+fn scan(roots: &[PathBuf], cancel: &AtomicBool) -> Vec<RecentFile> {
     let local: Vec<_> = roots
         .iter()
         .filter(|root| !is_network_mount(root))
         .cloned()
         .collect();
-    Scan {
-        has_repository: local.iter().any(|root| root.join(".git").exists()),
-        files: recent_files(&local, SHOWN, cancel),
-    }
+    recent_files(&local, SHOWN, cancel)
 }
 
 pub(super) fn refresh(page: &Rc<Page>) {
@@ -65,10 +56,7 @@ pub(super) fn refresh(page: &Rc<Page>) {
         if let Some(page) = weak.upgrade()
             && !watched.load(Ordering::Relaxed)
         {
-            page.items
-                .git_hint
-                .set_visible(found.has_repository && !file_providers::serves_version_control());
-            show(&page, &found.files);
+            show(&page, &found);
         }
     });
 }

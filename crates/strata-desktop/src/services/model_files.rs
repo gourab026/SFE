@@ -20,12 +20,9 @@ pub fn total_size(models: &[ModelFile]) -> u64 {
 
 /// Whether every file is present at its pinned size.
 pub fn are_installed(directory: &Path, models: &[ModelFile]) -> bool {
-    models.iter().all(|model| {
-        directory
-            .join(model.file)
-            .symlink_metadata()
-            .is_ok_and(|metadata| metadata.is_file() && metadata.len() == model.size)
-    })
+    models
+        .iter()
+        .all(|model| pinned_download::is_present(&directory.join(model.file), model.size))
 }
 
 /// Downloads every file into `directory`; `progress` receives bytes done and
@@ -37,38 +34,21 @@ pub fn download(
     progress: &mut dyn FnMut(u64, u64),
 ) -> Result<(), DownloadError> {
     fs::create_dir_all(directory)?;
-    let agent = pinned_download::agent(cancel);
-    let total = total_size(models);
-    let mut done = 0;
-    let result = models.iter().try_for_each(|model| {
-        let pin = Pin {
-            url: model.url,
-            size: model.size,
-            sha256: model.sha256,
-        };
-        pinned_download::fetch(
-            &agent,
-            pin,
-            &directory.join(model.file),
-            cancel,
-            &mut |bytes| progress(done + bytes, total),
-        )?;
-        done += model.size;
-        Ok(())
-    });
-    if result.is_err() {
-        let _ = remove(directory, models);
-    }
-    result
+    let files: Vec<_> = models
+        .iter()
+        .map(|model| {
+            let pin = Pin {
+                url: model.url,
+                size: model.size,
+                sha256: model.sha256,
+            };
+            (pin, directory.join(model.file))
+        })
+        .collect();
+    pinned_download::fetch_all(&files, cancel, progress, &|_| Ok(()))
 }
 
 /// Deletes the files; files already gone are fine.
 pub fn remove(directory: &Path, models: &[ModelFile]) -> io::Result<()> {
-    for model in models {
-        match fs::remove_file(directory.join(model.file)) {
-            Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
-            _ => {}
-        }
-    }
-    Ok(())
+    pinned_download::remove_files(models.iter().map(|model| directory.join(model.file)))
 }

@@ -133,9 +133,7 @@ fn icon_path(directory: &Path, pack: &IconPack, name: &str) -> PathBuf {
 /// Whether every icon of `pack` is present at its pinned size.
 pub fn is_installed(pack: &IconPack, directory: &Path) -> bool {
     pack.icons.iter().all(|(name, icon)| {
-        icon_path(directory, pack, name)
-            .symlink_metadata()
-            .is_ok_and(|metadata| metadata.is_file() && metadata.len() == icon.size)
+        pinned_download::is_present(&icon_path(directory, pack, name), icon.size)
     })
 }
 
@@ -173,12 +171,11 @@ pub fn download(
 
 /// Deletes the icons of `pack` and then its folder if nothing else is in it.
 pub fn remove(pack: &IconPack, directory: &Path) -> io::Result<()> {
-    for name in pack.icons.keys() {
-        match fs::remove_file(icon_path(directory, pack, name)) {
-            Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
-            _ => {}
-        }
-    }
+    pinned_download::remove_files(
+        pack.icons
+            .keys()
+            .map(|name| icon_path(directory, pack, name)),
+    )?;
     match fs::remove_dir(directory.join(&pack.id)) {
         Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
         Err(error) if error.kind() == io::ErrorKind::DirectoryNotEmpty => Ok(()),

@@ -4,8 +4,9 @@
 //! redirects included, and a file is kept only once its size and hash match.
 
 use std::{
+    fs,
     io::{self, Read, Write},
-    path::Path,
+    path::{Path, PathBuf},
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -14,7 +15,7 @@ use std::{
 
 use sha2::{Digest, Sha256};
 
-use super::update_install::download::{CancelCheck, DownloadTimeouts, https_download_agent};
+use super::download_agent::{CancelCheck, DownloadTimeouts, https_download_agent};
 
 /// What a download must match.
 #[derive(Clone, Copy, Debug)]
@@ -100,6 +101,47 @@ pub fn fetch(
         cancel,
         progress,
     )
+}
+
+/// Downloads `files` in order. `progress` receives the bytes done and the total, and
+/// `verify` checks each file once it is in place. On any failure every file is removed.
+pub fn fetch_all(
+    files: &[(Pin<'_>, PathBuf)],
+    cancel: &DownloadCancel,
+    progress: &mut dyn FnMut(u64, u64),
+    verify: &dyn Fn(&Path) -> Result<(), DownloadError>,
+) -> Result<(), DownloadError> {
+    let agent = agent(cancel);
+    let total = files.iter().map(|(pin, _)| pin.size).sum();
+    let mut done = 0;
+    let result = files.iter().try_for_each(|(pin, destination)| {
+        fetch(&agent, *pin, destination, cancel, &mut |bytes| {
+            progress(done + bytes, total);
+        })?;
+        done += pin.size;
+        verify(destination)
+    });
+    if result.is_err() {
+        let _ = remove_files(files.iter().map(|(_, destination)| destination));
+    }
+    result
+}
+
+/// Whether `path` is a regular file of its pinned size.
+pub fn is_present(path: &Path, size: u64) -> bool {
+    path.symlink_metadata()
+        .is_ok_and(|metadata| metadata.is_file() && metadata.len() == size)
+}
+
+/// Deletes `paths`; files already gone are fine.
+pub fn remove_files(paths: impl IntoIterator<Item = impl AsRef<Path>>) -> io::Result<()> {
+    for path in paths {
+        match fs::remove_file(path) {
+            Err(error) if error.kind() != io::ErrorKind::NotFound => return Err(error),
+            _ => {}
+        }
+    }
+    Ok(())
 }
 
 /// Streams `reader` into a temporary file and keeps it as `destination` only when it

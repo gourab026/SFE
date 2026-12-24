@@ -33,6 +33,7 @@ mod operation;
 mod output;
 mod pipe;
 mod process;
+pub(crate) mod syscall_filter;
 
 #[cfg(test)]
 use command::polaris_gpu_available_at;

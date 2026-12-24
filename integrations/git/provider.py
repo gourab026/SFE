@@ -135,12 +135,13 @@ def git_environment(overrides):
     environment = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     environment.update(
         GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_PAGER="cat", GIT_ASKPASS="/bin/false",
-        LC_ALL="C", **config_overrides(overrides),
+        # A partial clone fetches missing objects through commands its config names.
+        GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="", LC_ALL="C", **config_overrides(overrides),
     )
     return environment
 
 
-def run_git(git, top, arguments, overrides, timeout):
+def run_git(git, top, arguments, overrides, timeout, accepted=(0,)):
     """stdout of a hardened git run in `top`, or None on any failure."""
     if timeout <= 0:
         return None
@@ -161,7 +162,7 @@ def run_git(git, top, arguments, overrides, timeout):
             pass
         child.communicate()
         return None
-    if child.returncode != 0 or len(output) > MAX_OUTPUT:
+    if child.returncode not in accepted or len(output) > MAX_OUTPUT:
         return None
     return output
 
@@ -173,8 +174,12 @@ def unsafe_config(listing):
         key = key.decode("utf-8", "surrogateescape")
         if key.lower() == "core.worktree":
             return None
-        if key.lower().startswith("filter.") and key.lower().rsplit(".", 1)[-1] in ("clean", "smudge", "process"):
-            overrides.append((key, ""))
+        if key.lower().startswith("filter."):
+            setting = key.lower().rsplit(".", 1)[-1]
+            if setting in ("clean", "smudge", "process"):
+                overrides.append((key, ""))
+            elif setting == "required":
+                overrides.append((key, "false"))
     return overrides
 
 
@@ -273,9 +278,11 @@ class Git:
             return None
         listing = run_git(git, top, ["config", "--includes", "-z", "--name-only", "--get-regexp",
                                       r"^(filter\..*|core\.worktree)$"], BASE_OVERRIDES,
-                          min(GIT_SECONDS, deadline - self.clock()))
-        # `config --get-regexp` exits 1 when nothing matches.
-        overrides = unsafe_config(listing if listing is not None else b"")
+                          min(GIT_SECONDS, deadline - self.clock()),
+                          accepted=(0, 1))  # 1 when nothing matches.
+        if listing is None:
+            return None
+        overrides = unsafe_config(listing)
         if overrides is None:
             return None
         output = run_git(git, top, ["status", "--porcelain=v2", "-z", "--branch", "--untracked-files=normal",

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use std::{
+    borrow::Cow,
     ffi::OsString,
     fs,
     io::{self, Read},
@@ -17,6 +18,7 @@ use std::{
 };
 
 use rustix::process::{Pid, Signal, kill_process, kill_process_group};
+use serde::Serialize;
 
 use crate::model::{ExecutionMode, InterpreterFamily, WorkingDirectory};
 use crate::services::{
@@ -336,16 +338,11 @@ fn build_command(
             command.arg(script);
             command
         }
-        ActionProgram::Command { .. } => {
-            let mut command = Command::new(
-                action
-                    .program()
-                    .and_then(|program| match program {
-                        ActionProgram::Command { program, .. } => Some(program.clone()),
-                        ActionProgram::Script { .. } => None,
-                    })
-                    .expect("command programs carry a program"),
-            );
+        ActionProgram::Command {
+            program: executable,
+            ..
+        } => {
+            let mut command = Command::new(executable);
             command.args(
                 expand_command_arguments(program, &context.inputs, &context.parent)
                     .map_err(io::Error::other)?,
@@ -419,7 +416,7 @@ fn write_invocation_files(
     }
     write_private(
         &directory.join("context.json"),
-        invocation_context_json(action, context).as_bytes(),
+        invocation_context_json(action, context)?.as_bytes(),
     )?;
     Ok(InvocationFiles {
         context: directory.join("context.json"),
@@ -456,53 +453,41 @@ fn path_bytes(path: &Path) -> io::Result<Vec<u8>> {
     Ok(bytes.to_vec())
 }
 
-// Native paths travel separately as bytes; JSON contains only display text.
-fn invocation_context_json(action: &ActionHandle, context: &RunContext) -> String {
+/// The `context.json` an action reads. Every value is a string, and native paths
+/// travel separately as bytes, so this holds only display text.
+#[derive(Serialize)]
+struct InvocationContext<'a> {
+    version: &'a str,
+    action_id: &'a str,
+    action_name: &'a str,
+    mode: &'a str,
+    source: &'a str,
+    count: String,
+    position: String,
+    paths_file: &'a str,
+    parent_file: &'a str,
+    parent_display: Cow<'a, str>,
+}
+
+fn invocation_context_json(action: &ActionHandle, context: &RunContext) -> io::Result<String> {
     let position = context
         .position
         .map(|(position, total)| format!("{position},{total}"))
         .unwrap_or_default();
-    let fields = [
-        ("version", "1".to_owned()),
-        ("action_id", action.id().to_owned()),
-        ("action_name", action.name().to_owned()),
-        ("mode", mode_value(action).to_owned()),
-        ("source", context.source.manifest_value().to_owned()),
-        ("count", context.inputs.len().to_string()),
-        ("position", position),
-        ("paths_file", "paths".to_owned()),
-        ("parent_file", "parent".to_owned()),
-        (
-            "parent_display",
-            context.parent.to_string_lossy().into_owned(),
-        ),
-    ];
-    let body = fields
-        .iter()
-        .map(|(key, value)| format!("  \"{key}\": {}", json_string(value)))
-        .collect::<Vec<_>>()
-        .join(",\n");
-    format!("{{\n{body}\n}}\n")
-}
-
-fn json_string(value: &str) -> String {
-    let mut escaped = String::with_capacity(value.len() + 2);
-    escaped.push('"');
-    for character in value.chars() {
-        match character {
-            '"' => escaped.push_str("\\\""),
-            '\\' => escaped.push_str("\\\\"),
-            '\n' => escaped.push_str("\\n"),
-            '\r' => escaped.push_str("\\r"),
-            '\t' => escaped.push_str("\\t"),
-            character if character.is_control() => {
-                escaped.push_str(&format!("\\u{:04x}", character as u32));
-            }
-            character => escaped.push(character),
-        }
-    }
-    escaped.push('"');
-    escaped
+    let mut json = serde_json::to_string_pretty(&InvocationContext {
+        version: "1",
+        action_id: action.id(),
+        action_name: action.name(),
+        mode: mode_value(action),
+        source: context.source.manifest_value(),
+        count: context.inputs.len().to_string(),
+        position,
+        paths_file: "paths",
+        parent_file: "parent",
+        parent_display: context.parent.to_string_lossy(),
+    })?;
+    json.push('\n');
+    Ok(json)
 }
 
 // The temporary-directory fallback may be shared with other users.

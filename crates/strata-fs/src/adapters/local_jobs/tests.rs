@@ -305,6 +305,50 @@ fn passes_selected_paths_as_bytes_and_lists_them_for_scripts() {
 }
 
 #[test]
+fn scripts_read_the_run_as_json_whatever_the_folder_is_called() {
+    use std::{ffi::OsStr, os::unix::ffi::OsStrExt as _};
+
+    let fixture = Fixture::new();
+    let parent = fixture
+        .path()
+        .join(OsStr::from_bytes(b"a\"b\\c\td\x01\xc3\xa9\xff"));
+    fs::create_dir(&parent).expect("oddly named folder");
+    let copy = fixture.path().join("copy.json");
+    let action = fixture.action(
+        "context",
+        &script(
+            ActionRuntime::Bash,
+            "main.sh",
+            &format!("cp \"$STRATA_ACTION_CONTEXT\" '{}'\n", copy.display()),
+        ),
+        ExecutionMode::WholeSelection,
+    );
+    run(
+        &fixture.runner,
+        request(action, &[parent.join("file")], &parent),
+    )
+    .ended();
+
+    let expected = format!(
+        r#"{{
+  "version": "1",
+  "action_id": "context",
+  "action_name": "Test",
+  "mode": "whole-selection",
+  "source": "selection",
+  "count": "1",
+  "position": "",
+  "paths_file": "paths",
+  "parent_file": "parent",
+  "parent_display": "{}/a\"b\\c\td\u0001é�"
+}}
+"#,
+        fixture.path().display()
+    );
+    assert_eq!(fs::read_to_string(copy).expect("copied context"), expected);
+}
+
+#[test]
 fn reports_script_progress_and_created_locations() {
     let fixture = Fixture::new();
     let created = fixture.path().join("out.txt");

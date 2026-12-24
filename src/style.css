@@ -1885,27 +1885,6 @@ menubutton > button arrow.down {
   background: @strata_danger;
 }
 
-.update-dialog-details {
-  background: alpha(@strata_bg, 0.3);
-  border: 1px solid alpha(@strata_border, 0.24);
-  border-radius: 6px;
-  padding: 10px 12px;
-}
-
-.update-dialog-detail-row {
-  padding: 3px 0;
-}
-
-.update-dialog-detail-label {
-  color: @strata_dim_text;
-  font-size: 0.88em;
-}
-
-.update-dialog-detail-value {
-  color: @strata_text;
-  font-weight: 700;
-}
-
 .update-dialog-actions {
   border-top: 1px solid alpha(@strata_border, 0.28);
   padding: 12px 20px;
@@ -8206,6 +8185,10 @@ button.project-row-main:focus-visible,
 button.project-choice:focus-visible {
   outline: 2px solid @strata_accent;
   outline-offset: -2px;
+}
+
+.project-summary-line {
+  padding: 4px 12px;
 }
 
 .project-row-name {

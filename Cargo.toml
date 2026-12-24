@@ -46,7 +46,7 @@ quick-xml = "0.41.0"
 regex = "1.13.1"
 resvg = { version = "0.48.1", default-features = false, features = ["text", "system-fonts"] }
 ring = "0.17.14"
-rquickjs = "0.13.0"
+rquickjs = "0.15.0"
 rust-i18n = "4.2.4"
 rust-i18n-support = { version = "4.2.4", features = ["codegen"] }
 rustix = { version = "1.1.4", features = ["fs", "process", "event", "net", "mount", "thread", "stdio", "pipe", "time"] }
@@ -72,7 +72,6 @@ unrar_sys = "0.5.8"
 # may change in a minor release.
 ureq = { version = "~3.4", features = ["json"] }
 zip = "9.0.4"
-zstd = "0.14.3"
 
 strata-core = { version = "0.0.0", path = "crates/strata-core", default-features = false }
 strata-desktop = { version = "0.0.0", path = "crates/strata-desktop" }

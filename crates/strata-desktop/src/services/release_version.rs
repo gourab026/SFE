@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! Pure channel and version types for the self-updater.
+//! Pure release and version types for the self-updater.
 //!
 //! This module is the single place in the codebase that interprets release
 //! tags and reasons about their precedence. It performs no I/O and knows
@@ -9,46 +9,7 @@
 
 use std::{cmp::Ordering, fmt};
 
-/// The user's persisted update-channel preference.
-///
-/// This is deliberately distinct from [`BuildKind`], which describes what a
-/// given release *is* rather than which stability level the user requested.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Channel {
-    Stable,
-    Preview,
-    Nightly,
-}
-
-impl Channel {
-    /// The persisted/config-file representation of this channel.
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Channel::Stable => "stable",
-            Channel::Preview => "preview",
-            Channel::Nightly => "nightly",
-        }
-    }
-
-    /// Parses a persisted channel value, falling back to [`Channel::Stable`]
-    /// for anything unrecognised.
-    ///
-    /// This must fail closed: a corrupted or hand-edited config value must
-    /// never silently opt a user into prereleases.
-    pub fn parse(value: &str) -> Channel {
-        match value {
-            "preview" => Channel::Preview,
-            "nightly" => Channel::Nightly,
-            _ => Channel::Stable,
-        }
-    }
-}
-
-/// What a given release build IS, independent of the user's channel
-/// preference.
-///
-/// Kept separate from [`Channel`] because each prerelease stage retains a
-/// distinct user-facing label even when several are accepted by one channel.
+/// What a given release build is.
 ///
 /// Declaration order pins precedence for prereleases sharing a core version
 /// (see [`Version`]'s `Ord` impl): `Nightly < Alpha < Beta < Rc`. A final
@@ -298,79 +259,27 @@ pub struct ReleaseSummary {
     pub notes: String,
 }
 
-/// Whether `release` may be offered to a user on `channel`.
+/// Whether `release` may be offered as an update.
 ///
-/// A draft is never eligible, on any channel: it is not a published
-/// release. Nor is a release with no installable asset for this
-/// architecture, since offering it would leave the user stuck.
-///
-/// On [`Channel::Stable`], both the parsed version and GitHub's own
-/// `prerelease` flag must agree that the release is final. This
-/// redundancy is a stated security requirement of issue #61: a release
-/// mislabelled on either signal alone must still be caught by the other.
-///
-/// [`Channel::Preview`] accepts stable, alpha, beta, and RC releases but not
-/// nightlies. [`Channel::Nightly`] accepts every recognised build kind. Drafts
-/// and assetless releases are rejected on every channel.
-pub fn is_eligible(channel: Channel, release: &ReleaseSummary) -> bool {
-    if release.draft || release.download_url.is_none() {
-        return false;
-    }
-    match channel {
-        Channel::Stable => release.version.prerelease.is_none() && !release.prerelease,
-        Channel::Preview => release.version.build_kind() != BuildKind::Nightly,
-        Channel::Nightly => true,
-    }
+/// A draft is not published, and a release without a package for this
+/// architecture would leave the user stuck. Both the parsed version and GitHub's
+/// own `prerelease` flag must agree that the release is final, so one that is
+/// mislabelled on either signal is still caught by the other.
+fn is_eligible(release: &ReleaseSummary) -> bool {
+    !release.draft
+        && release.download_url.is_some()
+        && release.version.prerelease.is_none()
+        && !release.prerelease
 }
 
-/// The newest eligible release strictly newer than `installed`, or `None`
-/// if there isn't one.
-///
-/// Filters `releases` by [`is_eligible`] for `channel`, then returns the
-/// maximum by [`Version`] ordering -- but only when that maximum is
-/// strictly greater than `installed`. This path must never offer a
-/// downgrade; use [`rollback_target`] for that instead.
+/// The newest eligible release, if it is strictly newer than `installed`.
 pub fn best_update<'a>(
-    channel: Channel,
     installed: &Version,
     releases: &'a [ReleaseSummary],
 ) -> Option<&'a ReleaseSummary> {
-    let candidate = releases
-        .iter()
-        .filter(|release| is_eligible(channel, release))
-        .max_by(|a, b| a.version.cmp(&b.version))?;
-    (&candidate.version > installed).then_some(candidate)
-}
-
-/// Every release a user on `channel` may install, newest first.
-///
-/// Unlike [`best_update`], this ignores the installed version on purpose:
-/// choosing an older release is how a user rolls back.
-pub fn installable_releases(channel: Channel, releases: &[ReleaseSummary]) -> Vec<&ReleaseSummary> {
-    let mut eligible: Vec<_> = releases
-        .iter()
-        .filter(|release| is_eligible(channel, release))
-        .collect();
-    eligible.sort_by(|a, b| b.version.cmp(&a.version));
-    eligible.dedup_by(|a, b| a.version == b.version);
-    eligible
-}
-
-/// The newest final release available, ignoring the installed version
-/// entirely.
-///
-/// Ignoring the installed version is precisely what makes a downgrade
-/// possible -- a user on a prerelease must be able to roll back to a
-/// stable release older than what they currently have installed. This is
-/// why `rollback_target` cannot reuse [`best_update`], which deliberately
-/// refuses to go backwards.
-pub fn rollback_target(releases: &[ReleaseSummary]) -> Option<&ReleaseSummary> {
-    // `is_eligible(Stable, ..)` already asserts `version.prerelease.is_none()`
-    // (alongside GitHub's own `prerelease` flag), so no separate check is
-    // needed here.
     releases
         .iter()
-        .filter(|release| is_eligible(Channel::Stable, release))
+        .filter(|release| is_eligible(release) && release.version > *installed)
         .max_by(|a, b| a.version.cmp(&b.version))
 }
 

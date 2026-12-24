@@ -36,7 +36,10 @@ through `GIT_CONFIG_COUNT` overrides that win over every config file:
 - turns off `core.fsmonitor` and points `core.hooksPath` at `/dev/null`;
 - blanks the `clean`, `smudge` and `process` command of every filter driver defined
   in any config, includes and worktree config included, so content is compared
-  unfiltered (Git LFS files may show as modified until Git refreshes them itself);
+  unfiltered (Git LFS files may show as modified until Git refreshes them itself),
+  and gives no badges when those drivers cannot be listed;
+- allows no transport and no lazy fetch, so a partial clone cannot run its
+  `core.sshCommand` or `uploadpack` to fetch a missing object;
 - sets `GIT_OPTIONAL_LOCKS=0` and `--no-optional-locks`, so browsing never writes
   the index or takes its lock;
 - clears inherited `GIT_*` variables, disables prompts, and ignores submodules.

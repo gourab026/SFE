@@ -355,3 +355,31 @@ fn peers_outside_the_private_network_are_turned_away() {
     .expect("share");
     assert!(request(&share, &format!("GET {} HTTP/1.1\r\n\r\n", path_of(&share))).is_empty());
 }
+
+#[test]
+fn a_request_sent_one_byte_at_a_time_is_dropped_at_the_deadline() {
+    let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
+    let mut slow = TcpStream::connect(listener.local_addr().expect("address")).expect("connect");
+    let (mut stream, _) = listener.accept().expect("accept");
+    let sender = std::thread::spawn(move || {
+        while slow.write_all(b"G").is_ok() {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+    });
+    let started = Instant::now();
+    let head = http::read_head(&mut stream, started + Duration::from_millis(300));
+    assert_eq!(head, None);
+    assert!(started.elapsed() < Duration::from_secs(3));
+    drop(stream);
+    sender.join().expect("sender");
+}
+
+#[test]
+fn one_device_cannot_take_every_connection() {
+    let device = |last| IpAddr::from([192, 168, 1, last]);
+    let full = [device(5); super::MAX_CONNECTIONS_PER_PEER];
+    assert!(!super::has_room(full.iter().copied(), device(5)));
+    assert!(super::has_room(full.iter().copied(), device(6)));
+    let busy = (0..super::MAX_CONNECTIONS).map(|index| device(10 + index as u8));
+    assert!(!super::has_room(busy, device(6)));
+}

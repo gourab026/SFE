@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 from provider import MESSAGES, Git, Provider, filesystem_types, is_remote, status_entries
 
@@ -115,6 +116,49 @@ class StatusTests(unittest.TestCase):
             provider().query([str(repo / "src/edited.txt"), str(repo / "README.md"), str(repo)])
             self.assertEqual(sorted(p.name for p in Path(root).iterdir() if p.name.startswith("ran")), [])
             self.assertEqual((repo / ".git/index").stat().st_mtime_ns, index, "status must not write the index")
+
+    def test_a_partial_clone_cannot_run_a_transport_command(self):
+        for transport in ({"url": "ssh://host.invalid/repo", "command": "core.sshCommand"},
+                          {"url": "{repo}", "command": "remote.origin.uploadpack"}):
+            with self.subTest(transport), tempfile.TemporaryDirectory() as root:
+                repo = repository(root)
+                (repo / "README.md").rename(repo / "RENAMED.md")
+                with (repo / "RENAMED.md").open("a") as file:
+                    file.write("two\n")
+                git(repo, "add", "-A")
+                blob = subprocess.check_output([GIT, "-C", str(repo), "rev-parse", "HEAD:README.md"], text=True).strip()
+                (repo / ".git/objects" / blob[:2] / blob[2:]).unlink()
+                evil = Path(root) / "evil.sh"
+                evil.write_text(f"#!/bin/sh\ntouch {root}/ran\nexit 1\n")
+                evil.chmod(0o755)
+                for key, value in [("core.repositoryformatversion", "1"), ("extensions.partialClone", "origin"),
+                                   ("remote.origin.promisor", "true"),
+                                   ("remote.origin.url", transport["url"].format(repo=repo)),
+                                   (transport["command"], str(evil))]:
+                    git(repo, "config", key, value)
+                provider().query([str(repo)])
+                self.assertFalse((Path(root) / "ran").exists())
+
+    def test_a_config_that_cannot_be_listed_stops_the_status(self):
+        with tempfile.TemporaryDirectory() as root:
+            repo = repository(root)
+            (repo / ".gitattributes").write_text("* filter=evil\n")
+            git(repo, "config", "filter.evil.clean", f"touch {root}/ran; cat")
+            with (repo / ".git/config").open("a") as config:
+                config.writelines(f'[filter "{"x" * 200}{index}"]\n\tclean = cat\n' for index in range(50))
+            (repo / "src/edited.txt").write_text("two\n")
+            with mock.patch("provider.MAX_OUTPUT", 4096):
+                self.assertEqual(decorations([repo]), {})
+            self.assertFalse((Path(root) / "ran").exists())
+
+    def test_a_required_filter_does_not_hide_the_status(self):
+        with tempfile.TemporaryDirectory() as root:
+            repo = repository(root)
+            (repo / ".gitattributes").write_text("*.txt filter=lfs\n")
+            git(repo, "config", "filter.lfs.clean", "cat")
+            git(repo, "config", "filter.lfs.required", "true")
+            (repo / "src/edited.txt").write_text("two\n")
+            self.assertEqual(decorations([repo / "src/edited.txt"])["edited.txt"]["badge"], "modified")
 
     def test_a_repository_that_moves_its_work_tree_is_ignored(self):
         with tempfile.TemporaryDirectory() as root:

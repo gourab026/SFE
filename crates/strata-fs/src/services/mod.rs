@@ -5,6 +5,7 @@ pub mod background_index;
 pub mod cleanup;
 pub mod compare;
 pub mod disk_usage;
+pub mod download_agent;
 mod dropped_content;
 pub mod duplicates;
 #[cfg(test)]
@@ -13,6 +14,7 @@ pub mod file_providers;
 mod file_source;
 pub mod file_tags;
 pub mod folder_compare;
+pub mod git;
 pub mod habits;
 mod item_identity;
 pub(crate) mod jobs;

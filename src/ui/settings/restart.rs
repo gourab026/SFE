@@ -1,67 +1,10 @@
 // SPDX-License-Identifier: MIT
 
-//! Relaunching the installed executable after an update, and the rollback copy
-//! the restart waiter falls back to.
+//! Relaunching the installed executable after an update.
 
-use std::{
-    cell::Cell,
-    path::{Path, PathBuf},
-    process::Command,
-    time::Duration,
-};
+use std::{cell::Cell, process::Command};
 
 use gtk::{gio, glib, prelude::*};
-
-use crate::services;
-
-const RESTART_GRACE_SECONDS: u64 = 20;
-// Must outlast the restart waiter's recovery window.
-const ROLLBACK_RETENTION: Duration = Duration::from_secs(60);
-
-pub(crate) fn schedule_rollback_cleanup() {
-    schedule_rollback_cleanup_with(
-        || {
-            let current_exe = services::installed_executable().ok()?;
-            Some(services::rollback_path(current_exe.parent()?))
-        },
-        ROLLBACK_RETENTION,
-        remove_unless_replaced,
-    );
-}
-
-pub(super) fn schedule_rollback_cleanup_with(
-    locate: impl FnOnce() -> Option<PathBuf> + Send + 'static,
-    retention: Duration,
-    remove: impl FnOnce(&Path, &std::fs::Metadata) + Send + 'static,
-) {
-    glib::MainContext::default().spawn_local(async move {
-        let preserved = gio::spawn_blocking(move || {
-            crate::util::ui_thread::assert_off();
-            let rollback = locate()?;
-            let preserved = std::fs::symlink_metadata(&rollback).ok()?;
-            preserved.is_file().then_some((rollback, preserved))
-        });
-        let Ok(Some((rollback, preserved))) = preserved.await else {
-            return;
-        };
-        glib::timeout_future(retention).await;
-        let _removed = gio::spawn_blocking(move || remove(&rollback, &preserved)).await;
-    });
-}
-
-pub(super) fn remove_unless_replaced(rollback: &Path, preserved: &std::fs::Metadata) {
-    use std::os::unix::fs::MetadataExt;
-    crate::util::ui_thread::assert_off();
-    // A later install owns its own rollback copy, even in this process.
-    if !std::fs::symlink_metadata(rollback)
-        .is_ok_and(|current| current.dev() == preserved.dev() && current.ino() == preserved.ino())
-    {
-        return;
-    }
-    if let Err(error) = std::fs::remove_file(rollback) {
-        tracing::warn!(%error, "could not remove the preserved previous version");
-    }
-}
 
 /// Relaunches the (just-updated) executable and quits the current instance.
 pub(super) fn restart_application(button: &gtk::Button) {
@@ -90,23 +33,16 @@ pub(super) fn restart_waiter(current_exe: &std::path::Path, parent_pid: u32) -> 
     let mut command = crate::trusted_command::command("sh").ok()?;
     let sleep = crate::trusted_command::resolve("sleep").ok()?;
     let start_time = process_start_time(parent_pid).unwrap_or_default();
-    let date = crate::trusted_command::resolve("date").ok()?;
-    let mv = crate::trusted_command::resolve("mv").ok()?;
-    let rollback = current_exe.parent().map(services::rollback_path)?;
     command
         .args([
             "-c",
-            "pid=$1; binary=$2; sleeper=$3; born=$4; rollback=$5; clock=$6; mover=$7; grace=$8; while kill -0 \"$pid\" 2>/dev/null && [ -r \"/proc/$pid/stat\" ]; do IFS= read -r stat < \"/proc/$pid/stat\" || break; rest=${stat##*) }; set -- $rest; shift 19; [ \"${1:-}\" = \"$born\" ] || break; \"$sleeper\" 0.1; done; \"$sleeper\" 0.5; started=$(\"$clock\" +%s); \"$binary\" && exit 0; status=$?; [ $(($(\"$clock\" +%s) - started)) -lt \"$grace\" ] || exit \"$status\"; [ -f \"$rollback\" ] || exit \"$status\"; \"$mover\" -f -- \"$rollback\" \"$binary\" && exec \"$binary\"; exit \"$status\"",
+            "pid=$1; binary=$2; sleeper=$3; born=$4; while kill -0 \"$pid\" 2>/dev/null && [ -r \"/proc/$pid/stat\" ]; do IFS= read -r stat < \"/proc/$pid/stat\" || break; rest=${stat##*) }; set -- $rest; shift 19; [ \"${1:-}\" = \"$born\" ] || break; \"$sleeper\" 0.1; done; \"$sleeper\" 0.5; exec \"$binary\"",
             "strata-restart",
         ])
         .arg(parent_pid.to_string())
         .arg(current_exe)
         .arg(sleep)
         .arg(start_time)
-        .arg(rollback)
-        .arg(date)
-        .arg(mv)
-        .arg(RESTART_GRACE_SECONDS.to_string())
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())

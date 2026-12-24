@@ -23,8 +23,6 @@ use crate::services::{Version, installed_executable};
 
 pub(in crate::services) const API_ROOT: &str =
     "https://api.github.com/repos/gourab026/SFE/releases";
-pub(in crate::services) const COMMITS_ROOT: &str =
-    "https://api.github.com/repos/gourab026/SFE/commits";
 pub(in crate::services) const RELEASES_URL: &str = "https://github.com/gourab026/SFE/releases";
 pub(in crate::services) const MANIFEST_ASSETS: [&str; 2] = [MANIFEST_NAME, SIGNATURES_NAME];
 /// The argument `pkexec` starts the installed program with.

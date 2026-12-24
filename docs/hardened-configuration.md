@@ -20,12 +20,10 @@ hardware acceleration. None of them are required.
 
 | Setting | Location | Hardened value |
 |---|---|---|
-| **Release channel** | Settings → Updates | **Stable** |
 | **Check for updates automatically** | Settings → Updates | On, or off if startup requests to GitHub are unwanted |
 
-Preview and Nightly builds receive less testing than Stable releases. Every
-channel uses the same signed-manifest verification, and an update is installed
-only when you choose to install it. Unsigned, oversized, or mismatched updates
+Only final releases newer than the installed one are offered, and an update is
+installed only when you choose to install it. Unsigned, oversized, or mismatched updates
 are refused without touching the installed binary; there is no checksum-only
 fallback.
 
