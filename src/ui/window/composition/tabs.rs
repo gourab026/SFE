@@ -633,7 +633,6 @@ impl TabWindow {
         window.add_action(&sidebar_drag);
 
         self.install_compare_action(window);
-        self.install_quick_actions(window);
         let create = gio::SimpleAction::new("new-tab", None);
         let weak = Rc::downgrade(self);
         create.connect_activate(move |_, _| {
@@ -700,6 +699,8 @@ impl TabWindow {
             }
         });
         window.add_action(&open_window);
+        // Last, because it also turns off commands added above.
+        self.install_quick_actions(window);
     }
 
     fn cycle(&self, delta: i32) {
