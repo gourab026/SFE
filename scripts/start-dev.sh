@@ -33,7 +33,7 @@ install_native_dependencies() {
     run_as_root dnf install -y gcc gcc-c++ make rust cargo pkgconf-pkg-config \
       fontconfig-devel gtk4-devel gtksourceview5-devel poppler-glib-devel
   else
-    echo "Unsupported package manager. Install the native dependencies listed in README.md." >&2
+    echo "Unsupported package manager. Install the native dependencies listed in docs/install.md." >&2
     return 1
   fi
 
