@@ -182,6 +182,7 @@ fn installed_target_outside_trust_roots_needs_an_owned_unwritable_chain() {
     write_helper(&package, "localsend_app");
     fs::create_dir_all(&bin).expect("create bin");
     for dir in [
+        root.path().to_path_buf(),
         root.path().join("usr"),
         bin.clone(),
         root.path().join("opt"),

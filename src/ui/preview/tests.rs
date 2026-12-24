@@ -467,7 +467,10 @@ fn a_page_without_files_has_no_empty_panel_beside_it() {
                 let content = gtk::Paned::new(gtk::Orientation::Horizontal);
                 drawer.attach_split(&split, &content, &view, None);
                 view.navigate_location(Location::local("/tmp"));
-                drawer.state.toggle_panel(None, None);
+                // The first round leaves the panel turned on.
+                if !drawer.state.is_enabled() {
+                    drawer.state.toggle(None, None);
+                }
                 assert!(drawer.state.reserves_empty_preview(), "{mode:?} folder");
                 view.navigate_location(Location::overview());
                 assert!(!drawer.state.preview_present(), "{mode:?} page");

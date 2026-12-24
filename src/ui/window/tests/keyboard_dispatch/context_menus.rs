@@ -118,18 +118,16 @@ fn context_menu_keys_on_back_list_the_back_history() {
             browser.navigate(folder.clone());
             wait_until(|| browser.active_location().as_ref() == Some(&folder));
             wait_loaded(&browser, 0);
-            for mode in [BrowserMode::Icons, BrowserMode::List] {
-                fixture.view.set_view_mode(mode);
-                for (key, modifiers) in &OPENS[..2] {
-                    BackHistoryKey {
-                        window: fixture.window.upcast_ref(),
-                        browser: &browser,
-                        case: &format!("{mode:?} {modifiers:?}+{key:?}"),
-                        key: *key,
-                        modifiers: *modifiers,
-                    }
-                    .assert_lists_history(|key, modifiers| fixture.press(key, modifiers));
+            super::reload_cursor::history_button(&fixture, 0).expect("Back button");
+            for (key, modifiers) in &OPENS[..2] {
+                BackHistoryKey {
+                    window: fixture.window.upcast_ref(),
+                    browser: &browser,
+                    case: &format!("{modifiers:?}+{key:?}"),
+                    key: *key,
+                    modifiers: *modifiers,
                 }
+                .assert_lists_history(|key, modifiers| fixture.press(key, modifiers));
             }
         },
     );

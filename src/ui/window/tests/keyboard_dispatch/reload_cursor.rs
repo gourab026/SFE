@@ -498,7 +498,7 @@ fn wait_for_viewport(fixture: &KeyboardFixture) -> Option<gtk::Adjustment> {
 }
 
 /// Back (0) and Forward (1) of the window's toolbar, which the fixture's header lacks.
-fn history_button(fixture: &KeyboardFixture, index: u32) -> Result<gtk::Button, String> {
+pub(super) fn history_button(fixture: &KeyboardFixture, index: u32) -> Result<gtk::Button, String> {
     let header = fixture
         .view
         .location_widget()

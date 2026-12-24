@@ -99,7 +99,12 @@ impl Shown {
     }
 
     fn wait_for_months(&self, months: &[&str]) {
-        pump_until(|| self.months() == months, &format!("{months:?}"));
+        let deadline = Instant::now() + Duration::from_secs(10);
+        while self.months() != months && Instant::now() < deadline {
+            glib::MainContext::default().iteration(false);
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert_eq!(self.months(), months);
     }
 
     fn select_all_in(&self, month: usize) {

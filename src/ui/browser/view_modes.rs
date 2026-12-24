@@ -231,6 +231,12 @@ impl BrowserView {
             .apply_resolved_icons_size(size);
     }
 
+    #[cfg(test)]
+    pub(in crate::ui) fn icons_thumbnail_scale(&self) -> Option<gtk::Scale> {
+        let target = self.state.mode_views.borrow().icons_thumbnail_scale();
+        target.map(|(scale, _)| scale)
+    }
+
     /// Resizes Icons thumbnails; false outside Icons.
     pub(in crate::ui) fn resize_icons_thumbnails(
         &self,

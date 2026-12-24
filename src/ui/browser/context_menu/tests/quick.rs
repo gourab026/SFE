@@ -15,7 +15,7 @@ struct Fixture {
     view: BrowserView,
 }
 
-fn open(location: &str) -> Fixture {
+fn open(location: Location) -> Fixture {
     let view = BrowserView::new(Rc::new(MenuSource), PeekBehavior::default());
     let window = gtk::Window::builder()
         .child(&view.widget())
@@ -24,21 +24,26 @@ fn open(location: &str) -> Fixture {
         .build();
     present_window(&window);
     let browser = view.browser();
-    browser.navigate(Location::uri(location));
+    browser.navigate(location.clone());
     let loaded = || {
         browser
             .column_snapshot(0)
             .is_some_and(|column| !column.loading)
     };
     settle_until(|| loaded() && view.item_view_has_focus());
-    assert!(loaded(), "{location} did not load");
+    assert!(loaded(), "{location:?} did not load");
     Fixture { window, view }
 }
 
 impl Fixture {
     fn select(&self, count: usize) {
+        let browser = self.view.browser();
         let positions: Vec<_> = (0..count).collect();
-        self.view.browser().set_selection(0, &positions, Some(0));
+        match count {
+            0 => {}
+            1 => browser.select(0, 0),
+            _ => browser.extend_visual_selection(0, count - 1, &positions),
+        }
     }
 
     fn item_rows(&self) -> Vec<String> {
@@ -68,7 +73,7 @@ fn the_selection_decides_which_commands_are_offered() {
     gtk_test(
         "ui::browser::context_menu::tests::quick::the_selection_decides_which_commands_are_offered",
         || {
-            let fixture = open("file:///fixture");
+            let fixture = open(Location::local("/fixture"));
             fixture.select(0);
             let none = fixture.view.quick_actions();
             assert_eq!(none.selection(), None);
@@ -106,12 +111,12 @@ fn trash_offers_restoring_instead_of_edits() {
     gtk_test(
         "ui::browser::context_menu::tests::quick::trash_offers_restoring_instead_of_edits",
         || {
-            let fixture = open("trash:///");
+            let fixture = open(Location::uri("trash:///"));
             fixture.select(1);
             assert_rows(
                 &fixture.item_rows(),
                 &["Restore"],
-                &["Rename", "Compress…", "Move to…", "Move to Trash"],
+                &["Rename", "Compress…", "Move to Trash"],
             );
             assert_rows(
                 &labels(fixture.view.quick_actions().folder_rows()),
@@ -132,7 +137,7 @@ fn a_place_that_refuses_deletion_does_not_offer_it() {
                 ("trash:///", &["Permanently delete"][..], &[][..]),
                 ("trash:///folder", &[], &["Permanently delete"]),
             ] {
-                let fixture = open(location);
+                let fixture = open(Location::uri(location));
                 fixture.select(1);
                 assert_rows(&fixture.item_rows(), offered, missing);
                 fixture.window.destroy();

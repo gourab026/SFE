@@ -99,7 +99,12 @@ fn check_button_with_label(overlay: &gtk::Overlay, label: &str) -> gtk::CheckBut
     visible_widget(overlay, |button: &gtk::CheckButton| {
         button.label().as_deref() == Some(label)
     })
-    .unwrap_or_else(|| panic!("visible {label:?} check button not found"))
+    .unwrap_or_else(|| {
+        panic!(
+            "visible {label:?} check button not found in {:?}",
+            visible_texts(overlay)
+        )
+    })
 }
 
 fn click_button(overlay: &gtk::Overlay, label: &str) {

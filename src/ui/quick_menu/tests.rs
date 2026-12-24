@@ -65,11 +65,11 @@ fn a_submenu_finds_its_rows_but_the_selected_name_finds_no_command() {
     let submenu = menu_rows::MenuRowKind::Submenu(vec![command("Drive root")]);
     let rows = flat_from_menu(
         vec![command("Rename"), row("Send to…", submenu)],
-        "readme.md",
+        "holiday.png",
     );
     let find = |query| matching([Section::untitled(rows.clone())], query, 5);
     assert_eq!(labels(&find("send")), ["Drive root"]);
-    assert!(find("readme").is_empty());
+    assert!(find("holiday").is_empty());
 }
 
 #[test]

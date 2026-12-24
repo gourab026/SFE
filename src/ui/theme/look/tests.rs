@@ -30,12 +30,14 @@ fn seed_settings(theme: &str, mode: &str) {
 /// The settings file without the theme choice itself.
 fn saved_choices() -> Vec<String> {
     crate::storage::writer::settle();
-    std::fs::read_to_string(config_directory().join("settings.toml"))
+    let mut choices: Vec<_> = std::fs::read_to_string(config_directory().join("settings.toml"))
         .expect("saved settings")
         .lines()
         .filter(|line| !line.starts_with("theme ="))
         .map(str::to_owned)
-        .collect()
+        .collect();
+    choices.sort();
+    choices
 }
 
 /// One window with the kinds of content a look changes.

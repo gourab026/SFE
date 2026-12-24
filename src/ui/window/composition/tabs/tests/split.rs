@@ -260,7 +260,14 @@ fn split_halves_share_one_toolbar_that_follows_the_focused_half() {
 
 /// A window with room for four panes, whose first tab shows `folder`.
 fn open_wide(folder: &Path) -> (gtk::ApplicationWindow, Rc<TabWindow>) {
-    let (window, tabs) = open();
+    open_wide_in(&application(), folder)
+}
+
+fn open_wide_in(
+    application: &gtk::Application,
+    folder: &Path,
+) -> (gtk::ApplicationWindow, Rc<TabWindow>) {
+    let (window, tabs) = open_in(application);
     window.set_default_size(1400, 900);
     load(&tabs.active_browser(), Location::local(folder));
     wait_until(|| tabs.stack.width() >= 1000 && tabs.stack.height() >= 600);
@@ -363,7 +370,8 @@ fn four_panes_return_with_the_session_and_a_dropped_tab_takes_a_place() {
         "ui::window::composition::tabs::tests::split::four_panes_return_with_the_session_and_a_dropped_tab_takes_a_place",
         || {
             let folder = tempfile::tempdir().expect("pane folder");
-            let (window, tabs) = open_wide(folder.path());
+            let application = application();
+            let (window, tabs) = open_wide_in(&application, folder.path());
             tabs.set_layout(PaneLayout::Four);
             let panes = tabs.shown_panes();
             tabs.place_in_pane(panes[0], panes[3]);
@@ -377,7 +385,7 @@ fn four_panes_return_with_the_session_and_a_dropped_tab_takes_a_place() {
             });
             window.destroy();
 
-            let (window, tabs) = open_in(&application());
+            let (window, tabs) = open_in(&application);
             window.set_default_size(1400, 900);
             assert!(tabs.try_restore());
             let ids: Vec<u64> = tabs.tabs.borrow().iter().map(|tab| tab.id).collect();

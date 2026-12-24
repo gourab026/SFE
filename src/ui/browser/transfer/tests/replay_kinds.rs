@@ -345,6 +345,13 @@ fn a_replay_offers_no_replace_between_kinds_and_keeps_an_entry_that_moved_nothin
                     "{}: no conflict prompt",
                     case.name
                 );
+                // The first move's progress card can still be up before the prompt.
+                if !matches!(case.answers, Answers::CancelOnly) {
+                    wait_until(
+                        || has_visible_button(&replay.overlay, "Skip"),
+                        &format!("{}: the prompt", case.name),
+                    );
+                }
                 match case.answers {
                     Answers::ReplaceAllThenSkip => replace_all_then_skip(&replay, &case),
                     Answers::CancelOnly => cancel_only(&replay, &case, before),

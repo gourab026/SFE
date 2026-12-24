@@ -76,13 +76,7 @@ fn folder_views_file() -> String {
 }
 
 fn icons_scale(open: &OpenWindow) -> Option<gtk::Scale> {
-    let mut scale = None;
-    walk(open.window.upcast_ref(), &mut |widget| {
-        if widget.has_css_class("icons-thumbnail-scale") {
-            scale = widget.clone().downcast::<gtk::Scale>().ok();
-        }
-    });
-    scale
+    open.content.browser.icons_thumbnail_scale()
 }
 
 fn icons_size(open: &OpenWindow) -> Option<i32> {

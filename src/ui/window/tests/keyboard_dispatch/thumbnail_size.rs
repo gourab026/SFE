@@ -3,8 +3,9 @@
 use super::*;
 
 fn thumbnail_size(fixture: &KeyboardFixture) -> i32 {
-    widget_with_class(&fixture.view.widget(), "icons-thumbnail-scale")
-        .and_downcast::<gtk::Scale>()
+    fixture
+        .view
+        .icons_thumbnail_scale()
         .expect("thumbnail size slider")
         .value()
         .round() as i32

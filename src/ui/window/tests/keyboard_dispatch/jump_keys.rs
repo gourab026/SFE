@@ -356,6 +356,8 @@ fn home_end_and_page_keys_move_the_shift_range_anchor() {
             let browser = fixture.view.browser();
             // h j k l read as arrows only while type-to-search is off.
             PreferenceManager::shared().set_type_to_search(false);
+            // Small cards, so a page of Icons holds the three files with any font.
+            PreferenceManager::shared().set_icons_thumbnail_size(32);
             for case in &ANCHOR_CASES {
                 fixture.view.set_view_mode(case.mode);
                 focus_files(&fixture);

@@ -74,8 +74,14 @@ impl Fixture {
     }
 
     fn select(&self, positions: &[usize]) {
+        let [first, others @ ..] = positions else {
+            panic!("nothing to select");
+        };
         let browser = self.content.browser.browser();
-        browser.set_selection(0, positions, positions.first().copied());
+        browser.select(0, *first);
+        if let Some(last) = others.last() {
+            browser.extend_visual_selection(0, *last, positions);
+        }
         settle_until(|| browser.selected_positions(0) == positions);
     }
 
@@ -181,7 +187,6 @@ fn the_empty_field_offers_the_selection_only_when_there_is_one() {
         || {
             let folder = folder_with(&["a.txt", "b.txt"]);
             let fixture = open(&application(), folder.path());
-            fixture.select(&[]);
             fixture.toggle();
             let rows = fixture.rows();
             assert!(!rows.contains(&tr("Rename")), "{rows:?}");
