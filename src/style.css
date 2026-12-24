@@ -431,7 +431,6 @@ button.header-action.tab-drop-hover:drop(active) {
 
 .appearance-density-value {
   color: @strata_dim_text;
-  font-family: "JetBrains Mono";
   font-size: 0.9em;
 }
 
@@ -2957,7 +2956,6 @@ menubutton.preview-header-action > button:disabled {
 .preview-text text {
   background: @strata_surface;
   color: @strata_text;
-  font-family: "JetBrains Mono", "JetBrainsMono Nerd Font", monospace;
 }
 
 .preview-text border.left {
@@ -3021,7 +3019,6 @@ menubutton.preview-header-action > button:disabled {
 .preview-source-lines {
   background: @strata_surface;
   color: @strata_dim_text;
-  font-family: "JetBrains Mono", "JetBrainsMono Nerd Font", monospace;
 }
 
 .preview-virtual-source:focus-visible,
@@ -3717,7 +3714,6 @@ entry.preview-command-entry {
   background: alpha(@strata_bg, 0.72);
   border-color: alpha(@strata_border, 0.54);
   color: @strata_text;
-  font-family: monospace;
   padding-right: 38px;
 }
 
@@ -6180,7 +6176,6 @@ button.theme-accent-swatch:focus-visible {
 }
 
 .custom-css-preview {
-  font-family: monospace;
   font-size: 0.9em;
   color: @strata_dim_text;
 }
@@ -6245,7 +6240,6 @@ button.theme-accent-swatch:focus-visible {
 }
 
 .icons-thumbnail-value {
-  font-family: "JetBrains Mono";
   font-size: 0.9em;
 }
 
@@ -6746,7 +6740,6 @@ two-column presentation. */
 
 .diagnostics-detail {
   color: @strata_dim_text;
-  font-family: monospace;
   font-size: 0.85em;
 }
 
@@ -7631,7 +7624,6 @@ popover.jobs-popover.background {
   border: 1px solid alpha(@strata_border, 0.24);
   border-radius: 4px;
   color: @strata_text;
-  font-family: monospace;
   font-size: 0.85em;
   padding: 8px;
 }

@@ -78,21 +78,38 @@ fn heading_label(level: u8, markup: &str) -> gtk::Label {
     let label = release_notes_label();
     label.add_css_class("release-notes-heading");
     label.add_css_class(&format!("level-{level}"));
-    crate::ui::accessibility::set_link_markup(&label, markup);
+    set_notes_markup(&label, markup);
     label
 }
 
 fn paragraph_label(markup: &str) -> gtk::Label {
     let label = release_notes_label();
-    crate::ui::accessibility::set_link_markup(&label, markup);
+    set_notes_markup(&label, markup);
     label
 }
 
 fn code_label(markup: &str) -> gtk::Label {
     let label = release_notes_label();
     label.add_css_class("release-notes-code");
-    label.set_markup(&format!("<tt>{markup}</tt>"));
+    label.set_markup(&code_markup(markup));
     label
+}
+
+fn code_markup(markup: &str) -> String {
+    format!(
+        "<span font_family=\"{}\">{markup}</span>",
+        crate::ui::theme::code_span_family()
+    )
+}
+
+/// Inline code in the same face as code blocks.
+fn set_notes_markup(label: &gtk::Label, markup: &str) {
+    let open = format!(
+        "<span font_family=\"{}\">",
+        crate::ui::theme::code_span_family()
+    );
+    let markup = markup.replace("<tt>", &open).replace("</tt>", "</span>");
+    crate::ui::accessibility::set_link_markup(label, &markup);
 }
 
 fn rule_separator() -> gtk::Separator {
@@ -109,7 +126,7 @@ fn list_item_row(marker: &str, depth: usize, markup: &str) -> gtk::Box {
     bullet.add_css_class("release-notes-bullet");
     bullet.set_valign(gtk::Align::Start);
     let copy = release_notes_label();
-    crate::ui::accessibility::set_link_markup(&copy, markup);
+    set_notes_markup(&copy, markup);
     row.append(&bullet);
     row.append(&copy);
     row
@@ -126,14 +143,14 @@ fn list_child_label(
         services::DocumentListChildKind::Heading(level) => {
             copy.add_css_class("release-notes-heading");
             copy.add_css_class(&format!("level-{level}"));
-            crate::ui::accessibility::set_link_markup(&copy, markup);
+            set_notes_markup(&copy, markup);
         }
         services::DocumentListChildKind::Code(_) => {
             copy.add_css_class("release-notes-code");
-            copy.set_markup(&format!("<tt>{markup}</tt>"));
+            copy.set_markup(&code_markup(markup));
         }
         services::DocumentListChildKind::Paragraph | services::DocumentListChildKind::Quote => {
-            crate::ui::accessibility::set_link_markup(&copy, markup);
+            set_notes_markup(&copy, markup);
         }
     }
     copy

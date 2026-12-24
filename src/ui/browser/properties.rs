@@ -136,6 +136,14 @@ fn spawn_properties_measurement(
     layer.connect_unrealize(move |_| task.abort());
 }
 
+/// A path in the code face is often too wide for one line. Only an extreme one is
+/// still cut, so the dialog cannot outgrow the window.
+fn wrap_path(label: &gtk::Label) {
+    label.set_wrap(true);
+    label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    label.set_lines(6);
+}
+
 fn properties_row(parent: &gtk::Box, label: &str, value: &str) -> gtk::Label {
     properties_row_with_suffix(parent, label, value, None)
 }
@@ -457,6 +465,10 @@ impl ViewState {
         let details = gtk::Box::new(gtk::Orientation::Vertical, 0);
         details.add_css_class("properties-details");
         let location_value = properties_row(&details, "LOCATION", &compact_display_path(&location));
+        location_value.add_css_class("monospace");
+        if !crate::ui::theme::keeps_jetbrains_look() {
+            wrap_path(&location_value);
+        }
         crate::ui::accessibility::set_description(&location_value, Some(&location.display_path()));
         let trash_root = is_trash_root(&location);
         let measuring_directory = is_directory || trash_root;
@@ -568,6 +580,7 @@ impl ViewState {
         permissions_title.set_hexpand(true);
         let permissions_mode = gtk::Label::new(Some("—"));
         permissions_mode.add_css_class("properties-mode");
+        permissions_mode.add_css_class("monospace");
         permissions_header.append(&permissions_title);
         permissions_header.append(&permissions_mode);
         permissions.append(&permissions_header);

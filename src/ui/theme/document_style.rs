@@ -9,7 +9,7 @@ use gtk::{gdk, prelude::*};
 
 use super::{
     super::document_view::DocumentTextView,
-    ThemeManager, ThemeTokens, blend,
+    ThemeManager, ThemeTokens, blend, font,
     weak_registry::{WeakRegistry, for_each_live, register},
 };
 
@@ -56,6 +56,11 @@ fn parse(value: &str) -> Option<gdk::RGBA> {
 
 fn style_document_buffer(buffer: &gtk::TextBuffer, tokens: &ThemeTokens) {
     let table = buffer.tag_table();
+    for name in ["document-code", "document-monospace"] {
+        if let Some(tag) = table.lookup(name) {
+            tag.set_family(Some(font::code_span_family()));
+        }
+    }
     let foregrounds: [(&str, &[&str]); 4] = [
         (&tokens.accent, &["document-accent", "document-link"]),
         (&tokens.dim_text, &["document-dim"]),

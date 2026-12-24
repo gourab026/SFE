@@ -132,7 +132,7 @@ pub mod icons {
     pub const X: &str = "strata-x";
 }
 
-const FONT_VERSION: &str = "2.304-rh1";
+const FONT_VERSION: &str = "2.304-rh1-source1";
 const ICON_TEXTURE_PX: i32 = 96;
 const ICON_TEXTURE_CACHE_LIMIT: usize = 256;
 
@@ -213,6 +213,8 @@ pub(crate) enum IconContext {
 const JETBRAINS_MONO: &[u8] = include_bytes!("../data/fonts/JetBrainsMono[wght].ttf");
 const RED_HAT_TEXT: &[u8] = include_bytes!("../data/fonts/RedHatText[wght].ttf");
 const RED_HAT_DISPLAY: &[u8] = include_bytes!("../data/fonts/RedHatDisplay[wght].ttf");
+const SOURCE_SANS: &[u8] = include_bytes!("../data/fonts/SourceSans3[wght].ttf");
+const SOURCE_CODE: &[u8] = include_bytes!("../data/fonts/SourceCodePro[wght].ttf");
 
 /// Interface icon sizes (docs/settings-controls/design.md): status marks inside text,
 /// icons in buttons and inline with text, and navigation or row-leading icons.
@@ -297,6 +299,8 @@ pub fn prepare() -> Result<(), Box<dyn std::error::Error>> {
         ("JetBrainsMono.ttf", JETBRAINS_MONO),
         ("RedHatText.ttf", RED_HAT_TEXT),
         ("RedHatDisplay.ttf", RED_HAT_DISPLAY),
+        ("SourceSans3.ttf", SOURCE_SANS),
+        ("SourceCodePro.ttf", SOURCE_CODE),
     ] {
         let path = font_directory.join(name);
         write_if_changed(&path, bytes)?;

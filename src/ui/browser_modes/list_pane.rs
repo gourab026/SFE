@@ -492,7 +492,12 @@ pub(super) fn assemble_list_row() -> gtk::Box {
         let widget: gtk::Widget = if column == ListColumnId::Name {
             list_name_cell().upcast()
         } else {
-            list_metadata_label(column.css_class()).upcast()
+            let label = list_metadata_label(column.css_class());
+            if column == ListColumnId::Mode {
+                // Permission strings are compared character by character.
+                label.add_css_class("monospace");
+            }
+            label.upcast()
         };
         widget.set_visible(visible.contains(&column));
         row.append(&widget);

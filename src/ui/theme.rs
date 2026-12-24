@@ -33,6 +33,7 @@ mod omarchy_state;
 mod portal_text_scale;
 pub(crate) mod readability;
 mod roundness;
+mod small_text;
 mod source_style;
 mod system_appearance;
 mod transfer;
@@ -72,7 +73,7 @@ pub(in crate::ui) use omarchy_state::omarchy_state_dir;
 /// restated, so `~/.config/gtk-4.0/gtk.css` cannot decide any of them.
 const RESET_STYLE_PRIORITY: u32 = gtk::STYLE_PROVIDER_PRIORITY_USER + 1;
 const BASE_THEME_STYLE_PRIORITY: u32 = RESET_STYLE_PRIORITY + 1;
-/// Below Strata's stylesheet, so its intentional monospace rules still win.
+/// Below Strata's stylesheet, so its own rules still win.
 const FONT_STYLE_PRIORITY: u32 = BASE_THEME_STYLE_PRIORITY + 1;
 const STYLE_PRIORITY: u32 = FONT_STYLE_PRIORITY + 1;
 const RESET_CSS: &str = "* { all: unset; }";
@@ -99,6 +100,17 @@ popover contents {
 
 thread_local! {
     static SHARED_MANAGER: RefCell<Option<Rc<ThemeManager>>> = const { RefCell::new(None) };
+}
+
+/// Whether the chosen interface font keeps the look from before the default sans.
+pub(super) fn keeps_jetbrains_look() -> bool {
+    let family = PreferenceManager::shared().interface_font();
+    font::Face::of(family.as_deref()) == font::Face::JetBrains
+}
+
+/// The Pango family list for code spans in rendered documents.
+pub(super) fn code_span_family() -> &'static str {
+    font::code_span_family()
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -685,23 +697,32 @@ impl ThemeManager {
         super::document_media::apply_theme(tokens);
         super::browser::find::apply_theme(&tokens.accent, &tokens.background);
         super::preview::audio::apply_theme(tokens);
-        let root_font_px = snapped_root_font_px(
-            self.preferences.text_size().root_font_px(),
-            desktop_text_scale_factor(),
-        );
+        let family = self.preferences.interface_font();
+        let face = font::Face::of(family.as_deref());
+        let text_size = self.preferences.text_size().root_font_px();
+        let root_font_px = snapped_root_font_px(text_size, desktop_text_scale_factor());
+        let text_px =
+            snapped_root_font_px(text_size, desktop_text_scale_factor() * face.text_scale());
         let glow = if self.preferences.element_glow() {
             "@strata_accent"
         } else {
             "transparent"
         };
+        // Only the default face draws `style.css`'s smallest steps too small to read.
+        let small_text = if face == font::Face::Default {
+            small_text::css(STYLE_CSS, text_px)
+        } else {
+            String::new()
+        };
         self.provider.load_from_string(&format!(
-            "{}\n@define-color strata_glow {glow};\n",
-            tokens_css(tokens, root_font_px)
+            "{}\n@define-color strata_glow {glow};\n{}",
+            tokens_css(tokens, root_font_px, text_px),
+            small_text
         ));
-        let family = self.preferences.interface_font();
+        font::set_code_span_face(face);
         self.font_provider
             .load_from_string(&font::stylesheet(family.as_deref()));
-        apply_interface_font(family.as_deref(), root_font_px);
+        apply_interface_font(family.as_deref(), text_px);
         crate::assets::set_interface_icon_scale(root_font_px / 13.0);
         let dark_background =
             parse_rgb_channels(&tokens.background).is_none_or(|[red, green, blue]| {
