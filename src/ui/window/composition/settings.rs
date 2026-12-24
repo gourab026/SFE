@@ -6,7 +6,7 @@ use std::{
     rc::Rc,
 };
 
-use gtk::{glib, prelude::*};
+use gtk::{gio, glib, prelude::*};
 
 use crate::{
     model::Location,
@@ -58,6 +58,7 @@ pub(super) fn install(
         shortcuts: content.footer.shortcuts.clone(),
     });
     prepare_after_first_paint(&launcher);
+    install_action(content, &launcher);
     let clicked_settings = Rc::downgrade(&launcher);
     content.header.settings.connect_clicked(move |_| {
         if let Some(launcher) = clicked_settings.upgrade() {
@@ -82,6 +83,23 @@ pub(super) fn install(
     );
     content.key_controllers.borrow_mut().push(controller);
     notice
+}
+
+/// `win.settings-at` opens Settings, at the setting with the given id unless it is empty.
+fn install_action(content: &WindowContent, launcher: &Rc<SettingsLauncher>) {
+    let action = gio::SimpleAction::new("settings-at", Some(&String::static_variant_type()));
+    let launcher = Rc::downgrade(launcher);
+    action.connect_activate(move |_, parameter| {
+        let id = parameter.and_then(|value| value.get::<String>());
+        if let (Some(launcher), Some(id)) = (launcher.upgrade(), id) {
+            launcher.show();
+            let layer = launcher.layer();
+            if !id.is_empty() && layer.widget.is_visible() {
+                layer.show_setting(&id);
+            }
+        }
+    });
+    content.actions.add_action(&action);
 }
 
 /// Most of the first open's cost is paid once per process, so only the first tab shown

@@ -808,6 +808,7 @@ pub(super) const DEFAULT_TOOLS: &[Shortcut] = &[
         "Enter the first matching folder",
     ),
     row(One(SEARCH.shown()), "Open global search"),
+    row(One(QUICK_MENU.shown()), "Open the quick menu"),
     row(One(JUMP_TO_FOLDER.shown()), "Jump to a recent folder"),
     row(
         One(OPEN_CONTAINING_FOLDER.shown()),
@@ -1085,6 +1086,7 @@ pub(super) fn tenxer_tools(mode: BrowserMode, chooser: Option<ChooserScope>) -> 
     }
     shortcuts.extend_from_slice(TENXER_VIEW);
     if chooser.is_none() {
+        shortcuts.push(row(One(QUICK_MENU.shown()), "Open the quick menu"));
         shortcuts.push(row(One(SETTINGS.shown()), "Open Settings"));
     }
     shortcuts.extend_from_slice(TENXER_REFERENCE);

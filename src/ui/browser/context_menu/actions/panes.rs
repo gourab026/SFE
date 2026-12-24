@@ -18,7 +18,7 @@ const GROUP: &str = "pane";
 
 pub(super) struct PaneRows {
     holder: gio::Menu,
-    actions: gio::SimpleActionGroup,
+    pub(super) actions: gio::SimpleActionGroup,
 }
 
 impl PaneRows {

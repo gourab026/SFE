@@ -30,6 +30,7 @@ catalog! {
             tenxer [Binding::shift(Key::d), Binding::shift(Key::Delete)];
 
         SEARCH: Command "search" = Binding::ctrl(Key::k);
+        QUICK_MENU: Command "quick_menu" = Binding::ctrl(Key::j);
         LOCATION: Command "location" = Binding::ctrl(Key::l);
         REFRESH: Command "refresh" = Binding::plain(Key::F5);
         /// Menus show Ctrl+H in both maps.

@@ -37,6 +37,8 @@ fn closed_tabs_reopen_in_reverse_order_at_their_previous_positions() {
             let (other_window, other) = open_in(&app);
             gio::prelude::ActionGroupExt::activate_action(&other_window, "reopen-tab", None);
             assert_eq!(tab_locations(&other), vec![None], "history is window-local");
+            assert!(window.is_action_enabled("reopen-tab"));
+            assert!(!other_window.is_action_enabled("reopen-tab"));
             other_window.destroy();
 
             for location in [&locations[2], &locations[1]] {

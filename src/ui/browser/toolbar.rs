@@ -45,11 +45,28 @@ impl BrowserView {
 
     pub(in crate::ui) fn toolbar_sort_menu(&self) -> Option<gtk::PopoverMenu> {
         let depth = self.state.toolbar_depth()?;
-        let rows = pane_header::SortRows {
+        Some(pane_header::sort_popover(
+            &self.state.browser,
+            depth,
+            self.toolbar_sort_rows(),
+        ))
+    }
+
+    /// The same rows for the quick menu.
+    pub(in crate::ui) fn quick_sort_rows(&self) -> Vec<crate::ui::quick_menu::MenuRow> {
+        self.state
+            .toolbar_depth()
+            .map(|depth| {
+                pane_header::sort_rows(&self.state.browser, depth, self.toolbar_sort_rows())
+            })
+            .unwrap_or_default()
+    }
+
+    fn toolbar_sort_rows(&self) -> pane_header::SortRows {
+        pane_header::SortRows {
             direction: true,
             photos: self.view_mode() == BrowserMode::Icons,
-        };
-        Some(pane_header::sort_popover(&self.state.browser, depth, rows))
+        }
     }
 
     /// Columns show their own spinner beside the folder name.

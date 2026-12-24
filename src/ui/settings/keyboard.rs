@@ -1158,6 +1158,11 @@ fn search_names(command: Command, catalog: &ActionCatalog) -> String {
     names.join("\n").to_lowercase()
 }
 
+/// What the Keyboard page calls `command`.
+pub(in crate::ui) fn command_name(command: Command) -> String {
+    crate::i18n::tr(name(command))
+}
+
 /// The message key of a row's name. Commands whose reference row describes
 /// several keys at once have their own.
 fn name(command: Command) -> &'static str {
@@ -1231,6 +1236,7 @@ const NAMES: &[(Command, &str)] = &[
     (VISUAL_UNSET, "Visual unset"),
     (INVERT_SELECTION, "Invert the selection"),
     (SEARCH, "Open global search"),
+    (QUICK_MENU, "Open the quick menu"),
     (LOCATION, "Edit the location"),
     (REFRESH, "Refresh"),
     (HIDDEN_FILES, "Show or hide hidden files"),

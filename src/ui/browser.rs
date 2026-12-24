@@ -120,6 +120,7 @@ pub(in crate::ui) use crate::ui::browser::collection::{FilterQueryBinding, bind_
 pub(crate) use crate::ui::browser::content_drop::{
     DropHandler, DropRequest, attach_drop_target, commit_dropped_value,
 };
+pub(in crate::ui) use crate::ui::browser::context_menu::QuickActions;
 pub(super) use crate::ui::browser::context_menu::{
     ContextMenuTarget, ContextMenuTrigger, ContextResolver, install_folder_context_menu,
     install_item_context_menu, install_resolved_item_context_menu,

@@ -26,6 +26,7 @@ mod install;
 mod install_command;
 mod integrations;
 mod keyboard;
+pub(in crate::ui) use keyboard::command_name;
 mod meaning_search;
 mod model_row;
 mod navigation;
@@ -45,6 +46,8 @@ mod wrap;
 use about::about_page;
 use bindings::bind_switch;
 use general::{browsing_page, files_page, general_page, search_page};
+pub(in crate::ui) use search::quick::{Control, Setting, quick_settings, quick_values};
+pub(in crate::ui) use search::score_label;
 use theme::theme_page;
 pub(in crate::ui) use wrap::WrapRow;
 
@@ -93,6 +96,7 @@ pub(crate) type OpenFolder = Rc<dyn Fn(std::path::PathBuf)>;
 #[derive(Clone)]
 pub struct SettingsLayer {
     pub widget: gtk::Box,
+    search: gtk::Entry,
     navigation: CurrentPage,
 }
 
@@ -233,6 +237,7 @@ pub fn build_layer(
     super::focus_navigation::install(&layer);
     SettingsLayer {
         widget: layer,
+        search: settings_search.entry,
         navigation: pages.navigation,
     }
 }

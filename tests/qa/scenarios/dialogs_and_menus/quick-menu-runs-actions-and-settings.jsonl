@@ -1,0 +1,28 @@
+{"scenario":"quick-menu-runs-actions-and-settings","modes":["columns","list"],"prefs":{"copy_one_at_a_time":false}}
+{"select":{"entry":"readme.md","dir":"$root"}}
+{"wait":{"focused":"readme.md"},"message":"keyboard focus to reach 'readme.md'"}
+{"key":"ctrl+j"}
+{"wait":{"field":{}},"message":"the quick menu's field to take focus"}
+{"remember":{"field":true},"as":"field"}
+{"wait":{"present":{"role":"label","name":"readme.md","within":{"ancestor":"list","of":{"role":"list item","name_matches":"^All actions for this file"}}}},"message":"the selection's group"}
+{"type":"one at a time"}
+{"wait":{"field":{"of":"field","text":"one at a time"}},"message":"the setting's name to be typed"}
+{"wait":{"state":{"target":{"role":"list item","name_matches":"^Copy one at a time, Off"},"selected":true}},"message":"the switch to be the chosen row"}
+{"key":"Return"}
+{"wait":{"present":{"role":"list item","name_matches":"^Copy one at a time, On"}},"message":"the switch to show its new value in the open menu"}
+{"wait":{"pref":{"key":"copy_one_at_a_time","value":true}},"message":"the setting to be saved"}
+{"key":"ctrl+a"}
+{"type":"rename"}
+{"wait":{"state":{"target":{"role":"list item","name_matches":"^Rename, readme\\.md"},"selected":true}},"message":"the selection's Rename to be the chosen row"}
+{"key":"Return"}
+{"wait":{"absent":{"role":"list item","name_matches":"^Rename, readme\\.md"}},"message":"the quick menu to close"}
+{"wait":{"field":{"text":"readme.md"}},"message":"the rename editor to take focus"}
+{"key":"ctrl+a"}
+{"type":"guide.md"}
+{"key":"Return"}
+{"fs":{"path":"guide.md","exists":true},"message":"the rename to apply"}
+{"wait":{"focused":"guide.md"},"message":"focus to reach the renamed file"}
+{"key":"ctrl+j"}
+{"wait":{"state":{"target":{"role":"list item","name_matches":"^Rename"},"selected":true}},"message":"the quick menu to open again"}
+{"key":"Escape"}
+{"wait":{"focused":"guide.md"},"message":"focus to return to the file"}

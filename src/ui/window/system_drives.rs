@@ -11,6 +11,7 @@ use std::{
 
 use crate::{assets::icons, i18n::tr};
 
+#[derive(PartialEq)]
 pub(super) struct SystemDrive {
     pub(super) icon: &'static str,
     pub(super) name: String,

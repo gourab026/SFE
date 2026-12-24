@@ -16,6 +16,7 @@ mod tests;
 mod panes;
 mod presentation;
 mod projects;
+mod quick;
 mod send_to;
 mod templates;
 use panes::PaneRows;

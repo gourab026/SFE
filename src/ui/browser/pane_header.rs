@@ -2,8 +2,8 @@
 
 mod sort_menu;
 pub(in crate::ui) use sort_menu::{
-    SortRows, column_sort_menu, icons_sort_menu, list_sort_menu, sort_popover, sort_summary,
-    sync_list_sort_menu, sync_open_sort_menus,
+    SortRows, column_sort_menu, icons_sort_menu, list_sort_menu, sort_popover, sort_rows,
+    sort_summary, sync_list_sort_menu, sync_open_sort_menus,
 };
 
 use crate::app::Browser;

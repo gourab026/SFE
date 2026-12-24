@@ -278,6 +278,82 @@ impl FolderMenu {
     }
 }
 
+/// One pane's folder menu without the widget it opens on.
+pub(super) struct FolderMenuParts {
+    menu: FolderMenu,
+    options: FolderMenuOptions,
+    action_section: Rc<actions::ActionMenuSection>,
+    open_with_history: RecentApps,
+    open_with_generation: Rc<Cell<u64>>,
+}
+
+impl FolderMenuParts {
+    pub(super) fn new(state: &Rc<ViewState>, depth: usize, location: Location) -> Self {
+        let options = FolderMenuOptions::build(state.browser.preferences().show_hidden, &location);
+        let action_section = actions::ActionMenuSection::new(
+            &options.content,
+            &options.remaining,
+            None,
+            state.overlay.upcast_ref(),
+            None,
+        );
+        let menu = FolderMenu {
+            state: Rc::downgrade(state),
+            popover: action_section.popover().downgrade(),
+            depth,
+            location,
+        };
+        let open_with_history: RecentApps = Rc::new(RefCell::new(None));
+        menu.connect(&options, &open_with_history);
+        Self {
+            menu,
+            options,
+            action_section,
+            open_with_history,
+            open_with_generation: Rc::new(Cell::new(0)),
+        }
+    }
+
+    /// Offers what can be done in the folder now.
+    pub(super) fn prepare(&self, state: &Rc<ViewState>, has_entries: bool) {
+        let (options, location) = (&self.options, &self.menu.location);
+        let (files, pasteable) = clipboard_contents();
+        options.paste.set_sensitive(pasteable);
+        options.paste_link.set_sensitive(files);
+        options.select_all.set_sensitive(has_entries);
+        options
+            .open_terminal
+            .set_sensitive(can_open_terminal(location));
+        if options.directory_actions {
+            prepare_folder_open_with(
+                &options.open_with,
+                &self.open_with_history,
+                &self.open_with_generation,
+            );
+        }
+        options.sync_hidden_files_toggle(state.browser.preferences().show_hidden);
+        options.sync_compare_halves(&state.overlay, location);
+        self.action_section.rebuild_for_folder(state, location);
+        let folder = options.directory_actions.then(|| location.clone());
+        self.action_section
+            .offer_templates(state, self.menu.depth, folder);
+        self.action_section
+            .offer_projects(state, [(location, true)], true);
+    }
+
+    pub(super) fn section(&self) -> &Rc<actions::ActionMenuSection> {
+        &self.action_section
+    }
+
+    /// Runs `changed` once Open With… can answer.
+    pub(super) fn connect_applications(&self, changed: &Rc<dyn Fn()>) {
+        let changed = changed.clone();
+        self.options
+            .open_with
+            .connect_sensitive_notify(move |_| changed());
+    }
+}
+
 fn open_folder_with(state: &Rc<ViewState>, location: &Location, history: &RecentApps) {
     if location.is_collection() {
         return;
@@ -336,54 +412,17 @@ pub(in crate::ui) fn install_folder_context_menu(
     if !state.interactive {
         return chooser_context::install_folder(state, parent, is_item_target, depth, location);
     }
-    let options = FolderMenuOptions::build(state.browser.preferences().show_hidden, &location);
-    let action_section = actions::ActionMenuSection::new(
-        &options.content,
-        &options.remaining,
-        None,
-        state.overlay.upcast_ref(),
-        None,
-    );
-    let popover = action_section.popover();
-    bind_column_context_owner(state, &popover, depth);
-    let menu = FolderMenu {
-        state: Rc::downgrade(state),
-        popover: popover.downgrade(),
-        depth,
-        location,
-    };
-    let open_with_history: RecentApps = Rc::new(RefCell::new(None));
-    menu.connect(&options, &open_with_history);
-
-    let browser = state.browser.clone();
+    let parts = FolderMenuParts::new(state, depth, location);
+    bind_column_context_owner(state, &parts.action_section.popover(), depth);
     let parent_for_trigger = parent.downgrade();
-    let open_with_generation = Rc::new(Cell::new(0_u64));
     let open_at: Rc<dyn Fn(f64, f64)> = Rc::new(move |x: f64, y: f64| {
-        let (files, pasteable) = clipboard_contents();
-        options.paste.set_sensitive(pasteable);
-        options.paste_link.set_sensitive(files);
-        options.select_all.set_sensitive(has_entries());
-        options
-            .open_terminal
-            .set_sensitive(can_open_terminal(&menu.location));
-        if options.directory_actions {
-            prepare_folder_open_with(
-                &options.open_with,
-                &open_with_history,
-                &open_with_generation,
-            );
-        }
-        options.sync_hidden_files_toggle(browser.preferences().show_hidden);
-        if let Some(state) = menu.state.upgrade()
+        if let Some(state) = parts.menu.state.upgrade()
             && let Some(parent) = parent_for_trigger.upgrade()
         {
-            options.sync_compare_halves(&state.overlay, &menu.location);
+            let has_entries = has_entries();
             focus_context_column(&state, depth);
-            action_section.rebuild_for_folder(&state, &menu.location);
-            let folder = options.directory_actions.then(|| menu.location.clone());
-            action_section.offer_templates(&state, depth, folder);
-            action_section.offer_projects(&state, [(&menu.location, true)], true);
-            action_section.show(&parent, x, y);
+            parts.prepare(&state, has_entries);
+            parts.action_section.show(&parent, x, y);
         }
     });
     install_folder_menu_click(parent, is_item_target, open_at.clone());

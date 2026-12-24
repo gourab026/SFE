@@ -493,3 +493,24 @@ fn a_pane_names_the_others_with_their_place_and_copies_into_them() {
         },
     );
 }
+
+#[test]
+fn commands_for_a_split_can_only_run_while_the_view_is_split() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::commands_for_a_split_can_only_run_while_the_view_is_split",
+        || {
+            let (window, _tabs) = open();
+            let enabled = |name: &str| window.is_action_enabled(name);
+            assert!(!enabled("split-copy"));
+            assert!(!enabled("next-tab"));
+            gio::prelude::ActionGroupExt::activate_action(&window, "split-view", None);
+            for name in ["split-direction", "split-copy", "split-move", "next-tab"] {
+                assert!(enabled(name), "{name}");
+            }
+            gio::prelude::ActionGroupExt::activate_action(&window, "split-view", None);
+            assert!(!enabled("split-copy"));
+            assert!(enabled("next-tab"), "both halves stay as tabs");
+            window.destroy();
+        },
+    );
+}

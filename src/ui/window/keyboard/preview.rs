@@ -318,6 +318,7 @@ fn passes_through_preview(press: &KeyPress) -> bool {
         REFERENCE,
         REFRESH,
         SEARCH,
+        QUICK_MENU,
         JUMP_TO_FOLDER,
         ARROW_SCOPE,
         PROJECT_GO,

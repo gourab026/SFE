@@ -24,7 +24,7 @@ thread_local! {
 /// Holds the submenu while it is offered, at the end of the menu's creation rows.
 pub(super) struct TemplateRow {
     holder: gio::Menu,
-    actions: gio::SimpleActionGroup,
+    pub(super) actions: gio::SimpleActionGroup,
 }
 
 impl TemplateRow {

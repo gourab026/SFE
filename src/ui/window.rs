@@ -35,6 +35,7 @@ mod overview_page;
 mod own_sections;
 mod pinned_drop;
 mod places;
+mod quick_places;
 mod sidebar;
 mod sidebar_context_menu;
 mod sidebar_devices;

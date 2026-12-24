@@ -103,6 +103,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **Folders open in place.** In List view, the arrow before a folder (or Right) lists its items below it, and Left closes it again.
 - **Type to jump.** Press a letter to go to the next file that starts with it; Settings → General → Typing in a file list brings back filtering instead.
 - **Search filters**: type, date and size as chips you can edit, searches you can save, and plain sentences such as "PDFs from last week over 10 MB", which become those chips. No AI, nothing leaves the computer; see [`docs/search.md`](docs/search.md).
+- **Quick menu** (Ctrl+J): type to reach any place, command or setting, and change switches and choices without leaving the panel; see [`docs/keyboard-navigation.md`](docs/keyboard-navigation.md#quick-menu).
 - **Shelf**: collect items from several folders (Ctrl+Alt+B), then copy or move them together; see [`docs/shelf.md`](docs/shelf.md).
 - **Compare two folders** and copy only the differences you leave checked; nothing is deleted; see [`docs/compare-folders.md`](docs/compare-folders.md).
 - **Undo history** (Ctrl+Alt+Z) lists the last 32 steps.
