@@ -60,7 +60,7 @@ impl<'a> FileCopy<'a> {
         let fs = self.copy.fs;
         self.copy.check_cancelled()?;
         let source = self.open(at, seen)?;
-        let parent = fs.stat_fd(self.dir)?;
+        let parent = fs.stat_fd(self.dir).map_err(Failure::Target)?;
         let mut tmpfile = None;
         if stage::tmpfile_allowed(self.target.family)
             && self.target.capabilities().tmpfile != Some(false)
@@ -77,7 +77,7 @@ impl<'a> FileCopy<'a> {
                     self.target
                         .learn(|capabilities| capabilities.tmpfile = Some(false));
                 }
-                Err(error) => return Err(error.into()),
+                Err(error) => return Err(Failure::Target(error)),
             }
         }
         let copied = match tmpfile {
@@ -104,7 +104,7 @@ impl<'a> FileCopy<'a> {
         if source.stat.identity != seen.identity {
             return Err(Failure::Changed);
         }
-        let parent = fs.stat_fd(self.dir)?;
+        let parent = fs.stat_fd(self.dir).map_err(Failure::Target)?;
         let identity = self.create(name, &parent, |file, fd| {
             file.read_into(&source, fd, &parent)
         })?;
@@ -158,7 +158,7 @@ impl<'a> FileCopy<'a> {
                 })
                 .map(|(name, ())| name)
                 .map_err(|failure| match failure {
-                    Failure::Os(error) | Failure::NameRefused(error) => error,
+                    Failure::Target(error) | Failure::NameRefused(error) => error,
                     _ => Errno::EXIST,
                 })
             }
@@ -430,21 +430,25 @@ impl<'a> FileCopy<'a> {
         let fd = fs
             .create_exclusive(target, Mode::from_raw_mode(0o600))
             .map_err(|error| match creation_failure(fs, target, error) {
-                Failure::Os(error) => Failure::Place(placement::file_creation_error(error)),
+                Failure::Target(error) => Failure::Place(placement::file_creation_error(error)),
                 refused => refused,
             })?;
-        let created = fs.stat_fd(fd.as_fd())?;
+        let created = fs.stat_fd(fd.as_fd()).map_err(Failure::Target)?;
         // Takes `fd`, so a failed file is closed before it is removed: NFS
         // renames an open file aside instead.
         let filled = (|fd: OwnedFd| -> Result<(), Failure> {
             let written = write(self, fd.as_fd())?;
             let snapshot: &Snapshot = written.borrow();
             self.copy
-                .apply_metadata((fd.as_fd(), &created), snapshot, (parent, &self.target))?;
-            self.copy.sync_written(fd.as_fd(), &self.target)?;
-            fs.close(fd)?;
+                .apply_metadata((fd.as_fd(), &created), snapshot, (parent, &self.target))
+                .map_err(Failure::on_target)?;
+            self.copy
+                .sync_written(fd.as_fd(), &self.target)
+                .map_err(Failure::on_target)?;
+            fs.close(fd).map_err(Failure::Target)?;
             self.copy
                 .settle_times((target, created.identity), snapshot, &self.target)
+                .map_err(Failure::on_target)
         })(fd);
         match filled {
             Ok(()) => Ok(created.identity),

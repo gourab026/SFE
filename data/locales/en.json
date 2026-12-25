@@ -2452,7 +2452,7 @@
   "READY-MADE ACTIONS": "Ready-made actions",
   "Add one with a click. You can change its script, name and rules afterwards.": "Add one with a click. You can change its script, name and rules afterwards.",
   "Ready-made actions": "Ready-made actions",
-  "settings_keywords.ready-made-actions": "examples recipes templates library add pdf join smaller convert webp mp4 mp3 gif resize rename checksum duplicates identical exif",
+  "settings_keywords.ready-made-actions": "examples recipes templates library add pdf join smaller convert webp mp4 mp3 gif resize checksum duplicates identical exif",
   "Macro": "Macro",
   "New macro…": "New macro…",
   "New macro": "New macro",

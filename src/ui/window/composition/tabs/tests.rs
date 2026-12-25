@@ -937,66 +937,74 @@ fn dialog_button(window: &gtk::ApplicationWindow, label: &str) -> Option<gtk::Bu
 }
 
 #[test]
-fn closing_during_a_transfer_waits_for_the_answer_and_for_the_cleanup() {
+fn closing_during_a_copy_waits_for_the_answer_and_for_the_cleanup() {
     gtk_test(
-        "ui::window::composition::tabs::tests::closing_during_a_transfer_waits_for_the_answer_and_for_the_cleanup",
-        || {
-            use crate::{
-                services::{CancelledOperation, OperationEvent, PasteItem, TransferConflict},
-                test_support::operations::HeldOperations,
-            };
-            for moving in [false, true] {
-                let (window, tabs) = open();
-                let closed = Rc::new(Cell::new(false));
-                let saw = closed.clone();
-                window.connect_unrealize(move |_| saw.set(true));
-                let root = tempfile::tempdir().expect("tab fixture");
-                let browser = tabs.active_browser().browser();
-                load(&tabs.active_browser(), Location::local(root.path()));
-                let operations = Rc::new(HeldOperations::default());
-                browser.set_operation_provider(operations.clone());
-                browser.transfer(
-                    Location::local(root.path().join("destination")),
-                    vec![PasteItem {
-                        source: Location::local(root.path().join("source")),
-                        conflict: TransferConflict::FailIfExists,
-                        target_name: None,
-                    }],
-                    moving,
-                    false,
-                );
-                let operation = browser.last_started_operation().expect("transfer started");
+        "ui::window::composition::tabs::tests::closing_during_a_copy_waits_for_the_answer_and_for_the_cleanup",
+        || closing_waits_for_the_cleanup(false),
+    );
+}
 
-                window.close();
-                wait_until(|| dialog_button(&window, "Keep copying").is_some());
-                window.close();
-                dialog_button(&window, "Keep copying")
-                    .expect("Keep copying")
-                    .emit_clicked();
-                wait_until(|| dialog_button(&window, "Keep copying").is_none());
-                assert!(!operations.cancelled(operation), "moving: {moving}");
+#[test]
+fn closing_during_a_move_waits_for_the_answer_and_for_the_cleanup() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::closing_during_a_move_waits_for_the_answer_and_for_the_cleanup",
+        || closing_waits_for_the_cleanup(true),
+    );
+}
 
-                window.close();
-                wait_until(|| dialog_button(&window, "Stop and close").is_some());
-                dialog_button(&window, "Stop and close")
-                    .expect("Stop and close")
-                    .emit_clicked();
-                assert!(operations.cancelled(operation), "moving: {moving}");
-                let settled = std::time::Instant::now() + std::time::Duration::from_millis(300);
-                wait_until(|| std::time::Instant::now() > settled);
-                assert!(!closed.get(), "moving: {moving}: closed before the cleanup");
+fn closing_waits_for_the_cleanup(moving: bool) {
+    use crate::{
+        services::{CancelledOperation, OperationEvent, PasteItem, TransferConflict},
+        test_support::operations::HeldOperations,
+    };
+    let (window, tabs) = open();
+    let closed = Rc::new(Cell::new(false));
+    let saw = closed.clone();
+    window.connect_unrealize(move |_| saw.set(true));
+    let root = tempfile::tempdir().expect("tab fixture");
+    let browser = tabs.active_browser().browser();
+    load(&tabs.active_browser(), Location::local(root.path()));
+    let operations = Rc::new(HeldOperations::default());
+    browser.set_operation_provider(operations.clone());
+    browser.transfer(
+        Location::local(root.path().join("destination")),
+        vec![PasteItem {
+            source: Location::local(root.path().join("source")),
+            conflict: TransferConflict::FailIfExists,
+            target_name: None,
+        }],
+        moving,
+        false,
+    );
+    let operation = browser.last_started_operation().expect("transfer started");
 
-                operations.emit(
-                    operation,
-                    OperationEvent::Cancelled {
-                        request_id: operation,
-                        result: CancelledOperation::default(),
-                    },
-                );
-                wait_until(|| closed.get());
-            }
+    window.close();
+    wait_until(|| dialog_button(&window, "Keep copying").is_some());
+    window.close();
+    dialog_button(&window, "Keep copying")
+        .expect("Keep copying")
+        .emit_clicked();
+    wait_until(|| dialog_button(&window, "Keep copying").is_none());
+    assert!(!operations.cancelled(operation), "moving: {moving}");
+
+    window.close();
+    wait_until(|| dialog_button(&window, "Stop and close").is_some());
+    dialog_button(&window, "Stop and close")
+        .expect("Stop and close")
+        .emit_clicked();
+    assert!(operations.cancelled(operation), "moving: {moving}");
+    let settled = std::time::Instant::now() + std::time::Duration::from_millis(300);
+    wait_until(|| std::time::Instant::now() > settled);
+    assert!(!closed.get(), "moving: {moving}: closed before the cleanup");
+
+    operations.emit(
+        operation,
+        OperationEvent::Cancelled {
+            request_id: operation,
+            result: CancelledOperation::default(),
         },
     );
+    wait_until(|| closed.get());
 }
 
 fn tab_locations(tabs: &TabWindow) -> Vec<Option<Location>> {

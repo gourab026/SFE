@@ -124,11 +124,12 @@ pub(super) fn copy_failure_after_cleanup(
                 error = crate::services::gio_error_message(&copy_error),
                 cleanup_error = crate::services::gio_error_detail(&cleanup_error)
             );
-            // Not as cancelled, which would say that nothing was left.
-            let kind = copy_error
-                .kind::<gio::IOErrorEnum>()
-                .filter(|kind| *kind != gio::IOErrorEnum::Cancelled)
-                .unwrap_or(gio::IOErrorEnum::Failed);
+            // Kinds with a text of their own would hide that something was left.
+            let kind = if ends_transfer(&copy_error) {
+                gio::IOErrorEnum::NotConnected
+            } else {
+                gio::IOErrorEnum::Failed
+            };
             glib::Error::new(kind, &message)
         }
     }

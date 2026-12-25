@@ -75,7 +75,6 @@ impl File {
 
     fn copy(&self, tree: &Tree, data: &mut Data) -> Result<Role, Failure> {
         let copy = &*tree.copy;
-        let fs = copy.fs;
         copy.check_cancelled()?;
         if copy.counted {
             copy.progress.start_file(&self.name, None);

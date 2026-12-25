@@ -29,7 +29,7 @@ impl From<Errno> for Failure {
 impl From<PlaceError> for Failure {
     fn from(error: PlaceError) -> Self {
         match error {
-            PlaceError::Io(errno) if !error.refuses_name() => Self::Os(errno),
+            PlaceError::Io(errno) if !error.refuses_name() => Self::Target(errno),
             error => Self::Place(error),
         }
     }
@@ -63,7 +63,8 @@ impl Failure {
     /// is gone.
     pub(super) fn ends_copy(&self) -> bool {
         match self {
-            Self::Target(Errno::IO | Errno::ROFS) => true,
+            Self::Target(Errno::IO | Errno::ROFS)
+            | Self::Place(PlaceError::Io(Errno::IO | Errno::ROFS)) => true,
             Self::Error(error) => ends_transfer(error),
             failure => failure.errno().is_some_and(ends_any_copy),
         }
@@ -98,6 +99,9 @@ impl Failure {
             ),
             Self::Place(error @ PlaceError::Io(errno)) if error.refuses_name() => {
                 refused_name(&name, errno)
+            }
+            Self::Place(PlaceError::Io(error @ (Errno::IO | Errno::ROFS))) => {
+                os_failure(&name, error, true)
             }
             Self::Place(PlaceError::IntoItself) => placement_error(PlaceError::IntoItself),
             Self::Place(PlaceError::Changed) => io_error(rust_i18n::t!(
@@ -192,7 +196,7 @@ pub(super) fn creation_failure(fs: &dyn FsOps, at: Entry<'_>, error: Errno) -> F
     if refuses_name(fs, at.dir, error) {
         Failure::NameRefused(error)
     } else {
-        Failure::Os(error)
+        Failure::Target(error)
     }
 }
 

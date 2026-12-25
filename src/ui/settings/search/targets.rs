@@ -48,7 +48,7 @@ pub(super) const TARGETS: &[Target] = &[
         id: "ready-made-actions",
         page: "actions",
         title: "Ready-made actions",
-        aliases: "examples recipes templates library add pdf join smaller convert webp mp4 mp3 gif resize rename checksum duplicates identical exif",
+        aliases: "examples recipes templates library add pdf join smaller convert webp mp4 mp3 gif resize checksum duplicates identical exif",
     },
     Target {
         id: "import-action",
