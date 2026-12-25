@@ -324,6 +324,10 @@ pub(super) fn merge(
         tree::TreeJob::Merge(tree, merged)
     });
     let Err(error) = walked else {
+        // Of folders that were left out before their stage held anything.
+        for staged in stages {
+            let _ = copy.discard(staged);
+        }
         for barrier in &mut nested {
             barrier.path = folder.join(&barrier.path);
         }

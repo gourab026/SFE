@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-//! A desktop notification when a long operation ends while SFE is in the background.
+//! A desktop notification when a long operation ends, or any copy or move goes wrong, while SFE
+//! is in the background.
 
 use std::time::{Duration, Instant};
 
@@ -20,6 +21,22 @@ pub(super) struct RunningTask {
     heading: String,
     items: usize,
     destination: String,
+}
+
+/// What the notification of an ended task says; a `problem` replaces what the task was.
+#[derive(Debug, Eq, PartialEq)]
+struct Ending {
+    title: &'static str,
+    problem: Option<String>,
+}
+
+impl Ending {
+    fn done(title: &'static str) -> Self {
+        Self {
+            title,
+            problem: None,
+        }
+    }
 }
 
 impl RunningTask {
@@ -53,10 +70,27 @@ impl RunningTask {
         }
     }
 
-    /// The notification title once `event` ends this task, if it does.
-    fn ending(&self, event: &BrowserEvent) -> Option<&'static str> {
-        match event {
-            BrowserEvent::TransferCompleted => self.transfer_done(),
+    fn missing(&self, items: usize) -> String {
+        let moving = self.heading == "Moving items";
+        crate::i18n::count(
+            if moving {
+                "items_kept"
+            } else {
+                "items_not_copied"
+            },
+            items,
+        )
+    }
+
+    fn ending(&self, event: &BrowserEvent) -> Option<Ending> {
+        let title = match event {
+            BrowserEvent::TransferCompleted { not_copied: 0 } => self.transfer_done(),
+            BrowserEvent::TransferCompleted { not_copied } => {
+                return self.transfer_done().map(|_| Ending {
+                    title: "Completed with errors",
+                    problem: Some(self.missing(*not_copied)),
+                });
+            }
             BrowserEvent::ArchiveCompleted { .. } => match self.heading.as_str() {
                 "Compressing items" => Some("Compression complete"),
                 "Processing archive…" => Some("Extraction complete"),
@@ -65,37 +99,54 @@ impl RunningTask {
             BrowserEvent::DeletionFinished { succeeded: true } => {
                 (self.heading == "Deleting items").then_some("Deletion complete")
             }
-            BrowserEvent::OperationFailed { .. }
-            | BrowserEvent::OperationCompletedWithErrors { .. } => {
-                Some("Unable to complete operation")
+            BrowserEvent::OperationFailed { message, .. }
+            | BrowserEvent::OperationCompletedWithErrors { message, .. } => {
+                return Some(Ending {
+                    title: "Unable to complete operation",
+                    problem: Some(message.clone()),
+                });
             }
             _ => None,
-        }
+        };
+        title.map(Ending::done)
     }
 }
 
-fn is_worth_telling(took: Duration, window_active: bool, enabled: bool) -> bool {
-    enabled && !window_active && took >= LONG_OPERATION
+/// A copy or move with a problem, such as a full drive, is told however soon it came.
+fn is_worth_telling(took: Duration, problem: bool, window_active: bool, enabled: bool) -> bool {
+    enabled && !window_active && (problem || took >= LONG_OPERATION)
 }
 
 impl FileProgressState {
     /// Tells the desktop that the operation shown here ended, when nobody was watching it.
     pub(in crate::ui::browser) fn notify_ending(&self, event: &BrowserEvent) {
-        let title = self
+        let ending = self
             .running_task
             .borrow()
             .as_ref()
             .and_then(|task| task.ending(event));
-        let (Some(title), Some(task)) = (title, title.and_then(|_| self.running_task.take()))
-        else {
+        let Some(ending) = ending else {
+            return;
+        };
+        let Some(task) = self.running_task.take() else {
             return;
         };
         if is_worth_telling(
             task.started.elapsed(),
+            ending.problem.is_some() && task.transfer_done().is_some(),
             any_window_is_active(),
             PreferenceManager::shared().notify_when_finished(),
         ) {
-            send(&tr(title), &task.body(), self.window_id());
+            let body = ending.problem.unwrap_or_else(|| task.body());
+            send(&tr(ending.title), &body, self.window_id());
+        }
+    }
+
+    /// Tells the desktop that this window waits for an answer, however short it has run.
+    pub(in crate::ui::browser) fn notify_question(&self, title: &str, body: &str) {
+        let enabled = PreferenceManager::shared().notify_when_finished();
+        if enabled && !any_window_is_active() {
+            send(title, body, self.window_id());
         }
     }
 

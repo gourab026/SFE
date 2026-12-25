@@ -902,9 +902,17 @@ device. That covers the source of a move that copied, an original that Replace e
 aside, a merge's set-aside originals, an archive's replaced original, and the Trash copy after a
 restore copy. The flush goes through a folder opened before the copy wrote, because since Linux 5.8
 `syncfs` reports only the writeback errors that follow its descriptor's open; a folder others may
-only write into is replaced by the nearest readable folder above it on the same mount. Plain
-copies never sync, but every close is checked, which catches the write errors NFS, SMB and FUSE
-report there.
+only write into is replaced by the nearest readable folder above it on the same mount. A plain
+copy to a drive that is not removable never syncs, but every close is checked, which catches the
+write errors NFS, SMB and FUSE report there.
+
+**Removable drives.** The system takes a file's bytes much faster than a slow USB drive stores
+them, so a copy used to look finished, or stuck, while gigabytes were still on their way. A copy to
+a removable drive is therefore flushed as it goes, in windows that follow the drive's speed, and
+its progress shows about what the drive has stored. At the end the drive is flushed through a
+folder opened before the first write, so an error at any time during the copy is reported. When
+nothing moves for 5 s, the card says it is waiting for the device. A btrfs drive is not recognised
+as removable here.
 
 | Destination | Flush | Why |
 | --- | --- | --- |
@@ -1031,6 +1039,21 @@ warning. When the transfer failed or was cancelled, or a restore or merge undo c
 errors, the dialog of that outcome lists the whole report under it instead, in the same sections.
 Keep Both numbers, which the user asked for, and metadata a destination cannot store are not
 reported.
+
+### Items that cannot be copied
+
+A copy or move goes on past an item it cannot copy, inside folders too, and lists each one with its
+reason when it ends; a move leaves them at the source. Three things end it at once instead, keeping
+what is finished and listing the rest: a full destination, a drive or connection that is gone, and
+Cancel. When SFE is in the background, a desktop notification says so.
+
+Before it writes, SFE compares the size of what is copied with the free space. Where it will not
+fit, it says how much is needed and how much is free, and the user cancels or goes on anyway. A
+location that does not say how much is free is not asked about.
+
+Closing a window during a copy or move asks whether to keep copying or to stop. Stopping removes
+the unfinished file before the window closes. A forced quit cannot do that, and leaves the
+[stage](#leftovers-after-a-crash-or-unplug) behind.
 
 ### Limits
 
@@ -1584,6 +1607,11 @@ Restore emptied every folder it met. Earlier builds (released ones and #1615's n
 originals under flat hidden names, and stages that an exchange could turn into the original; SFE
 still recognises those names and classes them as possible originals.
 
+A drive pulled out while it is written can also be left with space that belongs to no file: FAT and
+exFAT mark clusters as used before the file's entry points to them. No file manager can show or
+free that space; a filesystem check of the unmounted drive (`fsck.vfat -a`, `fsck.exfat`, or
+Windows' error checking) does.
+
 ### Recognising them
 
 - **By the whole name.** A known prefix followed by a UUID, or for the two older stage prefixes the
@@ -1604,6 +1632,10 @@ still recognises those names and classes them as possible originals.
   [Files that are still open](#files-that-are-still-open)).
 
 ### Where they show
+
+A folder with unfinished copies also gets a card, once per session, that says how much space they
+use and offers to delete them. It deletes them for good after asking, as the Trash would keep the
+space.
 
 - **Review leftovers** in the pane's header, in every column in Columns and above the listing in
   List and Icons, while the folder holds such names. It opens the review. File choosers show it as

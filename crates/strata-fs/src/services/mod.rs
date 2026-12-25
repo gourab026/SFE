@@ -66,7 +66,7 @@ pub use file_source::{
 };
 pub use item_identity::{Attributes, Evidence, IdentityTraits, InodeNumbers, ItemIdentity, Proof};
 pub use jobs::{
-    ActionEventSink, ActionRunEvent, ActionRunRequest, ActionRunner, CancelHandle,
+    ActionEventSink, ActionRunEvent, ActionRunRequest, ActionRunner, BoundedLog, CancelHandle,
     InvocationSource, JobId, JobRequest, JobService, JobSnapshot, JobStatus, ScriptProgress,
     expand_command_arguments,
 };
@@ -78,13 +78,14 @@ pub(crate) use native_fs::{
 pub use navigation_history::NavigationHistory;
 pub use operations::{
     ArchiveFormat, CancelledOperation, CompressRequest, CreateDirectoryRequest, CreateFileRequest,
-    CreateLinksRequest, DeleteBlocker, DeleteRequest, ExtractRequest, Holder, KeptCause, KeptItem,
-    LeftoverInside, MoveRecord, NameMode, OperationEvent, OperationProvider, OperationRequestId,
-    PasswordFailure, PasteItem, PasteRequest, PlaceEntryRequest, PlacedSnapshot, RecoverRequest,
-    RenameCause, RenameRecord, RenameRequest, RenamedItem, ReplacedOriginal, RestoreRequest,
-    RestoreSource, RestoreTrashItem, ReviewedLeftover, ShownName, SkippedItem, SpecialKind,
-    TransferConflict, TransferReport, TypedPath, UndoCopyRequest, UndoMergeRequest, UndoMoveItem,
-    UndoMoveRequest, UndoRenameRequest, validate_basename,
+    CreateLinksRequest, DeleteBlocker, DeleteRequest, ExtractRequest, FailedItem, Holder,
+    KeptCause, KeptItem, LeftoverInside, MoveRecord, NameMode, OperationEvent, OperationProvider,
+    OperationRequestId, PasswordFailure, PasteItem, PasteRequest, PlaceEntryRequest,
+    PlacedSnapshot, RecoverRequest, RenameCause, RenameRecord, RenameRequest, RenamedItem,
+    ReplacedOriginal, RestoreRequest, RestoreSource, RestoreTrashItem, ReviewedLeftover, ShownName,
+    SkippedItem, SpaceDecision, SpaceShort, SpecialKind, TransferConflict, TransferReport,
+    TypedPath, UndoCopyRequest, UndoMergeRequest, UndoMoveItem, UndoMoveRequest, UndoRenameRequest,
+    validate_basename,
 };
 pub use path_match::{PathMatcher, PathQuery};
 pub use remote_download::{

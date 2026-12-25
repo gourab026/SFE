@@ -9,6 +9,9 @@ pub(in crate::adapters::local_operations) struct Copied {
     pub manifest: Option<Manifest>,
     /// Barriers of the mounts nested in a durably merged folder.
     pub nested: Vec<Barrier>,
+    /// It ended early, so no source may be deleted.
+    pub stopped: bool,
+    pub left_out: bool,
 }
 
 #[derive(Clone, Default)]
@@ -21,6 +24,27 @@ pub(in crate::adapters::local_operations) struct Options {
     pub durable: bool,
     /// Compare each copied file with its source before keeping it.
     pub verify: bool,
+    /// Go on without what cannot be copied, and report it.
+    pub leave_out: bool,
+    pub stopped: Stopped,
+}
+
+/// Why a copy that leaves items out ended early; one nested in it shares it.
+#[derive(Clone, Default)]
+pub(in crate::adapters::local_operations) struct Stopped(Arc<OnceLock<glib::Error>>);
+
+impl Stopped {
+    pub(super) fn set(&self, error: glib::Error) {
+        let _ = self.0.set(error);
+    }
+
+    pub(super) fn is_set(&self) -> bool {
+        self.0.get().is_some()
+    }
+
+    pub(super) fn reason(&self) -> Option<glib::Error> {
+        self.0.get().cloned()
+    }
 }
 
 pub(in crate::adapters::local_operations) async fn copy_local(
@@ -57,11 +81,13 @@ pub(in crate::adapters::local_operations) async fn copy_local(
     .await?;
     match followed.value {
         Ok((name, nested, published)) => {
-            report(
-                progress.as_deref(),
-                &target.with_file_name(&name),
-                followed.left,
-            );
+            let mut left = followed.left;
+            let (stopped, left_out) = (left.stopped.is_some(), !left.failed.is_empty());
+            if followed.manifest.is_some() && !stopped {
+                // The deletion of the sources reports these, as kept.
+                left.failed.clear();
+            }
+            report(progress.as_deref(), &target.with_file_name(&name), left);
             let ownership = published.as_ref().map(|copy| copy.ownership().clone());
             let mut manifest = followed.manifest;
             if let (Some(manifest), Some(published)) = (&mut manifest, published) {
@@ -73,6 +99,8 @@ pub(in crate::adapters::local_operations) async fn copy_local(
                 reported: followed.reported,
                 manifest,
                 nested,
+                stopped,
+                left_out,
             })
         }
         // What a stopped merge placed stays.

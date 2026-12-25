@@ -101,7 +101,9 @@ pub(super) async fn move_owing(
         (Some(source_path), None) => copy.onto_remote(source, source_path, target).await?,
         _ => copy.through_gio(source, target, &owed).await?,
     };
-    owed.owe(deletion);
+    if let Some(deletion) = deletion {
+        owed.owe(deletion);
+    }
     Ok(Transferred {
         target,
         reported,
@@ -117,7 +119,8 @@ struct MoveCopy {
     remote_copy: RemoteCopy,
 }
 
-type MoveCopied = (gio::File, Reported, Deletion);
+/// Nothing is deleted after a copy that ended early.
+type MoveCopied = (gio::File, Reported, Option<Deletion>);
 
 impl MoveCopy {
     async fn local(
@@ -131,6 +134,7 @@ impl MoveCopy {
             manifest: true,
             durable: true,
             verify: self.copying.verify,
+            leave_out: self.copying.leave_out,
             ..copy_engine::Options::default()
         };
         let copied = copy_engine::copy_local(
@@ -146,7 +150,11 @@ impl MoveCopy {
             Some(sources) => Deletion::Sources(source, sources),
             None => Deletion::Source(source, Vec::new()),
         };
-        Ok((target, copied.reported, deletion))
+        Ok((
+            target,
+            copied.reported,
+            (!copied.stopped).then_some(deletion),
+        ))
     }
 
     /// Recorded before GIO copies it, so a change during the copy shows.
@@ -157,7 +165,7 @@ impl MoveCopy {
         target: gio::File,
     ) -> Result<MoveCopied, glib::Error> {
         let sources = copy_engine::snapshot(source_path.clone(), &self.cancellable).await?;
-        let left = LeftOut::default();
+        let left = LeftOut::going_on(self.copying.leave_out);
         let target = (self.remote_copy)(
             source.clone(),
             target,
@@ -166,11 +174,15 @@ impl MoveCopy {
             left.clone(),
         )
         .await?;
+        if left.is_stopped() {
+            left.report(self.copying.progress.as_deref());
+            return Ok((target, Reported::default(), None));
+        }
         left.keep_in(&sources, &source_path);
         Ok((
             target,
             Reported::default(),
-            Deletion::Sources(source, sources),
+            Some(Deletion::Sources(source, sources)),
         ))
     }
 
@@ -180,7 +192,7 @@ impl MoveCopy {
         target: gio::File,
         owed: &Owed,
     ) -> Result<MoveCopied, glib::Error> {
-        let left = LeftOut::default();
+        let left = LeftOut::going_on(self.copying.leave_out);
         let target = copy_new_recursively_on_filesystem(
             source.clone(),
             target,
@@ -191,6 +203,10 @@ impl MoveCopy {
             Some(left.clone()),
         )
         .await?;
+        if left.is_stopped() {
+            left.report(self.copying.progress.as_deref());
+            return Ok((target, Reported::default(), None));
+        }
         let syncs_each_file = owed
             .barrier
             .as_ref()
@@ -198,8 +214,8 @@ impl MoveCopy {
         if let Some(path) = native_path(&target).filter(|_| syncs_each_file) {
             copy_engine::sync_files(vec![path], &self.cancellable).await?;
         }
-        let kept = left.sources();
-        Ok((target, Reported::default(), Deletion::Source(source, kept)))
+        let deletion = Deletion::Source(source, left.kept());
+        Ok((target, Reported::default(), Some(deletion)))
     }
 }
 

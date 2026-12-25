@@ -1161,5 +1161,19 @@
   "Last counted: %{date}": "Última contagem: %{date}",
   "Since %{date}": "Desde %{date}",
   "free of %{total}": "livres de %{total}",
-  "free of %{total}, almost full": "livres de %{total}, quase cheia"
+  "free of %{total}, almost full": "livres de %{total}, quase cheia",
+  "An unfinished copy in “%{folder}” is using %{size}.": "Uma cópia inacabada em “%{folder}” está ocupando %{size}.",
+  "Unfinished copies in “%{folder}” are using %{size}.": "Cópias inacabadas em “%{folder}” estão ocupando %{size}.",
+  "Checking “%{name}”: %{percent}": "Verificando “%{name}”: %{percent}",
+  "The copy stopped before it got to “%{name}”": "A cópia parou antes de chegar a “%{name}”",
+  "This needs %{needed}, but the destination has only %{free} free.": "São necessários %{needed}, mas o destino tem apenas %{free} livres.",
+  "Add %{name}": "Adicionar %{name}",
+  "A macro needs %{min}–%{max} steps": "Uma macro precisa de %{min} a %{max} etapas",
+  "The step “%{id}” no longer exists": "A etapa “%{id}” não existe mais",
+  "“%{name}” is a macro, and a macro cannot run another one": "“%{name}” é uma macro, e uma macro não pode executar outra",
+  "The step “%{name}” is turned off": "A etapa “%{name}” está desativada",
+  "“%{name}”: %{reason}": "“%{name}”: %{reason}",
+  "Step %{number} of %{total}: %{name}": "Etapa %{number} de %{total}: %{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "A etapa %{number}, “%{name}”, falhou, e a macro parou ali",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "A etapa %{number}, “%{name}”, não funciona com os arquivos recebidos, e a macro parou ali"
 }

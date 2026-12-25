@@ -1161,5 +1161,19 @@
   "Last counted: %{date}": "Utolsó számolás: %{date}",
   "Since %{date}": "Azóta: %{date}",
   "free of %{total}": "szabad ennyiből: %{total}",
-  "free of %{total}, almost full": "szabad ennyiből: %{total}, majdnem tele"
+  "free of %{total}, almost full": "szabad ennyiből: %{total}, majdnem tele",
+  "An unfinished copy in “%{folder}” is using %{size}.": "Egy befejezetlen másolat a(z) „%{folder}” mappában %{size} helyet foglal.",
+  "Unfinished copies in “%{folder}” are using %{size}.": "Befejezetlen másolatok a(z) „%{folder}” mappában %{size} helyet foglalnak.",
+  "Checking “%{name}”: %{percent}": "„%{name}” ellenőrzése: %{percent}",
+  "The copy stopped before it got to “%{name}”": "A másolás leállt, mielőtt „%{name}” sorra került volna",
+  "This needs %{needed}, but the destination has only %{free} free.": "Ehhez %{needed} kell, de a célhelyen csak %{free} szabad.",
+  "Add %{name}": "%{name} hozzáadása",
+  "A macro needs %{min}–%{max} steps": "Egy makróhoz %{min}–%{max} lépés szükséges",
+  "The step “%{id}” no longer exists": "A(z) „%{id}” lépés már nem létezik",
+  "“%{name}” is a macro, and a macro cannot run another one": "A(z) „%{name}” makró, és egy makró nem futtathat másikat",
+  "The step “%{name}” is turned off": "A(z) „%{name}” lépés ki van kapcsolva",
+  "“%{name}”: %{reason}": "„%{name}”: %{reason}",
+  "Step %{number} of %{total}: %{name}": "%{number}/%{total}. lépés: %{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "A(z) %{number}. lépés („%{name}”) sikertelen volt, ezért a makró ott leállt",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "A(z) %{number}. lépés („%{name}”) nem tudja kezelni a kapott fájlokat, ezért a makró ott leállt"
 }

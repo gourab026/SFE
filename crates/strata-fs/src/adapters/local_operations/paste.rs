@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use super::mount_profile::MountProfile;
+use super::space::{Room, confirm_room};
 use super::*;
 
 mod item;
@@ -54,6 +55,7 @@ struct Plan {
     targets: Vec<Option<gio::File>>,
     copying: Copying,
     progress: Rc<TransferProgressTracker>,
+    opened: Cell<Option<Opened>>,
     operation: Rc<ActiveOperation>,
 }
 
@@ -116,6 +118,17 @@ async fn prepare(
             return None;
         }
     };
+    let room = Room {
+        request: &request,
+        destination: &destination,
+        profile: &pasted_into.profile,
+        sizes: &sizes,
+        crossing: &crossing,
+    };
+    if let Err(error) = confirm_room(room, &emit, &cancellable).await {
+        report_unsized(&request, &emit, &error, affected_locations);
+        return None;
+    }
     let targets = planned
         .iter()
         .map(|planned| {
@@ -137,6 +150,7 @@ async fn prepare(
             .enumerate()
             .filter_map(|(index, planned)| Some((index, planned.as_ref()?.target.clone()))),
     );
+    let opened = Cell::new(Opened::now(&destination).await);
     let progress = TransferProgressTracker::pausable(
         request.id,
         (sizes.total, sizes.total_files),
@@ -149,6 +163,7 @@ async fn prepare(
         progress: Some(progress.clone()),
         names: names.clone(),
         verify: request.verify,
+        leave_out: true,
         ..Copying::default()
     };
     let state = State {
@@ -170,6 +185,7 @@ async fn prepare(
         targets,
         copying,
         progress,
+        opened,
         operation,
     };
     Some((plan, state))
@@ -240,14 +256,51 @@ async fn release_sources(
 }
 
 impl Plan {
+    fn report_not_copied<'a>(&self, failed: impl IntoIterator<Item = &'a (usize, glib::Error)>) {
+        for (index, error) in failed {
+            let name = transfer_source_name(&self.sources[*index]).unwrap_or_default();
+            self.report_left(*index, failure_reason(&name.to_string_lossy(), error));
+        }
+    }
+
+    /// For the items a transfer that ended early did not start.
+    fn report_not_reached(&self, from: usize) {
+        for index in from..self.request.items.len() {
+            let name = transfer_source_name(&self.sources[index]).unwrap_or_default();
+            self.report_left(index, not_reached(&name.to_string_lossy()));
+        }
+    }
+
+    fn report_left(&self, index: usize, reason: String) {
+        self.progress.report(not_copied(
+            &self.request.items[index].source,
+            &self.destination,
+            reason,
+            self.request.move_sources,
+        ));
+    }
+
+    async fn written(&self, paths: Vec<PathBuf>) -> WrittenPaths {
+        self.names.paces.finish().await;
+        WrittenPaths {
+            paths,
+            opened: self.opened.take(),
+        }
+    }
+
     async fn stop(&self, written_paths: &[PathBuf], stop: TransferStop) {
-        stop_transfer(written_paths, &self.emit, self.request.id, stop).await;
+        let written = if stop.skip_flush {
+            WrittenPaths::default()
+        } else {
+            self.written(written_paths.to_vec()).await
+        };
+        stop_transfer(written, &self.emit, self.request.id, stop).await;
     }
 
     async fn finish(&self, written_paths: Vec<PathBuf>, state: State) {
         let completed = state.settling.completed();
         if !flush_removable_writes(
-            written_paths,
+            self.written(written_paths).await,
             &self.cancellable,
             &self.emit,
             self.request.id,
@@ -294,11 +347,13 @@ async fn run_parallel(
     .run()
     .await;
     state.settling.finish().await;
-    let unfinished = !outcome.failed.is_empty() || outcome.next < plans.len();
-    if unfinished || state.settling.failure().is_some() {
+    let ended = outcome.ended() || outcome.next < plans.len();
+    let nothing_copied = !outcome.failed.is_empty() && state.settling.completed().is_empty();
+    if ended || nothing_copied || state.settling.failure().is_some() {
         stop_parallel(plan, state, &outcome).await;
         return;
     }
+    plan.report_not_copied(&outcome.failed);
     plan.finish(outcome.written_paths, state).await;
 }
 
@@ -314,7 +369,17 @@ async fn stop_parallel(plan: &Plan, state: State, outcome: &ParallelCopyOutcome)
             .iter()
             .map(|(index, _)| items[*index].source.clone()),
     );
-    let failure_error = failures.first().map(|(_, error)| error);
+    let failure_error = failures
+        .iter()
+        .find(|(_, error)| ends_transfer(error))
+        .or(failures.first())
+        .map(|(_, error)| error);
+    if items.len() > 1 {
+        plan.report_not_copied(failures.iter().copied());
+    }
+    if failure_error.is_some_and(ends_transfer) {
+        plan.report_not_reached(outcome.next);
+    }
     let (failure, skip_flush) = failure_error.map_or((None, false), |error| {
         copy_failure_on_fat32(error, plan.profile.max_file_size.is_some())
     });

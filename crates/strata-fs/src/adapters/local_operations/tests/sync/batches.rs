@@ -63,8 +63,8 @@ fn owed_deletions_close_in_batches() -> Result<(), Box<dyn Error>> {
             },
             [1; 5],
             vec![
-                seen(&[], &["a", "b"], false, 2),
-                seen(&["a", "b"], &["a", "b", "c", "d"], false, 4),
+                seen(&[], &["a", "b"], true, 2),
+                seen(&["a", "b"], &["a", "b", "c", "d"], true, 4),
                 seen(&["a", "b", "c", "d"], &FIVE, true, 5),
             ],
         ),
@@ -76,8 +76,8 @@ fn owed_deletions_close_in_batches() -> Result<(), Box<dyn Error>> {
             },
             [10, 1, 1, 8, 12],
             vec![
-                seen(&[], &["a"], false, 1),
-                seen(&["a"], &["a", "b", "c", "d"], false, 4),
+                seen(&[], &["a"], true, 1),
+                seen(&["a"], &["a", "b", "c", "d"], true, 4),
                 seen(&["a", "b", "c", "d"], &FIVE, true, 5),
             ],
         ),
@@ -507,7 +507,7 @@ fn a_batch_closes_once_its_first_entry_is_five_seconds_old() -> Result<(), Box<d
     assert_eq!(
         barriers.seen(),
         [
-            seen(&[], &["a", "b", "c", "d"], false, 4),
+            seen(&[], &["a", "b", "c", "d"], true, 4),
             seen(&["a", "b", "c", "d"], &FIVE, true, 5),
         ]
     );

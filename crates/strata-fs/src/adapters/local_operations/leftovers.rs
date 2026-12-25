@@ -53,6 +53,7 @@ use crate::{
 const LINGERS: Duration = Duration::from_secs(2);
 const PROBES_STALE_AFTER: Duration = Duration::from_secs(60 * 60);
 const REVIEWED_ENTRIES: usize = 1_000;
+const MEASURED_ENTRIES: usize = 100_000;
 
 static SWEPT: LazyLock<Mutex<HashSet<(PathBuf, OsString)>>> = LazyLock::new(Mutex::default);
 
@@ -699,6 +700,7 @@ pub(super) fn review(
     let reviewed = |name: &OsString, modified, inside| ReviewedLeftover {
         name: name.clone(),
         modified,
+        size: None,
         inside,
     };
     let dir = match open_local_parent_directory(folder) {
@@ -734,9 +736,52 @@ pub(super) fn review(
                 }
                 _ => LeftoverInside::Item,
             };
-            reviewed(name, Some(stat.mtime.0), inside)
+            let incomplete = classify(name) == Some(Leftover::IncompleteCopy);
+            ReviewedLeftover {
+                size: incomplete.then(|| disk_use(fs, entry, &stat, progress)),
+                ..reviewed(name, Some(stat.mtime.0), inside)
+            }
         })
         .collect()
+}
+
+fn allocated(stat: &EntryStat) -> u64 {
+    match stat.blocks {
+        0 => stat.size,
+        blocks => blocks.saturating_mul(512),
+    }
+}
+
+/// Counts at most `MEASURED_ENTRIES` of a folder, one folder open at a time.
+fn disk_use(fs: &dyn FsOps, item: Entry<'_>, stat: &EntryStat, progress: &Progress) -> u64 {
+    if !stat.is_directory() {
+        return allocated(stat);
+    }
+    let mut total = 0_u64;
+    let mut left = MEASURED_ENTRIES;
+    let mut folders = vec![PathBuf::from(item.name)];
+    while let Some(path) = folders.pop() {
+        let Ok(folder) = placement::open_beneath(fs, item.dir, &path) else {
+            continue;
+        };
+        let names = listed(fs, &folder);
+        progress.answered(&names);
+        for name in names.unwrap_or_default() {
+            if left == 0 {
+                return total;
+            }
+            left -= 1;
+            let Ok(stat) = fs.stat(Entry::new(&folder, &name), false) else {
+                continue;
+            };
+            if stat.is_directory() {
+                folders.push(path.join(&name));
+            } else {
+                total = total.saturating_add(allocated(&stat));
+            }
+        }
+    }
+    total
 }
 
 fn contents(

@@ -9,6 +9,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::time::Duration;
 
+mod awake;
 mod context;
 mod dismiss;
 mod hold;
@@ -16,6 +17,7 @@ pub(in crate::ui) mod notify;
 mod presentation;
 mod rate;
 mod speed_graph;
+mod stall;
 mod status;
 mod transfer_updates;
 mod view;
@@ -69,7 +71,7 @@ fn should_show_progress_immediately(total: usize) -> bool {
     total == 0 || total >= IMMEDIATE_PROGRESS_ITEM_COUNT
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Eq, PartialEq)]
 pub(super) struct TransferProgressSnapshot {
     completed_items: usize,
     completed_files: usize,
@@ -107,6 +109,7 @@ impl FileProgressState {
             total,
             self.destination_label.borrow().clone(),
         )));
+        self.keep_awake();
         let heading = ProgressHeading::new(icon, title_text, subtitle_text);
         if at_once {
             self.present_file_operation_progress(&heading, on_cancel);

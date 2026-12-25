@@ -929,6 +929,7 @@ impl EditorForm {
             } else {
                 self.read_arguments(arguments)
             },
+            steps: Vec::new(),
             mode: self.selected_mode.get(),
             on_error: self.selected_policy.get(),
             working_directory: self.selected_directory.get(),
@@ -1143,6 +1144,7 @@ pub(super) fn draft_definition(runtime: ActionRuntime, mode: ExecutionMode) -> A
             entrypoint: Some(default_entrypoint(runtime).to_owned()),
             program: None,
             args: Vec::new(),
+            steps: Vec::new(),
             mode,
             on_error: ErrorPolicy::Continue,
             working_directory: WorkingDirectory::Parent,

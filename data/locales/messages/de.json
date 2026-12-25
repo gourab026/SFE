@@ -1161,5 +1161,19 @@
   "Last counted: %{date}": "Zuletzt gezählt: %{date}",
   "Since %{date}": "Seit %{date}",
   "free of %{total}": "frei von %{total}",
-  "free of %{total}, almost full": "frei von %{total}, fast voll"
+  "free of %{total}, almost full": "frei von %{total}, fast voll",
+  "An unfinished copy in “%{folder}” is using %{size}.": "Eine unfertige Kopie in „%{folder}“ belegt %{size}.",
+  "Unfinished copies in “%{folder}” are using %{size}.": "Unfertige Kopien in „%{folder}“ belegen %{size}.",
+  "Checking “%{name}”: %{percent}": "„%{name}“ wird überprüft: %{percent}",
+  "The copy stopped before it got to “%{name}”": "Der Kopiervorgang endete, bevor „%{name}“ an der Reihe war",
+  "This needs %{needed}, but the destination has only %{free} free.": "Dafür werden %{needed} benötigt, am Ziel sind aber nur %{free} frei.",
+  "Add %{name}": "%{name} hinzufügen",
+  "A macro needs %{min}–%{max} steps": "Ein Makro braucht %{min}–%{max} Schritte",
+  "The step “%{id}” no longer exists": "Der Schritt „%{id}“ existiert nicht mehr",
+  "“%{name}” is a macro, and a macro cannot run another one": "„%{name}“ ist ein Makro, und ein Makro kann kein anderes ausführen",
+  "The step “%{name}” is turned off": "Der Schritt „%{name}“ ist ausgeschaltet",
+  "“%{name}”: %{reason}": "„%{name}“: %{reason}",
+  "Step %{number} of %{total}: %{name}": "Schritt %{number} von %{total}: %{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "Schritt %{number}, „%{name}“, ist fehlgeschlagen, daher hat das Makro dort angehalten",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Schritt %{number}, „%{name}“, kann die übergebenen Dateien nicht verarbeiten, daher hat das Makro dort angehalten"
 }

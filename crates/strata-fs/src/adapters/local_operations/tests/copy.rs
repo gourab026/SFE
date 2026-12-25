@@ -18,6 +18,7 @@ mod pausing;
 mod recursive;
 mod refused;
 mod remote;
+mod removable;
 mod specials;
 mod staged;
 

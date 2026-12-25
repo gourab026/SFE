@@ -66,7 +66,12 @@ fn browsing(listings: &[(&Location, &[String])]) -> (Rc<Browser>, Rc<RefCell<Vec
     (browser, events)
 }
 
-fn announced(events: &Rc<RefCell<Vec<BrowserEvent>>>) -> Vec<(usize, bool)> {
+type Announced = Vec<(usize, Option<LeftoverCard>)>;
+
+const ORIGINALS: Option<LeftoverCard> = Some(LeftoverCard::Originals);
+const COPIES: Option<LeftoverCard> = Some(LeftoverCard::IncompleteCopies);
+
+fn announced(events: &Rc<RefCell<Vec<BrowserEvent>>>) -> Announced {
     events
         .borrow()
         .iter()
@@ -98,16 +103,16 @@ fn leftovers_wait_for_an_operation_in_their_folder_only() {
             "/leftovers-wait",
             Some(0),
             None,
-            vec![(1, false)],
-            vec![(0, true)],
+            vec![(1, COPIES)],
+            vec![(0, ORIGINALS)],
         ),
         (
             "writing into the child",
             "/leftovers-wait",
             Some(1),
             None,
-            vec![(0, true)],
-            vec![(1, false)],
+            vec![(0, ORIGINALS)],
+            vec![(1, COPIES)],
         ),
         (
             "renaming the parent",
@@ -115,15 +120,15 @@ fn leftovers_wait_for_an_operation_in_their_folder_only() {
             None,
             Some(0),
             vec![],
-            vec![(0, true), (1, false)],
+            vec![(0, ORIGINALS), (1, COPIES)],
         ),
         (
             "writing into a GVfs parent",
             "sftp://host/leftovers-wait",
             Some(0),
             None,
-            vec![(1, false)],
-            vec![(0, true)],
+            vec![(1, COPIES)],
+            vec![(0, ORIGINALS)],
         ),
     ] {
         let parent = folder(&format!("{base}/{}", row.replace(' ', "-")));
@@ -151,7 +156,7 @@ fn leftovers_wait_for_an_operation_in_their_folder_only() {
         if let Some(depth) = writes_into {
             activity.include_folder(&columns[depth]);
         }
-        let shown = |depths: &[(usize, bool)]| -> Vec<Vec<(String, Leftover)>> {
+        let shown = |depths: &[(usize, Option<LeftoverCard>)]| -> Vec<Vec<(String, Leftover)>> {
             let all = [
                 vec![(originals.clone(), Leftover::Originals)],
                 vec![(stage.clone(), Leftover::IncompleteCopy)],
@@ -192,7 +197,11 @@ fn leftovers_wait_for_an_operation_in_their_folder_only() {
             .map(|depth| !during.iter().any(|(shown, _)| *shown == depth))
             .collect();
         let want_during = (during.clone(), shown(&during), busy_during);
-        let want_after = (after, shown(&[(0, true), (1, false)]), vec![false, false]);
+        let want_after = (
+            after,
+            shown(&[(0, ORIGINALS), (1, COPIES)]),
+            vec![false, false],
+        );
         if got_during != want_during || got_after != want_after {
             failures.push(format!(
                 "{row}: during {got_during:?}, want {want_during:?}; after {got_after:?}, want {want_after:?}"
@@ -220,7 +229,7 @@ fn peek_loads_announce_nothing_while_a_committed_load_does() {
     browser.show_child(0, child);
 
     assert_eq!((before, peeked), (Vec::new(), Vec::new()));
-    assert_eq!(announced(&events), [(1, true)]);
+    assert_eq!(announced(&events), [(1, ORIGINALS)]);
     assert_eq!(surfaced(&browser, 1), [(merge, Leftover::MergeOriginals)]);
 }
 
@@ -331,7 +340,7 @@ fn listed_names_surface_only_what_interrupted_operations_left_where_someone_brow
                 Vec::new()
             },
             if expected {
-                vec![(0, true)]
+                vec![(0, ORIGINALS)]
             } else {
                 Vec::new()
             },
@@ -349,20 +358,35 @@ fn listed_names_surface_only_what_interrupted_operations_left_where_someone_brow
 }
 
 #[test]
-fn a_folder_holding_originals_is_announced_once_per_session() {
+fn originals_are_announced_once_per_folder_and_each_incomplete_copy_once() {
     let originals = folder("/leftovers-once/originals");
     let copies = folder("/leftovers-once/copies");
+    let retried = folder("/leftovers-once/retried");
     let elsewhere = folder("/leftovers-once/elsewhere");
     let (browser, events) = browsing(&[
         (&originals, &[hidden(".strata-rename-")]),
         (&copies, &[hidden(".strata-extraction-")]),
+        (
+            &retried,
+            &[hidden(".strata-copy-"), hidden(".strata-extraction-")],
+        ),
         (&elsewhere, &["notes.txt".into()]),
     ]);
 
-    browser.navigate(originals.clone());
-    browser.navigate(elsewhere);
-    browser.navigate(originals);
-    browser.navigate(copies);
+    for folder in [
+        &originals, &elsewhere, &originals, &copies, &retried, &copies,
+    ] {
+        browser.navigate(folder.clone());
+    }
 
-    assert_eq!(announced(&events), [(0, true), (0, false), (0, false)]);
+    assert_eq!(
+        announced(&events),
+        [
+            (0, ORIGINALS),
+            (0, None),
+            (0, COPIES),
+            (0, COPIES),
+            (0, None),
+        ]
+    );
 }

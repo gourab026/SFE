@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use super::*;
+use super::{whole::copy_whole, *};
 
 /// How a GIO copy of a tree writes each item.
 #[derive(Clone)]
@@ -100,7 +100,12 @@ struct FolderCopy<'a> {
 impl FolderCopy<'_> {
     async fn copy_all(&mut self, listed: &mut NamedChildren<'_>) -> Result<(), glib::Error> {
         loop {
-            let children = listed.next(&self.copy.cancellable).await?;
+            let left = &self.copy.names.left;
+            let children = match listed.next(&self.copy.cancellable).await {
+                // The side that is gone may be the one listed.
+                Err(error) if left.is_stopped() && !was_cancelled(&error) => return Ok(()),
+                children => children?,
+            };
             if children.is_empty() {
                 return Ok(());
             }
@@ -120,7 +125,15 @@ impl FolderCopy<'_> {
         kind: gio::FileType,
         planned: &Planned,
     ) -> Result<(), glib::Error> {
+        if let Some(progress) = &self.copy.progress {
+            progress.gate.opened().await;
+        }
         let (source, target) = (self.source, self.target);
+        let left = self.copy.names.left.clone();
+        if left.is_stopped() {
+            left.leave_unreached(name, source.child(name), target.child(name));
+            return Ok(());
+        }
         let link = kind == gio::FileType::SymbolicLink;
         if link && self.leaves_links_out() {
             self.copy
@@ -144,7 +157,7 @@ impl FolderCopy<'_> {
             return Ok(());
         }
         self.note_renamed(name, planned, copied.is_ok()).await;
-        copied
+        copied.or_else(|error| left.leave(source.child(name), target.child(name), error))
     }
 
     async fn note_renamed(&mut self, name: &OsStr, planned: &Planned, copied: bool) {
@@ -169,7 +182,6 @@ async fn copy_file(
     let source_size = info
         .has_attribute(gio::FILE_ATTRIBUTE_STANDARD_SIZE)
         .then(|| info.size().max(0) as u64);
-    let flags = copy.into.file_flags() | gio::FileCopyFlags::NOFOLLOW_SYMLINKS;
     let track_bytes = source_size.is_none_or(|size| size >= BYTE_PROGRESS_MIN_FILE_SIZE);
     let file_progress = copy.progress.as_ref().map(|progress| {
         progress.begin_file(
@@ -185,7 +197,7 @@ async fn copy_file(
         .as_ref()
         .and_then(FileTransferProgress::reporter);
     let link = (info.file_type() == gio::FileType::SymbolicLink).then(|| source.clone());
-    let result = copy_file_with_progress(source, target, flags, copy.cancellable, reporter)
+    let result = copy_whole(source, target, &copy, reporter)
         .await
         .map_err(|error| refused_link(link, error));
     if result.is_ok()

@@ -24,7 +24,8 @@ use crate::{
     model::{FileEntry, Location, SortDirection, SortKey, ViewPreferences},
     services::{
         DirectoryChange, FileSource, ItemIdentity, LoadHandle, LocationValidationError,
-        OperationProvider, OperationRequestId, PasswordFailure, RequestId, TransferReport,
+        OperationProvider, OperationRequestId, PasswordFailure, RequestId, SpaceShort,
+        TransferReport,
     },
 };
 
@@ -67,6 +68,7 @@ pub use undo::{UndoAction, UndoStep, undo_steps};
 
 use folder_sorts::SortOrigin;
 pub use freshness::{FreshnessInput, Presence, VisibleDepths};
+pub use leftovers::LeftoverCard;
 #[cfg(test)]
 use location_input::location_from_input_with_home;
 pub use location_input::typed_location_uri;
@@ -307,6 +309,7 @@ pub enum BrowserEvent {
         total_bytes: Option<u64>,
     },
     FlushingToDevice,
+    SpaceShort(SpaceShort),
     TransferCancellationPending,
     TransferFinished {
         moved_locations: Vec<Location>,
@@ -408,7 +411,7 @@ pub enum BrowserEvent {
     },
     LeftoversChanged {
         depth: usize,
-        announce: bool,
+        announce: Option<LeftoverCard>,
     },
     ArchiveStarted {
         total: usize,
@@ -420,7 +423,10 @@ pub enum BrowserEvent {
     ArchiveCompleted {
         select_name: String,
     },
-    TransferCompleted,
+    TransferCompleted {
+        /// Items it went on without, which the report that follows lists.
+        not_copied: usize,
+    },
     TransferReveal {
         destination: Location,
         locations: Vec<Location>,

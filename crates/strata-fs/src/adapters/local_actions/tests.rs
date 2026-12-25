@@ -114,7 +114,7 @@ fn writes_and_loads_a_python_action() {
             assert!(script.ends_with("resize-images/main.py"));
             assert_eq!(*family, InterpreterFamily::Python);
         }
-        ActionProgram::Command { .. } => panic!("expected a script program"),
+        other => panic!("expected a script program, got {other:?}"),
     }
 
     assert_eq!(

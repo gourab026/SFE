@@ -68,9 +68,11 @@ impl FileProgressState {
         }
         if held {
             self.hold.held_since.set(Some(Instant::now()));
+            self.awake.take();
             self.sync_card();
             return;
         }
+        self.keep_awake();
         if let Some(since) = self.hold.held_since.take() {
             self.transfer_rate.borrow_mut().skip(since.elapsed());
         }

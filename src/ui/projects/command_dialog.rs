@@ -83,6 +83,7 @@ fn request(name: &str, command: &str) -> ActionWriteRequest {
                 entrypoint: Some(SCRIPT.to_owned()),
                 program: None,
                 args: Vec::new(),
+                steps: Vec::new(),
                 mode: ExecutionMode::WholeSelection,
                 on_error: ErrorPolicy::Continue,
                 working_directory: WorkingDirectory::Parent,

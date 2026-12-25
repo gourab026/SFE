@@ -27,7 +27,7 @@ use super::{
     creation_failure,
     data::Data,
     direct_folder, from_stage, is_fatal, is_unsupported,
-    links::{self, Links, Role},
+    links::{self, Links, Role, Torn},
     lock,
     manifest::{self, Pending},
     metadata::Snapshot,
@@ -52,7 +52,7 @@ use crate::{
         },
         volume::{Family, MountKey, NameProfile},
     },
-    services::{IdentityTraits, KeptCause, Proof, RenameCause, SpecialKind},
+    services::{Attributes, IdentityTraits, KeptCause, Proof, RenameCause, SpecialKind},
 };
 
 mod file;
@@ -63,7 +63,7 @@ mod nodes;
 mod place;
 
 pub(super) use file::File;
-use file::Finish;
+use file::{Finish, cleared};
 pub(super) use folder::Folder;
 use folder::{Made, Making, file_name, target_children};
 pub(super) use merged::Merged;
@@ -109,6 +109,12 @@ impl Tree {
     fn made(&self, path: &Path, identity: LocalFileIdentity) {
         if let Some(created) = &self.created {
             created.add(path.to_path_buf(), identity);
+        }
+    }
+
+    fn unmade(&self, path: &Path) {
+        if let Some(created) = &self.created {
+            lock(&created.0).retain(|(made, _)| made != path);
         }
     }
 

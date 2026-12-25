@@ -317,7 +317,7 @@ fn background_move_without_reveal_restores_the_source_column() {
             browser.observe(move |event| {
                 if matches!(
                     operation_event(event),
-                    crate::app::BrowserEvent::TransferCompleted
+                    crate::app::BrowserEvent::TransferCompleted { .. }
                 ) {
                     observed.set(true);
                 }

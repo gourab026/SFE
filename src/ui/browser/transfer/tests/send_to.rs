@@ -507,9 +507,10 @@ fn send_to_failure_shows_no_toast() {
                 "the failure was reported"
             );
             assert!(
-                events
-                    .iter()
-                    .all(|event| !matches!(event, crate::app::BrowserEvent::TransferCompleted)),
+                events.iter().all(|event| !matches!(
+                    event,
+                    crate::app::BrowserEvent::TransferCompleted { .. }
+                )),
                 "no successful completion was reported"
             );
             drop(events);

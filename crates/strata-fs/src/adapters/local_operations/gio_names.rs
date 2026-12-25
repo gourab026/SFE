@@ -108,22 +108,86 @@ impl GioNames {
     }
 }
 
+/// What a copy went on without: links the destination refused, and, where it `goes_on`, what
+/// could not be copied.
 #[derive(Clone, Default)]
 pub(super) struct LeftOut {
+    pub(super) goes_on: bool,
     pub(super) refused: Rc<Cell<bool>>,
     pub(super) links: Rc<RefCell<Vec<(gio::File, gio::File)>>>,
+    failed: Rc<RefCell<Vec<NotCopied>>>,
+    stopped: Rc<RefCell<Option<glib::Error>>>,
+}
+
+struct NotCopied {
+    source: gio::File,
+    target: gio::File,
+    reason: String,
 }
 
 impl LeftOut {
+    pub(super) fn going_on(goes_on: bool) -> Self {
+        Self {
+            goes_on,
+            ..Self::default()
+        }
+    }
+
     pub(super) fn add(&self, source: gio::File, target: gio::File) {
         self.links.borrow_mut().push((source, target));
     }
 
-    pub(super) fn sources(&self) -> Vec<gio::File> {
-        self.links
-            .borrow()
+    /// Gives `error` back where the copy has to fail with it.
+    pub(super) fn leave(
+        &self,
+        source: gio::File,
+        target: gio::File,
+        error: glib::Error,
+    ) -> Result<(), glib::Error> {
+        if !self.goes_on || was_cancelled(&error) {
+            return Err(error);
+        }
+        let name = transfer_source_name(&source).unwrap_or_default();
+        self.failed.borrow_mut().push(NotCopied {
+            source,
+            target,
+            reason: failure_reason(&name.to_string_lossy(), &error),
+        });
+        if ends_transfer(&error) {
+            self.stopped.borrow_mut().get_or_insert(error);
+        }
+        Ok(())
+    }
+
+    pub(super) fn leave_unreached(&self, name: &OsStr, source: gio::File, target: gio::File) {
+        self.failed.borrow_mut().push(NotCopied {
+            source,
+            target,
+            reason: not_reached(&name.to_string_lossy()),
+        });
+    }
+
+    /// Whether the copy ended early, so no source may be deleted.
+    pub(super) fn is_stopped(&self) -> bool {
+        self.stopped.borrow().is_some()
+    }
+
+    pub(super) fn failed_any(&self) -> bool {
+        !self.failed.borrow().is_empty()
+    }
+
+    /// What a move leaves at its source.
+    pub(super) fn kept(&self) -> Vec<(gio::File, KeptCause)> {
+        let link = KeptCause::Skipped(SpecialKind::Symlink);
+        let links = self.links.borrow();
+        let failed = self.failed.borrow();
+        links
             .iter()
-            .map(|(source, _)| source.clone())
+            .map(|(source, _)| (source.clone(), link.clone()))
+            .chain(failed.iter().map(|item| {
+                let cause = KeptCause::NotCopied(item.reason.clone());
+                (item.source.clone(), cause)
+            }))
             .collect()
     }
 
@@ -131,6 +195,20 @@ impl LeftOut {
         let Some(progress) = progress else {
             return;
         };
+        if let Some(error) = self.stopped.borrow().clone() {
+            progress.stop(error);
+        }
+        let failed = self
+            .failed
+            .borrow()
+            .iter()
+            .filter_map(|item| {
+                Some(FailedItem {
+                    location: location_for_file(&item.target)?,
+                    reason: item.reason.clone(),
+                })
+            })
+            .collect::<Vec<_>>();
         let skipped = self
             .links
             .borrow()
@@ -142,23 +220,22 @@ impl LeftOut {
                 })
             })
             .collect::<Vec<_>>();
-        if !skipped.is_empty() {
-            progress.report(TransferReport {
-                skipped,
-                ..TransferReport::default()
-            });
-        }
+        progress.report(TransferReport {
+            skipped,
+            failed,
+            ..TransferReport::default()
+        });
     }
 
     pub(super) fn keep_in(&self, sources: &copy_engine::Manifest, source: &Path) {
         let Some(parent) = source.parent() else {
             return;
         };
-        for (link, _) in self.links.borrow().iter() {
-            if let Some(path) = link.path()
+        for (item, cause) in self.kept() {
+            if let Some(path) = item.path()
                 && let Ok(path) = path.strip_prefix(parent)
             {
-                sources.keep(path, KeptCause::Skipped(SpecialKind::Symlink));
+                sources.keep(path, cause);
             }
         }
     }

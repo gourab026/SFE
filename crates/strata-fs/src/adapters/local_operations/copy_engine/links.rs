@@ -58,7 +58,14 @@ pub(super) struct Name {
 struct First {
     written: Option<(PathBuf, LocalFileIdentity)>,
     contents: Option<Contents>,
-    torn: bool,
+    torn: Option<Torn>,
+}
+
+/// Why the first name of a file was not copied, which leaves out its later ones.
+#[derive(Clone, Copy)]
+pub(super) enum Torn {
+    Changed,
+    NotCopied(Option<Errno>),
 }
 
 /// Linking another name changes its parent's modification time.
@@ -143,9 +150,9 @@ impl Links {
         }
     }
 
-    pub(super) fn torn(&self, key: Key) {
+    pub(super) fn torn(&self, key: Key, torn: Torn) {
         if let Some(first) = lock(&self.state).firsts.get_mut(&key) {
-            first.torn = true;
+            first.torn = Some(torn);
         }
     }
 
@@ -218,20 +225,22 @@ impl Links {
                 Some((Some((path, identity)), _, _)) => {
                     make(copy, (root, base), (path, *identity), &name, &mut linking)
                 }
-                Some((None, _, true)) => {
+                Some((None, _, Some(torn))) => {
                     leave(copy, (root, base), &name)
                         .map_err(|failure| failure.named(&name.source))?;
-                    if let Some(recorded) = name.recorded.take() {
-                        recorded.keep(KeptCause::Changed);
-                    }
-                    if let Some(created) = created {
-                        lock(&created.0).retain(|(path, _)| path != &name.path);
-                    }
+                    leave_out(copy, name, created, *torn);
                     continue;
                 }
                 _ => Err(Failure::Changed),
             };
-            let (path, made) = made.map_err(|failure| failure.named(&name.source))?;
+            let (path, made) = match made {
+                Ok(made) => made,
+                Err(failure) if copy.may_leave_out(&failure) => {
+                    leave_out_failed(copy, name, created, failure);
+                    continue;
+                }
+                Err(failure) => return Err(failure.named(&name.source)),
+            };
             if let Some(created) = created {
                 created.add(path, made);
             }
@@ -252,6 +261,32 @@ impl Links {
             }
         }
         Ok(())
+    }
+}
+
+fn leave_out(copy: &Copy, mut name: Name, created: Option<&Created>, torn: Torn) {
+    if let Torn::NotCopied(error) = torn {
+        let failure = error.map_or(Failure::Changed, Failure::Os);
+        return leave_out_failed(copy, name, created, failure);
+    }
+    unmade(created, &name);
+    if let Some(recorded) = name.recorded.take() {
+        recorded.keep(KeptCause::Changed);
+    }
+}
+
+fn leave_out_failed(copy: &Copy, mut name: Name, created: Option<&Created>, failure: Failure) {
+    unmade(created, &name);
+    let path = name.path.with_file_name(&name.source);
+    let reason = copy.record_failed(path, &name.source, failure);
+    if let Some(recorded) = name.recorded.take() {
+        recorded.keep(KeptCause::NotCopied(reason));
+    }
+}
+
+fn unmade(created: Option<&Created>, name: &Name) {
+    if let Some(created) = created {
+        lock(&created.0).retain(|(path, _)| path != &name.path);
     }
 }
 

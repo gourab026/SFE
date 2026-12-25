@@ -87,7 +87,7 @@ fn stop_with(
     let emitted = events.clone();
     let emit: Rc<dyn Fn(OperationEvent)> = Rc::new(move |event| emitted.borrow_mut().push(event));
     glib::MainContext::default().block_on(stop_transfer(
-        &[destination],
+        vec![destination].into(),
         &emit,
         OperationRequestId(id),
         TransferStop {
@@ -139,7 +139,7 @@ fn a_cancel_after_the_flush_starts_does_not_report_success() -> Result<(), Box<d
 }
 
 #[test]
-fn bytes_already_written_are_flushed_before_transfer_failure() -> Result<(), Box<dyn Error>> {
+fn bytes_already_written_are_flushed_when_another_item_fails() -> Result<(), Box<dyn Error>> {
     let _serial = serial()?;
     let root = tempfile::tempdir()?;
     let (destination, source) = photo_for_usb(root.path())?;
@@ -148,7 +148,14 @@ fn bytes_already_written_are_flushed_before_transfer_failure() -> Result<(), Box
     let missing = root.path().join("missing.bin");
     let (_operation, events) = paste_pumped(copy_request(101, &destination, &[source, missing]));
 
-    assert_photo_flushed_unpasted(&events, failed, &destination)
+    assert!(
+        matches!(terminal_transfer(&events), Some(OperationEvent::Pasted { locations, .. }) if locations.len() == 1),
+        "{events:?}"
+    );
+    assert_eq!(followed_report(&events).not_copied(), 1, "{events:?}");
+    assert_eq!(fs::read(destination.join("photo.bin"))?, b"pixels");
+    assert!(!sync_probe_observations().is_empty());
+    Ok(())
 }
 
 #[test]

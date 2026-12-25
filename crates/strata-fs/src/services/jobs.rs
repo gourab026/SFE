@@ -403,8 +403,9 @@ impl JobService {
                     finish_invocation(job, code, signal);
                 }
                 ActionRunEvent::Failed(message) => {
+                    let shown = std::mem::take(&mut job.live_log);
+                    job.log.push(&shown);
                     job.log.push(&format!("{message}\n"));
-                    job.live_log.clear();
                     finish_invocation(job, None, None);
                     if !job.cancel_requested {
                         job.message = Some(sanitize_message(message));
@@ -765,6 +766,6 @@ pub fn expand_command_arguments(
         ActionProgram::Command { arguments, .. } => {
             expand_arguments(arguments, inputs, parent).map_err(|error| error.to_string())
         }
-        ActionProgram::Script { .. } => Ok(Vec::new()),
+        ActionProgram::Script { .. } | ActionProgram::Steps(_) => Ok(Vec::new()),
     }
 }

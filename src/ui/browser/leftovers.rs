@@ -11,7 +11,7 @@ use std::{
 use gtk::prelude::*;
 
 use crate::{
-    app::Browser,
+    app::{Browser, LeftoverCard},
     model::{FileEntry, Location, hidden_names::Leftover},
     services::{LeftoverInside, LoadHandle, ReviewedLeftover},
     ui::{
@@ -27,12 +27,14 @@ use crate::{
 mod tests;
 
 const CARD_SHOWN_FOR: Duration = Duration::from_secs(15);
+const INCOMPLETE_COPY_SHOWN_FOR: Duration = Duration::from_secs(60);
 
 type AfterClose = Option<Box<dyn FnOnce()>>;
 
 #[derive(Default)]
 pub(super) struct LeftoverState {
     review: RefCell<Option<LoadHandle>>,
+    measuring: RefCell<Option<LoadHandle>>,
     recovered: RefCell<Option<Location>>,
 }
 
@@ -129,6 +131,24 @@ fn describe(inside: &LeftoverInside) -> Option<Inside> {
     }
 }
 
+fn incomplete_copies_text(copies: usize, folder: &str, size: u64) -> String {
+    let size = crate::i18n::file_size(size);
+    if copies == 1 {
+        rust_i18n::t!(
+            "An unfinished copy in “%{folder}” is using %{size}.",
+            folder = folder,
+            size = size
+        )
+    } else {
+        rust_i18n::t!(
+            "Unfinished copies in “%{folder}” are using %{size}.",
+            folder = folder,
+            size = size
+        )
+    }
+    .into_owned()
+}
+
 fn card_label(text: &str, class: &str) -> gtk::Label {
     let label = gtk::Label::builder()
         .label(text)
@@ -152,15 +172,93 @@ fn detail_label(text: &str, class: &str) -> gtk::Label {
 }
 
 impl ViewState {
-    pub(super) fn follow_leftovers(self: &Rc<Self>, depth: usize, announce: bool) {
+    pub(super) fn follow_leftovers(self: &Rc<Self>, depth: usize, announce: Option<LeftoverCard>) {
         let shown = !self.browser.column_leftovers(depth).is_empty();
         if let Some(column) = self.columns.borrow().get(depth) {
             column.leftovers_button.set_visible(shown);
         }
         self.mode_views.borrow().show_leftovers(depth, shown);
-        if announce && shown && self.interactive {
-            self.show_leftovers_card(depth);
+        if !shown || !self.interactive {
+            return;
         }
+        match announce {
+            Some(LeftoverCard::Originals) => self.show_leftovers_card(depth),
+            Some(LeftoverCard::IncompleteCopies) => self.measure_incomplete_copies(depth),
+            None => {}
+        }
+    }
+
+    fn measure_incomplete_copies(self: &Rc<Self>, depth: usize) {
+        let Some(folder) = self.browser.location_at(depth) else {
+            return;
+        };
+        let copies: Vec<FileEntry> = self
+            .browser
+            .column_leftovers(depth)
+            .into_iter()
+            .filter(|(_, kind)| *kind == Leftover::IncompleteCopy)
+            .map(|(entry, _)| entry)
+            .collect();
+        let names = copies
+            .iter()
+            .map(|entry| entry.native_name.clone())
+            .collect();
+        let weak = Rc::downgrade(self);
+        let shown_folder = folder.clone();
+        let measuring = self.browser.review_leftovers(
+            &folder,
+            names,
+            Box::new(move |measured| {
+                if let Some(state) = weak.upgrade() {
+                    state.show_incomplete_copies_card(&shown_folder, copies, &measured);
+                }
+            }),
+        );
+        self.leftovers.measuring.replace(Some(measuring));
+    }
+
+    fn show_incomplete_copies_card(
+        self: &Rc<Self>,
+        folder: &Location,
+        copies: Vec<FileEntry>,
+        measured: &[ReviewedLeftover],
+    ) {
+        let sizes: HashMap<&OsString, u64> = measured
+            .iter()
+            .filter_map(|copy| Some((&copy.name, copy.size?)))
+            .collect();
+        let copies: Vec<FileEntry> = copies
+            .into_iter()
+            .filter(|entry| sizes.contains_key(&entry.native_name))
+            .collect();
+        if copies.is_empty() || Browser::leftovers_busy(folder) {
+            return;
+        }
+        let overlay =
+            crate::ui::modal::window_overlay(&self.overlay).unwrap_or_else(|| self.overlay.clone());
+        let card = CompactProgress::notice(
+            &overlay,
+            crate::assets::icons::TRIANGLE_ALERT,
+            Notice {
+                title: &title(),
+                text: &incomplete_copies_text(
+                    copies.len(),
+                    &folder.display_name(),
+                    sizes.values().sum(),
+                ),
+                action: &crate::i18n::tr("Delete…"),
+                shown_for: INCOMPLETE_COPY_SHOWN_FOR,
+            },
+        );
+        let weak = Rc::downgrade(self);
+        let folder = folder.clone();
+        card.complete.connect_clicked(move |_| {
+            if let Some(state) = weak.upgrade()
+                && !state.refused_while_busy(&folder)
+            {
+                state.request_confirmed_delete(copies.clone(), true);
+            }
+        });
     }
 
     pub(super) fn leftover_kind(&self, depth: usize, entry: &FileEntry) -> Option<Leftover> {
@@ -451,7 +549,8 @@ impl ViewState {
         match action {
             Action::Show => self.reveal_locations(folder, vec![entry.location], false),
             Action::Delete if !self.refused_while_busy(&folder) => {
-                self.request_confirmed_delete(vec![entry], false);
+                // In the Trash it would keep using the space.
+                self.request_confirmed_delete(vec![entry], true);
             }
             Action::Delete => {}
             Action::Restore => self.restore_leftover(depth, entry, kind),

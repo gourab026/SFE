@@ -3,7 +3,9 @@
 use super::*;
 use crate::model::ActionRuntime;
 
+mod macro_form;
 mod readiness;
+mod ready_made;
 
 fn form_for(definition: ActionDefinition, script: Option<ActionScript>) -> EditorForm {
     let action = ActionHandle {

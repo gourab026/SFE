@@ -90,6 +90,7 @@ impl Browser {
             }
             OperationEvent::TransferProgress { .. } => return self.transfer_progress(event),
             OperationEvent::FlushingToDevice { .. } => BrowserEvent::FlushingToDevice,
+            OperationEvent::SpaceShort { short, .. } => BrowserEvent::SpaceShort(short.clone()),
             OperationEvent::RestoreProgress {
                 completed,
                 total,

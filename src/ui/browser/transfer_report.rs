@@ -144,6 +144,7 @@ fn kept_line(item: &KeptItem, in_trash: bool) -> String {
             error = crate::services::io_error_detail(&std::io::Error::from_raw_os_error(*error))
         )
         .into_owned(),
+        KeptCause::NotCopied(reason) => reason.clone(),
         KeptCause::Skipped(kind) => special_line(&name, *kind),
         KeptCause::OriginalNotRemoved(error) => rust_i18n::t!(
             "“%{name}” was replaced, but its original could not be removed from “%{kept}”: %{error}",
@@ -240,8 +241,26 @@ fn sections(sections: Vec<(String, Lines)>) -> String {
         .join("\n\n")
 }
 
+fn failed_sections(report: &TransferReport) -> Vec<(String, Lines)> {
+    let mut failed = Vec::new();
+    if !report.failed.is_empty() {
+        let lines = Lines::of(&report.failed, |item| item.reason.clone());
+        failed.push((crate::i18n::count("items_not_copied", lines.count), lines));
+    }
+    if !report.left_in_trash.is_empty() {
+        let lines = Lines::of(&report.left_in_trash, |item| {
+            crate::i18n::quoted(&display_name(item))
+        });
+        let heading = crate::i18n::tr(
+            "Moved to the Trash to make room for an item that then could not be copied. Restore it from there:",
+        );
+        failed.push((heading, lines));
+    }
+    failed
+}
+
 fn left_sections(report: &TransferReport) -> Vec<(String, Lines)> {
-    let mut left = Vec::new();
+    let mut left = failed_sections(report);
     let (links, special): (Vec<_>, Vec<_>) = report
         .skipped
         .iter()

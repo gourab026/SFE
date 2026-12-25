@@ -457,6 +457,11 @@ impl Drop for Fence {
     }
 }
 
+/// Whether any window's operation still runs, a cancelled one's cleanup included.
+pub fn any_operation() -> bool {
+    !registry().operations.is_empty()
+}
+
 pub fn is_changing(path: &Path) -> bool {
     let registry = registry();
     registry.roots.covers(path) || registry.fenced.covers(path)

@@ -10,8 +10,10 @@ use std::{
     fmt,
     path::PathBuf,
     rc::Rc,
-    sync::Arc,
+    sync::{Arc, Mutex},
 };
+
+use futures_channel::oneshot;
 
 pub use crate::model::ArchiveFormat;
 use crate::model::{FileEntry, Location};
@@ -345,6 +347,8 @@ pub struct RecoverRequest {
 pub struct ReviewedLeftover {
     pub name: OsString,
     pub modified: Option<i64>,
+    /// What an incomplete copy takes on its disk.
+    pub size: Option<u64>,
     pub inside: LeftoverInside,
 }
 
@@ -419,6 +423,14 @@ pub struct SkippedItem {
     pub kind: SpecialKind,
 }
 
+/// An item a paste went on without, as it could not be copied.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FailedItem {
+    pub location: Location,
+    /// Names the item too.
+    pub reason: String,
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Holder {
     Strata,
@@ -435,6 +447,8 @@ pub enum KeptCause {
     Skipped(SpecialKind),
     /// Its copy was no longer where the move put it.
     CopyGone,
+    /// It could not be copied, for this reason.
+    NotCopied(String),
     StillOpen(Option<Holder>),
     NameNotRestored {
         saved_as: Location,
@@ -454,6 +468,9 @@ pub struct KeptItem {
 pub struct TransferReport {
     pub renamed: Vec<RenamedItem>,
     pub skipped: Vec<SkippedItem>,
+    pub failed: Vec<FailedItem>,
+    /// Originals a merge moved to the Trash for items it then could not copy.
+    pub left_in_trash: Vec<Location>,
     pub kept: Vec<KeptItem>,
     pub kept_in_trash: Vec<KeptItem>,
     /// The moved items, at their sources, that undo leaves out, as each
@@ -465,13 +482,26 @@ impl TransferReport {
     pub fn is_empty(&self) -> bool {
         self.renamed.is_empty()
             && self.skipped.is_empty()
+            && self.failed.is_empty()
+            && self.left_in_trash.is_empty()
             && self.kept.is_empty()
             && self.kept_in_trash.is_empty()
+    }
+
+    /// How many items did not get to the destination.
+    pub fn not_copied(&self) -> usize {
+        let kept = self
+            .kept
+            .iter()
+            .filter(|item| matches!(item.cause, KeptCause::NotCopied(_)));
+        self.failed.len() + kept.count()
     }
 
     pub fn extend(&mut self, other: Self) {
         self.renamed.extend(other.renamed);
         self.skipped.extend(other.skipped);
+        self.failed.extend(other.failed);
+        self.left_in_trash.extend(other.left_in_trash);
         self.kept.extend(other.kept);
         self.kept_in_trash.extend(other.kept_in_trash);
         self.kept_out_of_undo.extend(other.kept_out_of_undo);
@@ -542,6 +572,44 @@ pub struct DeleteBlocker {
     pub one_of_several: bool,
 }
 
+/// A paste that needs more room than its destination has, waiting for the user's answer.
+#[derive(Clone, Debug)]
+pub struct SpaceShort {
+    pub needed: u64,
+    pub free: u64,
+    pub moving: bool,
+    pub decision: SpaceDecision,
+}
+
+/// Dropping every copy of it unanswered cancels the paste.
+#[derive(Clone)]
+pub struct SpaceDecision(Arc<Mutex<Option<oneshot::Sender<bool>>>>);
+
+impl SpaceDecision {
+    pub fn channel() -> (Self, oneshot::Receiver<bool>) {
+        let (sender, answered) = oneshot::channel();
+        (Self(Arc::new(Mutex::new(Some(sender)))), answered)
+    }
+
+    /// Only the first answer counts.
+    pub fn answer(&self, go_on: bool) {
+        let sender = self
+            .0
+            .lock()
+            .unwrap_or_else(|error| error.into_inner())
+            .take();
+        if let Some(sender) = sender {
+            let _ = sender.send(go_on);
+        }
+    }
+}
+
+impl fmt::Debug for SpaceDecision {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter.write_str("SpaceDecision")
+    }
+}
+
 #[derive(Clone, Debug)]
 pub enum OperationEvent {
     Renamed {
@@ -602,6 +670,11 @@ pub enum OperationEvent {
     },
     FlushingToDevice {
         request_id: OperationRequestId,
+    },
+    /// Nothing is written until the decision is answered.
+    SpaceShort {
+        request_id: OperationRequestId,
+        short: SpaceShort,
     },
     ItemsReported {
         request_id: OperationRequestId,

@@ -37,6 +37,10 @@ pub(crate) struct BackgroundOperation {
 }
 
 impl BackgroundOperation {
+    fn transfers(&self) -> bool {
+        self.copying || self.moving
+    }
+
     fn completion(&self, event: &OperationEvent) -> OperationCompletion {
         OperationCompletion {
             moving: if self.moving {
@@ -159,6 +163,33 @@ impl Browser {
         !self.background_operations.borrow().is_empty()
     }
 
+    /// Whether a copy or move still runs, or still removes what it left unfinished.
+    pub fn has_running_transfer(&self) -> bool {
+        let foreground = self.has_foreground_operation() && self.transfer_operation.get().is_some();
+        foreground
+            || self
+                .background_operations
+                .borrow()
+                .values()
+                .any(|job| job.transfers())
+    }
+
+    pub fn cancel_transfers(&self) {
+        let transfers: Vec<_> = self
+            .background_operations
+            .borrow()
+            .iter()
+            .filter(|(_, job)| job.transfers())
+            .map(|(id, _)| *id)
+            .collect();
+        for id in transfers {
+            self.cancel_operation(id);
+        }
+        if self.transfer_operation.get().is_some() {
+            self.cancel_file_operation();
+        }
+    }
+
     pub fn cancel_background_operations(&self) {
         let ids: Vec<_> = self
             .background_operations
@@ -249,6 +280,7 @@ impl Browser {
             OperationEvent::FlushingToDevice { .. } => {
                 emit(BrowserEvent::FlushingToDevice);
             }
+            OperationEvent::SpaceShort { short, .. } => emit(BrowserEvent::SpaceShort(short)),
             OperationEvent::ItemMoved {
                 from, to, merged, ..
             } => {
@@ -298,7 +330,9 @@ impl Browser {
                                 locations: completion.reveal_locations,
                             });
                         }
-                        emit(BrowserEvent::TransferCompleted);
+                        emit(BrowserEvent::TransferCompleted {
+                            not_copied: report.not_copied(),
+                        });
                     }
                     OperationEvent::Deleted { locations, .. } => {
                         self.refresh_unmonitored_operation_locations(context, None);

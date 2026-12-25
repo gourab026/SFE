@@ -23,6 +23,8 @@ pub const MAX_MIME_TYPES: usize = 64;
 pub const MAX_ARGUMENTS: usize = 32;
 pub const MAX_ARGUMENT_CHARS: usize = 512;
 pub const MAX_ITEMS_PER_ACTION: usize = 10_000;
+pub const MIN_STEPS: usize = 2;
+pub const MAX_STEPS: usize = 20;
 pub const MAX_SHEBANG_BYTES: usize = 256;
 
 pub const MANIFEST_HEADER: &str = "\
@@ -63,6 +65,8 @@ pub enum ActionRuntime {
     Python,
     Bash,
     Command,
+    /// Runs other actions in order, each on what the one before it made.
+    Steps,
 }
 
 impl ActionRuntime {
@@ -71,6 +75,7 @@ impl ActionRuntime {
             Self::Python => "Python",
             Self::Bash => "Bash",
             Self::Command => "Command",
+            Self::Steps => "Macro",
         }
     }
 
@@ -78,6 +83,7 @@ impl ActionRuntime {
     pub fn localized_label(self) -> String {
         match self {
             Self::Command => crate::i18n::tr("Command"),
+            Self::Steps => crate::i18n::tr("Macro"),
             Self::Python | Self::Bash => self.label().to_owned(),
         }
     }
@@ -87,7 +93,7 @@ impl ActionRuntime {
         match self {
             Self::Python => Some("python3"),
             Self::Bash => Some("bash"),
-            Self::Command => None,
+            Self::Command | Self::Steps => None,
         }
     }
 }
@@ -167,6 +173,9 @@ pub struct RunSpec {
     pub program: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub args: Vec<String>,
+    /// Ids of the actions a macro runs, in order. Only for [`ActionRuntime::Steps`].
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub steps: Vec<String>,
     #[serde(default)]
     pub mode: ExecutionMode,
     /// Ignored by [`ExecutionMode::WholeSelection`], which has a single invocation.
@@ -225,6 +234,9 @@ pub enum ActionError {
     UnexpectedEntrypoint,
     MissingProgram,
     UnexpectedProgram,
+    StepCount,
+    UnexpectedSteps,
+    RunsItself,
     InvalidEntrypoint(String),
     InvalidProgram(String),
     TooManyArguments,
@@ -285,6 +297,11 @@ impl fmt::Display for ActionError {
                 )
             }
             Self::MissingProgram => write!(formatter, "A command action needs a program"),
+            Self::StepCount => {
+                write!(formatter, "A macro needs {MIN_STEPS}–{MAX_STEPS} steps")
+            }
+            Self::UnexpectedSteps => write!(formatter, "Only macros can list steps"),
+            Self::RunsItself => write!(formatter, "A macro cannot run itself"),
             Self::UnexpectedProgram => write!(
                 formatter,
                 "Python and Bash actions must not declare a program; the interpreter comes from the script"
@@ -384,6 +401,13 @@ impl ActionError {
                 t!("Command actions must not declare an entrypoint script")
             }
             Self::MissingProgram => t!("A command action needs a program"),
+            Self::StepCount => t!(
+                "A macro needs %{min}–%{max} steps",
+                min = MIN_STEPS,
+                max = MAX_STEPS
+            ),
+            Self::UnexpectedSteps => t!("Only macros can list steps"),
+            Self::RunsItself => t!("A macro cannot run itself"),
             Self::UnexpectedProgram => t!(
                 "Python and Bash actions must not declare a program; the interpreter comes from the script"
             ),
@@ -547,6 +571,9 @@ impl ActionDefinition {
         }
         self.when.validate()?;
         self.run.validate()?;
+        if self.run.steps.contains(&self.id) {
+            return Err(ActionError::RunsItself);
+        }
         Ok(())
     }
 
@@ -718,7 +745,7 @@ impl RunSpec {
     }
 
     pub fn interpreter_for_source(&self, source: &str) -> Result<Option<Interpreter>, ActionError> {
-        if self.runtime == ActionRuntime::Command {
+        if matches!(self.runtime, ActionRuntime::Command | ActionRuntime::Steps) {
             return Ok(None);
         }
         if !has_shebang(source) {
@@ -729,7 +756,7 @@ impl RunSpec {
         let expected = match self.runtime {
             ActionRuntime::Python => InterpreterFamily::Python,
             ActionRuntime::Bash => InterpreterFamily::Shell,
-            ActionRuntime::Command => InterpreterFamily::Other,
+            ActionRuntime::Command | ActionRuntime::Steps => InterpreterFamily::Other,
         };
         if family != expected {
             return Err(ActionError::ShebangMismatch {
@@ -741,6 +768,9 @@ impl RunSpec {
     }
 
     fn validate(&self) -> Result<(), ActionError> {
+        if self.runtime != ActionRuntime::Steps && !self.steps.is_empty() {
+            return Err(ActionError::UnexpectedSteps);
+        }
         match self.runtime {
             ActionRuntime::Python | ActionRuntime::Bash => {
                 if self.program.is_some() {
@@ -768,8 +798,25 @@ impl RunSpec {
                 }
                 self.argument_tokens()?;
             }
+            ActionRuntime::Steps => self.validate_steps()?,
         }
         Ok(())
+    }
+
+    fn validate_steps(&self) -> Result<(), ActionError> {
+        if self.entrypoint.is_some() {
+            return Err(ActionError::UnexpectedEntrypoint);
+        }
+        if self.program.is_some() {
+            return Err(ActionError::UnexpectedProgram);
+        }
+        if let Some(argument) = self.args.first() {
+            return Err(ActionError::InvalidArgument(argument.clone()));
+        }
+        if !(MIN_STEPS..=MAX_STEPS).contains(&self.steps.len()) {
+            return Err(ActionError::StepCount);
+        }
+        self.steps.iter().try_for_each(|id| validate_id(id))
     }
 }
 

@@ -39,6 +39,18 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "create script context menu command",
     },
     Target {
+        id: "new-macro",
+        page: "actions",
+        title: "New macro",
+        aliases: "steps chain sequence several actions order automation batch workflow combine",
+    },
+    Target {
+        id: "ready-made-actions",
+        page: "actions",
+        title: "Ready-made actions",
+        aliases: "examples recipes templates library add pdf join smaller convert webp mp4 mp3 gif resize checksum duplicates identical exif",
+    },
+    Target {
         id: "import-action",
         page: "actions",
         title: "Import custom action",

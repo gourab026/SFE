@@ -18,6 +18,7 @@ mod metadata;
 mod mount;
 mod new_items;
 mod open;
+mod pacing;
 mod placing;
 mod restrictive;
 pub(super) mod stage;
@@ -52,6 +53,7 @@ use super::{
         PinnedEntry, bounded_local_worker_count, local_delete_worker_count,
         parallel_delete_local_blocking_with_workers,
     },
+    ends_transfer,
     fs_ops::{Entry, EntryStat, FsOps, OffMain, fs},
     io_error,
     leftovers::{self, Deadline},
@@ -61,6 +63,7 @@ use super::{
         LocalFileIdentity, Pinned, compare, open_local_parent_directory, os_error_detail,
         os_error_text,
     },
+    not_reached,
     placement::{self, ENOTSUPP, PlaceError},
     placement_error_kind, placement_reason,
     progress::{Reported, TransferProgressTracker},
@@ -74,8 +77,8 @@ use crate::{
     },
     model::{Location, PauseGate, hidden_names::HiddenName},
     services::{
-        Attributes, IdentityTraits, KeptCause, NameMode, PlacedSnapshot, Proof, RenameCause,
-        RenamedItem, SkippedItem, SpecialKind, TransferReport,
+        Attributes, FailedItem, IdentityTraits, KeptCause, NameMode, PlacedSnapshot, Proof,
+        RenameCause, RenamedItem, SkippedItem, SpecialKind, TransferReport,
     },
 };
 pub(super) use barrier::Barrier;
@@ -89,6 +92,7 @@ use manifest::{Placed, Removed};
 #[cfg(test)]
 pub(super) use manifest::{set_clock_for_test, set_placed_entries_for_test};
 use metadata::Snapshot;
+pub(super) use pacing::{FolderPace, Paces};
 pub(super) use restrictive::Restrictive;
 pub(super) use tree::{refuses_node, taken};
 
@@ -136,6 +140,10 @@ impl SharedProgress {
 
     fn add_file(&self) {
         self.files.fetch_add(1, Ordering::Relaxed);
+    }
+
+    fn show_check(&self, name: String) {
+        *lock(&self.current) = Some(CurrentFile { name, bytes: None });
     }
 
     fn start_file(&self, name: &OsStr, bytes: Option<u64>) {

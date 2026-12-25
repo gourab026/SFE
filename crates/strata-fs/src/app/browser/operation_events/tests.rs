@@ -78,7 +78,7 @@ fn stale_progress_and_terminals_cannot_contaminate_a_replacement_transfer() {
     assert_eq!(
         events
             .iter()
-            .filter(|event| matches!(event, BrowserEvent::TransferCompleted))
+            .filter(|event| matches!(event, BrowserEvent::TransferCompleted { .. }))
             .count(),
         1
     );
@@ -240,7 +240,7 @@ fn transfer_finish_observer_navigation_suppresses_reveal_but_not_completion() {
     );
     assert!(matches!(
         events.last(),
-        Some(BrowserEvent::TransferCompleted)
+        Some(BrowserEvent::TransferCompleted { .. })
     ));
 }
 

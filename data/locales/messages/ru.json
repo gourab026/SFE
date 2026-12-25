@@ -1161,5 +1161,19 @@
   "Last counted: %{date}": "Последний подсчёт: %{date}",
   "Since %{date}": "С %{date}",
   "free of %{total}": "свободно из %{total}",
-  "free of %{total}, almost full": "свободно из %{total}, почти заполнен"
+  "free of %{total}, almost full": "свободно из %{total}, почти заполнен",
+  "An unfinished copy in “%{folder}” is using %{size}.": "Незавершённая копия в «%{folder}» занимает %{size}.",
+  "Unfinished copies in “%{folder}” are using %{size}.": "Незавершённые копии в «%{folder}» занимают %{size}.",
+  "Checking “%{name}”: %{percent}": "Проверка «%{name}»: %{percent}",
+  "The copy stopped before it got to “%{name}”": "Копирование остановилось, не дойдя до «%{name}»",
+  "This needs %{needed}, but the destination has only %{free} free.": "Требуется %{needed}, а в месте назначения свободно только %{free}.",
+  "Add %{name}": "Добавить %{name}",
+  "A macro needs %{min}–%{max} steps": "В макросе должно быть от %{min} до %{max} шагов",
+  "The step “%{id}” no longer exists": "Шаг «%{id}» больше не существует",
+  "“%{name}” is a macro, and a macro cannot run another one": "«%{name}» — макрос, а макрос не может запускать другой макрос",
+  "The step “%{name}” is turned off": "Шаг «%{name}» отключён",
+  "“%{name}”: %{reason}": "«%{name}»: %{reason}",
+  "Step %{number} of %{total}: %{name}": "Шаг %{number} из %{total}: %{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "Шаг %{number}, «%{name}», завершился ошибкой, поэтому макрос остановился на нём",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Шаг %{number}, «%{name}», не подходит для полученных файлов, поэтому макрос остановился на нём"
 }

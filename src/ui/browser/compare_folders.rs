@@ -134,7 +134,7 @@ impl ViewState {
                 return;
             }
             queue.running = None;
-            if !matches!(event, BrowserEvent::TransferCompleted) {
+            if !matches!(event, BrowserEvent::TransferCompleted { .. }) {
                 queue.waiting.clear();
             }
         }

@@ -188,7 +188,7 @@ fn link_taken(
 ) -> Result<(), Failure> {
     if !taken(fs, target, error) {
         return Err(match creation_failure(fs, target, error) {
-            Failure::Os(error) if refuses_node(FileType::Symlink, error) => {
+            Failure::Target(error) if refuses_node(FileType::Symlink, error) => {
                 Failure::LinkRefused(error)
             }
             failure => failure,

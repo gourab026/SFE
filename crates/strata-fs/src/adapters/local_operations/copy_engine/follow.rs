@@ -13,6 +13,10 @@ pub(super) struct Followed<T> {
 pub(super) struct Left {
     pub(super) renamed: Vec<(PathBuf, PathBuf, RenameCause)>,
     pub(super) skipped: Vec<(PathBuf, SpecialKind)>,
+    /// What could not be copied, each with its reason.
+    pub(super) failed: Vec<(PathBuf, String)>,
+    /// Why the copy stopped before its end, keeping what it had copied.
+    pub(super) stopped: Option<glib::Error>,
     pub(super) item: Option<(OsString, RenameCause)>,
 }
 
@@ -26,8 +30,35 @@ pub(super) fn rebase(path: &mut PathBuf, from: &Path, to: &Path) {
     }
 }
 
-pub(super) fn report(progress: Option<&TransferProgressTracker>, root: &Path, left: Left) {
+impl Left {
+    /// Nothing was saved under the new name of an item that was not copied after all.
+    fn forget_unused_names(&mut self) {
+        if self.failed.is_empty() {
+            return;
+        }
+        let mut unused = self
+            .failed
+            .iter()
+            .map(|(path, _)| path.clone())
+            .collect::<HashSet<_>>();
+        // A planned name can have been changed once more when it was refused.
+        for _ in 0..2 {
+            self.renamed.retain(|(requested, saved_as, _)| {
+                let used = !unused.contains(requested);
+                if !used {
+                    unused.insert(saved_as.clone());
+                }
+                used
+            });
+        }
+    }
+}
+
+pub(super) fn report(progress: Option<&TransferProgressTracker>, root: &Path, mut left: Left) {
     if let Some(progress) = progress {
+        if let Some(error) = left.stopped.take() {
+            progress.stop(error);
+        }
         progress.report(left_report(root, left));
     }
 }
@@ -58,6 +89,14 @@ pub(super) fn left_report(root: &Path, left: Left) -> TransferReport {
             .map(|(path, kind)| SkippedItem {
                 location: location(path),
                 kind,
+            })
+            .collect(),
+        failed: left
+            .failed
+            .into_iter()
+            .map(|(path, reason)| FailedItem {
+                location: location(path),
+                reason,
             })
             .collect(),
         ..TransferReport::default()
@@ -115,7 +154,10 @@ pub(super) async fn following<T: Send + 'static>(
             }
             manifest
         });
-        (value, std::mem::take(&mut *lock(&copy.left)), manifest)
+        let mut left = std::mem::take(&mut *lock(&copy.left));
+        left.stopped = copy.stopped.reason();
+        left.forget_unused_names();
+        (value, left, manifest)
     })
     .await;
     let reported = follower.map_or_else(|| shared.reported(), |follower| follower.stop());

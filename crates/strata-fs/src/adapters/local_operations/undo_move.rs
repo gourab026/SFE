@@ -237,6 +237,7 @@ impl UndoMove {
         let done = Done {
             index,
             moved_to: Some(item.record.original.clone()),
+            stopped: None,
         };
         let last = index + 1 == self.request.items.len();
         self.settling.owe(done, owed, reported.bytes, last).await;
@@ -283,7 +284,8 @@ impl UndoMove {
     }
 
     async fn stop(&mut self, stop: TransferStop) {
-        stop_transfer(&self.restored_paths, &self.emit, self.request.id, stop).await;
+        let written = self.restored_paths.clone().into();
+        stop_transfer(written, &self.emit, self.request.id, stop).await;
     }
 
     async fn stop_before(mut self, index: usize) {
@@ -333,7 +335,7 @@ impl UndoMove {
         }
         let completed = self.settling.completed();
         if !flush_removable_writes(
-            std::mem::take(&mut self.restored_paths),
+            std::mem::take(&mut self.restored_paths).into(),
             &self.cancellable,
             &self.emit,
             self.request.id,

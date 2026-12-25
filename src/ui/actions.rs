@@ -162,7 +162,7 @@ pub(crate) fn run_action(
             );
             return;
         }
-        if action.definition.run.confirm {
+        if action.asks_first() {
             confirm_and_run(&anchor, action, paths, parent, source, closed);
             return;
         }

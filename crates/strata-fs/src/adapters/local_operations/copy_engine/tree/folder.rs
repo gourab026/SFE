@@ -20,11 +20,69 @@ pub(in crate::adapters::local_operations::copy_engine) struct Folder {
     pub(in crate::adapters::local_operations::copy_engine) completion: Completion,
 }
 
+/// What leaving out a folder takes, once it was made at the destination but not filled.
+struct Unfilled {
+    name: OsString,
+    path: PathBuf,
+    target: (Arc<OwnedFd>, OsString, LocalFileIdentity),
+    recorded_in: Option<Arc<manifest::Folder>>,
+    completion: Completion,
+}
+
+impl Unfilled {
+    fn leave_out(self, tree: &Tree, queue: &Queue, mut failure: Failure) {
+        let copy = &tree.copy;
+        if copy.may_leave_out(&failure) && !self.removed(tree) {
+            failure = Failure::Stuck(Box::new(failure));
+        }
+        let at = (self.name.as_os_str(), self.recorded_in.as_deref());
+        match copy.leave_out(self.path.with_file_name(&self.name), at, failure) {
+            Ok(()) => queue.complete(self.completion),
+            Err(failure) => queue.fail(failure.into_error(&self.name)),
+        }
+    }
+
+    fn leave_unreached(self, tree: &Tree, queue: &Queue) {
+        if !self.removed(tree) {
+            return queue.fail(Failure::Place(PlaceError::Changed).into_error(&self.name));
+        }
+        tree.copy.leave_unreached(
+            self.path.with_file_name(&self.name),
+            (&self.name, self.recorded_in.as_deref()),
+        );
+        queue.complete(self.completion);
+    }
+
+    fn removed(&self, tree: &Tree) -> bool {
+        tree.unmade(&self.path);
+        let (parent, name, identity) = &self.target;
+        cleared(
+            tree.copy.fs,
+            Entry::new(&**parent, name),
+            (*identity, None),
+            AtFlags::REMOVEDIR,
+        )
+    }
+}
+
 impl Folder {
     pub(super) fn run(self, tree: &Arc<Tree>, queue: &Queue) {
-        let name = self.source.1.clone();
-        if let Err(failure) = self.fill(tree, queue) {
-            queue.fail(failure.into_error(&name));
+        let unfilled = Unfilled {
+            name: self.source.1.clone(),
+            path: self.path.clone(),
+            target: self.target.clone(),
+            recorded_in: self.recorded_in.clone(),
+            completion: self.completion.clone(),
+        };
+        // The copy's own root fails with everything beneath it.
+        let is_root = self.completion.is_none();
+        if !is_root && tree.copy.stopped.is_set() {
+            return unfilled.leave_unreached(tree, queue);
+        }
+        match self.fill(tree, queue) {
+            Ok(()) => {}
+            Err(failure) if is_root => queue.fail(failure.into_error(&unfilled.name)),
+            Err(failure) => unfilled.leave_out(tree, queue, failure),
         }
     }
 
@@ -183,12 +241,30 @@ impl Making<'_> {
                 target_name: &planned.target,
                 claim: colliding,
             };
-            let made = self.make(&child).map_err(|failure| failure.named(&name))?;
-            if made {
+            if self.make_or_leave_out(&child)? {
                 planned_rename(&self.tree.copy, &self.made.path, &name, &planned);
             }
         }
         Ok(())
+    }
+
+    /// Whether the child was made. What fails here fails the whole copy.
+    fn make_or_leave_out(&self, child: &Child<'_>) -> Result<bool, Failure> {
+        let copy = &self.tree.copy;
+        let path = || self.made.path.join(child.name);
+        let at = (child.name, self.made.recorded.as_deref());
+        if copy.stopped.is_set() {
+            copy.leave_unreached(path(), at);
+        } else {
+            match self.make(child) {
+                Ok(made) => return Ok(made),
+                Err(failure) => copy
+                    .leave_out(path(), at, failure)
+                    .map_err(|failure| Failure::Stuck(Box::new(failure.named(child.name))))?,
+            }
+        }
+        self.queue.complete(Some(self.group.clone()));
+        Ok(false)
     }
 
     fn make(&self, child: &Child<'_>) -> Result<bool, Failure> {
@@ -292,7 +368,8 @@ impl Making<'_> {
             }
         };
         if self.tree.created.is_some() || names.adopts() {
-            self.note_made(&path)?;
+            self.note_made(&path)
+                .map_err(|failure| Failure::Stuck(Box::new(failure)))?;
         }
         made.record(name, &link);
         self.queue.complete(Some(self.group.clone()));

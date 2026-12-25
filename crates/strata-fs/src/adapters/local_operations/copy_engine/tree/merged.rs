@@ -26,8 +26,19 @@ type Children = Vec<(OsString, FileType, Planned)>;
 
 impl Merged {
     pub(super) fn run(self, tree: &Arc<Tree>, queue: &Queue) {
-        if let Err(failure) = self.merge(tree, queue) {
-            queue.fail(failure.into_error(&self.source.1));
+        let copy = &tree.copy;
+        let name = &self.source.1;
+        let at = (name.as_os_str(), self.recorded_in.as_deref());
+        let is_root = self.parent.is_none();
+        if !is_root && copy.stopped.is_set() {
+            return copy.leave_unreached(self.path.with_file_name(name), at);
+        }
+        let merged = match self.merge(tree, queue) {
+            Err(failure) if !is_root => copy.leave_out(self.path.with_file_name(name), at, failure),
+            merged => merged,
+        };
+        if let Err(failure) = merged {
+            queue.fail(failure.into_error(name));
         }
     }
 
@@ -51,10 +62,6 @@ impl Merged {
         }
         let source_stat = fs.stat_fd(source.as_fd())?;
         let names = self.names(tree, &mount, (&source_stat, &target_stat, target.as_fd()));
-        let recorded = self
-            .recorded_in
-            .as_ref()
-            .map(|folder| folder.folder(source_name, source_stat.identity));
         // A stage made in the live folder inherits its casefolding.
         let naming = Naming::Decide.decide(fs, mount.family, target.as_fd());
         let folder = copy.names.in_folder(&names.site);
@@ -64,6 +71,11 @@ impl Merged {
             .iter()
             .map(|(_, _, planned)| planned.target.clone())
             .collect();
+        // Nothing beneath fails the merge of this folder once it is recorded.
+        let recorded = self
+            .recorded_in
+            .as_ref()
+            .map(|folder| folder.folder(source_name, source_stat.identity));
         let live = Live {
             names: Names::new(requested, naming, mount.identity, folder),
             site: names.site,
@@ -134,7 +146,10 @@ impl Live {
             {
                 Ok(existing) => Some(existing),
                 Err(Errno::NOENT) => None,
-                Err(error) => return Err(Failure::Os(error).named(&name)),
+                Err(error) => {
+                    self.leave_out(&tree.copy, &name, Failure::Os(error))?;
+                    continue;
+                }
             };
             match existing {
                 Some(existing) if existing.is_directory() && kind == FileType::Directory => {
@@ -185,6 +200,12 @@ pub(super) struct Live {
     pub(super) placing: Option<Arc<Placing>>,
 }
 
+/// A hidden folder in the merged one, for the children that are new to it.
+struct Stage {
+    dir: Arc<OwnedFd>,
+    staged: (OsString, LocalFileIdentity),
+}
+
 impl Live {
     pub(super) fn add(
         &self,
@@ -199,22 +220,41 @@ impl Live {
                 .partition(|(_, kind, _)| *kind == FileType::Directory);
         }
         if !new.is_empty() {
-            self.stage(tree, queue, new)?;
+            match self.make_stage(tree) {
+                Ok(stage) => self.fill_stage((tree, queue), stage, new)?,
+                Err(failure) => {
+                    for (name, _, _) in &new {
+                        self.leave_out(&tree.copy, name, failure.clone())?;
+                    }
+                }
+            }
         }
         for (name, _, planned) in in_place {
-            self.copy_in_place(tree, &name, &planned.target)
-                .map_err(|failure| failure.named(&name))?;
-            planned_rename(&tree.copy, &self.path, &name, &planned);
+            if tree.copy.stopped.is_set() {
+                let at = (name.as_os_str(), self.recorded.as_deref());
+                tree.copy.leave_unreached(self.path.join(&name), at);
+                continue;
+            }
+            match self.copy_in_place(tree, &name, &planned.target) {
+                Ok(()) => planned_rename(&tree.copy, &self.path, &name, &planned),
+                Err(failure) => {
+                    if let Some(recorded) = &self.recorded {
+                        recorded.forget(&name);
+                    }
+                    self.leave_out(&tree.copy, &name, failure)?;
+                }
+            }
         }
         Ok(())
     }
 
-    pub(super) fn stage(
-        &self,
-        tree: &Arc<Tree>,
-        queue: &Queue,
-        children: Vec<(OsString, FileType, Planned)>,
-    ) -> Result<(), Failure> {
+    fn leave_out(&self, copy: &Copy, name: &OsStr, failure: Failure) -> Result<(), Failure> {
+        let at = (name, self.recorded.as_deref());
+        copy.leave_out(self.path.join(name), at, failure)
+            .map_err(|failure| failure.named(name))
+    }
+
+    fn make_stage(&self, tree: &Tree) -> Result<Stage, Failure> {
         let fs = tree.copy.fs;
         tree.copy.check_cancelled()?;
         let staged = StagedSibling::create(self.dir.clone(), StageContent::Directory)?;
@@ -224,10 +264,22 @@ impl Live {
         if !self.mount.may_be(identity, &fs.stat_fd(dir.as_fd())?) {
             return Err(Failure::Place(PlaceError::Changed));
         }
+        Ok(Stage {
+            dir: Arc::new(dir),
+            staged: (name, identity),
+        })
+    }
+
+    fn fill_stage(
+        &self,
+        (tree, queue): (&Arc<Tree>, &Queue),
+        Stage { dir, staged }: Stage,
+        children: Children,
+    ) -> Result<(), Failure> {
         let scope = tree.scopes.fetch_add(1, Ordering::Relaxed);
         let made = Made {
             naming: self.naming,
-            dir: Arc::new(dir),
+            dir,
             stat: self.stat,
             path: self.path.clone(),
             names: self.names.clone(),
@@ -239,7 +291,7 @@ impl Live {
         let place = Place {
             live: self.dir.clone(),
             stage: made.dir.clone(),
-            staged: (name, identity),
+            staged,
             path: self.path.clone(),
             names: self.names.clone(),
             mount: self.mount,

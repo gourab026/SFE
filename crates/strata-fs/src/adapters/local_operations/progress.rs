@@ -1,18 +1,21 @@
 // SPDX-License-Identifier: MIT
 
-use super::copy_engine::{CurrentFile, SharedProgress};
+use super::copy_engine::{CurrentFile, FolderPace, SharedProgress};
 use crate::{
     model::{Location, PauseGate},
     services::{OperationEvent, OperationRequestId, TransferReport},
 };
 use gio::prelude::*;
 
-use super::{await_cancellable, on_copy_thread, translated_io_error};
+use super::{
+    await_cancellable, io_error, mount_profile::NamePolicy, native_fs::open_local_parent_directory,
+    on_copy_thread, run_blocking, translated_io_error,
+};
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
     sync::{
-        Arc,
+        Arc, OnceLock,
         atomic::{AtomicU64, Ordering},
     },
     time::{Duration, Instant},
@@ -50,6 +53,8 @@ pub(super) struct TransferProgressTracker {
     pub(super) last_emit: Cell<Option<Instant>>,
     pub(super) gate: PauseGate,
     pub(super) emit: Rc<dyn Fn(OperationEvent)>,
+    /// Why an item that kept what it had copied ended the whole transfer.
+    stopped: RefCell<Option<glib::Error>>,
 }
 
 impl TransferProgressTracker {
@@ -85,7 +90,16 @@ impl TransferProgressTracker {
             last_emit: Cell::new(None),
             gate,
             emit,
+            stopped: RefCell::default(),
         })
+    }
+
+    pub(super) fn stop(&self, error: glib::Error) {
+        self.stopped.borrow_mut().get_or_insert(error);
+    }
+
+    pub(super) fn stopped(&self) -> Option<glib::Error> {
+        self.stopped.borrow().clone()
     }
 
     pub(super) fn totals(&self) -> (Option<u64>, Option<usize>) {
@@ -185,12 +199,18 @@ impl TransferProgressTracker {
     }
 
     pub(super) fn fold(&self, shared: &SharedProgress, seen: &Cell<Reported>) {
-        if let Some(file) = shared.take_current() {
-            self.current_file.replace(Some(file));
+        let named = shared.take_current();
+        let renamed = named.is_some();
+        if renamed {
+            self.current_file.replace(named);
         }
         let now = shared.reported();
         let delta = now.since(seen.replace(now));
         if delta == Reported::default() {
+            // A check of what was copied moves no bytes.
+            if renamed {
+                self.emit_if_due();
+            }
             return;
         }
         self.transferred_bytes
@@ -329,6 +349,7 @@ impl FileTransferProgress {
                 reported_bytes: progress.reported_bytes.clone(),
                 reported_total: progress.reported_total.clone(),
                 gate: self.tracker.gate.clone(),
+                pace: Arc::default(),
             })
     }
 
@@ -379,13 +400,35 @@ pub(super) struct FileProgressReporter {
     pub(super) reported_bytes: Arc<AtomicU64>,
     pub(super) reported_total: Arc<AtomicU64>,
     pub(super) gate: PauseGate,
+    pub(super) pace: Arc<OnceLock<Arc<FolderPace>>>,
 }
 
 impl FileProgressReporter {
+    /// Holds the copy to the speed of the drive that holds the local `folder`.
+    pub(super) async fn pace_in(
+        &self,
+        folder: &gio::File,
+        names: &NamePolicy,
+    ) -> Option<Arc<FolderPace>> {
+        let (path, paces) = (folder.path()?, names.paces.clone());
+        let pace = run_blocking(move || {
+            let dir = open_local_parent_directory(&path).map_err(io_error)?;
+            Ok(Arc::new(FolderPace::new(paces, dir)))
+        })
+        .await
+        .ok()?;
+        let _ = self.pace.set(pace.clone());
+        Some(pace)
+    }
+
     pub(super) fn record(&self, current: i64, total: i64) {
         // GIO chooses the thread; a pause must never stop the interface.
         if !glib::MainContext::default().is_owner() {
             self.gate.wait();
+            if let Some(pace) = self.pace.get() {
+                let copied = self.reported_bytes.load(Ordering::Relaxed);
+                pace.wrote((current.max(0) as u64).saturating_sub(copied));
+            }
         }
         self.reported_bytes
             .fetch_max(current.max(0) as u64, Ordering::Relaxed);

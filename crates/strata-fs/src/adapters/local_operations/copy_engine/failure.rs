@@ -2,9 +2,14 @@
 
 use super::*;
 
+#[derive(Clone)]
 pub(super) enum Failure {
     Cancelled,
     Os(Errno),
+    /// The destination refused what was written to it.
+    Target(Errno),
+    /// Part of a file that failed is still at its name, so what holds it cannot be kept.
+    Stuck(Box<Failure>),
     NameRefused(Errno),
     LinkRefused(Errno),
     Place(PlaceError),
@@ -24,7 +29,7 @@ impl From<Errno> for Failure {
 impl From<PlaceError> for Failure {
     fn from(error: PlaceError) -> Self {
         match error {
-            PlaceError::Io(errno) if !error.refuses_name() => Self::Os(errno),
+            PlaceError::Io(errno) if !error.refuses_name() => Self::Target(errno),
             error => Self::Place(error),
         }
     }
@@ -33,6 +38,36 @@ impl From<PlaceError> for Failure {
 impl Failure {
     pub(super) fn named(self, name: &OsStr) -> Self {
         Self::Error(self.into_error(name))
+    }
+
+    pub(super) fn on_target(self) -> Self {
+        match self {
+            Self::Os(error) => Self::Target(error),
+            failure => failure,
+        }
+    }
+
+    pub(super) fn errno(&self) -> Option<Errno> {
+        match self {
+            Self::Os(error)
+            | Self::Target(error)
+            | Self::NameRefused(error)
+            | Self::LinkRefused(error)
+            | Self::Place(PlaceError::Io(error)) => Some(*error),
+            Self::Stuck(failure) => failure.errno(),
+            _ => None,
+        }
+    }
+
+    /// Whether nothing after this can be copied either: the destination is full, or one side
+    /// is gone.
+    pub(super) fn ends_copy(&self) -> bool {
+        match self {
+            Self::Target(Errno::IO | Errno::ROFS)
+            | Self::Place(PlaceError::Io(Errno::IO | Errno::ROFS)) => true,
+            Self::Error(error) => ends_transfer(error),
+            failure => failure.errno().is_some_and(ends_any_copy),
+        }
     }
 
     pub(super) fn refuses_name(&self) -> bool {
@@ -47,19 +82,12 @@ impl Failure {
         let name = name.to_string_lossy();
         match self {
             Self::Cancelled => cancelled_local_operation(),
-            Self::Os(error) => {
-                let message = rust_i18n::t!(
-                    "Could not copy %{name}: %{error}",
-                    name = name,
-                    error = os_error_detail(error)
-                );
-                match error {
-                    Errno::NOSPC | Errno::DQUOT => {
-                        glib::Error::new(gio::IOErrorEnum::NoSpace, &message)
-                    }
-                    _ => io_error(message),
-                }
+            Self::Os(error) => os_failure(&name, error, ends_any_copy(error)),
+            Self::Target(error) => {
+                let gone = matches!(error, Errno::IO | Errno::ROFS) || ends_any_copy(error);
+                os_failure(&name, error, gone)
             }
+            Self::Stuck(failure) => failure.into_error(OsStr::new(&*name)),
             Self::NameRefused(error) => refused_name(&name, error),
             Self::LinkRefused(error) => glib::Error::new(
                 Unheld::Symlink,
@@ -71,6 +99,9 @@ impl Failure {
             ),
             Self::Place(error @ PlaceError::Io(errno)) if error.refuses_name() => {
                 refused_name(&name, errno)
+            }
+            Self::Place(PlaceError::Io(error @ (Errno::IO | Errno::ROFS))) => {
+                os_failure(&name, error, true)
             }
             Self::Place(PlaceError::IntoItself) => placement_error(PlaceError::IntoItself),
             Self::Place(PlaceError::Changed) => io_error(rust_i18n::t!(
@@ -102,6 +133,42 @@ impl Failure {
     }
 }
 
+fn os_failure(name: &str, error: Errno, gone: bool) -> glib::Error {
+    let message = rust_i18n::t!(
+        "Could not copy %{name}: %{error}",
+        name = name,
+        error = os_error_detail(error)
+    );
+    match error {
+        Errno::NOSPC | Errno::DQUOT => glib::Error::new(gio::IOErrorEnum::NoSpace, &message),
+        _ if gone => glib::Error::new(gio::IOErrorEnum::NotConnected, &message),
+        _ => io_error(message),
+    }
+}
+
+fn ends_any_copy(error: Errno) -> bool {
+    matches!(
+        error,
+        Errno::NOSPC
+            | Errno::DQUOT
+            | Errno::NODEV
+            | Errno::NXIO
+            | Errno::NOMEDIUM
+            | Errno::SHUTDOWN
+            | Errno::NOTCONN
+            | Errno::CONNABORTED
+            | Errno::CONNRESET
+            | Errno::TIMEDOUT
+            | Errno::HOSTDOWN
+            | Errno::HOSTUNREACH
+            | Errno::NETDOWN
+            | Errno::NETUNREACH
+            | Errno::NOMEM
+            | Errno::MFILE
+            | Errno::NFILE
+    )
+}
+
 pub(super) fn refused_name(name: &str, error: Errno) -> glib::Error {
     let kind = if error == Errno::NAMETOOLONG {
         gio::IOErrorEnum::FilenameTooLong
@@ -129,7 +196,7 @@ pub(super) fn creation_failure(fs: &dyn FsOps, at: Entry<'_>, error: Errno) -> F
     if refuses_name(fs, at.dir, error) {
         Failure::NameRefused(error)
     } else {
-        Failure::Os(error)
+        Failure::Target(error)
     }
 }
 

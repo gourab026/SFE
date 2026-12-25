@@ -230,12 +230,12 @@ impl Data {
         route: &Route,
         (source, target): (BorrowedFd<'_>, BorrowedFd<'_>),
         size: u64,
-        mut progress: impl FnMut(u64),
+        mut progress: impl FnMut(u64) -> Result<(), Failure>,
     ) -> Result<Option<u64>, Failure> {
         if route.clone {
             match fs.reflink(target, source) {
                 Ok(()) => {
-                    progress(size);
+                    progress(size)?;
                     return Ok(None);
                 }
                 // Writeback may have reverted the page cache, so a fallback
@@ -275,7 +275,7 @@ impl Data {
         cancelled: &AtomicBool,
         (source, target): (BorrowedFd<'_>, BorrowedFd<'_>),
         size: u64,
-        mut progress: impl FnMut(u64),
+        mut progress: impl FnMut(u64) -> Result<(), Failure>,
     ) -> Result<(digest::Digest, u64), Failure> {
         let ends = Ends {
             fs,
@@ -293,7 +293,7 @@ impl Data {
         ends: Ends<'_>,
         route: &Route,
         size: u64,
-        progress: &mut impl FnMut(u64),
+        progress: &mut impl FnMut(u64) -> Result<(), Failure>,
     ) -> Result<Walked, Failure> {
         let mut offset = 0;
         while offset < size {
@@ -317,7 +317,7 @@ impl Data {
             if data == 0 && hole == size {
                 return Ok(Walked::Dense(0));
             }
-            progress(data - offset);
+            progress(data - offset)?;
             if data < hole {
                 self.copy_span(ends, route, data, Until::At(hole), progress)?;
             }
@@ -325,7 +325,9 @@ impl Data {
         }
         // A source that shrank meanwhile ends where it ends now.
         let now = ends.fs.stat_fd(ends.source)?.size;
-        ends.fs.set_len(ends.target, size.min(now))?;
+        ends.fs
+            .set_len(ends.target, size.min(now))
+            .map_err(Failure::Target)?;
         Ok(Walked::Done)
     }
 
@@ -335,7 +337,7 @@ impl Data {
         route: &Route,
         mut offset: u64,
         until: Until,
-        progress: &mut impl FnMut(u64),
+        progress: &mut impl FnMut(u64) -> Result<(), Failure>,
     ) -> Result<u64, Failure> {
         if let Some(largest) = route.copy_range.filter(|_| !self.copy_range_slow) {
             match (
@@ -362,7 +364,7 @@ impl Data {
         ends: Ends<'_>,
         (mut offset, end): (u64, u64),
         largest: usize,
-        progress: &mut impl FnMut(u64),
+        progress: &mut impl FnMut(u64) -> Result<(), Failure>,
     ) -> Result<Ranged, Failure> {
         let mut chunk = MIB.min(largest);
         loop {
@@ -396,7 +398,7 @@ impl Data {
                 return Ok(Ranged::From(offset));
             }
             offset += copied as u64;
-            progress(copied as u64);
+            progress(copied as u64)?;
             if offset >= end {
                 return Ok(Ranged::Done);
             }
@@ -417,7 +419,7 @@ impl Data {
         ends: Ends<'_>,
         mut offset: u64,
         until: Until,
-        progress: &mut impl FnMut(u64),
+        progress: &mut impl FnMut(u64) -> Result<(), Failure>,
         mut digest: Option<&mut digest::Context>,
     ) -> Result<u64, Failure> {
         // Sized by what is left, so copying a small file maps no large buffer.
@@ -457,14 +459,14 @@ impl Data {
                     &self.buffer[written..read],
                     offset + written as u64,
                 ) {
-                    Ok(0) => return Err(Errno::IO.into()),
+                    Ok(0) => return Err(Failure::Target(Errno::IO)),
                     Ok(count) => written += count,
                     Err(Errno::INTR) => {}
-                    Err(error) => return Err(error.into()),
+                    Err(error) => return Err(Failure::Target(error)),
                 }
             }
             offset += read as u64;
-            progress(read as u64);
+            progress(read as u64)?;
         }
     }
 }

@@ -17,6 +17,8 @@ pub(super) struct Copy {
     pub(super) recording: bool,
     pub(super) durable: bool,
     pub(super) verify: bool,
+    leaves_out: bool,
+    pub(super) stopped: Stopped,
     pub(super) left: Mutex<Left>,
     pub(super) copies: Mutex<Vec<Published>>,
     pub(super) written: Mutex<HashMap<(u64, u64), (LocalFileIdentity, manifest::State)>>,
@@ -27,6 +29,7 @@ pub(super) struct Copy {
 #[derive(Clone, Copy)]
 pub(super) struct Written<'a> {
     pub(super) fd: BorrowedFd<'a>,
+    pub(super) dir: BorrowedFd<'a>,
     pub(super) parent: &'a EntryStat,
     pub(super) mount: &'a Mount,
 }
@@ -96,6 +99,8 @@ impl Copy {
             recording: options.manifest,
             durable: options.durable,
             verify: options.verify,
+            leaves_out: options.leave_out,
+            stopped: options.stopped,
             left: Mutex::default(),
             copies: Mutex::default(),
             written: Mutex::default(),
@@ -222,6 +227,8 @@ impl Copy {
             manifest: self.recording,
             durable: self.durable,
             verify: self.verify,
+            leave_out: self.leaves_out,
+            stopped: self.stopped.clone(),
         };
         Self::new(
             self.fs,
@@ -233,7 +240,10 @@ impl Copy {
 
     pub(super) fn adopt(&self, nested: &Self, path: &Path) {
         let Left {
-            renamed, skipped, ..
+            renamed,
+            skipped,
+            failed,
+            ..
         } = std::mem::take(&mut *lock(&nested.left));
         let mut left = lock(&self.left);
         left.renamed
@@ -242,6 +252,11 @@ impl Copy {
             }));
         left.skipped
             .extend(skipped.into_iter().map(|(at, kind)| (path.join(at), kind)));
+        left.failed.extend(
+            failed
+                .into_iter()
+                .map(|(at, reason)| (path.join(at), reason)),
+        );
     }
 
     pub(super) fn renamed(&self, requested: PathBuf, saved_as: PathBuf, cause: RenameCause) {
@@ -262,6 +277,61 @@ impl Copy {
         for (path, _) in &mut left.skipped {
             move_beneath(path);
         }
+        for (path, _) in &mut left.failed {
+            move_beneath(path);
+        }
+    }
+
+    /// Whether the copy goes on without what failed. A copy from a stage never does: the stage
+    /// is deleted afterwards.
+    pub(super) fn may_leave_out(&self, failure: &Failure) -> bool {
+        self.leaves_out
+            && self.counted
+            && !matches!(failure, Failure::Cancelled | Failure::Stuck(_))
+            && !self.cancelled.load(Ordering::Acquire)
+    }
+
+    /// Reports why the item at `path` was not copied, and ends the copy where nothing after it
+    /// can be copied either. Returns the reason.
+    pub(super) fn record_failed(&self, path: PathBuf, name: &OsStr, failure: Failure) -> String {
+        let ends = failure.ends_copy();
+        let error = failure.into_error(name);
+        let reason = error.message().to_owned();
+        if ends {
+            self.stopped.set(error);
+        }
+        lock(&self.left).failed.push((path, reason.clone()));
+        reason
+    }
+
+    /// Gives `failure` back where the copy has to fail with it.
+    pub(super) fn leave_out(
+        &self,
+        path: PathBuf,
+        (name, recorded_in): (&OsStr, Option<&manifest::Folder>),
+        failure: Failure,
+    ) -> Result<(), Failure> {
+        if !self.may_leave_out(&failure) {
+            return Err(failure);
+        }
+        let reason = self.record_failed(path, name, failure);
+        if let Some(folder) = recorded_in {
+            folder.keep(name, KeptCause::NotCopied(reason));
+        }
+        Ok(())
+    }
+
+    /// For what a stopped copy did not get to.
+    pub(super) fn leave_unreached(
+        &self,
+        path: PathBuf,
+        (name, recorded_in): (&OsStr, Option<&manifest::Folder>),
+    ) {
+        let reason = not_reached(&name.to_string_lossy());
+        if let Some(folder) = recorded_in {
+            folder.keep(name, KeptCause::NotCopied(reason.clone()));
+        }
+        lock(&self.left).failed.push((path, reason));
     }
 
     pub(super) fn keep_left_beneath(&self, paths: &[PathBuf]) {
@@ -315,6 +385,17 @@ impl Copy {
         result
     }
 
+    /// What each step of a copy reports: the bytes to show, and those the drive has to take.
+    fn stepped(&self, target: &Written<'_>, counted: bool, bytes: u64) -> Result<(), Failure> {
+        if counted && self.counted {
+            self.progress.add_bytes(bytes);
+        }
+        self.names
+            .paces
+            .wrote(self.fs, (target.mount.key, target.dir), bytes)
+            .map_err(Failure::Target)
+    }
+
     pub(super) fn copy_data(
         &self,
         data: &mut Data,
@@ -329,7 +410,6 @@ impl Copy {
             source_stat,
             target.parent,
         );
-        let progress = (counted && self.counted).then_some(&*self.progress);
         data.copy(
             self.fs,
             &self.cancelled,
@@ -337,11 +417,7 @@ impl Copy {
             &route,
             (source, target.fd),
             source_stat.size,
-            |bytes| {
-                if let Some(progress) = progress {
-                    progress.add_bytes(bytes);
-                }
-            },
+            |bytes| self.stepped(&target, counted, bytes),
         )
     }
 
@@ -349,19 +425,14 @@ impl Copy {
         &self,
         data: &mut Data,
         (source, source_stat): (BorrowedFd<'_>, &EntryStat),
-        (target, counted): (BorrowedFd<'_>, bool),
+        (target, counted): (Written<'_>, bool),
     ) -> Result<(ring::digest::Digest, u64), Failure> {
-        let progress = (counted && self.counted).then_some(&*self.progress);
         data.copy_digested(
             self.fs,
             &self.cancelled,
-            (source, target),
+            (source, target.fd),
             source_stat.size,
-            |bytes| {
-                if let Some(progress) = progress {
-                    progress.add_bytes(bytes);
-                }
-            },
+            |bytes| self.stepped(&target, counted, bytes),
         )
     }
 
@@ -381,7 +452,7 @@ impl Copy {
         let source_mount = self.recording.then(|| Mount::new(self.fs, source_fd));
         for attempt in 0..2 {
             if attempt > 0 {
-                self.fs.set_len(target.fd, 0)?;
+                self.fs.set_len(target.fd, 0).map_err(Failure::Target)?;
             }
             let from = (source_fd, &stat, source_mount.as_ref());
             let pass = self.copy_once(data, from, (target, attempt == 0))?;
@@ -418,8 +489,7 @@ impl Copy {
         let copy_unsettled =
             self.recording && manifest::unsettled(stat, target.mount, now).is_some();
         if unsettled.is_some() || copy_unsettled {
-            let (digest, end) =
-                self.copy_digested(data, (source_fd, stat), (target.fd, counted))?;
+            let (digest, end) = self.copy_digested(data, (source_fd, stat), (target, counted))?;
             return Ok((Some(digest), Some(end), unsettled));
         }
         let end = self.copy_data(data, (source_fd, stat, source_mount), (target, counted))?;

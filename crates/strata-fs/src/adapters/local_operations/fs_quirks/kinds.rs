@@ -277,6 +277,9 @@ pub struct Quirks {
     pub mount_root: Option<&'static str>,
     pub device_format: Option<&'static str>,
     pub rotational: Option<bool>,
+    pub removable: bool,
+    /// What `statvfs` reports as free, whatever the host has.
+    pub free_bytes: Option<u64>,
     pub tmpfile: Support,
     pub tmpfile_link: TmpfileLink,
     /// The most bytes one read or write moves.

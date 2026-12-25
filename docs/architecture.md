@@ -317,7 +317,8 @@ Every hidden name SFE creates in a user's folder, and every one earlier builds c
 the pure table `model/hidden_names.rs`, which adapters take their names from and which classifies a
 listed name by its whole form. `app/browser/leftovers.rs` classifies a settled column's names in
 memory, hides them while `file_activity` shows an operation in that folder, and emits
-`LeftoversChanged` for the pane button and the once-per-session dock card. The review dialog
+`LeftoversChanged` for the pane button and the once-per-session dock cards, one for originals and
+one for unfinished copies with the space they use. The review dialog
 (`ui/browser/leftovers.rs`) reads the items through `OperationProvider::review_leftovers`, and
 `adapters/local_operations/leftovers.rs` restores originals (`recover`, behind the same
 `ActiveOperation` as every operation) and sweeps stale probes; see

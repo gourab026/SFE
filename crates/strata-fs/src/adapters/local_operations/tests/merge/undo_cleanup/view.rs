@@ -200,7 +200,7 @@ fn merge_and_browse(
         assert!(browser.background_file_operation(id), "{row}");
     }
     pump_until_event(events, &format!("{row}: the merge ends"), |event| {
-        matches!(event, BrowserEvent::TransferCompleted)
+        matches!(event, BrowserEvent::TransferCompleted { .. })
     })?;
     fs::write(folder.join("b.txt"), "edited after the merge")?;
     fs::remove_file(folder.join("d.txt"))?;
@@ -321,7 +321,7 @@ fn paste_incoming(
     };
     transfer(browser, &destination, &source, conflict);
     pump_until_event(events, "the paste ends", |event| {
-        matches!(event, BrowserEvent::TransferCompleted)
+        matches!(event, BrowserEvent::TransferCompleted { .. })
     })?;
     Ok(())
 }

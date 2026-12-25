@@ -1161,5 +1161,19 @@
   "Last counted: %{date}": "Último recuento: %{date}",
   "Since %{date}": "Desde el %{date}",
   "free of %{total}": "libres de %{total}",
-  "free of %{total}, almost full": "libres de %{total}, casi llena"
+  "free of %{total}, almost full": "libres de %{total}, casi llena",
+  "An unfinished copy in “%{folder}” is using %{size}.": "Una copia sin terminar en «%{folder}» ocupa %{size}.",
+  "Unfinished copies in “%{folder}” are using %{size}.": "Las copias sin terminar en «%{folder}» ocupan %{size}.",
+  "Checking “%{name}”: %{percent}": "Comprobando «%{name}»: %{percent}",
+  "The copy stopped before it got to “%{name}”": "La copia se detuvo antes de llegar a «%{name}»",
+  "This needs %{needed}, but the destination has only %{free} free.": "Se necesitan %{needed}, pero en el destino solo hay %{free} libres.",
+  "Add %{name}": "Añadir %{name}",
+  "A macro needs %{min}–%{max} steps": "Una macro necesita entre %{min} y %{max} pasos",
+  "The step “%{id}” no longer exists": "El paso «%{id}» ya no existe",
+  "“%{name}” is a macro, and a macro cannot run another one": "«%{name}» es una macro, y una macro no puede ejecutar otra",
+  "The step “%{name}” is turned off": "El paso «%{name}» está desactivado",
+  "“%{name}”: %{reason}": "«%{name}»: %{reason}",
+  "Step %{number} of %{total}: %{name}": "Paso %{number} de %{total}: %{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "El paso %{number}, «%{name}», falló, así que la macro se detuvo ahí",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "El paso %{number}, «%{name}», no admite los archivos que recibió, así que la macro se detuvo ahí"
 }
