@@ -78,7 +78,9 @@ impl Offer {
         let added = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         added.add_css_class("integration-installed");
         added.append(&assets::primary_icon(icons::CHECK, assets::STATUS_ICON_PX));
-        added.append(&gtk::Label::new(Some(&tr("Added"))));
+        let state = gtk::Label::new(Some(&tr("Added")));
+        state.add_css_class("settings-control-label");
+        added.append(&state);
         row.append(&added);
         Self {
             id: example.id,
