@@ -132,7 +132,6 @@ impl ActionCatalog {
         &self.failures
     }
 
-    #[cfg(any(test, feature = "test-support"))]
     pub fn get(&self, id: &str) -> Option<&Rc<ActionHandle>> {
         self.actions.iter().find(|action| action.id() == id)
     }
