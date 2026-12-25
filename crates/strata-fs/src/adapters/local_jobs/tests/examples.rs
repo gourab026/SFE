@@ -256,3 +256,37 @@ fn converter_examples_report_missing_tools_without_creating_outputs() {
                 .starts_with("strata-"))
     );
 }
+
+#[test]
+fn identical_files_are_listed_without_counting_links_as_copies() {
+    let fixture = Fixture::new();
+    let folder = fixture.path().join("photos");
+    fs::create_dir(&folder).expect("folder");
+    fs::write(folder.join("one.txt"), b"same").expect("first");
+    fs::write(folder.join("two.txt"), b"same").expect("copy");
+    fs::write(folder.join("other.txt"), b"else").expect("same size");
+    fs::hard_link(folder.join("other.txt"), folder.join("hard.txt")).expect("hard link");
+    std::os::unix::fs::symlink(folder.join("one.txt"), folder.join("link.txt")).expect("link");
+    let outcome = run(
+        &fixture.runner,
+        request(
+            example_action(&fixture, "Find identical files"),
+            std::slice::from_ref(&folder),
+            fixture.path(),
+        ),
+    );
+    let (code, _, log) = outcome.ended();
+    assert_eq!(code, Some(0), "{log}");
+    assert!(log.contains("2 identical files of 4 bytes"), "{log}");
+    assert!(
+        log.contains("1 groups of identical files, 4 bytes"),
+        "{log}"
+    );
+    for name in ["one.txt", "two.txt"] {
+        assert!(log.contains(name), "{log}");
+    }
+    for name in ["other.txt", "hard.txt", "link.txt"] {
+        assert!(!log.contains(name), "{log}");
+    }
+    assert_eq!(fs::read_dir(&folder).expect("folder").count(), 5);
+}

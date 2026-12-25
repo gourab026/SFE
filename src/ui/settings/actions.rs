@@ -26,7 +26,9 @@ use crate::model::action::examples::{ACTION_EXAMPLES, ActionExample};
 mod editor;
 mod examples;
 mod icon_chooser;
+mod macro_editor;
 mod readiness;
+mod ready_made;
 
 #[cfg(test)]
 use editor::text_contents;
@@ -69,7 +71,12 @@ pub(super) fn actions_page() -> gtk::Widget {
     import.add_css_class("settings-action-button");
     import.add_css_class("settings-actions-create-button");
     search::tag(&import, "Import custom action");
+    let new_macro = gtk::Button::with_label(&crate::i18n::tr("New macro…"));
+    new_macro.add_css_class("settings-action-button");
+    new_macro.add_css_class("settings-actions-create-button");
+    search::tag(&new_macro, "New macro");
     toolbar.append(&new_action);
+    toolbar.append(&new_macro);
     toolbar.append(&import);
     content.append(&toolbar);
 
@@ -91,6 +98,15 @@ pub(super) fn actions_page() -> gtk::Widget {
 
     let new_state = state.clone();
     new_action.connect_clicked(move |button| PageState::start_new(&new_state, button));
+    let macro_state = state.clone();
+    new_macro.connect_clicked(move |button| {
+        macro_editor::open(
+            &macro_state,
+            button,
+            EditorMode::Create,
+            macro_editor::draft(),
+        );
+    });
     let import_state = state.clone();
     import.connect_clicked(move |button| PageState::import(&import_state, button));
 
@@ -102,6 +118,7 @@ pub(super) fn actions_page() -> gtk::Widget {
     list.connect_destroy(move |_| {
         observer.borrow_mut().take();
     });
+    ready_made::append(&content, &registry);
 
     scrollable_page(&content, Some("settings-actions-scroll"))
 }
@@ -297,6 +314,9 @@ impl PageState {
         let button = button.clone();
         glib::MainContext::default().spawn_local(async move {
             match read.await {
+                Ok(stored) if stored.definition.run.runtime == ActionRuntime::Steps => {
+                    macro_editor::open(&state, &button, EditorMode::Edit, stored.definition);
+                }
                 Ok(stored) => {
                     let action = Rc::new(ActionHandle {
                         definition: stored.definition,
@@ -682,10 +702,17 @@ fn show_notice(anchor: &impl IsA<gtk::Widget>, title: &str, detail: &str) {
 fn summary(action: &ActionHandle) -> String {
     let tr = crate::i18n::tr;
     let mut parts = vec![action.definition.run.runtime.localized_label()];
-    parts.push(match action.definition.run.mode {
-        ExecutionMode::PerItem => tr("per item"),
-        ExecutionMode::WholeSelection => tr("whole selection"),
-    });
+    if action.definition.run.runtime == ActionRuntime::Steps {
+        let steps: Vec<_> = action.steps().iter().map(ActionHandle::name).collect();
+        if !steps.is_empty() {
+            parts.push(steps.join(" → "));
+        }
+    } else {
+        parts.push(match action.definition.run.mode {
+            ExecutionMode::PerItem => tr("per item"),
+            ExecutionMode::WholeSelection => tr("whole selection"),
+        });
+    }
     parts.push(match action.definition.when.kinds.as_slice() {
         [InputKind::File] => tr("files"),
         [InputKind::Folder] => tr("folders"),

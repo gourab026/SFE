@@ -1161,5 +1161,14 @@
   "Last counted: %{date}": "最終集計: %{date}",
   "Since %{date}": "%{date}以降",
   "free of %{total}": "空き（合計 %{total}）",
-  "free of %{total}, almost full": "空き（合計 %{total}）、残りわずか"
+  "free of %{total}, almost full": "空き（合計 %{total}）、残りわずか",
+  "Add %{name}": "%{name} を追加",
+  "A macro needs %{min}–%{max} steps": "マクロには %{min}～%{max} 個のステップが必要です",
+  "The step “%{id}” no longer exists": "ステップ「%{id}」はもう存在しません",
+  "“%{name}” is a macro, and a macro cannot run another one": "「%{name}」はマクロです。マクロから別のマクロは実行できません",
+  "The step “%{name}” is turned off": "ステップ「%{name}」はオフになっています",
+  "“%{name}”: %{reason}": "「%{name}」: %{reason}",
+  "Step %{number} of %{total}: %{name}": "ステップ %{number}/%{total}: %{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "ステップ %{number}「%{name}」が失敗したため、マクロはそこで停止しました",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "ステップ %{number}「%{name}」は渡されたファイルに対応していないため、マクロはそこで停止しました"
 }

@@ -298,7 +298,7 @@ impl Page {
                 "security-detail",
             ));
         }
-        let columns = WrapRow::new(12);
+        let columns = WrapRow::new(12).aligned_to_top();
         results.table.widget.set_hexpand(true);
         results.table.widget.set_size_request(TABLE_WIDTH, -1);
         results.table.widget.set_valign(gtk::Align::Start);

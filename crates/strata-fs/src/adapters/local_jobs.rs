@@ -26,6 +26,7 @@ use crate::services::{
     CancelHandle, InvocationSource, ScriptProgress, expand_command_arguments,
 };
 
+mod steps;
 #[cfg(test)]
 mod tests;
 
@@ -102,24 +103,18 @@ impl ActionRunner for LocalActionRunner {
         let spawned = thread::Builder::new()
             .name("strata-action".to_owned())
             .spawn(move || {
-                let run_directory = match create_run_directory(&runtime_root) {
-                    Ok(directory) => directory,
-                    Err(error) => {
-                        return worker_sink(ActionRunEvent::Failed(format!(
-                            "Unable to prepare a private working directory: {error}"
-                        )));
-                    }
-                };
-                let context = RunContext {
+                let run = Invocation {
                     inputs,
                     parent,
                     source,
                     position,
-                    run_directory,
                 };
-                let result =
-                    spawn_and_watch(&action, &program, &context, &worker_sink, &worker_cancel);
-                let _ignored = fs::remove_dir_all(&context.run_directory);
+                let result = match &program {
+                    ActionProgram::Steps(actions) => {
+                        steps::run(actions, run, &runtime_root, &worker_sink, &worker_cancel)
+                    }
+                    _ => run_once(&action, run, &runtime_root, &worker_sink, &worker_cancel),
+                };
                 worker_sink(match result {
                     Ok(event) => event,
                     Err(error) => ActionRunEvent::Failed(error.to_string()),
@@ -131,6 +126,42 @@ impl ActionRunner for LocalActionRunner {
 
         Rc::new(move || cancellation.cancel())
     }
+}
+
+/// What one process works on.
+struct Invocation {
+    inputs: Vec<PathBuf>,
+    parent: PathBuf,
+    source: InvocationSource,
+    position: Option<(usize, usize)>,
+}
+
+/// Runs a script or command in a private folder of its own, which is removed afterwards.
+fn run_once(
+    action: &ActionHandle,
+    run: Invocation,
+    runtime_root: &Path,
+    sink: &ActionEventSink,
+    cancellation: &Cancellation,
+) -> io::Result<ActionRunEvent> {
+    let run_directory = create_run_directory(runtime_root).map_err(|error| {
+        io::Error::other(format!(
+            "Unable to prepare a private working directory: {error}"
+        ))
+    })?;
+    let context = RunContext {
+        inputs: run.inputs,
+        parent: run.parent,
+        source: run.source,
+        position: run.position,
+        run_directory,
+    };
+    let program = action
+        .program()
+        .expect("availability was checked before running");
+    let result = spawn_and_watch(action, program, &context, sink, cancellation);
+    let _ignored = fs::remove_dir_all(&context.run_directory);
+    result
 }
 
 fn failed_immediately(sink: ActionEventSink, reason: String) -> CancelHandle {
@@ -349,6 +380,9 @@ fn build_command(
             );
             command
         }
+        ActionProgram::Steps(_) => {
+            return Err(io::Error::other("a macro has no process of its own"));
+        }
     };
     command
         .env(ENV_VERSION, "1")
@@ -542,6 +576,7 @@ fn describe_spawn_failure(program: &ActionProgram, error: &io::Error) -> String 
             .map(|name| name.to_string_lossy().into_owned())
             .unwrap_or_else(|| "the script".to_owned()),
         ActionProgram::Command { program, .. } => program.to_string_lossy().into_owned(),
+        ActionProgram::Steps(_) => "the macro".to_owned(),
     };
     if error.kind() == io::ErrorKind::NotFound {
         return format!("“{label}” was not found");

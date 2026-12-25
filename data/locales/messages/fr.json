@@ -1161,5 +1161,14 @@
   "Last counted: %{date}": "Dernière analyse : %{date}",
   "Since %{date}": "Depuis le %{date}",
   "free of %{total}": "libres sur %{total}",
-  "free of %{total}, almost full": "libres sur %{total}, presque plein"
+  "free of %{total}, almost full": "libres sur %{total}, presque plein",
+  "Add %{name}": "Ajouter %{name}",
+  "A macro needs %{min}–%{max} steps": "Une macro doit comporter de %{min} à %{max} étapes",
+  "The step “%{id}” no longer exists": "L’étape « %{id} » n’existe plus",
+  "“%{name}” is a macro, and a macro cannot run another one": "« %{name} » est une macro, et une macro ne peut pas en exécuter une autre",
+  "The step “%{name}” is turned off": "L’étape « %{name} » est désactivée",
+  "“%{name}”: %{reason}": "« %{name} » : %{reason}",
+  "Step %{number} of %{total}: %{name}": "Étape %{number} sur %{total} : %{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "L’étape %{number}, « %{name} », a échoué ; la macro s’est arrêtée là",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "L’étape %{number}, « %{name} », ne prend pas en charge les fichiers reçus ; la macro s’est arrêtée là"
 }

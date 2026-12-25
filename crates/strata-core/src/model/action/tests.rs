@@ -658,3 +658,35 @@ fn suggests_readable_ids() {
     assert!(suggest_id(&"n".repeat(200)).len() <= MAX_ACTION_ID_CHARS);
     assert!(suggest_id("2x resize").starts_with('2'));
 }
+
+#[test]
+fn macros_list_two_or_more_other_actions_and_nothing_else() {
+    let parse = |run: &str| {
+        ActionDefinition::parse(&format!(
+            "schema_version = 1\nid = \"chain\"\nname = \"Chain\"\n[when]\n[run]\n{run}\n"
+        ))
+    };
+    let definition = parse("runtime = \"steps\"\nsteps = [\"one\", \"two\"]").expect("a macro");
+    let saved = definition.to_manifest().expect("saves");
+    assert_eq!(ActionDefinition::parse(&saved), Ok(definition));
+    for (run, error) in [
+        (
+            "runtime = \"steps\"\nsteps = [\"one\"]",
+            ActionError::StepCount,
+        ),
+        (
+            "runtime = \"steps\"\nsteps = [\"one\", \"chain\"]",
+            ActionError::RunsItself,
+        ),
+        (
+            "runtime = \"steps\"\nentrypoint = \"run.sh\"\nsteps = [\"one\", \"two\"]",
+            ActionError::UnexpectedEntrypoint,
+        ),
+        (
+            "runtime = \"bash\"\nentrypoint = \"run.sh\"\nsteps = [\"one\", \"two\"]",
+            ActionError::UnexpectedSteps,
+        ),
+    ] {
+        assert_eq!(parse(run), Err(error), "{run}");
+    }
+}

@@ -1161,5 +1161,14 @@
   "Last counted: %{date}": "Lần tính gần nhất: %{date}",
   "Since %{date}": "Từ %{date}",
   "free of %{total}": "còn trống trong %{total}",
-  "free of %{total}, almost full": "còn trống trong %{total}, gần đầy"
+  "free of %{total}, almost full": "còn trống trong %{total}, gần đầy",
+  "Add %{name}": "Thêm %{name}",
+  "A macro needs %{min}–%{max} steps": "Macro cần từ %{min} đến %{max} bước",
+  "The step “%{id}” no longer exists": "Bước “%{id}” không còn tồn tại",
+  "“%{name}” is a macro, and a macro cannot run another one": "“%{name}” là macro, và macro không thể chạy macro khác",
+  "The step “%{name}” is turned off": "Bước “%{name}” đang tắt",
+  "“%{name}”: %{reason}": "“%{name}”: %{reason}",
+  "Step %{number} of %{total}: %{name}": "Bước %{number}/%{total}: %{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "Bước %{number}, “%{name}”, thất bại nên macro đã dừng tại đó",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Bước %{number}, “%{name}”, không dùng được với các tệp nhận được nên macro đã dừng tại đó"
 }

@@ -1161,5 +1161,14 @@
   "Last counted: %{date}": "Last counted: %{date}",
   "Since %{date}": "Since %{date}",
   "free of %{total}": "free of %{total}",
-  "free of %{total}, almost full": "free of %{total}, almost full"
+  "free of %{total}, almost full": "free of %{total}, almost full",
+  "Add %{name}": "Add %{name}",
+  "A macro needs %{min}–%{max} steps": "A macro needs %{min}–%{max} steps",
+  "The step “%{id}” no longer exists": "The step “%{id}” no longer exists",
+  "“%{name}” is a macro, and a macro cannot run another one": "“%{name}” is a macro, and a macro cannot run another one",
+  "The step “%{name}” is turned off": "The step “%{name}” is turned off",
+  "“%{name}”: %{reason}": "“%{name}”: %{reason}",
+  "Step %{number} of %{total}: %{name}": "Step %{number} of %{total}: %{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "Step %{number}, “%{name}”, failed, so the macro stopped there",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there"
 }

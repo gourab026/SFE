@@ -1161,5 +1161,14 @@
   "Last counted: %{date}": "上次統計：%{date}",
   "Since %{date}": "自%{date}起",
   "free of %{total}": "可用，共 %{total}",
-  "free of %{total}, almost full": "可用，共 %{total}，幾乎已滿"
+  "free of %{total}, almost full": "可用，共 %{total}，幾乎已滿",
+  "Add %{name}": "新增 %{name}",
+  "A macro needs %{min}–%{max} steps": "巨集需要 %{min}–%{max} 個步驟",
+  "The step “%{id}” no longer exists": "步驟「%{id}」已不存在",
+  "“%{name}” is a macro, and a macro cannot run another one": "「%{name}」是巨集，巨集無法執行另一個巨集",
+  "The step “%{name}” is turned off": "步驟「%{name}」已關閉",
+  "“%{name}”: %{reason}": "「%{name}」：%{reason}",
+  "Step %{number} of %{total}: %{name}": "第 %{number} 步，共 %{total} 步：%{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "第 %{number} 步「%{name}」失敗，巨集已在此停止",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "第 %{number} 步「%{name}」不支援收到的檔案，巨集已在此停止"
 }

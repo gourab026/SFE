@@ -1161,5 +1161,14 @@
   "Last counted: %{date}": "Ultimo conteggio: %{date}",
   "Since %{date}": "Da: %{date}",
   "free of %{total}": "liberi su %{total}",
-  "free of %{total}, almost full": "liberi su %{total}, quasi piena"
+  "free of %{total}, almost full": "liberi su %{total}, quasi piena",
+  "Add %{name}": "Aggiungi %{name}",
+  "A macro needs %{min}–%{max} steps": "Una macro richiede da %{min} a %{max} passaggi",
+  "The step “%{id}” no longer exists": "Il passaggio “%{id}” non esiste più",
+  "“%{name}” is a macro, and a macro cannot run another one": "“%{name}” è una macro e una macro non può eseguirne un’altra",
+  "The step “%{name}” is turned off": "Il passaggio “%{name}” è disattivato",
+  "“%{name}”: %{reason}": "“%{name}”: %{reason}",
+  "Step %{number} of %{total}: %{name}": "Passaggio %{number} di %{total}: %{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "Il passaggio %{number}, “%{name}”, non è riuscito, quindi la macro si è fermata lì",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Il passaggio %{number}, “%{name}”, non funziona con i file ricevuti, quindi la macro si è fermata lì"
 }

@@ -18,6 +18,7 @@ use crate::services::actions::{
 };
 use crate::util::ui_thread;
 
+mod steps;
 #[cfg(test)]
 mod tests;
 
@@ -180,7 +181,9 @@ impl ActionStore for LocalActionStore {
                 }
             }
         }
-        StoredActions { actions, failures }
+        let mut stored = StoredActions { actions, failures };
+        steps::resolve(&mut stored.actions);
+        stored
     }
 
     fn locate(&self, mut stored: StoredActions) -> StoredActions {
@@ -198,6 +201,7 @@ impl ActionStore for LocalActionStore {
                 ActionProgram::Script { interpreter, .. } => {
                     (interpreter, ActionStoreError::MissingInterpreter)
                 }
+                ActionProgram::Steps(_) => continue,
             };
             let name = written.to_string_lossy().into_owned();
             let located = found
@@ -212,6 +216,7 @@ impl ActionStore for LocalActionStore {
                 }
             }
         }
+        steps::resolve(&mut stored.actions);
         stored
     }
 
@@ -428,6 +433,8 @@ fn program_as_written(
                 arguments: definition.run.argument_tokens()?,
             })
         }
+        // `steps::resolve` fills these in once every action is read.
+        ActionRuntime::Steps => Ok(ActionProgram::Steps(Vec::new())),
         ActionRuntime::Python | ActionRuntime::Bash => {
             let entrypoint = definition
                 .run

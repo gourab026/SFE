@@ -21,6 +21,7 @@ use crate::adapters::local_actions::LocalActionStore;
 
 mod examples;
 mod lifecycle;
+mod steps;
 
 const EVENT_TIMEOUT: Duration = Duration::from_secs(10);
 
