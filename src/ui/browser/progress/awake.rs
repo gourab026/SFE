@@ -21,7 +21,8 @@ impl Awake {
             gtk::ApplicationInhibitFlags::SUSPEND | gtk::ApplicationInhibitFlags::LOGOUT,
             Some(&crate::i18n::tr("File operations are still active")),
         );
-        (cookie != 0).then_some(Self {
+        // Built only for a real cookie, as dropping it gives the cookie back.
+        (cookie != 0).then(|| Self {
             application,
             cookie,
         })

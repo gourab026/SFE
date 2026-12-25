@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-//! A desktop notification when a long operation ends, or any one goes wrong, while SFE is in
-//! the background.
+//! A desktop notification when a long operation ends, or any copy or move goes wrong, while SFE
+//! is in the background.
 
 use std::time::{Duration, Instant};
 
@@ -112,7 +112,7 @@ impl RunningTask {
     }
 }
 
-/// A problem, such as a full drive, is told however soon it came.
+/// A copy or move with a problem, such as a full drive, is told however soon it came.
 fn is_worth_telling(took: Duration, problem: bool, window_active: bool, enabled: bool) -> bool {
     enabled && !window_active && (problem || took >= LONG_OPERATION)
 }
@@ -133,7 +133,7 @@ impl FileProgressState {
         };
         if is_worth_telling(
             task.started.elapsed(),
-            ending.problem.is_some(),
+            ending.problem.is_some() && task.transfer_done().is_some(),
             any_window_is_active(),
             PreferenceManager::shared().notify_when_finished(),
         ) {
