@@ -28,15 +28,15 @@ use crate::{
     adapters::{location_for_file, volume::MountKey},
     model::Location,
     services::{
-        KeptCause, KeptItem, OperationEvent, OperationRequestId, PasteRequest, SpecialKind,
-        TransferConflict, TransferReport,
+        KeptCause, KeptItem, OperationEvent, OperationRequestId, PasteRequest, TransferConflict,
+        TransferReport,
     },
 };
 
 pub(super) enum Deletion {
     Sources(gio::File, Manifest),
-    /// With the links a GIO copy left out of it, which stay.
-    Source(gio::File, Vec<gio::File>),
+    /// With what a GIO copy left out of it, which stays.
+    Source(gio::File, Vec<(gio::File, KeptCause)>),
     Displaced(DisplacedOriginal, PathBuf),
     Aside(MergeAside),
 }
@@ -61,16 +61,17 @@ impl Deletion {
                     progress.report(TransferReport {
                         kept: kept
                             .iter()
-                            .filter_map(|link| {
+                            .filter_map(|(item, cause)| {
                                 Some(KeptItem {
-                                    location: location_for_file(link)?,
-                                    cause: KeptCause::Skipped(SpecialKind::Symlink),
+                                    location: location_for_file(item)?,
+                                    cause: cause.clone(),
                                 })
                             })
                             .collect(),
                         ..TransferReport::default()
                     });
                 }
+                let kept = kept.into_iter().map(|(item, _)| item).collect();
                 permanently_delete_keeping(source, Rc::new(kept), cancellable.clone()).await
             }
             Self::Displaced(original, target) => {
@@ -358,6 +359,8 @@ impl<T> Batches<T> {
 pub(super) struct Done {
     pub index: usize,
     pub moved_to: Option<Location>,
+    /// Why the item ended early, with what it had copied kept.
+    pub stopped: Option<String>,
 }
 
 pub(super) struct Source {
@@ -417,7 +420,17 @@ impl Settling {
         Self::new(request.id, (sources, request.move_sources), emit, progress)
     }
 
+    fn fail(&mut self, index: usize, message: String) {
+        self.failed.push(index);
+        if !self.failures.contains(&message) {
+            self.failures.push(message);
+        }
+    }
+
     fn done(&mut self, done: Done) {
+        if let Some(message) = done.stopped {
+            return self.fail(done.index, message);
+        }
         let source = &self.sources[done.index];
         if self.moving
             && let Some(to) = done.moved_to
@@ -434,7 +447,7 @@ impl Settling {
     }
 
     /// Batches that are due close, except after the `last` item: [`Self::finish`]
-    /// closes them, showing the device flush.
+    /// closes them.
     pub(super) async fn owe(&mut self, done: Done, owed: Owed, copied: u64, last: bool) {
         if owed.deletions.is_empty() {
             self.done(done);
@@ -443,7 +456,23 @@ impl Settling {
         self.batches.add(done, owed, copied);
         if !last {
             let due = self.batches.take(Batch::due);
+            self.announce_flush(&due);
             self.close(due).await;
+        }
+    }
+
+    fn announce_flush(&self, batches: &[Batch<Done>]) {
+        let flushing = batches.iter().any(|batch| {
+            batch
+                .barrier
+                .iter()
+                .chain(&batch.nested)
+                .any(Barrier::flushes)
+        });
+        if flushing {
+            (self.emit)(OperationEvent::FlushingToDevice {
+                request_id: self.request_id,
+            });
         }
     }
 
@@ -458,11 +487,7 @@ impl Settling {
                 match result {
                     Ok(()) => self.done(done),
                     Err(error) => {
-                        self.failed.push(done.index);
-                        let message = crate::services::gio_error_message(&error);
-                        if !self.failures.contains(&message) {
-                            self.failures.push(message);
-                        }
+                        self.fail(done.index, crate::services::gio_error_message(&error));
                     }
                 }
             }
@@ -472,18 +497,7 @@ impl Settling {
     /// Closes every batch; the last barrier shows as writing to the device.
     pub(super) async fn finish(&mut self) {
         let batches = self.batches.take(|_| true);
-        let flushing = batches.iter().any(|batch| {
-            batch
-                .barrier
-                .iter()
-                .chain(&batch.nested)
-                .any(Barrier::flushes)
-        });
-        if flushing {
-            (self.emit)(OperationEvent::FlushingToDevice {
-                request_id: self.request_id,
-            });
-        }
+        self.announce_flush(&batches);
         self.close(batches).await;
     }
 

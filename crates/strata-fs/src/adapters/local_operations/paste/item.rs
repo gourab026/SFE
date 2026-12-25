@@ -12,6 +12,8 @@ pub(super) struct Sequential<'a> {
     state: State,
     records_copies: bool,
     written_paths: Vec<PathBuf>,
+    /// The items it went on without.
+    not_copied: Vec<(usize, glib::Error)>,
 }
 
 struct Item<'a> {
@@ -41,6 +43,7 @@ impl<'a> Sequential<'a> {
             plan,
             state,
             written_paths: Vec::new(),
+            not_copied: Vec::new(),
         }
     }
 
@@ -96,6 +99,11 @@ impl<'a> Sequential<'a> {
                 self.settle(&item, transfer, transferred).await;
                 ControlFlow::Continue(())
             }
+            Err(error) if self.goes_on_after(&error) => {
+                plan.finish_untransferred(&item);
+                self.not_copied.push((index, error));
+                ControlFlow::Continue(())
+            }
             Err(error) => {
                 self.stop_failed(&item, undone, &error).await;
                 ControlFlow::Break(())
@@ -103,10 +111,26 @@ impl<'a> Sequential<'a> {
         }
     }
 
+    /// A single item fails as a whole.
+    fn goes_on_after(&self, error: &glib::Error) -> bool {
+        self.plan.request.items.len() > 1
+            && !was_cancelled(error)
+            && !ends_transfer(error)
+            && self.plan.progress.stopped().is_none()
+    }
+
+    fn not_copied_sources(&self) -> Vec<Location> {
+        self.not_copied
+            .iter()
+            .map(|(index, _)| self.plan.request.items[*index].source.clone())
+            .collect()
+    }
+
     async fn skip_noop(&mut self, item: &Item<'_>) {
         let done = Done {
             index: item.index,
             moved_to: None,
+            stopped: None,
         };
         self.state
             .settling
@@ -253,6 +277,10 @@ impl<'a> Sequential<'a> {
         let done = Done {
             index: item.index,
             moved_to: target_location,
+            stopped: plan
+                .progress
+                .stopped()
+                .map(|error| crate::services::gio_error_message(&error)),
         };
         let reported = plan.progress.reported().since(item.started);
         plan.progress.finish_item(
@@ -268,11 +296,16 @@ impl<'a> Sequential<'a> {
     }
 
     async fn stop_before(self, index: usize) {
+        let not_copied = self.not_copied_sources();
         let mut state = self.state;
         state.settling.finish().await;
+        self.plan.report_not_copied(&self.not_copied);
+        if self.plan.progress.stopped().is_some() {
+            self.plan.report_not_reached(index);
+        }
         let stop = TransferStop {
             completed: state.settling.completed(),
-            failed: state.settling.failed(),
+            failed: [state.settling.failed(), not_copied].concat(),
             not_attempted: self.plan.request.items[index..]
                 .iter()
                 .map(|item| item.source.clone())
@@ -287,7 +320,8 @@ impl<'a> Sequential<'a> {
     async fn fail_unnamed(&mut self) {
         let plan = self.plan;
         self.state.settling.finish().await;
-        let flush_error = flush_written_roots(&self.written_paths, &plan.emit, plan.request.id)
+        let written = plan.written(self.written_paths.clone()).await;
+        let flush_error = flush_written_roots(written, &plan.emit, plan.request.id)
             .await
             .err();
         let flush_error = joined_failures(self.state.settling.failure(), flush_error);
@@ -312,6 +346,16 @@ impl<'a> Sequential<'a> {
             copy_failure_on_fat32(error, plan.profile.max_file_size.is_some());
         let untouched = undone && was_cancelled(error);
         let mut failed = settling.failed();
+        failed.extend(
+            self.not_copied
+                .iter()
+                .map(|(index, _)| plan.request.items[*index].source.clone()),
+        );
+        plan.report_not_copied(&self.not_copied);
+        if ends_transfer(error) && plan.request.items.len() > 1 {
+            plan.report_not_copied([&(item.index, error.clone())]);
+            plan.report_not_reached(item.index + 1);
+        }
         if !untouched {
             failed.push(item.entry.source.clone());
         }
@@ -330,19 +374,27 @@ impl<'a> Sequential<'a> {
     }
 
     async fn finish(self) {
+        let not_copied = self.not_copied_sources();
         let mut state = self.state;
         state.settling.finish().await;
-        let Some(failure) = state.settling.failure() else {
+        self.plan.report_not_copied(&self.not_copied);
+        let completed = state.settling.completed();
+        let nothing_copied = self.not_copied.first().filter(|_| completed.is_empty());
+        let (failure, skip_flush) = nothing_copied.map_or((None, false), |(_, error)| {
+            copy_failure_on_fat32(error, self.plan.profile.max_file_size.is_some())
+        });
+        let failure = joined_failures(failure, state.settling.failure());
+        if failure.is_none() {
             self.plan.finish(self.written_paths, state).await;
             return;
-        };
+        }
         let stop = TransferStop {
-            completed: state.settling.completed(),
-            failed: state.settling.failed(),
+            completed,
+            failed: [state.settling.failed(), not_copied].concat(),
             not_attempted: Vec::new(),
             affected_locations: state.affected_locations,
-            failure: Some(failure),
-            skip_flush: false,
+            failure,
+            skip_flush,
         };
         self.plan.stop(&self.written_paths, stop).await;
     }
@@ -420,6 +472,7 @@ impl Plan {
                 progress: Some(self.progress.clone()),
                 names: self.names.clone(),
                 left: None,
+                leave_out: self.copying.leave_out,
                 verify: self.copying.verify,
             },
         )

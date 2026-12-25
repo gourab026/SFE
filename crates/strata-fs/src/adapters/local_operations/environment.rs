@@ -21,6 +21,8 @@ use std::{
     path::Path,
 };
 
+mod removable;
+
 pub(super) trait FsEnvironment: Send + Sync {
     fn can_trash(&self, path: &Path) -> bool;
     /// GLib's own result: `Ok(false)` is a failure without an error (GLib #4060).
@@ -44,6 +46,8 @@ pub(super) trait FsEnvironment: Send + Sync {
     /// udev's `ID_FS_TYPE`, when the device has a database record.
     fn device_format(&self, fd: BorrowedFd<'_>) -> Result<Option<String>, Errno>;
     fn rotational(&self, fd: BorrowedFd<'_>) -> Option<bool>;
+    /// Whether the device can be unplugged, as a pendrive or a memory card.
+    fn removable(&self, fd: BorrowedFd<'_>) -> bool;
     fn holders(&self, folder: BorrowedFd<'_>, leftovers: &[OsString]) -> Option<Holder>;
 }
 
@@ -180,6 +184,11 @@ impl FsEnvironment for System {
 
     fn rotational(&self, fd: BorrowedFd<'_>) -> Option<bool> {
         local_device_is_rotational(fd)
+    }
+
+    fn removable(&self, fd: BorrowedFd<'_>) -> bool {
+        assert_off_main_thread();
+        removable::device_is_removable(fd)
     }
 
     fn holders(&self, folder: BorrowedFd<'_>, leftovers: &[OsString]) -> Option<Holder> {

@@ -282,6 +282,7 @@ impl JobsIndicator {
                     crate::ui::close_guard::CloseBlocker {
                         title: crate::i18n::tr("Background jobs are still active"),
                         detail: crate::i18n::tr("Wait for Jobs to finish, or cancel them in the Jobs dashboard before closing the last window. Cancellation does not undo file changes."),
+                        stop: None,
                     }
                 })
             });

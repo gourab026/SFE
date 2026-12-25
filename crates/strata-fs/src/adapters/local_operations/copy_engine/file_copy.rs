@@ -129,6 +129,7 @@ impl<'a> FileCopy<'a> {
                 source,
                 Written {
                     fd: target,
+                    dir: self.dir,
                     parent,
                     mount: &self.target,
                 },
@@ -249,6 +250,7 @@ impl<'a> FileCopy<'a> {
                 (
                     Written {
                         fd: fd.as_fd(),
+                        dir: self.dir,
                         parent,
                         mount: &self.target,
                     },
@@ -404,6 +406,7 @@ impl<'a> FileCopy<'a> {
                 (
                     Written {
                         fd,
+                        dir: file.dir,
                         parent,
                         mount: &file.target,
                     },

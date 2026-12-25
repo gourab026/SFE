@@ -73,6 +73,8 @@ impl FileProgressState {
             source.remove();
         }
         self.on_present.take();
+        self.awake.take();
+        self.stall.clear();
         self.file_operation_progress.set((0, 0));
         if let Some(source) = self.transfer_render_source.take() {
             source.remove();

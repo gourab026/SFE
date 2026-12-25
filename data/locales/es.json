@@ -2417,5 +2417,16 @@
   "Your results. For 30 days, also up to ten lines of code either side of critical and high problems. The rest of your code is deleted after the scan.": "Sus resultados. Durante 30 días, también hasta diez líneas de código a cada lado de los problemas críticos y altos. El resto del código se elimina tras el análisis.",
   "Your system keyring is locked": "El llavero del sistema está bloqueado",
   "Sentrint": "Sentrint",
-  "settings_keywords.security-scans": "seguridad vulnerabilidades secretos contraseñas filtradas github repositorio sentrint clave cuenta"
+  "settings_keywords.security-scans": "seguridad vulnerabilidades secretos contraseñas filtradas github repositorio sentrint clave cuenta",
+  "Closing now stops this before it is finished.": "Si cierra ahora, la operación se detendrá antes de terminar.",
+  "Copy anyway": "Copiar de todos modos",
+  "Move anyway": "Mover de todos modos",
+  "Files are still being copied or moved": "Todavía se están copiando o moviendo archivos",
+  "If you go on, SFE writes what fits, stops when the destination is full, and tells you what is missing.": "Si continúa, SFE escribe lo que quepa, se detiene cuando el destino esté lleno y le indica lo que falta.",
+  "If you stop, finished items stay and the unfinished one is removed. Files that were not moved yet stay where they are.": "Si detiene la operación, los elementos terminados se conservan y el que está a medias se elimina. Los archivos que aún no se han movido se quedan donde están.",
+  "Keep copying": "Seguir copiando",
+  "Moved to the Trash to make room for an item that then could not be copied. Restore it from there:": "Se movió a la papelera para dejar sitio a un elemento que luego no se pudo copiar. Restáurelo desde allí:",
+  "Not enough space": "No hay espacio suficiente",
+  "Stop and close": "Detener y cerrar",
+  "Stopping and removing the unfinished files…": "Deteniendo y eliminando los archivos a medias…"
 }

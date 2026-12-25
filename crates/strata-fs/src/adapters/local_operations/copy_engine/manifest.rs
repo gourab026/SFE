@@ -318,6 +318,11 @@ impl Folder {
         self.add(name, Node::Kept(cause));
     }
 
+    /// Drops what was recorded of a folder whose copy was removed again.
+    pub(super) fn forget(&self, name: &OsStr) {
+        lock(&self.children).retain(|(child, _)| child != name);
+    }
+
     fn add(&self, name: &OsStr, node: Node) {
         lock(&self.children).push((name.to_os_string(), node));
     }

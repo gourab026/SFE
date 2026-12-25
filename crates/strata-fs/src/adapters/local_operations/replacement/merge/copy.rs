@@ -25,6 +25,7 @@ async fn merge_copy_into(
         progress,
         names,
         verify,
+        leave_out,
         ..
     }: Copying,
 ) -> Result<MergeCopied, glib::Error> {
@@ -35,6 +36,7 @@ async fn merge_copy_into(
                 manifest: moving,
                 durable,
                 verify,
+                leave_out,
                 ..copy_engine::Options::default()
             };
             let copied = copy_engine::copy_local(
@@ -49,12 +51,15 @@ async fn merge_copy_into(
                 sources: copied.manifest,
                 nested: copied.nested,
                 left: Vec::new(),
+                stopped: copied.stopped,
+                left_out: copied.left_out,
             })
         }
         (source_path, _) => {
             let copy = GioMergeCopy {
                 source_path,
                 moving,
+                leave_out,
                 cancellable,
                 progress,
             };
@@ -67,6 +72,7 @@ async fn merge_copy_into(
 struct GioMergeCopy {
     source_path: Option<PathBuf>,
     moving: bool,
+    leave_out: bool,
     cancellable: gio::Cancellable,
     progress: Option<Rc<TransferProgressTracker>>,
 }
@@ -84,7 +90,7 @@ impl GioMergeCopy {
             }
             None => None,
         };
-        let left = LeftOut::default();
+        let left = LeftOut::going_on(self.leave_out);
         let copy = GioCopy {
             into: CopyInto::Existing,
             cancellable: self.cancellable,
@@ -94,12 +100,21 @@ impl GioMergeCopy {
             names: GioNames::new(names, left.clone()),
         };
         copy_tree(source, target, copy).await?;
+        let (stopped, left_out) = (left.is_stopped(), left.failed_any());
+        if stopped {
+            left.report(self.progress.as_deref());
+            return Ok(MergeCopied {
+                stopped,
+                left_out,
+                ..MergeCopied::default()
+            });
+        }
         let left = match (&sources, self.source_path) {
             (Some(sources), Some(path)) => {
                 left.keep_in(sources, &path);
                 Vec::new()
             }
-            _ if self.moving => left.sources(),
+            _ if self.moving => left.kept(),
             _ => {
                 left.report(self.progress.as_deref());
                 Vec::new()
@@ -108,6 +123,7 @@ impl GioMergeCopy {
         Ok(MergeCopied {
             sources,
             left,
+            left_out,
             ..MergeCopied::default()
         })
     }

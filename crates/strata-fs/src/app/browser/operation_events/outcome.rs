@@ -56,9 +56,7 @@ impl Browser {
             OperationEvent::LinksCreated { links, failure, .. } => {
                 self.publish_created_links(outcome, links, failure)
             }
-            OperationEvent::Pasted { .. } => {
-                self.publish_completed_transfer(outcome.context, outcome.completion)
-            }
+            OperationEvent::Pasted { .. } => self.publish_completed_transfer(outcome),
             OperationEvent::Renamed { .. }
             | OperationEvent::EntryPlaced { .. }
             | OperationEvent::EntryCreated { .. }
@@ -75,6 +73,7 @@ impl Browser {
             | OperationEvent::ItemKept { .. }
             | OperationEvent::ArchiveStarted { .. }
             | OperationEvent::ArchiveProgress { .. }
+            | OperationEvent::SpaceShort { .. }
             | OperationEvent::FlushingToDevice { .. } => {}
         }
     }
@@ -314,13 +313,11 @@ impl Browser {
         }
     }
 
-    fn publish_completed_transfer(
-        self: &Rc<Self>,
-        context: &OperationContext,
-        completion: OperationCompletion,
-    ) {
-        self.reveal_placed_items(context, &completion);
-        self.emit(BrowserEvent::TransferCompleted);
+    fn publish_completed_transfer(self: &Rc<Self>, outcome: Outcome<'_>) {
+        self.reveal_placed_items(outcome.context, &outcome.completion);
+        self.emit(BrowserEvent::TransferCompleted {
+            not_copied: outcome.report.not_copied(),
+        });
     }
 
     pub(super) fn can_reveal_completed_transfer(

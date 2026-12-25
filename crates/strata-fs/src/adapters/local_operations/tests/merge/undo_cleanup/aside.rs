@@ -343,7 +343,9 @@ fn check_still_open(case: StillOpen) -> Result<(), Box<dyn Error>> {
     let folder = aside_folder(&target)?;
     assert_eq!(folder.is_none(), put_back_by_rename, "{row}: {events:?}");
     let expected = case.expected_kept(folder.as_deref(), &source, &target);
-    assert_eq!(reported_kept(&events), expected, "{row}: {events:?}");
+    let mut kept = reported_kept(&events);
+    kept.retain(|item| !matches!(item.cause, KeptCause::NotCopied(_)));
+    assert_eq!(kept, expected, "{row}: {events:?}");
     let now_there = if case.replaced() {
         "incoming"
     } else {
@@ -357,12 +359,7 @@ fn check_still_open(case: StillOpen) -> Result<(), Box<dyn Error>> {
             &row,
         )?;
     }
-    assert_ending(
-        &case,
-        &events,
-        (&source, &target),
-        (folder.as_deref(), &row),
-    )?;
+    assert_ending(&case, &events, (&source, &target), &row)?;
     Ok(())
 }
 
@@ -370,14 +367,11 @@ fn assert_ending(
     case: &StillOpen,
     events: &[OperationEvent],
     (source, target): (&Path, &Path),
-    (folder, row): (Option<&str>, &str),
+    row: &str,
 ) -> io::Result<()> {
     match terminal_transfer(events) {
-        Some(OperationEvent::TransferFailed { message, .. }) if case.copy_fails() => {
-            assert!(
-                folder.iter().all(|folder| !message.contains(folder)),
-                "{row}: {message}"
-            );
+        Some(OperationEvent::Pasted { .. }) if case.copy_fails() => {
+            assert_eq!(followed_report(events).not_copied(), 1, "{row}");
             assert_eq!(fs::read(source.join(case.original))?, b"incoming", "{row}");
         }
         Some(OperationEvent::Pasted { .. }) if !case.copy_fails() => {

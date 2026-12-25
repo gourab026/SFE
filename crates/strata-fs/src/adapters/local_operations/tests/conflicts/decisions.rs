@@ -39,22 +39,19 @@ fn each_transfer_item_keeps_its_own_conflict_decision() -> Result<(), Box<dyn Er
         settled,
     );
 
-    // Items without a conflict go first, so the late arrival stops the paste before Replace.
+    // The late arrival is never overwritten, and does not keep the other item from its Replace.
     assert!(matches!(
         events.last(),
-        Some(OperationEvent::TransferFailed {
-            completed_locations,
-            ..
-        }) if completed_locations.is_empty()
+        Some(OperationEvent::Pasted { locations, .. })
+            if *locations == [Location::local(sources.join("replace.txt"))]
     ));
-    assert!(item_moves(&events).is_empty());
-    assert!(trashed_items(&events).is_empty());
+    assert_eq!(followed_report(&events).not_copied(), 1);
     expect_contents(&[
-        (destination.join("replace.txt"), b"old replacement"),
+        (destination.join("replace.txt"), b"new replacement"),
         (destination.join("late.txt"), b"late arrival"),
     ])?;
     expect_present(&[
-        (sources.join("replace.txt"), true),
+        (sources.join("replace.txt"), false),
         (sources.join("late.txt"), true),
     ]);
     fs::remove_dir_all(root)?;

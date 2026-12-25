@@ -28,7 +28,10 @@ pub(in crate::adapters::local_operations) struct MergeCopy {
 pub(in crate::adapters::local_operations) struct MergeCopied {
     pub(in crate::adapters::local_operations) sources: Option<copy_engine::Manifest>,
     pub(in crate::adapters::local_operations) nested: Vec<copy_engine::Barrier>,
-    pub(in crate::adapters::local_operations) left: Vec<gio::File>,
+    pub(in crate::adapters::local_operations) left: Vec<(gio::File, KeptCause)>,
+    /// It ended early, so no source may be deleted.
+    pub(in crate::adapters::local_operations) stopped: bool,
+    pub(in crate::adapters::local_operations) left_out: bool,
 }
 
 /// What a merge will write: `created` are the topmost destination paths with
@@ -206,6 +209,7 @@ struct Prepared {
     aside: Option<merge_aside::MergeAside>,
     placing: Option<Arc<copy_engine::Placing>>,
     written: Vec<PathBuf>,
+    trashed: Vec<Location>,
 }
 
 /// The overwritten originals, gone to Trash or set aside.
@@ -245,6 +249,7 @@ impl Merge<'_> {
         let records_created = self.records_created(&plan, &staged).await;
         let records = !self.move_source && (!staged.trashed.is_empty() || records_created);
         let placing = self.placing(&plan, &staged, (records, records_created));
+        let trashed = staged.trashed.clone();
         (self.hooks.on_merged)(MergePlan {
             created: plan.created,
             overwritten: staged.trashed,
@@ -255,6 +260,7 @@ impl Merge<'_> {
             aside: staged.aside,
             placing,
             written,
+            trashed,
         })
     }
 
@@ -263,6 +269,7 @@ impl Merge<'_> {
             aside,
             placing,
             written,
+            trashed,
         } = prepared;
         let progress = self.hooks.progress.as_deref();
         let mut owed = Owed::default();
@@ -304,11 +311,14 @@ impl Merge<'_> {
         if let Err(error) = self.sync_written(&owed, written).await {
             return Err(merge_aside::abandon(aside, error, over_aside, progress).await);
         }
+        if copied.left_out {
+            self.report_trashed(trashed).await;
+        }
         owed.nested = copied.nested;
         if let Some(aside) = merge_aside::finish(aside).await? {
             owed.owe(Deletion::Aside(aside));
         }
-        if self.move_source {
+        if self.move_source && !copied.stopped {
             owed.owe(match copied.sources {
                 Some(sources) => Deletion::Sources(self.source, sources),
                 None => Deletion::Source(self.source, copied.left),
@@ -416,6 +426,27 @@ impl Merge<'_> {
             aside,
             self.placed_entries.clone(),
         ))
+    }
+
+    /// Tells of originals in the Trash that nothing replaced, as what should have was left out.
+    async fn report_trashed(&self, trashed: Vec<Location>) {
+        let Some(progress) = self.hooks.progress.as_deref() else {
+            return;
+        };
+        let unreplaced = run_blocking(move || {
+            let mut trashed = trashed;
+            trashed.retain(|location| {
+                location
+                    .native_path()
+                    .is_some_and(|path| path.symlink_metadata().is_err())
+            });
+            Ok(trashed)
+        })
+        .await;
+        progress.report(TransferReport {
+            left_in_trash: unreplaced.unwrap_or_default(),
+            ..TransferReport::default()
+        });
     }
 
     fn report_placed(&self, placing: &copy_engine::Placing) {

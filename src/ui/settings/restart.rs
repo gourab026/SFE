@@ -115,7 +115,7 @@ fn restart_blocker_shown(application: &gtk::Application) -> bool {
         return false;
     };
     window.present();
-    blocker.show(&window);
+    blocker.refuse(&window);
     true
 }
 

@@ -1161,5 +1161,10 @@
   "Last counted: %{date}": "Zuletzt gezählt: %{date}",
   "Since %{date}": "Seit %{date}",
   "free of %{total}": "frei von %{total}",
-  "free of %{total}, almost full": "frei von %{total}, fast voll"
+  "free of %{total}, almost full": "frei von %{total}, fast voll",
+  "An unfinished copy in “%{folder}” is using %{size}.": "Eine unfertige Kopie in „%{folder}“ belegt %{size}.",
+  "Unfinished copies in “%{folder}” are using %{size}.": "Unfertige Kopien in „%{folder}“ belegen %{size}.",
+  "Checking “%{name}”: %{percent}": "„%{name}“ wird überprüft: %{percent}",
+  "The copy stopped before it got to “%{name}”": "Der Kopiervorgang endete, bevor „%{name}“ an der Reihe war",
+  "This needs %{needed}, but the destination has only %{free} free.": "Dafür werden %{needed} benötigt, am Ziel sind aber nur %{free} frei."
 }

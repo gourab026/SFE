@@ -19,6 +19,7 @@ use gio::prelude::*;
 
 use super::{
     await_cancellable,
+    copy_engine::Paces,
     fs_ops::{FsOps, fs},
     io_error,
     native_fs::{open_local_parent_directory, opened_path, os_error_detail},
@@ -296,6 +297,8 @@ impl Profiles {
 pub(super) struct NamePolicy {
     pub profiles: Profiles,
     pub mode: NameMode,
+    /// Here as every copy of one operation shares its policy.
+    pub paces: Paces,
 }
 
 impl Default for NamePolicy {
@@ -309,6 +312,7 @@ impl NamePolicy {
         Self {
             profiles: Profiles::default(),
             mode,
+            paces: Paces::default(),
         }
     }
 

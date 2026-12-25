@@ -23,6 +23,9 @@ impl File {
     pub(super) fn run(self, tree: &Arc<Tree>, queue: &Queue) {
         #[cfg(test)]
         let _activity = crate::adapters::local_operations::tests::CopyActivity::start();
+        if tree.copy.stopped.is_set() {
+            return self.leave_unreached(tree, queue);
+        }
         match tree.copy.with_data(|data| self.copy(tree, data)) {
             Ok(role) => {
                 if role != Role::Later {
@@ -30,8 +33,44 @@ impl File {
                 }
                 queue.complete(self.completion);
             }
+            Err(failure) => self.leave_out(tree, queue, failure),
+        }
+    }
+
+    fn leave_out(self, tree: &Tree, queue: &Queue, mut failure: Failure) {
+        let copy = &tree.copy;
+        if copy.may_leave_out(&failure) {
+            if !self.remove_claimed(tree) {
+                failure = Failure::Stuck(Box::new(failure));
+            }
+        }
+        let at = (self.name.as_os_str(), self.recorded_in.as_deref());
+        match copy.leave_out(self.path.with_file_name(&self.name), at, failure) {
+            Ok(()) => queue.complete(self.completion),
             Err(failure) => queue.fail(failure.into_error(&self.name)),
         }
+    }
+
+    fn leave_unreached(self, tree: &Tree, queue: &Queue) {
+        if !self.remove_claimed(tree) {
+            return queue.fail(Failure::Place(PlaceError::Changed).into_error(&self.name));
+        }
+        tree.copy.leave_unreached(
+            self.path.with_file_name(&self.name),
+            (&self.name, self.recorded_in.as_deref()),
+        );
+        queue.complete(self.completion);
+    }
+
+    /// Whether the empty file that holds the name is gone, where one was made.
+    fn remove_claimed(&self, tree: &Tree) -> bool {
+        let Some(claimed) = self.claimed else {
+            return true;
+        };
+        tree.unmade(&self.path);
+        let name = file_name(&self.path);
+        let target = Entry::new(&*self.target, &name);
+        cleared(tree.copy.fs, target, (claimed, None), AtFlags::empty())
     }
 
     fn copy(&self, tree: &Tree, data: &mut Data) -> Result<Role, Failure> {
@@ -48,31 +87,50 @@ impl File {
         if role == Role::Later {
             return Ok(role);
         }
+        let copied = self.copy_opened((tree, data), at, (opened, &stat), (key, role));
+        if role == Role::First
+            && let Err(failure) = &copied
+        {
+            tree.links.torn(key, Torn::NotCopied(failure.errno()));
+        }
+        copied.map(|()| role)
+    }
+
+    fn copy_opened(
+        &self,
+        (tree, data): (&Tree, &mut Data),
+        at: Entry<'_>,
+        (opened, stat): (Option<Opened>, &EntryStat),
+        (key, role): (LinkKey, Role),
+    ) -> Result<(), Failure> {
+        let copy = &*tree.copy;
+        let fs = copy.fs;
         if copy.counted {
             copy.progress.start_file(&self.name, Some(stat.size));
         }
         let source = match opened {
             Some(opened) => opened,
-            None => open_one_name(fs, at, &stat, &copy.cancelled)?,
+            None => open_one_name(fs, at, stat, &copy.cancelled)?,
         };
-        let (path, (fd, expected)) = self.target_file(tree)?;
+        let (path, (fd, expected)) = self.target_file(tree).map_err(Failure::on_target)?;
         let name = file_name(&path);
         let target = Entry::new(&*self.target, &name);
-        let created = fs.stat_fd(fd.as_fd())?;
+        let created = fs.stat_fd(fd.as_fd()).map_err(Failure::Target)?;
         self.take_created(tree, &path, (expected, &created))?;
-        let written = self.write((copy, data), &source, (fd, target, &created));
+        let mut written = self.write((copy, data), &source, (fd, target, &created));
         if !matches!(written, Ok(Some(_))) {
-            placement::remove_if_unchanged(
-                fs,
-                target,
-                created.identity,
-                copy.written_attributes(created.identity),
-                AtFlags::empty(),
-            );
+            let attributes = copy.written_attributes(created.identity);
+            let ours = (created.identity, attributes);
+            let cleared = cleared(fs, target, ours, AtFlags::empty());
+            tree.unmade(&path);
+            written = written.map_err(|failure| match cleared {
+                true => failure,
+                false => Failure::Stuck(Box::new(failure)),
+            });
         }
         let Some(read) = written? else {
-            self.not_written(tree, &path, (key, role));
-            return Ok(role);
+            self.not_written(tree, (key, role));
+            return Ok(());
         };
         copy.wrote(created.identity, &read);
         if role == Role::First {
@@ -82,7 +140,7 @@ impl File {
         if let Some(folder) = &self.recorded_in {
             folder.file(&self.name, read);
         }
-        Ok(role)
+        Ok(())
     }
 
     /// An SMB client opens one name of a file at a time, so a later name
@@ -193,30 +251,43 @@ impl File {
         let parent = &self.parent;
         let written = Written {
             fd: fd.as_fd(),
+            dir: target.dir,
             parent,
             mount: &self.mount,
         };
         let Some((snapshot, read)) = copy.copy_file(data, source, written)? else {
             return Ok(None);
         };
-        copy.apply_metadata((fd.as_fd(), created), &snapshot, (parent, &self.mount))?;
-        copy.sync_written(fd.as_fd(), &self.mount)?;
-        fs.close(fd)?;
-        copy.settle_times((target, created.identity), &snapshot, &self.mount)?;
+        copy.apply_metadata((fd.as_fd(), created), &snapshot, (parent, &self.mount))
+            .and_then(|()| copy.sync_written(fd.as_fd(), &self.mount))
+            .and_then(|()| fs.close(fd).map_err(Failure::Os))
+            .and_then(|()| copy.settle_times((target, created.identity), &snapshot, &self.mount))
+            .map_err(Failure::on_target)?;
         Ok(Some(read))
     }
 
-    fn not_written(&self, tree: &Tree, path: &Path, (key, role): (LinkKey, Role)) {
-        if let Some(created) = &tree.created {
-            lock(&created.0).retain(|(made, _)| made != path);
-        }
+    fn not_written(&self, tree: &Tree, (key, role): (LinkKey, Role)) {
         if let Some(folder) = &self.recorded_in {
             folder.keep(&self.name, KeptCause::Changed);
         }
         if role == Role::First {
-            tree.links.torn(key);
+            tree.links.torn(key, Torn::Changed);
         }
     }
+}
+
+/// Whether nothing of an item that was not copied is left at its name.
+pub(super) fn cleared(
+    fs: &dyn FsOps,
+    at: Entry<'_>,
+    (identity, attributes): (LocalFileIdentity, Option<Attributes>),
+    flags: AtFlags,
+) -> bool {
+    placement::remove_if_unchanged(fs, at, identity, attributes, flags)
+        || match fs.stat(at, true) {
+            Ok(current) => current.identity != identity,
+            Err(error) => error == Errno::NOENT,
+        }
 }
 
 pub(super) fn open_made(fs: &dyn FsOps, target: Entry<'_>) -> Result<OwnedFd, Failure> {

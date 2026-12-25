@@ -196,7 +196,7 @@ fn check_taken_row(row: &TakenRow) -> Result<(), Box<dyn Error>> {
         matches!(
             terminal_transfer(&events),
             Some(OperationEvent::TransferFailed { .. })
-        ),
+        ) || followed_report(&events).not_copied() > 0,
         "{name}: {events:?}"
     );
     assert_eq!(fs::read(destination.join(row.theirs))?, b"theirs", "{name}");

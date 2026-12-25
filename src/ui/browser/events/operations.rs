@@ -374,7 +374,11 @@ impl ViewState {
         });
     }
 
-    pub(super) fn on_transfer_completed(self: &Rc<Self>) {
+    pub(super) fn on_transfer_completed(self: &Rc<Self>, not_copied: usize) {
+        if not_copied > 0 {
+            // The report that follows tells what is missing instead.
+            self.finished_send_to_completion.take();
+        }
         let weak = Rc::downgrade(self);
         self.dismiss_file_operation_progress_then(move || {
             if let Some(state) = weak.upgrade() {

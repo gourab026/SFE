@@ -7,6 +7,7 @@ mod archive;
 mod case_variants;
 mod names;
 mod native_fs;
+mod not_copied;
 use case_variants::CaseVariants;
 use names::{Key, PlanEntry, Planned, Taken, fix::fix_name, numbered_names, plan_names};
 #[cfg(test)]
@@ -15,11 +16,13 @@ use native_fs::Recorded;
 pub(super) use native_fs::open_local_child_directory;
 #[cfg(test)]
 use native_fs::retry_local_open;
+use not_copied::{ends_transfer, failure_reason, not_copied, not_reached};
 
 use native_fs::{open_local_parent_directory, os_error_text};
 
 mod progress;
 use progress::BYTE_PROGRESS_MIN_FILE_SIZE;
+use progress::FileProgressReporter;
 use progress::FileTransferProgress;
 use progress::Reported;
 #[cfg(test)]
@@ -167,6 +170,7 @@ mod place_entry;
 mod placement;
 pub mod probes;
 mod release;
+mod space;
 pub use release::ActiveOperation;
 mod transfer_targets;
 pub(super) mod trash;
@@ -228,9 +232,9 @@ use crate::{
     model::{Location, PauseGate, hidden_names::HiddenName},
     services::{
         CancelledOperation, CompressRequest, CreateDirectoryRequest, CreateFileRequest,
-        CreateLinksRequest, DeleteRequest, ExtractRequest, KeptCause, KeptItem, LoadHandle,
-        NameMode, OperationEvent, OperationProvider, OperationRequestId, PasteItem, PasteRequest,
-        PlaceEntryRequest, RecoverRequest, RenameCause, RenameRequest, RenamedItem,
+        CreateLinksRequest, DeleteRequest, ExtractRequest, FailedItem, KeptCause, KeptItem,
+        LoadHandle, NameMode, OperationEvent, OperationProvider, OperationRequestId, PasteItem,
+        PasteRequest, PlaceEntryRequest, RecoverRequest, RenameCause, RenameRequest, RenamedItem,
         ReplacedOriginal, RestoreRequest, RestoreSource, SkippedItem, SpecialKind,
         TransferConflict, TransferReport, UndoCopyRequest, UndoMergeRequest, UndoMoveRequest,
         UndoRenameRequest, validate_basename,

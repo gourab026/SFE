@@ -2417,5 +2417,16 @@
   "Your results. For 30 days, also up to ten lines of code either side of critical and high problems. The rest of your code is deleted after the scan.": "Your results. For 30 days, also up to ten lines of code either side of critical and high problems. The rest of your code is deleted after the scan.",
   "Your system keyring is locked": "Your system keyring is locked",
   "Sentrint": "Sentrint",
-  "settings_keywords.security-scans": "security vulnerabilities secrets leaked passwords github repository sentrint key account"
+  "settings_keywords.security-scans": "security vulnerabilities secrets leaked passwords github repository sentrint key account",
+  "Closing now stops this before it is finished.": "Closing now stops this before it is finished.",
+  "Copy anyway": "Copy anyway",
+  "Move anyway": "Move anyway",
+  "Files are still being copied or moved": "Files are still being copied or moved",
+  "If you go on, SFE writes what fits, stops when the destination is full, and tells you what is missing.": "If you go on, SFE writes what fits, stops when the destination is full, and tells you what is missing.",
+  "If you stop, finished items stay and the unfinished one is removed. Files that were not moved yet stay where they are.": "If you stop, finished items stay and the unfinished one is removed. Files that were not moved yet stay where they are.",
+  "Keep copying": "Keep copying",
+  "Moved to the Trash to make room for an item that then could not be copied. Restore it from there:": "Moved to the Trash to make room for an item that then could not be copied. Restore it from there:",
+  "Not enough space": "Not enough space",
+  "Stop and close": "Stop and close",
+  "Stopping and removing the unfinished files…": "Stopping and removing the unfinished files…"
 }

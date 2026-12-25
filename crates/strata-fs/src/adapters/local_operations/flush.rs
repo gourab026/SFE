@@ -64,6 +64,74 @@ pub fn flush_filesystem(root: &Path) -> io::Result<()> {
     sync_filesystem(root)
 }
 
+/// A folder opened before a transfer writes: a flush through it reports every write that has
+/// failed since, which a flush through one opened later would not.
+pub(super) struct Opened {
+    path: PathBuf,
+    dir: fs_ops::OffMain<std::os::fd::OwnedFd>,
+}
+
+impl Opened {
+    pub(super) async fn now(folder: &gio::File) -> Option<Self> {
+        let path = native_path(folder)?;
+        run_blocking(move || {
+            let dir = std::fs::File::open(&path).map_err(|error| io_error(os_error_text(error)))?;
+            Ok(Self {
+                path,
+                dir: fs_ops::OffMain::new(dir.into()),
+            })
+        })
+        .await
+        .ok()
+    }
+
+    fn flush(self, root: &Path) -> io::Result<()> {
+        #[cfg(any(test, feature = "test-support"))]
+        if let Some(kind) = sync_probe_before(root) {
+            return Err(io::Error::new(kind, "flush failed"));
+        }
+        #[cfg(not(any(test, feature = "test-support")))]
+        let _ = root;
+        // Closed here, so the drive can be unmounted once the transfer has ended.
+        let dir = self.dir.into_inner();
+        fs().sync_fs(dir.as_fd()).map_err(io::Error::from)
+    }
+}
+
+/// What a transfer wrote, for its last flush.
+#[derive(Default)]
+pub(super) struct WrittenPaths {
+    pub(super) paths: Vec<PathBuf>,
+    pub(super) opened: Option<Opened>,
+}
+
+impl From<Vec<PathBuf>> for WrittenPaths {
+    fn from(paths: Vec<PathBuf>) -> Self {
+        Self {
+            paths,
+            opened: None,
+        }
+    }
+}
+
+async fn flush_roots(roots: Vec<PathBuf>, mut opened: Option<Opened>) -> Result<(), String> {
+    for root in roots {
+        let opened = opened.take_if(|opened| opened.path.starts_with(&root));
+        let flushed = gio::spawn_blocking(move || match opened {
+            Some(opened) => opened.flush(&root),
+            None => flush_filesystem(&root),
+        })
+        .await;
+        let error = match flushed {
+            Ok(Ok(())) => continue,
+            Ok(Err(error)) => os_error_text(error),
+            Err(error) => blocking_join_message(error),
+        };
+        return Err(device_flush_failure(&error));
+    }
+    Ok(())
+}
+
 #[cfg(any(test, feature = "test-support"))]
 mod sync_probe {
     use std::{
@@ -294,14 +362,14 @@ pub(super) fn mount_drive_is_removable(mount: &gio::Mount) -> bool {
 }
 
 pub(super) async fn flush_removable_writes(
-    paths: Vec<PathBuf>,
+    written: WrittenPaths,
     cancellable: &gio::Cancellable,
     emit: &Rc<dyn Fn(OperationEvent)>,
     request_id: OperationRequestId,
     completed: &[Location],
     affected_locations: HashSet<Location>,
 ) -> bool {
-    let roots = removable_roots_for_paths(&paths).await;
+    let roots = removable_roots_for_paths(&written.paths).await;
     if roots.is_empty() {
         if cancellable.is_cancelled() {
             emit(cancelled_event(
@@ -316,17 +384,11 @@ pub(super) async fn flush_removable_writes(
         return true;
     }
     emit(OperationEvent::FlushingToDevice { request_id });
-    for root in roots {
-        let synced = gio::spawn_blocking(move || flush_filesystem(&root)).await;
-        let error = match synced {
-            Ok(Ok(())) => continue,
-            Ok(Err(error)) => os_error_text(error),
-            Err(error) => blocking_join_message(error),
-        };
+    if let Err(message) = flush_roots(roots, written.opened).await {
         emit(OperationEvent::TransferFailed {
             request_id,
             completed_locations: completed.to_vec(),
-            message: device_flush_failure(&error),
+            message,
         });
         return false;
     }
@@ -344,25 +406,16 @@ pub(super) async fn flush_removable_writes(
 }
 
 pub(super) async fn flush_written_roots(
-    paths: &[PathBuf],
+    written: WrittenPaths,
     emit: &Rc<dyn Fn(OperationEvent)>,
     request_id: OperationRequestId,
 ) -> Result<(), String> {
-    let roots = removable_roots_for_paths(paths).await;
+    let roots = removable_roots_for_paths(&written.paths).await;
     if roots.is_empty() {
         return Ok(());
     }
     emit(OperationEvent::FlushingToDevice { request_id });
-    for root in roots {
-        let result = gio::spawn_blocking(move || flush_filesystem(&root)).await;
-        let error = match result {
-            Ok(Ok(())) => continue,
-            Ok(Err(error)) => os_error_text(error),
-            Err(error) => blocking_join_message(error),
-        };
-        return Err(device_flush_failure(&error));
-    }
-    Ok(())
+    flush_roots(roots, written.opened).await
 }
 
 pub(super) struct TransferStop {
@@ -382,7 +435,7 @@ pub(super) fn joined_failures(first: Option<String>, second: Option<String>) -> 
 }
 
 pub(super) async fn stop_transfer(
-    paths: &[PathBuf],
+    written: WrittenPaths,
     emit: &Rc<dyn Fn(OperationEvent)>,
     request_id: OperationRequestId,
     stop: TransferStop,
@@ -390,7 +443,7 @@ pub(super) async fn stop_transfer(
     let flush_error = if stop.skip_flush {
         None
     } else {
-        flush_written_roots(paths, emit, request_id).await.err()
+        flush_written_roots(written, emit, request_id).await.err()
     };
     match (stop.failure, flush_error) {
         (failure, Some(flush_error)) => emit(OperationEvent::TransferFailed {

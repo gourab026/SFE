@@ -147,6 +147,7 @@ impl ViewState {
                 );
             }
             BrowserEvent::FlushingToDevice => self.show_device_flush_status(),
+            BrowserEvent::SpaceShort(short) => self.ask_for_space(short),
             BrowserEvent::TransferCancellationPending => show_error_dialog(
                 &self.overlay,
                 &crate::i18n::tr("Transfer cancellation pending"),
@@ -275,7 +276,9 @@ impl ViewState {
                 destination,
                 locations,
             } => self.on_transfer_reveal(destination, locations),
-            BrowserEvent::TransferCompleted => self.on_transfer_completed(),
+            BrowserEvent::TransferCompleted { not_copied } => {
+                self.on_transfer_completed(*not_copied);
+            }
         }
         true
     }

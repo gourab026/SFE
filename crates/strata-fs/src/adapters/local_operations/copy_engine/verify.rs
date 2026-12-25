@@ -5,7 +5,7 @@
 use std::{
     ffi::OsStr,
     os::fd::{AsFd, AsRawFd, BorrowedFd},
-    sync::atomic::{AtomicBool, Ordering},
+    sync::atomic::Ordering,
 };
 
 use rustix::{
@@ -14,6 +14,7 @@ use rustix::{
 };
 
 use super::{Copy, EntryStat, Failure, FsOps, manifest};
+use crate::adapters::local_operations::progress::BYTE_PROGRESS_MIN_FILE_SIZE;
 
 const LARGEST_CHUNK: usize = 1 << 20;
 const SMALLEST_CHUNK: usize = 64 * 1024;
@@ -38,7 +39,7 @@ impl Copy {
             Mode::empty(),
         )?;
         let size = copied_from.map_or(0, |stat| stat.size);
-        if same_bytes(self.fs, &self.cancelled, (source, readable.as_fd()), size)? {
+        if self.same_bytes((source, readable.as_fd()), size)? {
             return Ok(());
         }
         match copied_from {
@@ -48,32 +49,72 @@ impl Copy {
             _ => Err(Failure::Mismatch),
         }
     }
+
+    fn same_bytes(
+        &self,
+        (source, target): (BorrowedFd<'_>, BorrowedFd<'_>),
+        size: u64,
+    ) -> Result<bool, Failure> {
+        let chunk = usize::try_from(size).map_or(LARGEST_CHUNK, |size| {
+            size.clamp(SMALLEST_CHUNK, LARGEST_CHUNK)
+        });
+        let (mut expected, mut found) = (vec![0; chunk], vec![0; chunk]);
+        let mut offset = 0;
+        let mut check = Check::new(source, size);
+        loop {
+            self.progress.wait_while_paused();
+            if self.cancelled.load(Ordering::Acquire) {
+                return Err(Failure::Cancelled);
+            }
+            if let Some(shown) = check.as_mut().and_then(|check| check.at(offset)) {
+                self.progress.show_check(shown);
+            }
+            let read = fill(self.fs, source, &mut expected, offset)?;
+            let written = fill(self.fs, target, &mut found, offset)?;
+            if expected[..read] != found[..written] {
+                return Ok(false);
+            }
+            if read < chunk {
+                return Ok(true);
+            }
+            offset += read as u64;
+        }
+    }
 }
 
-fn same_bytes(
-    fs: &dyn FsOps,
-    cancelled: &AtomicBool,
-    (source, target): (BorrowedFd<'_>, BorrowedFd<'_>),
+/// Tells how far the check of a large file is, as its bytes were counted when they were copied.
+struct Check {
+    name: String,
     size: u64,
-) -> Result<bool, Failure> {
-    let chunk = usize::try_from(size).map_or(LARGEST_CHUNK, |size| {
-        size.clamp(SMALLEST_CHUNK, LARGEST_CHUNK)
-    });
-    let (mut expected, mut found) = (vec![0; chunk], vec![0; chunk]);
-    let mut offset = 0;
-    loop {
-        if cancelled.load(Ordering::Acquire) {
-            return Err(Failure::Cancelled);
+    shown: Option<usize>,
+}
+
+impl Check {
+    fn new(source: BorrowedFd<'_>, size: u64) -> Option<Self> {
+        if size < BYTE_PROGRESS_MIN_FILE_SIZE {
+            return None;
         }
-        let read = fill(fs, source, &mut expected, offset)?;
-        let written = fill(fs, target, &mut found, offset)?;
-        if expected[..read] != found[..written] {
-            return Ok(false);
+        let path = std::fs::read_link(format!("/proc/self/fd/{}", source.as_raw_fd())).ok()?;
+        Some(Self {
+            name: path.file_name()?.to_string_lossy().into_owned(),
+            size,
+            shown: None,
+        })
+    }
+
+    /// The text for `offset`, where it differs from the last one.
+    fn at(&mut self, offset: u64) -> Option<String> {
+        let percent = u128::from(offset) * 100 / u128::from(self.size);
+        let percent = usize::try_from(percent).unwrap_or(100).min(100);
+        if self.shown.replace(percent) == Some(percent) {
+            return None;
         }
-        if read < chunk {
-            return Ok(true);
-        }
-        offset += read as u64;
+        let text = rust_i18n::t!(
+            "Checking “%{name}”: %{percent}",
+            name = self.name,
+            percent = crate::i18n::percent(percent)
+        );
+        Some(text.into_owned())
     }
 }
 

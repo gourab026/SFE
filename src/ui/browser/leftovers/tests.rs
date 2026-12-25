@@ -77,6 +77,12 @@ fn shows_text(window: &gtk::Window, text: &str) -> bool {
         })
 }
 
+fn asks_to_delete_for_good(window: &gtk::Window) -> bool {
+    let item = crate::i18n::count("items", 1);
+    let label = rust_i18n::t!("Permanently delete %{value1}", value1 = item);
+    labelled(window, &label).is_some()
+}
+
 fn open(view: &BrowserView, folder: &Path) -> gtk::Window {
     let overlay = gtk::Overlay::new();
     overlay.set_child(Some(&view.widget()));
@@ -230,14 +236,8 @@ fn the_review_acts_on_each_leftover_through_the_usual_commands() {
 
                 match action {
                     "Delete…" => pump_until(
-                        || {
-                            labelled(&window, &crate::i18n::tr("Move to Trash")).is_some()
-                                || shows_text(
-                                    &window,
-                                    &crate::i18n::tr("This location doesn't support Trash."),
-                                )
-                        },
-                        "the usual Delete confirmation",
+                        || asks_to_delete_for_good(&window),
+                        "the permanent Delete confirmation, as the Trash would keep the space",
                     ),
                     "Show" => pump_until(
                         || {
@@ -339,6 +339,31 @@ fn a_folder_holding_originals_gets_a_review_card_once_per_session() {
                 glib::MainContext::default().iteration(false);
             }
             assert!(labelled(&window, &crate::i18n::tr("Review")).is_none());
+            close(&view, &window);
+        },
+    );
+}
+
+#[test]
+fn an_unfinished_copy_gets_a_card_with_its_size_that_offers_to_delete_it() {
+    crate::test_support::gtk_test(
+        "ui::browser::leftovers::tests::an_unfinished_copy_gets_a_card_with_its_size_that_offers_to_delete_it",
+        || {
+            let root = tempfile::tempdir().expect("fixture");
+            let stage = root.path().join(HiddenName::Copy.fresh());
+            std::fs::write(&stage, vec![7; 1 << 20]).expect("stage");
+            let view = browsing(BrowserMode::Columns);
+            let window = open(&view, root.path());
+
+            pump_until(
+                || labelled(&window, &crate::i18n::tr("Delete…")).is_some(),
+                "the card",
+            );
+            assert!(stage.exists(), "it is never deleted unasked");
+            labelled(&window, &crate::i18n::tr("Delete…"))
+                .expect("Delete…")
+                .emit_clicked();
+            pump_until(|| asks_to_delete_for_good(&window), "the confirmation");
             close(&view, &window);
         },
     );

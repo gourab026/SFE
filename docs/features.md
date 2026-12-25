@@ -84,6 +84,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **Copies you can follow and stop:** each copy shows a speed graph and the time left, and its card can pause and resume it. Turn on Settings → Files → Copy one at a time and new copies wait their turn.
 - **Links:** right-click → More → Create Link puts a link beside the item, and Paste as Link links to what you copied; Ctrl+Z takes it back.
 - **New from Template:** files in your Templates folder are offered in the right-click menu; the new file opens for renaming at once.
+- **Copies that say what is wrong:** SFE asks before a copy that will not fit, goes on past a file it cannot copy and lists it at the end, shows what a slow pendrive has really stored, and offers to delete an unfinished copy left on a drive.
 - **Verify copies** (Settings → Files → File transfers): each copy is read back and compared with the original before it is kept.
 - **Thumbnails on network drives** is a setting, off by default, so remote folders stay fast.
 - **A new look:** a theme that follows your desktop, SFE Tide as its own, Source Sans 3 with Source Code Pro for code, theme-colored file icons, a logo of its own, and a drag card that names what you drag and where it will land.

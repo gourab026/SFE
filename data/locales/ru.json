@@ -2417,5 +2417,16 @@
   "Your results. For 30 days, also up to ten lines of code either side of critical and high problems. The rest of your code is deleted after the scan.": "Ваши результаты. В течение 30 дней также до десяти строк кода до и после проблем критической и высокой серьёзности. Остальной код удаляется после проверки.",
   "Your system keyring is locked": "Системная связка ключей заблокирована",
   "Sentrint": "Sentrint",
-  "settings_keywords.security-scans": "безопасность уязвимости секреты утечка паролей github репозиторий sentrint ключ аккаунт"
+  "settings_keywords.security-scans": "безопасность уязвимости секреты утечка паролей github репозиторий sentrint ключ аккаунт",
+  "Closing now stops this before it is finished.": "Если закрыть сейчас, операция остановится до завершения.",
+  "Copy anyway": "Всё равно копировать",
+  "Move anyway": "Всё равно переместить",
+  "Files are still being copied or moved": "Файлы ещё копируются или перемещаются",
+  "If you go on, SFE writes what fits, stops when the destination is full, and tells you what is missing.": "Если продолжить, SFE запишет то, что поместится, остановится, когда место закончится, и сообщит, чего не хватает.",
+  "If you stop, finished items stay and the unfinished one is removed. Files that were not moved yet stay where they are.": "Если остановить, готовые элементы останутся, а незавершённый будет удалён. Ещё не перемещённые файлы останутся на месте.",
+  "Keep copying": "Продолжить копирование",
+  "Moved to the Trash to make room for an item that then could not be copied. Restore it from there:": "Перемещено в корзину, чтобы освободить место для элемента, который затем не удалось скопировать. Восстановите оттуда:",
+  "Not enough space": "Недостаточно места",
+  "Stop and close": "Остановить и закрыть",
+  "Stopping and removing the unfinished files…": "Остановка и удаление незавершённых файлов…"
 }

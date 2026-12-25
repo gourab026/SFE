@@ -12,6 +12,8 @@ pub(in crate::adapters::local_operations) struct Copying {
     pub(in crate::adapters::local_operations) placed_entries: Arc<AtomicUsize>,
     /// Compare each local copy with its source before keeping it.
     pub(in crate::adapters::local_operations) verify: bool,
+    /// Go on without the items of a folder that cannot be copied.
+    pub(in crate::adapters::local_operations) leave_out: bool,
 }
 
 impl Default for Copying {
@@ -21,6 +23,7 @@ impl Default for Copying {
             names: NamePolicy::default(),
             placed_entries: copy_engine::placed_budget(),
             verify: false,
+            leave_out: false,
         }
     }
 }

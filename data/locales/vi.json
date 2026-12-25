@@ -2417,5 +2417,16 @@
   "Your results. For 30 days, also up to ten lines of code either side of critical and high problems. The rest of your code is deleted after the scan.": "Kết quả của bạn. Trong 30 ngày, còn có tối đa mười dòng mã ở mỗi phía của các vấn đề nghiêm trọng và cao. Phần mã còn lại bị xóa sau khi quét.",
   "Your system keyring is locked": "Vòng khóa hệ thống đang bị khóa",
   "Sentrint": "Sentrint",
-  "settings_keywords.security-scans": "bảo mật lỗ hổng bí mật mật khẩu bị lộ github kho mã sentrint khóa tài khoản"
+  "settings_keywords.security-scans": "bảo mật lỗ hổng bí mật mật khẩu bị lộ github kho mã sentrint khóa tài khoản",
+  "Closing now stops this before it is finished.": "Đóng ngay bây giờ sẽ dừng thao tác trước khi hoàn tất.",
+  "Copy anyway": "Vẫn sao chép",
+  "Move anyway": "Vẫn di chuyển",
+  "Files are still being copied or moved": "Các tệp vẫn đang được sao chép hoặc di chuyển",
+  "If you go on, SFE writes what fits, stops when the destination is full, and tells you what is missing.": "Nếu bạn tiếp tục, SFE sẽ ghi những gì vừa chỗ, dừng lại khi đích đầy và cho bạn biết còn thiếu gì.",
+  "If you stop, finished items stay and the unfinished one is removed. Files that were not moved yet stay where they are.": "Nếu bạn dừng, các mục đã xong được giữ lại và mục dang dở bị xóa. Những tệp chưa được di chuyển vẫn ở nguyên chỗ cũ.",
+  "Keep copying": "Tiếp tục sao chép",
+  "Moved to the Trash to make room for an item that then could not be copied. Restore it from there:": "Đã chuyển vào Thùng rác để nhường chỗ cho một mục mà sau đó không sao chép được. Hãy khôi phục từ đó:",
+  "Not enough space": "Không đủ dung lượng",
+  "Stop and close": "Dừng và đóng",
+  "Stopping and removing the unfinished files…": "Đang dừng và xóa các tệp dang dở…"
 }

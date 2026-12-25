@@ -2417,5 +2417,16 @@
   "Your results. For 30 days, also up to ten lines of code either side of critical and high problems. The rest of your code is deleted after the scan.": "Ihre Ergebnisse. 30 Tage lang auch bis zu zehn Codezeilen vor und nach kritischen und schweren Problemen. Der übrige Code wird nach dem Scan gelöscht.",
   "Your system keyring is locked": "Der Schlüsselbund des Systems ist gesperrt",
   "Sentrint": "Sentrint",
-  "settings_keywords.security-scans": "Sicherheit Schwachstellen Geheimnisse Passwörter GitHub Repository Sentrint Schlüssel Konto"
+  "settings_keywords.security-scans": "Sicherheit Schwachstellen Geheimnisse Passwörter GitHub Repository Sentrint Schlüssel Konto",
+  "Closing now stops this before it is finished.": "Wenn Sie jetzt schließen, wird der Vorgang vorzeitig beendet.",
+  "Copy anyway": "Trotzdem kopieren",
+  "Move anyway": "Trotzdem verschieben",
+  "Files are still being copied or moved": "Dateien werden noch kopiert oder verschoben",
+  "If you go on, SFE writes what fits, stops when the destination is full, and tells you what is missing.": "Wenn Sie fortfahren, schreibt SFE, was passt, hält an, sobald das Ziel voll ist, und sagt Ihnen, was fehlt.",
+  "If you stop, finished items stay and the unfinished one is removed. Files that were not moved yet stay where they are.": "Wenn Sie anhalten, bleiben fertige Elemente erhalten und das unfertige wird entfernt. Noch nicht verschobene Dateien bleiben, wo sie sind.",
+  "Keep copying": "Weiter kopieren",
+  "Moved to the Trash to make room for an item that then could not be copied. Restore it from there:": "In den Papierkorb verschoben, um Platz für ein Element zu machen, das dann nicht kopiert werden konnte. Stellen Sie es von dort wieder her:",
+  "Not enough space": "Nicht genügend Speicherplatz",
+  "Stop and close": "Anhalten und schließen",
+  "Stopping and removing the unfinished files…": "Vorgang wird angehalten und unfertige Dateien werden entfernt…"
 }

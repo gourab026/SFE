@@ -468,8 +468,8 @@ fn a_cancel_that_cuts_off_an_item_counts_it_as_not_attempted() -> Result<(), Box
                 } => {
                     observed.replace(Some(Ok((*completed, *failed, *not_attempted))));
                 }
-                event
-                @ (BrowserEvent::TransferCompleted | BrowserEvent::OperationFailed { .. }) => {
+                event @ (BrowserEvent::TransferCompleted { .. }
+                | BrowserEvent::OperationFailed { .. }) => {
                     observed.replace(Some(Err(format!("{event:?}"))));
                 }
                 _ => {}

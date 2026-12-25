@@ -1161,5 +1161,10 @@
   "Last counted: %{date}": "上次統計：%{date}",
   "Since %{date}": "自%{date}起",
   "free of %{total}": "可用，共 %{total}",
-  "free of %{total}, almost full": "可用，共 %{total}，幾乎已滿"
+  "free of %{total}, almost full": "可用，共 %{total}，幾乎已滿",
+  "An unfinished copy in “%{folder}” is using %{size}.": "「%{folder}」中有一個未完成的副本，佔用 %{size}。",
+  "Unfinished copies in “%{folder}” are using %{size}.": "「%{folder}」中有多個未完成的副本，共佔用 %{size}。",
+  "Checking “%{name}”: %{percent}": "正在檢查「%{name}」：%{percent}",
+  "The copy stopped before it got to “%{name}”": "複製在處理到「%{name}」之前已停止",
+  "This needs %{needed}, but the destination has only %{free} free.": "需要 %{needed}，但目的地只有 %{free} 可用空間。"
 }

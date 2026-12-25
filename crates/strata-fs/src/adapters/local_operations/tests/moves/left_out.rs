@@ -231,7 +231,10 @@ fn deleting_a_source_gio_moved_keeps_the_links_it_left_out() -> Result<(), Box<d
     folder_with_links(&folder)?;
     fs::create_dir(folder.join("other"))?;
     fs::write(folder.join("other/c.txt"), b"c")?;
-    let left = ["link", "sub/inner"].map(|link| gio::File::for_path(folder.join(link)));
+    let left = ["link", "sub/inner"].map(|link| {
+        let cause = KeptCause::Skipped(SpecialKind::Symlink);
+        (gio::File::for_path(folder.join(link)), cause)
+    });
     let mut owed = super::super::super::owed::Owed::default();
     owed.owe(super::super::super::owed::Deletion::Source(
         gio::File::for_path(&folder),

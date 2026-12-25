@@ -49,6 +49,8 @@ pub(in crate::ui::browser) struct FileProgressState {
     pub(super) destination_description: RefCell<String>,
     pub(super) destination_label: RefCell<String>,
     pub(super) running_task: RefCell<Option<super::notify::RunningTask>>,
+    pub(super) awake: RefCell<Option<super::awake::Awake>>,
+    pub(super) stall: super::stall::StallWatch,
 }
 
 impl FileProgressState {
@@ -80,6 +82,8 @@ impl FileProgressState {
             destination_description: RefCell::new(String::new()),
             destination_label: RefCell::new(String::new()),
             running_task: RefCell::default(),
+            awake: RefCell::default(),
+            stall: super::stall::StallWatch::default(),
         }
     }
 }
@@ -334,6 +338,10 @@ impl ViewState {
                 progress.show_device_flush_status();
                 false
             }
+            BrowserEvent::SpaceShort(short) => {
+                self.ask_for_space(short);
+                false
+            }
             BrowserEvent::ArchiveStarted { total } => {
                 progress.update_archive_progress(0, *total);
                 false
@@ -397,8 +405,9 @@ impl ViewState {
                 self.prune_stale_search_results();
                 false
             }
-            BrowserEvent::TransferCompleted => {
-                if progress.file_progress_view.borrow().is_none()
+            BrowserEvent::TransferCompleted { not_copied } => {
+                if *not_copied == 0
+                    && progress.file_progress_view.borrow().is_none()
                     && let Some(completion) = &background.send_to
                 {
                     self.show_send_to_success(&completion.device_name, completion.item_count);
@@ -456,7 +465,7 @@ impl ViewState {
         if finished {
             background.trash_animation.take();
             match event {
-                BrowserEvent::TransferCompleted => {
+                BrowserEvent::TransferCompleted { not_copied: 0 } => {
                     let title = if background.moving {
                         "Move complete"
                     } else {

@@ -9,11 +9,14 @@ use gtk::{gio, glib, prelude::*};
 
 use crate::{
     adapters::location_for_file,
-    app::Presence,
+    app::{Browser, Presence},
     model::Location,
     ui::{
         blur::BlurBin,
         browser::BrowserView,
+        close_guard::{
+            Asked, CloseBlocker, Stoppable, finish_operations_before_exit, operations_active,
+        },
         keys::{self, KeyPress, bindings::*},
         preferences::PreferenceManager,
         tabs_session,
@@ -156,12 +159,13 @@ impl TabWindow {
         let weak = Rc::downgrade(&state);
         crate::ui::close_guard::install(window, move |_| {
             let state = weak.upgrade()?;
-            state
+            let browsers = state
                 .tabs
                 .borrow()
                 .iter()
-                .any(|tab| tab.content.browser.browser().has_background_operations())
-                .then(operations_active)
+                .map(|tab| tab.content.browser.browser())
+                .collect();
+            running_operations(browsers)
         });
         let retained = state.clone();
         window.connect_unrealize(move |window| {
@@ -171,6 +175,7 @@ impl TabWindow {
                 retained.stack.remove(&tab.content.overlay);
                 tab.content.destroy();
             }
+            finish_operations_before_exit();
             for name in [
                 "search",
                 "search-text",
@@ -451,13 +456,14 @@ impl TabWindow {
         let Some(index) = tabs.iter().position(|tab| tab.id == id) else {
             return;
         };
-        if tabs[index]
-            .content
-            .browser
-            .browser()
-            .has_background_operations()
-        {
-            operations_active().show(window.upcast_ref());
+        let browser = tabs[index].content.browser.browser();
+        if let Some(running) = running_operations(vec![browser]) {
+            let weak = Rc::downgrade(self);
+            running.show(window.upcast_ref(), &Asked::default(), move || {
+                if let Some(state) = weak.upgrade() {
+                    state.close(id);
+                }
+            });
             return;
         }
         if tabs.len() == 1 {
@@ -932,13 +938,30 @@ impl TabWindow {
     }
 }
 
-fn operations_active() -> crate::ui::close_guard::CloseBlocker {
-    crate::ui::close_guard::CloseBlocker {
-        title: crate::i18n::tr("File operations are still active"),
-        detail: crate::i18n::tr(
-            "Wait for these operations to finish, or cancel them before closing this tab or window. Cancellation does not undo completed changes.",
-        ),
+/// Copies and moves can be stopped to close; anything else has to end first.
+fn running_operations(browsers: Vec<Rc<Browser>>) -> Option<CloseBlocker> {
+    let transfers = browsers
+        .iter()
+        .any(|browser| browser.has_running_transfer());
+    if !transfers
+        && !browsers
+            .iter()
+            .any(|browser| browser.has_background_operations())
+    {
+        return None;
     }
+    let stop = transfers.then(|| {
+        let running = browsers.clone();
+        Stoppable {
+            cancel: Rc::new(move || {
+                for browser in &browsers {
+                    browser.cancel_transfers();
+                }
+            }),
+            running: Rc::new(move || running.iter().any(|browser| browser.has_running_transfer())),
+        }
+    });
+    Some(operations_active(stop))
 }
 
 pub(in crate::ui::window) fn is_tab_shortcut(press: &KeyPress) -> bool {

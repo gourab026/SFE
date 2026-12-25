@@ -100,62 +100,93 @@ fn exceeds(limit: Option<u64>, size: Option<u64>) -> bool {
     matches!((limit, size), (Some(limit), Some(size)) if size > limit)
 }
 
+/// Folders listed at once beneath one item, as each listing keeps its folder open.
+const OPEN_FOLDERS: usize = 8;
+
+#[derive(Default)]
+struct Listed {
+    /// `None` where the size of a file is not known.
+    bytes: Option<u64>,
+    files: usize,
+    folders: Vec<gio::File>,
+}
+
 async fn folder_estimate(
     file: &gio::File,
     (cancellable, max_file_size): (&gio::Cancellable, Option<u64>),
     filesystem: Option<glib::GString>,
 ) -> Result<TransferEstimate, glib::Error> {
-    let enumerator = gio_close::enumerate_children(
-        file,
-        "standard::name",
-        gio::FileQueryInfoFlags::NOFOLLOW_SYMLINKS,
-        Some(cancellable),
-    )
-    .await?;
+    let root = list_folder_sizes(file.clone(), cancellable.clone(), max_file_size).await?;
     let mut estimate = TransferEstimate {
-        bytes: Some(0_u64),
-        files: 0_usize,
+        bytes: root.bytes,
+        files: root.files,
         kind: gio::FileType::Directory,
         filesystem,
     };
-    loop {
-        let children = next_children(&enumerator, cancellable).await?;
-        if children.is_empty() {
-            return Ok(estimate);
-        }
-        for chunk in children.chunks(MAX_LOCAL_IO_WORKERS) {
-            add_children(&mut estimate, file, chunk, (cancellable, max_file_size)).await?;
+    let mut folders = root.folders;
+    let context = glib::MainContext::default();
+    while !folders.is_empty() {
+        let next = folders.split_off(folders.len().saturating_sub(OPEN_FOLDERS));
+        let tasks = next
+            .into_iter()
+            .map(|folder| {
+                let listing = list_folder_sizes(folder, cancellable.clone(), max_file_size);
+                context.spawn_local(listing)
+            })
+            .collect::<Vec<_>>();
+        for task in tasks {
+            let listed = match task
+                .await
+                .map_err(|_| io_error("Transfer-size worker failed"))?
+            {
+                // The copy goes on without it too.
+                Err(error) if error.matches(gio::IOErrorEnum::PermissionDenied) => continue,
+                listed => listed?,
+            };
+            estimate.bytes = added(estimate.bytes, listed.bytes);
+            estimate.files = estimate.files.saturating_add(listed.files);
+            folders.extend(listed.folders);
         }
     }
+    Ok(estimate)
 }
 
-async fn add_children(
-    estimate: &mut TransferEstimate,
-    file: &gio::File,
-    chunk: &[gio::FileInfo],
-    (cancellable, max_file_size): (&gio::Cancellable, Option<u64>),
-) -> Result<(), glib::Error> {
-    let context = glib::MainContext::default();
-    let tasks = chunk
-        .iter()
-        .map(|child| {
-            context.spawn_local(transfer_size(
-                file.child(child.name()),
-                cancellable.clone(),
-                max_file_size,
-            ))
-        })
-        .collect::<Vec<_>>();
-    for task in tasks {
-        let child_size = task
-            .await
-            .map_err(|_| io_error("Transfer-size worker failed"))??;
-        estimate.bytes = estimate
-            .bytes
-            .and_then(|total| child_size.bytes.and_then(|size| total.checked_add(size)));
-        estimate.files = estimate.files.saturating_add(child_size.files);
+fn added(total: Option<u64>, bytes: Option<u64>) -> Option<u64> {
+    total?.checked_add(bytes?)
+}
+
+async fn list_folder_sizes(
+    folder: gio::File,
+    cancellable: gio::Cancellable,
+    max_file_size: Option<u64>,
+) -> Result<Listed, glib::Error> {
+    let enumerator = gio_close::enumerate_children(
+        &folder,
+        "standard::name,standard::type,standard::size",
+        gio::FileQueryInfoFlags::NOFOLLOW_SYMLINKS,
+        Some(&cancellable),
+    )
+    .await?;
+    let mut listed = Listed {
+        bytes: Some(0),
+        ..Listed::default()
+    };
+    loop {
+        let children = next_children(&enumerator, &cancellable).await?;
+        if children.is_empty() {
+            return Ok(listed);
+        }
+        for info in children {
+            let child = folder.child(info.name());
+            if info.file_type() == gio::FileType::Directory {
+                listed.folders.push(child);
+                continue;
+            }
+            let file = file_estimate(&child, &info, max_file_size, None)?;
+            listed.bytes = added(listed.bytes, file.bytes);
+            listed.files = listed.files.saturating_add(file.files);
+        }
     }
-    Ok(())
 }
 
 #[derive(Debug)]

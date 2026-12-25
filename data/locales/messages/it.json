@@ -1161,5 +1161,10 @@
   "Last counted: %{date}": "Ultimo conteggio: %{date}",
   "Since %{date}": "Da: %{date}",
   "free of %{total}": "liberi su %{total}",
-  "free of %{total}, almost full": "liberi su %{total}, quasi piena"
+  "free of %{total}, almost full": "liberi su %{total}, quasi piena",
+  "An unfinished copy in “%{folder}” is using %{size}.": "Una copia incompleta in “%{folder}” occupa %{size}.",
+  "Unfinished copies in “%{folder}” are using %{size}.": "Alcune copie incomplete in “%{folder}” occupano %{size}.",
+  "Checking “%{name}”: %{percent}": "Verifica di “%{name}”: %{percent}",
+  "The copy stopped before it got to “%{name}”": "La copia si è interrotta prima di arrivare a “%{name}”",
+  "This needs %{needed}, but the destination has only %{free} free.": "Servono %{needed}, ma nella destinazione ci sono solo %{free} liberi."
 }

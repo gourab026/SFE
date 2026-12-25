@@ -42,7 +42,11 @@ impl FileProgressState {
             transferred_bytes,
             total_bytes,
         };
-        self.transfer_progress.set(Some(snapshot));
+        if self.transfer_progress.replace(Some(snapshot)) != Some(snapshot) {
+            // A move flushes on its way too, and copies on after that.
+            self.flushing_to_device.set(false);
+        }
+        self.watch_for_stall();
         let measured = transferred_bytes > 0
             && !self.hold.is_held()
             && self

@@ -59,6 +59,7 @@ impl FormatProgress {
                 (!state.finished.get()).then(|| crate::ui::close_guard::CloseBlocker {
                     title: crate::i18n::tr("Drive formatting is still active"),
                     detail: crate::i18n::tr("Wait until formatting finishes before closing this window. Do not unplug the drive."),
+                    stop: None,
                 })
             });
             let weak = Rc::downgrade(&state);

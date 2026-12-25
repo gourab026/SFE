@@ -511,6 +511,7 @@ fn operation_event_id(event: &OperationEvent) -> OperationRequestId {
         | OperationEvent::ItemRestored { request_id, .. }
         | OperationEvent::ItemKept { request_id, .. }
         | OperationEvent::FlushingToDevice { request_id }
+        | OperationEvent::SpaceShort { request_id, .. }
         | OperationEvent::ItemsReported { request_id, .. }
         | OperationEvent::Merged { request_id, .. }
         | OperationEvent::TransferFailed { request_id, .. }

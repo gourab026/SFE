@@ -2417,5 +2417,16 @@
   "Your results. For 30 days, also up to ten lines of code either side of critical and high problems. The rest of your code is deleted after the scan.": "Az eredményeit. 30 napig a kritikus és magas súlyosságú problémák előtti és utáni legfeljebb tíz-tíz kódsort is. A kód többi részét a vizsgálat után törli.",
   "Your system keyring is locked": "A rendszerkulcstartó zárolva van",
   "Sentrint": "Sentrint",
-  "settings_keywords.security-scans": "biztonság sebezhetőségek titkok kiszivárgott jelszavak github tároló sentrint kulcs fiók"
+  "settings_keywords.security-scans": "biztonság sebezhetőségek titkok kiszivárgott jelszavak github tároló sentrint kulcs fiók",
+  "Closing now stops this before it is finished.": "A bezárás a befejezés előtt leállítja a műveletet.",
+  "Copy anyway": "Másolás mindenképp",
+  "Move anyway": "Áthelyezés mindenképp",
+  "Files are still being copied or moved": "Fájlok másolása vagy áthelyezése még folyamatban van",
+  "If you go on, SFE writes what fits, stops when the destination is full, and tells you what is missing.": "Ha folytatja, az SFE kiírja, ami elfér, megáll, amikor a célhely megtelt, és közli, mi hiányzik.",
+  "If you stop, finished items stay and the unfinished one is removed. Files that were not moved yet stay where they are.": "Ha leállítja, a kész elemek megmaradnak, a befejezetlen pedig törlődik. A még át nem helyezett fájlok a helyükön maradnak.",
+  "Keep copying": "Folytatás",
+  "Moved to the Trash to make room for an item that then could not be copied. Restore it from there:": "A kukába került, hogy helyet adjon egy elemnek, amelyet aztán nem sikerült átmásolni. Onnan állíthatja vissza:",
+  "Not enough space": "Nincs elég hely",
+  "Stop and close": "Leállítás és bezárás",
+  "Stopping and removing the unfinished files…": "Leállítás és a befejezetlen fájlok eltávolítása…"
 }

@@ -798,7 +798,11 @@ fn a_review_lists_what_each_leftover_holds_up_to_its_bound() -> Result<(), Box<d
     let empty = root.path().join(HiddenName::Originals.fresh());
     fs::create_dir(&empty)?;
     let stage = root.path().join(HiddenName::Copy.fresh());
-    fs::write(&stage, b"partial")?;
+    fs::write(&stage, vec![1; 100_000])?;
+    let folder_stage = root.path().join(HiddenName::Copy.fresh());
+    fs::create_dir_all(folder_stage.join("sub"))?;
+    fs::write(folder_stage.join("a.bin"), vec![1; 100_000])?;
+    fs::write(folder_stage.join("sub/b.bin"), vec![1; 200_000])?;
     let gone = root.path().join(HiddenName::Replaced.fresh());
     let scope = FsQuirks::install(
         root.path(),
@@ -827,11 +831,13 @@ fn a_review_lists_what_each_leftover_holds_up_to_its_bound() -> Result<(), Box<d
         &crowded,
         &empty,
         &stage,
+        &folder_stage,
         &gone,
     ]
     .into_iter()
     .map(|path| name(path))
     .collect::<Result<Vec<_>, _>>()?;
+    let allocated = |path: &Path| fs::metadata(path).map(|metadata| metadata.blocks() * 512);
     let modified = |path: &Path| fs::symlink_metadata(path).map(|metadata| Some(metadata.mtime()));
     let mut crowded_names: Vec<PathBuf> = (0..1_000)
         .map(|index| format!("{index:04}").into())
@@ -885,6 +891,7 @@ fn a_review_lists_what_each_leftover_holds_up_to_its_bound() -> Result<(), Box<d
             },
         ),
         (&stage, LeftoverInside::Item),
+        (&folder_stage, LeftoverInside::Item),
     ];
     let mut want = expected
         .into_iter()
@@ -892,6 +899,14 @@ fn a_review_lists_what_each_leftover_holds_up_to_its_bound() -> Result<(), Box<d
             Ok(ReviewedLeftover {
                 name: name(path)?,
                 modified: modified(path)?,
+                size: match path {
+                    path if path == &stage => Some(allocated(&stage)?),
+                    path if path == &folder_stage => Some(
+                        allocated(&folder_stage.join("a.bin"))?
+                            + allocated(&folder_stage.join("sub/b.bin"))?,
+                    ),
+                    _ => None,
+                },
                 inside,
             })
         })
@@ -899,6 +914,7 @@ fn a_review_lists_what_each_leftover_holds_up_to_its_bound() -> Result<(), Box<d
     want.push(ReviewedLeftover {
         name: name(&gone)?,
         modified: None,
+        size: None,
         inside: LeftoverInside::Gone,
     });
     assert_eq!(reviewed, want);
@@ -926,6 +942,7 @@ fn a_review_lists_what_each_leftover_holds_up_to_its_bound() -> Result<(), Box<d
         Some(vec![ReviewedLeftover {
             name: name(&stage)?,
             modified: modified(&stage)?,
+            size: Some(allocated(&stage)?),
             inside: LeftoverInside::Item,
         }])
     );

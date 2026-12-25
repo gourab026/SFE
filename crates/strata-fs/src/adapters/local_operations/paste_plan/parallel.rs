@@ -127,6 +127,15 @@ pub(in crate::adapters::local_operations) struct ParallelCopyOutcome {
     pub(in crate::adapters::local_operations) written_paths: Vec<PathBuf>,
 }
 
+impl ParallelCopyOutcome {
+    /// Whether a failure leaves no use in going on.
+    pub(in crate::adapters::local_operations) fn ended(&self) -> bool {
+        self.failed
+            .iter()
+            .any(|(_, error)| was_cancelled(error) || ends_transfer(error))
+    }
+}
+
 /// Copies or moves planned regular files a chunk of workers at a time.
 pub(in crate::adapters::local_operations) struct ParallelCopy<'a> {
     pub(in crate::adapters::local_operations) plans: &'a [ParallelCopyPlan],
@@ -177,7 +186,7 @@ impl ParallelCopy<'_> {
                 });
             }
             outcome.next = end;
-            if !outcome.failed.is_empty() || self.settling.failure().is_some() {
+            if outcome.ended() || self.settling.failure().is_some() {
                 break;
             }
         }
@@ -227,6 +236,7 @@ impl ParallelCopy<'_> {
         failed: &mut Vec<(usize, glib::Error)>,
     ) -> Vec<RenamedItem> {
         let mut renamed = Vec::new();
+        let earlier = failed.len();
         for (plan, task) in chunk.iter().zip(tasks) {
             match task.await {
                 Ok(Ok((transferred, taken))) => {
@@ -236,7 +246,18 @@ impl ParallelCopy<'_> {
                 Err(_) => failed.push((plan.index, io_error("Copy worker failed"))),
             }
         }
+        for (index, _) in &failed[earlier..] {
+            self.count_failed(*index);
+        }
         renamed
+    }
+
+    /// So the progress still reaches its end.
+    fn count_failed(&self, index: usize) {
+        if let Some(progress) = &self.transferring.copying.progress {
+            let sizes = (self.sizes.sizes[index], self.sizes.files[index]);
+            progress.finish_item(Reported::default(), sizes.0, sizes.1, None);
+        }
     }
 
     async fn settle(
@@ -262,6 +283,7 @@ impl ParallelCopy<'_> {
         let done = Done {
             index: plan.index,
             moved_to: location_for_file(&transferred.target),
+            stopped: None,
         };
         let copied = transferred.reported.bytes;
         let is_last = Some(plan.index) == self.plans.last().map(|plan| plan.index);

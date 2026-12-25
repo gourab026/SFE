@@ -1161,5 +1161,10 @@
   "Last counted: %{date}": "最終集計: %{date}",
   "Since %{date}": "%{date}以降",
   "free of %{total}": "空き（合計 %{total}）",
-  "free of %{total}, almost full": "空き（合計 %{total}）、残りわずか"
+  "free of %{total}, almost full": "空き（合計 %{total}）、残りわずか",
+  "An unfinished copy in “%{folder}” is using %{size}.": "「%{folder}」にある未完了のコピーが %{size} を使用しています。",
+  "Unfinished copies in “%{folder}” are using %{size}.": "「%{folder}」にある複数の未完了のコピーが %{size} を使用しています。",
+  "Checking “%{name}”: %{percent}": "「%{name}」を確認中: %{percent}",
+  "The copy stopped before it got to “%{name}”": "「%{name}」に到達する前にコピーが停止しました",
+  "This needs %{needed}, but the destination has only %{free} free.": "%{needed} が必要ですが、コピー先の空きは %{free} しかありません。"
 }

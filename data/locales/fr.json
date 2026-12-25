@@ -2417,5 +2417,16 @@
   "Your results. For 30 days, also up to ten lines of code either side of critical and high problems. The rest of your code is deleted after the scan.": "Vos résultats. Pendant 30 jours, également jusqu’à dix lignes de code de part et d’autre des problèmes critiques et élevés. Le reste de votre code est supprimé après l’analyse.",
   "Your system keyring is locked": "Le trousseau de clés du système est verrouillé",
   "Sentrint": "Sentrint",
-  "settings_keywords.security-scans": "sécurité vulnérabilités secrets mots de passe divulgués github dépôt sentrint clé compte"
+  "settings_keywords.security-scans": "sécurité vulnérabilités secrets mots de passe divulgués github dépôt sentrint clé compte",
+  "Closing now stops this before it is finished.": "Fermer maintenant interrompt l’opération avant la fin.",
+  "Copy anyway": "Copier quand même",
+  "Move anyway": "Déplacer quand même",
+  "Files are still being copied or moved": "Des fichiers sont encore en cours de copie ou de déplacement",
+  "If you go on, SFE writes what fits, stops when the destination is full, and tells you what is missing.": "Si vous continuez, SFE écrit ce qui tient, s’arrête quand la destination est pleine et vous indique ce qui manque.",
+  "If you stop, finished items stay and the unfinished one is removed. Files that were not moved yet stay where they are.": "Si vous arrêtez, les éléments terminés sont conservés et l’élément inachevé est supprimé. Les fichiers pas encore déplacés restent où ils sont.",
+  "Keep copying": "Continuer",
+  "Moved to the Trash to make room for an item that then could not be copied. Restore it from there:": "Mis à la corbeille pour laisser la place à un élément qui n’a ensuite pas pu être copié. Restaurez-le depuis la corbeille :",
+  "Not enough space": "Espace insuffisant",
+  "Stop and close": "Arrêter et fermer",
+  "Stopping and removing the unfinished files…": "Arrêt et suppression des fichiers inachevés…"
 }

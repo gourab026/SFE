@@ -21,6 +21,13 @@ thread_local! {
     static ANNOUNCED: RefCell<HashSet<Location>> = RefCell::default();
 }
 
+/// Which card a folder's leftovers call for.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum LeftoverCard {
+    Originals,
+    IncompleteCopies,
+}
+
 fn lists_leftovers(location: &Location) -> bool {
     location.native_path().is_some()
         || location.uri_value().is_some_and(|uri| {
@@ -199,19 +206,43 @@ impl Browser {
         let Some(surfaced) = self.surfaced_positions(depth) else {
             return;
         };
-        let announce = surfaced.iter().any(|(_, kind)| holds_original(*kind))
-            && self
-                .location_at(depth)
-                .is_some_and(|folder| ANNOUNCED.with_borrow_mut(|seen| seen.insert(folder)));
+        let announce = self.card_due(depth, &surfaced);
         let previous = self
             .state
             .borrow()
             .columns
             .get(depth)
             .map(|column| column.surfaced_leftovers.replace(surfaced.len()));
-        if previous.is_some_and(|previous| previous != surfaced.len()) || announce {
+        if previous.is_some_and(|previous| previous != surfaced.len()) || announce.is_some() {
             self.emit(BrowserEvent::LeftoversChanged { depth, announce });
         }
+    }
+
+    /// Originals are announced once per folder, but each incomplete copy once, as a retried
+    /// copy can leave another beside the first.
+    fn card_due(&self, depth: usize, surfaced: &[(usize, Leftover)]) -> Option<LeftoverCard> {
+        let folder = self.location_at(depth)?;
+        let copies: Vec<Location> = {
+            let state = self.state.borrow();
+            let entries = &state.columns.get(depth)?.entries;
+            surfaced
+                .iter()
+                .filter(|(_, kind)| *kind == Leftover::IncompleteCopy)
+                .filter_map(|(position, _)| Some(entries.get(*position)?.location.clone()))
+                .collect()
+        };
+        let originals = surfaced.iter().any(|(_, kind)| holds_original(*kind));
+        ANNOUNCED.with_borrow_mut(|seen| {
+            let mut unseen = false;
+            for copy in copies {
+                unseen |= seen.insert(copy);
+            }
+            if originals && seen.insert(folder) {
+                Some(LeftoverCard::Originals)
+            } else {
+                unseen.then_some(LeftoverCard::IncompleteCopies)
+            }
+        })
     }
 
     fn sweep_listed_probes(&self, depth: usize) {

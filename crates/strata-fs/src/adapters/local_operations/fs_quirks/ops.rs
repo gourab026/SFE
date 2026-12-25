@@ -55,7 +55,14 @@ impl FsOps for Scoped {
     }
 
     fn stat_vfs(&self, fd: BorrowedFd<'_>) -> Result<rustix::fs::StatVfs, Errno> {
-        on_fd(fd, Op::StatVfs, None, |_| System.stat_vfs(fd))
+        on_fd(fd, Op::StatVfs, None, |scope| {
+            let mut space = System.stat_vfs(fd)?;
+            if let Some(free) = scope.and_then(|scope| scope.quirk(|quirks| quirks.free_bytes)) {
+                space.f_frsize = 1;
+                space.f_bavail = free;
+            }
+            Ok(space)
+        })
     }
     fn rename(&self, from: Entry<'_>, to: Entry<'_>, flags: RenameFlags) -> Result<(), Errno> {
         assert_off_main_thread();

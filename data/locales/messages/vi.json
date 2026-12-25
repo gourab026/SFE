@@ -1161,5 +1161,10 @@
   "Last counted: %{date}": "Lần tính gần nhất: %{date}",
   "Since %{date}": "Từ %{date}",
   "free of %{total}": "còn trống trong %{total}",
-  "free of %{total}, almost full": "còn trống trong %{total}, gần đầy"
+  "free of %{total}, almost full": "còn trống trong %{total}, gần đầy",
+  "An unfinished copy in “%{folder}” is using %{size}.": "Một bản sao dang dở trong “%{folder}” đang chiếm %{size}.",
+  "Unfinished copies in “%{folder}” are using %{size}.": "Các bản sao dang dở trong “%{folder}” đang chiếm %{size}.",
+  "Checking “%{name}”: %{percent}": "Đang kiểm tra “%{name}”: %{percent}",
+  "The copy stopped before it got to “%{name}”": "Quá trình sao chép đã dừng trước khi đến “%{name}”",
+  "This needs %{needed}, but the destination has only %{free} free.": "Cần %{needed}, nhưng đích chỉ còn trống %{free}."
 }

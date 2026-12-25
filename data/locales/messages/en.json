@@ -1161,5 +1161,10 @@
   "Last counted: %{date}": "Last counted: %{date}",
   "Since %{date}": "Since %{date}",
   "free of %{total}": "free of %{total}",
-  "free of %{total}, almost full": "free of %{total}, almost full"
+  "free of %{total}, almost full": "free of %{total}, almost full",
+  "An unfinished copy in “%{folder}” is using %{size}.": "An unfinished copy in “%{folder}” is using %{size}.",
+  "Unfinished copies in “%{folder}” are using %{size}.": "Unfinished copies in “%{folder}” are using %{size}.",
+  "Checking “%{name}”: %{percent}": "Checking “%{name}”: %{percent}",
+  "The copy stopped before it got to “%{name}”": "The copy stopped before it got to “%{name}”",
+  "This needs %{needed}, but the destination has only %{free} free.": "This needs %{needed}, but the destination has only %{free} free."
 }

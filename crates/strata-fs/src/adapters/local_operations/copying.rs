@@ -2,9 +2,12 @@
 
 use super::*;
 
+mod renames;
 mod tree;
+mod whole;
 
 pub(super) use tree::*;
+use whole::commit_stage;
 
 pub(super) struct CreatedCopyRoot {
     pub(super) was_created: Cell<bool>,
@@ -115,11 +118,19 @@ pub(super) fn copy_failure_after_cleanup(
 ) -> glib::Error {
     match cleanup_result {
         Ok(()) => copy_error,
-        Err(cleanup_error) => io_error(rust_i18n::t!(
-            "%{error}; the incomplete copy could not be removed: %{cleanup_error}",
-            error = crate::services::gio_error_message(&copy_error),
-            cleanup_error = crate::services::gio_error_detail(&cleanup_error)
-        )),
+        Err(cleanup_error) => {
+            let message = rust_i18n::t!(
+                "%{error}; the incomplete copy could not be removed: %{cleanup_error}",
+                error = crate::services::gio_error_message(&copy_error),
+                cleanup_error = crate::services::gio_error_detail(&cleanup_error)
+            );
+            // Not as cancelled, which would say that nothing was left.
+            let kind = copy_error
+                .kind::<gio::IOErrorEnum>()
+                .filter(|kind| *kind != gio::IOErrorEnum::Cancelled)
+                .unwrap_or(gio::IOErrorEnum::Failed);
+            glib::Error::new(kind, &message)
+        }
     }
 }
 
@@ -225,6 +236,7 @@ pub(super) async fn copy_new_recursively_on_filesystem(
         cancellable,
         progress,
         names,
+        leave_out: left.as_ref().is_some_and(|left| left.goes_on),
         left,
         verify: false,
     };
@@ -239,7 +251,9 @@ pub(super) struct NewCopy {
     pub(super) cancellable: gio::Cancellable,
     pub(super) progress: Option<Rc<TransferProgressTracker>>,
     pub(super) names: NamePolicy,
+    /// Where a move collects what stays at its source.
     pub(super) left: Option<LeftOut>,
+    pub(super) leave_out: bool,
     pub(super) verify: bool,
 }
 
@@ -283,6 +297,7 @@ async fn copy_native(
     let options = copy_engine::Options {
         names: copy.names,
         verify: copy.verify,
+        leave_out: copy.leave_out,
         ..copy_engine::Options::default()
     };
     let copied = copy_engine::copy_local(
@@ -321,6 +336,9 @@ async fn copy_remote_file(
     target: gio::File,
     copy: NewCopy,
 ) -> Result<gio::File, glib::Error> {
+    if !renames::kept_by(&target, &copy.cancellable).await? {
+        return copy_unstaged(source, target, copy).await;
+    }
     let NewCopy {
         taken,
         cancellable,
@@ -345,21 +363,32 @@ async fn copy_remote_file(
         }),
         Rc::new(|stage, target, cancellable| {
             Box::pin(async move {
-                await_cancellable(&stage, &cancellable, move |stage, cancellable, result| {
-                    stage.move_async(
-                        &target,
-                        gio::FileCopyFlags::NO_FALLBACK_FOR_MOVE,
-                        glib::Priority::DEFAULT,
-                        Some(cancellable),
-                        None,
-                        move |output| result.resolve(output),
-                    );
-                })
-                .await
+                commit_stage(&stage, target, gio::FileCopyFlags::NONE, &cancellable).await
             })
         }),
     )
     .await
+}
+
+/// For a location that cannot rename: the file gets its name at once, and is removed if the
+/// copy fails.
+async fn copy_unstaged(
+    source: gio::File,
+    target: gio::File,
+    copy: NewCopy,
+) -> Result<gio::File, glib::Error> {
+    first_free_target(&target, (copy.taken, false), &copy.cancellable, |target| {
+        let file = GioCopy {
+            into: CopyInto::New,
+            cancellable: copy.cancellable.clone(),
+            record: CopyRecord::Nothing,
+            progress: copy.progress.clone(),
+            names: GioNames::new(copy.names.clone(), LeftOut::default()),
+        };
+        copy_tree(source.clone(), target, file)
+    })
+    .await
+    .map(|(target, ())| target)
 }
 
 async fn copy_new_tree(
@@ -368,7 +397,10 @@ async fn copy_new_tree(
     is_directory: bool,
     copy: NewCopy,
 ) -> Result<(gio::File, Option<copy_engine::Ownership>), glib::Error> {
-    let left_out = copy.left.clone().unwrap_or_default();
+    let left_out = copy
+        .left
+        .clone()
+        .unwrap_or_else(|| LeftOut::going_on(copy.leave_out));
     let copied = first_free_target(
         &target,
         (copy.taken, is_directory),

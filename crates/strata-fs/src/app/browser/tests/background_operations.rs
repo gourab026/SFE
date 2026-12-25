@@ -530,7 +530,7 @@ fn a_transfer_reports_its_items_once_after_it_ends() {
             let ended = events.iter().position(|event| {
                 matches!(
                     operation_event(event),
-                    BrowserEvent::TransferCompleted
+                    BrowserEvent::TransferCompleted { .. }
                         | BrowserEvent::OperationFailed { .. }
                         | BrowserEvent::OperationCancelled { .. }
                         | BrowserEvent::OperationCompletedWithErrors { .. }

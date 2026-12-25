@@ -2417,5 +2417,16 @@
   "Your results. For 30 days, also up to ten lines of code either side of critical and high problems. The rest of your code is deleted after the scan.": "您的结果。此外，严重和高等级问题前后各最多十行代码会保留 30 天。其余代码在扫描后删除。",
   "Your system keyring is locked": "您的系统密钥环已锁定",
   "Sentrint": "Sentrint",
-  "settings_keywords.security-scans": "安全 漏洞 机密 密码 泄露 github 仓库 sentrint 密钥 帐户"
+  "settings_keywords.security-scans": "安全 漏洞 机密 密码 泄露 github 仓库 sentrint 密钥 帐户",
+  "Closing now stops this before it is finished.": "现在关闭会在完成之前停止此操作。",
+  "Copy anyway": "仍然复制",
+  "Move anyway": "仍然移动",
+  "Files are still being copied or moved": "文件仍在复制或移动",
+  "If you go on, SFE writes what fits, stops when the destination is full, and tells you what is missing.": "如果继续，SFE 会写入放得下的内容，在目标位置已满时停止，并告诉您缺少哪些内容。",
+  "If you stop, finished items stay and the unfinished one is removed. Files that were not moved yet stay where they are.": "如果停止，已完成的项目会保留，未完成的项目会被移除。尚未移动的文件会留在原处。",
+  "Keep copying": "继续复制",
+  "Moved to the Trash to make room for an item that then could not be copied. Restore it from there:": "为给某个项目腾出位置而移到了回收站，但该项目随后未能复制。请从回收站还原：",
+  "Not enough space": "空间不足",
+  "Stop and close": "停止并关闭",
+  "Stopping and removing the unfinished files…": "正在停止并移除未完成的文件…"
 }

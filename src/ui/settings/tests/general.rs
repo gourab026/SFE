@@ -98,6 +98,7 @@ fn restart_honors_window_close_guards() {
                 (closing_application && guard.get()).then(|| crate::ui::close_guard::CloseBlocker {
                     title: "Busy".to_owned(),
                     detail: String::new(),
+                    stop: None,
                 })
             });
             for window in &windows {

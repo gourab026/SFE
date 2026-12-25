@@ -1161,5 +1161,10 @@
   "Last counted: %{date}": "마지막 계산: %{date}",
   "Since %{date}": "%{date} 이후",
   "free of %{total}": "여유 공간(전체 %{total})",
-  "free of %{total}, almost full": "여유 공간(전체 %{total}), 거의 가득 참"
+  "free of %{total}, almost full": "여유 공간(전체 %{total}), 거의 가득 참",
+  "An unfinished copy in “%{folder}” is using %{size}.": "“%{folder}”에 있는 완료되지 않은 복사본이 %{size}를 차지하고 있습니다.",
+  "Unfinished copies in “%{folder}” are using %{size}.": "“%{folder}”에 있는 완료되지 않은 복사본들이 %{size}를 차지하고 있습니다.",
+  "Checking “%{name}”: %{percent}": "“%{name}” 확인 중: %{percent}",
+  "The copy stopped before it got to “%{name}”": "“%{name}”에 이르기 전에 복사가 중지되었습니다",
+  "This needs %{needed}, but the destination has only %{free} free.": "%{needed}가 필요하지만 대상에는 %{free}만 남아 있습니다."
 }

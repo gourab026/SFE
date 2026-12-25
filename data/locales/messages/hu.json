@@ -1161,5 +1161,10 @@
   "Last counted: %{date}": "Utolsó számolás: %{date}",
   "Since %{date}": "Azóta: %{date}",
   "free of %{total}": "szabad ennyiből: %{total}",
-  "free of %{total}, almost full": "szabad ennyiből: %{total}, majdnem tele"
+  "free of %{total}, almost full": "szabad ennyiből: %{total}, majdnem tele",
+  "An unfinished copy in “%{folder}” is using %{size}.": "Egy befejezetlen másolat a(z) „%{folder}” mappában %{size} helyet foglal.",
+  "Unfinished copies in “%{folder}” are using %{size}.": "Befejezetlen másolatok a(z) „%{folder}” mappában %{size} helyet foglalnak.",
+  "Checking “%{name}”: %{percent}": "„%{name}” ellenőrzése: %{percent}",
+  "The copy stopped before it got to “%{name}”": "A másolás leállt, mielőtt „%{name}” sorra került volna",
+  "This needs %{needed}, but the destination has only %{free} free.": "Ehhez %{needed} kell, de a célhelyen csak %{free} szabad."
 }

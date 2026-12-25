@@ -43,6 +43,7 @@ mod create_links;
 mod deletion;
 mod file_copy;
 mod folder_copy;
+mod going_on;
 pub(super) use super::fs_quirks;
 mod leftovers;
 mod merge;
