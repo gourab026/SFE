@@ -1166,5 +1166,14 @@
   "Unfinished copies in “%{folder}” are using %{size}.": "「%{folder}」にある複数の未完了のコピーが %{size} を使用しています。",
   "Checking “%{name}”: %{percent}": "「%{name}」を確認中: %{percent}",
   "The copy stopped before it got to “%{name}”": "「%{name}」に到達する前にコピーが停止しました",
-  "This needs %{needed}, but the destination has only %{free} free.": "%{needed} が必要ですが、コピー先の空きは %{free} しかありません。"
+  "This needs %{needed}, but the destination has only %{free} free.": "%{needed} が必要ですが、コピー先の空きは %{free} しかありません。",
+  "Add %{name}": "%{name} を追加",
+  "A macro needs %{min}–%{max} steps": "マクロには %{min}～%{max} 個のステップが必要です",
+  "The step “%{id}” no longer exists": "ステップ「%{id}」はもう存在しません",
+  "“%{name}” is a macro, and a macro cannot run another one": "「%{name}」はマクロです。マクロから別のマクロは実行できません",
+  "The step “%{name}” is turned off": "ステップ「%{name}」はオフになっています",
+  "“%{name}”: %{reason}": "「%{name}」: %{reason}",
+  "Step %{number} of %{total}: %{name}": "ステップ %{number}/%{total}: %{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "ステップ %{number}「%{name}」が失敗したため、マクロはそこで停止しました",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "ステップ %{number}「%{name}」は渡されたファイルに対応していないため、マクロはそこで停止しました"
 }

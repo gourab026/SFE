@@ -21,7 +21,7 @@
   <a href="#questions">Questions</a>
 </p>
 
-![A tour of SFE: the Overview shows what fills a drive, folders open in columns with a preview, a search for PDFs from last week over 10 MB, four photos dragged to a second folder, and the quick menu switching to the 8-bit theme](docs/assets/sfe-tour.webp)
+![A tour of SFE: the Overview shows what fills a drive, folders open in columns with a preview, a plain-word search finds PDFs from last week, a project page scans its GitHub code for security problems, photos are dragged across a split view, a batch of files is renamed at once, files wait on the shelf, and the quick menu switches the theme](docs/assets/sfe-tour.webp)
 
 ## See it work
 

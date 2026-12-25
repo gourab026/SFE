@@ -1166,5 +1166,14 @@
   "Unfinished copies in “%{folder}” are using %{size}.": "“%{folder}”에 있는 완료되지 않은 복사본들이 %{size}를 차지하고 있습니다.",
   "Checking “%{name}”: %{percent}": "“%{name}” 확인 중: %{percent}",
   "The copy stopped before it got to “%{name}”": "“%{name}”에 이르기 전에 복사가 중지되었습니다",
-  "This needs %{needed}, but the destination has only %{free} free.": "%{needed}가 필요하지만 대상에는 %{free}만 남아 있습니다."
+  "This needs %{needed}, but the destination has only %{free} free.": "%{needed}가 필요하지만 대상에는 %{free}만 남아 있습니다.",
+  "Add %{name}": "%{name} 추가",
+  "A macro needs %{min}–%{max} steps": "매크로에는 %{min}~%{max}개의 단계가 필요합니다",
+  "The step “%{id}” no longer exists": "“%{id}” 단계가 더 이상 존재하지 않습니다",
+  "“%{name}” is a macro, and a macro cannot run another one": "“%{name}”은(는) 매크로이며, 매크로는 다른 매크로를 실행할 수 없습니다",
+  "The step “%{name}” is turned off": "“%{name}” 단계가 꺼져 있습니다",
+  "“%{name}”: %{reason}": "“%{name}”: %{reason}",
+  "Step %{number} of %{total}: %{name}": "%{total}단계 중 %{number}단계: %{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "%{number}단계 “%{name}”이(가) 실패하여 매크로가 거기서 멈췄습니다",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "%{number}단계 “%{name}”은(는) 전달받은 파일을 처리할 수 없어 매크로가 거기서 멈췄습니다"
 }

@@ -1166,5 +1166,14 @@
   "Unfinished copies in “%{folder}” are using %{size}.": "Các bản sao dang dở trong “%{folder}” đang chiếm %{size}.",
   "Checking “%{name}”: %{percent}": "Đang kiểm tra “%{name}”: %{percent}",
   "The copy stopped before it got to “%{name}”": "Quá trình sao chép đã dừng trước khi đến “%{name}”",
-  "This needs %{needed}, but the destination has only %{free} free.": "Cần %{needed}, nhưng đích chỉ còn trống %{free}."
+  "This needs %{needed}, but the destination has only %{free} free.": "Cần %{needed}, nhưng đích chỉ còn trống %{free}.",
+  "Add %{name}": "Thêm %{name}",
+  "A macro needs %{min}–%{max} steps": "Macro cần từ %{min} đến %{max} bước",
+  "The step “%{id}” no longer exists": "Bước “%{id}” không còn tồn tại",
+  "“%{name}” is a macro, and a macro cannot run another one": "“%{name}” là macro, và macro không thể chạy macro khác",
+  "The step “%{name}” is turned off": "Bước “%{name}” đang tắt",
+  "“%{name}”: %{reason}": "“%{name}”: %{reason}",
+  "Step %{number} of %{total}: %{name}": "Bước %{number}/%{total}: %{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "Bước %{number}, “%{name}”, thất bại nên macro đã dừng tại đó",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Bước %{number}, “%{name}”, không dùng được với các tệp nhận được nên macro đã dừng tại đó"
 }

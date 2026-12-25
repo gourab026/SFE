@@ -1166,5 +1166,14 @@
   "Unfinished copies in “%{folder}” are using %{size}.": "“%{folder}”中有多个未完成的副本，共占用 %{size}。",
   "Checking “%{name}”: %{percent}": "正在检查“%{name}”：%{percent}",
   "The copy stopped before it got to “%{name}”": "复制在到达“%{name}”之前已停止",
-  "This needs %{needed}, but the destination has only %{free} free.": "需要 %{needed}，但目标位置只有 %{free} 可用空间。"
+  "This needs %{needed}, but the destination has only %{free} free.": "需要 %{needed}，但目标位置只有 %{free} 可用空间。",
+  "Add %{name}": "添加 %{name}",
+  "A macro needs %{min}–%{max} steps": "宏需要 %{min}–%{max} 个步骤",
+  "The step “%{id}” no longer exists": "步骤“%{id}”已不存在",
+  "“%{name}” is a macro, and a macro cannot run another one": "“%{name}”是宏，宏不能运行另一个宏",
+  "The step “%{name}” is turned off": "步骤“%{name}”已关闭",
+  "“%{name}”: %{reason}": "“%{name}”：%{reason}",
+  "Step %{number} of %{total}: %{name}": "第 %{number} 步，共 %{total} 步：%{name}",
+  "Step %{number}, “%{name}”, failed, so the macro stopped there": "第 %{number} 步“%{name}”失败，宏已在此停止",
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "第 %{number} 步“%{name}”不支持收到的文件，宏已在此停止"
 }

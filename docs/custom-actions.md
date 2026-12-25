@@ -27,6 +27,43 @@ optionally one script beside it. Settings → Actions creates, edits, duplicates
 imports, and exports these files, and hand-editing them is supported: opening the
 editor shows whatever is on disk.
 
+## Ready-made actions
+
+**Settings → Actions → Ready-made actions** lists the bundled recipes below, apart from
+the path-logging starter. **Add** saves one as an ordinary, enabled action, so it is in
+the context menu of the files it fits at once, and can be edited, turned off or deleted
+like your own. A deleted one is offered again. Those that change the selected files
+themselves (Batch rename, Lowercase file names and Strip EXIF metadata) ask before they
+run. SFE does not install the tools a recipe requires.
+
+## Macros
+
+A macro runs several actions in order as one action. Choose **Settings → Actions →
+New macro…**, name it, and use **Add step…** to pick saved or ready-made actions; a
+ready-made one that is not added yet is added when you save. The arrows reorder steps.
+
+- Each step works on the files the step before it reported with `output` events. A step
+  that reports none, such as Strip EXIF metadata or Count lines, passes on the files it
+  was given. This is per file for a per-item step.
+- Every step keeps its own run mode, working folder and script, so editing an action
+  changes the macros that use it. Recipes write beside their input, so a later step's
+  result is inside the folder an earlier step made. Files made along the way are kept.
+- The macro stops at the first step that fails, whatever that step's `on_error` says, and
+  before a step whose `[when]` rules do not accept the files it would get. Finished steps
+  are not undone. **Cancel** stops the running step and the rest.
+- The macro takes its `[when]` rules from its first step when you save it.
+- It asks before running if it, or any of its steps, has `confirm = true`.
+- It cannot run while a step is missing, turned off, unavailable, or itself a macro.
+  Exporting a macro copies only its manifest, not the actions it names.
+
+In the manifest, a macro has a list of action ids (2–20) and no script:
+
+```toml
+[run]
+runtime = "steps"
+steps = ["resize-images", "images-to-webp"]
+```
+
 ## Creating an action
 
 Choose **Settings → Actions → New action…**. The editor has three tabs:
@@ -58,7 +95,7 @@ containing embedded newlines are also retained.
 
 Open **Library** on the Script tab to browse bundled Python and Bash recipes in a
 dropdown attached to the editor. Search names, descriptions, or requirements,
-and narrow the list with **All**, **Files**, or **Media**. Each template shows its
+and narrow the list with **All**, **Files**, **Documents**, or **Media**. Each template shows its
 language, purpose, run mode/input scope, and required tools:
 
 | Example | Extra requirements | Result |
@@ -69,6 +106,12 @@ language, purpose, run mode/input scope, and required tools:
 | Convert videos to MP4 | FFmpeg with `libx264` and AAC | H.264/AAC copy in `strata-mp4-*/converted.mp4` |
 | Extract MP3 audio | FFmpeg with `libmp3lame` | First audio stream in `strata-mp3-*/audio.mp3`; fails if there is no audio |
 | SHA-256 checksums | None | Adjacent `<original-name>.sha256`, compatible with `sha256sum --check` from the original folder |
+| Find identical files | None | Log files with the same content in the selected files and folders; hard links count as one file. Nothing is changed |
+| Join PDF files | Poppler (`pdfunite`) | One PDF in the order SFE lists the selection, in `strata-joined-*/joined.pdf` |
+| Make PDF files smaller | Ghostscript (`gs`) | Copy with smaller pictures in `strata-smaller-*/smaller.pdf`; nothing is kept if it is not smaller |
+| Save the text of PDF files | Poppler (`pdftotext`) | `strata-text-*/text.txt`; scanned pages have no text |
+| Convert documents to PDF | LibreOffice | PDF copy in `strata-pdf-*` |
+| Turn videos into GIFs | FFmpeg | First 15 seconds, at most 640 pixels wide, in `strata-gif-*/animation.gif` |
 | Batch rename | Python 3 + Linux `renameat2` support | Rename regular files in place with a numbered pattern; never overwrite another name |
 | Strip EXIF metadata | Bash + ExifTool + coreutils | Remove writable metadata in place after copying the original into a fresh adjacent `strata-original-*` folder |
 | Lowercase file names | Python 3 + Linux `renameat2` support | Lowercase names and replace spaces with dashes, using the same collision-safe engine as Batch rename |
@@ -86,7 +129,7 @@ sandboxed.
 
 Applying a recipe selects its runtime and sets suitable file filters and run mode.
 Conversions, checksums, and EXIF stripping select **Per item**; the starter,
-rename/lowercase, and line-count recipes select **Whole selection**, even if the
+rename/lowercase, line-count, identical-files, and join recipes select **Whole selection**, even if the
 previous draft used the opposite mode. It keeps a name or description you
 entered, the id, and other settings. Choose a template to load it into the
 editor for review. If you have edited the target runtime's draft, the dropdown first
@@ -189,9 +232,10 @@ confirm = false
 | `[when].extensions` | Lowercase extensions without dots. Empty means any. |
 | `[when].mime_types` | Guessed content types such as `image/*` or `image/png`. |
 | `[when].min_items` / `max_items` | Selection size bounds. |
-| `[run].runtime` | `python`, `bash`, or `command`. |
+| `[run].runtime` | `python`, `bash`, `command`, or `steps` (a macro). |
 | `[run].entrypoint` | Script file name beside `action.toml` (Python and Bash only). |
 | `[run].program` / `[run].args` | Program and arguments (command actions only). |
+| `[run].steps` | Action ids in order (macros only). |
 | `[run].mode` | `whole-selection` (default) invokes once with every path; `per-item` invokes once per path. |
 | `[run].on_error` | `continue` (default) or `stop`, used by `per-item` runs. |
 | `[run].working_directory` | `parent` (default), `home`, or `action`. |

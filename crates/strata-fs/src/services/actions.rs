@@ -36,6 +36,8 @@ pub enum ActionProgram {
         program: OsString,
         arguments: Vec<ArgumentToken>,
     },
+    /// A macro's actions, in order. Never empty and never holding another macro.
+    Steps(Vec<ActionHandle>),
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -65,6 +67,18 @@ impl ActionHandle {
             ActionAvailability::Available(program) => Some(program),
             ActionAvailability::Unavailable { .. } => None,
         }
+    }
+
+    pub fn steps(&self) -> &[ActionHandle] {
+        match self.program() {
+            Some(ActionProgram::Steps(steps)) => steps,
+            _ => &[],
+        }
+    }
+
+    /// A macro also asks when one of its steps would.
+    pub fn asks_first(&self) -> bool {
+        self.definition.run.confirm || self.steps().iter().any(|step| step.definition.run.confirm)
     }
 
     pub fn is_available(&self) -> bool {
@@ -196,6 +210,10 @@ pub enum ActionStoreError {
     MissingEntrypoint(String),
     MissingProgram(String),
     MissingInterpreter(String),
+    MissingStep(String),
+    StepIsMacro(String),
+    StepTurnedOff(String),
+    StepUnavailable { name: String, reason: String },
     NotAnActionDirectory(String),
 }
 
@@ -232,6 +250,15 @@ impl fmt::Display for ActionStoreError {
                 formatter,
                 "The interpreter “{program}” was not found. Install it, or point the action at an interpreter that exists"
             ),
+            Self::MissingStep(id) => write!(formatter, "The step “{id}” no longer exists"),
+            Self::StepIsMacro(name) => {
+                write!(
+                    formatter,
+                    "“{name}” is a macro, and a macro cannot run another one"
+                )
+            }
+            Self::StepTurnedOff(name) => write!(formatter, "The step “{name}” is turned off"),
+            Self::StepUnavailable { name, reason } => write!(formatter, "“{name}”: {reason}"),
             Self::NotAnActionDirectory(path) => {
                 write!(formatter, "“{path}” does not contain an action.toml file")
             }
@@ -273,6 +300,15 @@ impl ActionStoreError {
                 "The interpreter “%{program}” was not found. Install it, or point the action at an interpreter that exists",
                 program = program
             ),
+            Self::MissingStep(id) => t!("The step “%{id}” no longer exists", id = id),
+            Self::StepIsMacro(name) => t!(
+                "“%{name}” is a macro, and a macro cannot run another one",
+                name = name
+            ),
+            Self::StepTurnedOff(name) => t!("The step “%{name}” is turned off", name = name),
+            Self::StepUnavailable { name, reason } => {
+                t!("“%{name}”: %{reason}", name = name, reason = reason)
+            }
             Self::NotAnActionDirectory(path) => t!(
                 "“%{path}” does not contain an action.toml file",
                 path = path

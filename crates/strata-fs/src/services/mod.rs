@@ -66,7 +66,7 @@ pub use file_source::{
 };
 pub use item_identity::{Attributes, Evidence, IdentityTraits, InodeNumbers, ItemIdentity, Proof};
 pub use jobs::{
-    ActionEventSink, ActionRunEvent, ActionRunRequest, ActionRunner, CancelHandle,
+    ActionEventSink, ActionRunEvent, ActionRunRequest, ActionRunner, BoundedLog, CancelHandle,
     InvocationSource, JobId, JobRequest, JobService, JobSnapshot, JobStatus, ScriptProgress,
     expand_command_arguments,
 };
