@@ -39,10 +39,8 @@ impl File {
 
     fn leave_out(self, tree: &Tree, queue: &Queue, mut failure: Failure) {
         let copy = &tree.copy;
-        if copy.may_leave_out(&failure) {
-            if !self.remove_claimed(tree) {
-                failure = Failure::Stuck(Box::new(failure));
-            }
+        if copy.may_leave_out(&failure) && !self.remove_claimed(tree) {
+            failure = Failure::Stuck(Box::new(failure));
         }
         let at = (self.name.as_os_str(), self.recorded_in.as_deref());
         match copy.leave_out(self.path.with_file_name(&self.name), at, failure) {
