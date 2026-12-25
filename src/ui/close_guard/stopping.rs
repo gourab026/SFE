@@ -26,6 +26,8 @@ use crate::{
     },
 };
 
+type AfterDismiss = Option<Rc<dyn Fn()>>;
+
 const POLL: Duration = Duration::from_millis(100);
 /// A drive that no longer answers must not keep an invisible process around for good.
 const LONGEST_CLEANUP: Duration = Duration::from_secs(60);
@@ -77,7 +79,7 @@ pub(super) fn ask(window: &gtk::Window, stop: Stoppable, (asked, close): (&Asked
     remember_modal_focus(&layer, &overlay);
     overlay.add_overlay(&layer);
 
-    let dismiss: Rc<dyn Fn(Option<Rc<dyn Fn()>>)> = {
+    let dismiss: Rc<dyn Fn(AfterDismiss)> = {
         let (asked, layer) = (asked.clone(), layer.clone());
         Rc::new(move |then| {
             asked.0.set(Stage::Idle);
