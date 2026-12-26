@@ -253,7 +253,7 @@ fn app_id(name: &str, launcher: &str) -> String {
     let slug: String = words.join("-").chars().take(40).collect();
     let digest = glib::compute_checksum_for_string(
         glib::ChecksumType::Sha256,
-        &format!("{name}\n{launcher}"),
+        format!("{name}\n{launcher}"),
     )
     .map(|digest| digest.to_string())
     .unwrap_or_default();
