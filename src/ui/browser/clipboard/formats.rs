@@ -19,6 +19,9 @@ pub(crate) const GNOME_COPIED_FILES: &str = "x-special/gnome-copied-files";
 /// `1` marks the accompanying `text/uri-list` as cut, `0` as copied.
 pub(crate) const KDE_CUT_SELECTION: &str = "application/x-kde-cutselection";
 
+/// How sandboxed apps hand over files whose own paths mean nothing outside.
+const PORTAL_FILES: &str = "application/vnd.portal.filetransfer";
+
 const READ_CHUNK: usize = 64 * 1024;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -56,16 +59,36 @@ pub(crate) async fn read_files(clipboard: &gdk::Clipboard) -> Option<ClipboardFi
     {
         return Some(files);
     }
-    let value = clipboard
-        .read_value_future(gdk::FileList::static_type(), glib::Priority::DEFAULT)
-        .await
-        .ok()?;
-    let sources = super::locations_from_file_list_value(&value)?;
+    let sources = read_sources(clipboard, &formats).await?;
     let cut = formats.contain_mime_type(KDE_CUT_SELECTION)
         && read_mime_bytes(clipboard, KDE_CUT_SELECTION)
             .await
             .is_some_and(|payload| kde_cut(&payload));
     Some(ClipboardFiles { sources, cut })
+}
+
+/// On X11, GTK asks for the portal's format even when it is not offered, and fails on what
+/// Qt apps answer. A plain link list is therefore read directly.
+async fn read_sources(
+    clipboard: &gdk::Clipboard,
+    formats: &gdk::ContentFormats,
+) -> Option<Vec<Location>> {
+    if (formats.contain_mime_type(PORTAL_FILES) || !formats.contain_mime_type(URI_LIST))
+        && let Ok(value) = clipboard
+            .read_value_future(gdk::FileList::static_type(), glib::Priority::DEFAULT)
+            .await
+    {
+        return super::locations_from_file_list_value(&value);
+    }
+    parse_uri_list(&read_mime_bytes(clipboard, URI_LIST).await?)
+}
+
+fn parse_uri_list(payload: &[u8]) -> Option<Vec<Location>> {
+    let sources = glib::Uri::list_extract_uris(std::str::from_utf8(payload).ok()?)
+        .iter()
+        .filter_map(|uri| location_for_file(&gio::File::for_uri(uri)))
+        .collect::<Vec<_>>();
+    (!sources.is_empty()).then_some(sources)
 }
 
 pub(crate) async fn read_mime_bytes(clipboard: &gdk::Clipboard, mime: &str) -> Option<Vec<u8>> {

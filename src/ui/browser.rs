@@ -104,6 +104,7 @@ mod view_state;
 pub(super) use crate::ui::browser::clipboard::clipboard_mark;
 #[cfg(feature = "qa")]
 pub(crate) use crate::ui::browser::clipboard::formats::read_mime_bytes;
+pub(in crate::ui) use crate::ui::browser::clipboard::formats::{offers_files, read_files};
 pub(super) use crate::ui::browser::clipboard::{
     ClipboardMark, ClipboardMarks, file_drag_content, mark_in, set_mark_result_style,
 };

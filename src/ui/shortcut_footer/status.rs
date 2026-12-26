@@ -7,7 +7,10 @@ use std::{
 
 use gtk::{gdk, glib, prelude::*};
 
-use crate::ui::{browser::FilterStatus, browser_modes::BrowserMode};
+use crate::ui::{
+    browser::{self, FilterStatus},
+    browser_modes::BrowserMode,
+};
 
 /// Selections up to this size get their missing file sizes requested and listed.
 const DETAILED_SELECTION: usize = 64;
@@ -227,22 +230,14 @@ pub(super) fn refresh_paste_availability(
         return;
     };
     paste.set_visible(false);
-    let formats = clipboard.formats();
-    if !formats.contains_type(gdk::FileList::static_type())
-        && !formats.contain_mime_type("text/uri-list")
-    {
+    if !browser::offers_files(&clipboard.formats()) {
         return;
     }
     let clipboard = clipboard.clone();
     let label = label.clone();
     let generation = generation.clone();
     glib::MainContext::default().spawn_local(async move {
-        let available = clipboard
-            .read_value_future(gdk::FileList::static_type(), glib::Priority::DEFAULT)
-            .await
-            .ok()
-            .and_then(|value| value.get::<gdk::FileList>().ok())
-            .is_some_and(|files| !files.files().is_empty());
+        let available = browser::read_files(&clipboard).await.is_some();
         if revision == generation.get()
             && let Some(label) = label.upgrade()
         {
