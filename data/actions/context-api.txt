@@ -26,6 +26,9 @@ Reporting (these methods do not modify your files):
   ctx.output(path)   Report a created file's absolute path (str).
                     Relative paths are ignored; this does not create a file.
                     Non-UTF8 output names cannot be reported in JSON.
+  ctx.unchanged(path)
+                    Pass an input left as it is on to a macro's next step.
+                    It is not counted as created.
 
 Paths use Python's surrogateescape encoding so native names round-trip.
 Exit 0 for success; raise an exception or exit nonzero for failure.
