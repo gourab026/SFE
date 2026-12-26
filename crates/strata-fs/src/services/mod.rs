@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 pub(crate) mod actions;
+pub mod appimage;
 pub mod background_index;
 pub mod cleanup;
 pub mod compare;
