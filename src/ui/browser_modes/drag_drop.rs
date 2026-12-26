@@ -102,13 +102,19 @@ pub(super) fn install_mode_directory_drop_target(
         return;
     }
     widget.add_css_class("file-drop-zone");
+    install_folder_drop_target(widget, move || Some(destination.clone()), transfer_handler);
+}
+
+/// Takes files dropped on `widget` into the folder `destination` names at that moment.
+pub(super) fn install_folder_drop_target(
+    widget: &impl IsA<gtk::Widget>,
+    destination: impl Fn() -> Option<Location> + 'static,
+    transfer_handler: TransferHandlerSlot,
+) {
     let browser::PreparedFileDrop {
         target: drop,
         state: drop_state,
-    } = browser::prepare_file_drop_target({
-        let destination = destination.clone();
-        move || Some(destination.clone())
-    });
+    } = browser::prepare_file_drop_target(destination);
     let state_for_enter = drop_state.clone();
     drop.connect_enter(move |target, _, _| browser::file_drop_action(target, &state_for_enter));
     let state_for_motion = drop_state.clone();
@@ -119,10 +125,13 @@ pub(super) fn install_mode_directory_drop_target(
         let Some(handler) = transfer_handler.borrow().clone() else {
             return false;
         };
+        let Some(destination) = state_for_drop.destination() else {
+            return false;
+        };
         browser::commit_dropped_value(
             target,
             value,
-            destination.clone(),
+            destination,
             &state_for_drop,
             move |destination, request| handler(destination, request),
         )
