@@ -31,6 +31,8 @@ const MAX_INDEX_BYTES: u64 = 512 * 1024 * 1024;
 /// Unsaved work that triggers a save: 500 names, or 10 documents.
 const SAVE_AFTER: usize = 500;
 const DOCUMENT_WEIGHT: usize = 50;
+/// A save writes the whole index, so a larger one is saved less often.
+const SAVE_SHARE: usize = 100;
 
 /// Turns text into unit-length vectors. The main program installs one, so this
 /// crate does not depend on a model runtime.
@@ -329,7 +331,7 @@ impl MeaningStore {
             state.names.insert(name.clone(), Vector::quantize(vector));
         }
         state.unsaved += names.len();
-        self.save_every(&mut state, SAVE_AFTER);
+        self.save_when_due(&mut state);
         true
     }
 
@@ -349,8 +351,13 @@ impl MeaningStore {
         };
         state.documents.insert(found.path, document);
         state.unsaved += DOCUMENT_WEIGHT;
-        self.save_every(&mut state, SAVE_AFTER);
+        self.save_when_due(&mut state);
         true
+    }
+
+    fn save_when_due(&self, state: &mut State) {
+        let held = state.names.len() + state.documents.len() * DOCUMENT_WEIGHT;
+        self.save_every(state, SAVE_AFTER.max(held / SAVE_SHARE));
     }
 
     fn save_every(&self, state: &mut State, threshold: usize) {

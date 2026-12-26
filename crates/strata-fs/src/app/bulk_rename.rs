@@ -63,6 +63,16 @@ pub fn plan(names: &[String], folder: &HashSet<String>, rule: &RenameRule) -> Ve
         .collect()
 }
 
+/// The names to show where at most `limit` fit, those that block the batch first.
+pub fn shown(planned: &[PlannedName], limit: usize) -> Vec<usize> {
+    let mut order: Vec<usize> = (0..planned.len()).collect();
+    if order.len() > limit {
+        order.sort_by_key(|index| !planned[*index].blocks());
+        order.truncate(limit);
+    }
+    order
+}
+
 fn new_name(name: &str, rule: &RenameRule, position: usize, width: usize) -> String {
     let (stem, extension) = split_extension(name);
     let mut stem = if rule.find.is_empty() {
