@@ -2467,5 +2467,21 @@
   "Each step works on the files the step before it made. If a step fails, the rest do not run.": "Chaque étape traite les fichiers créés par l’étape précédente. Si une étape échoue, les suivantes ne sont pas exécutées.",
   "Only macros can list steps": "Seules les macros peuvent contenir des étapes",
   "A macro cannot run itself": "Une macro ne peut pas s’exécuter elle-même",
-  "settings_keywords.new-macro": "étapes enchaîner séquence plusieurs actions ordre automatisation lot"
+  "settings_keywords.new-macro": "étapes enchaîner séquence plusieurs actions ordre automatisation lot",
+  "Install app…": "Installer l’application…",
+  "Uninstall app…": "Désinstaller l’application…",
+  "It moves to your Applications folder and appears in the app menu.": "Elle est déplacée dans votre dossier Applications et apparaît dans le menu des applications.",
+  "This replaces the installed version, which goes to the Trash.": "Elle remplace la version installée, qui va à la corbeille.",
+  "Apps run with all your permissions. Only use apps you trust.": "Les applications s’exécutent avec toutes vos autorisations. N’utilisez que des applications de confiance.",
+  "Run once": "Exécuter une fois",
+  "Destination": "Destination",
+  "Uninstall": "Désinstaller",
+  "It goes to the Trash and leaves the app menu. The app's own settings and files stay.": "Elle va à la corbeille et quitte le menu des applications. Ses propres réglages et fichiers sont conservés.",
+  "Unable to install the app": "Impossible d’installer l’application",
+  "Unable to uninstall the app": "Impossible de désinstaller l’application",
+  "This is not an AppImage.": "Ce n’est pas une AppImage.",
+  "This app can't run on this computer": "Cette application ne peut pas s’exécuter sur cet ordinateur",
+  "It needs libfuse2. Install the package called libfuse2, fuse2 or fuse-libs, then open the app again.": "Elle a besoin de libfuse2. Installez le paquet nommé libfuse2, fuse2 ou fuse-libs, puis rouvrez l’application.",
+  "Programs can't run on this drive. Install the app to use it.": "Les programmes ne peuvent pas s’exécuter sur ce disque. Installez l’application pour l’utiliser.",
+  "Programs can't run on the drive with your Applications folder.": "Les programmes ne peuvent pas s’exécuter sur le disque où se trouve votre dossier Applications."
 }

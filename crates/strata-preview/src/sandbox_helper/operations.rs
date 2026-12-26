@@ -70,6 +70,9 @@ const WRITES: &[(&[&str], Write)] = &[
     (&["taken-date"], |request| {
         write_output(request.output, taken_date::read(request.input)?)
     }),
+    (&["appimage-launcher"], |request| {
+        write_output(request.output, appimage::launcher(request.input)?)
+    }),
     (&["archive-list"], |request| {
         run_archive_list(
             request.input,

@@ -435,7 +435,11 @@ impl DateGroups {
                 .collect()
         };
         let focused = own.first().copied();
-        let mut positions = browser.selected_positions(depth);
+        let mut positions = if browser.take_load_cursor(depth) {
+            Vec::new()
+        } else {
+            browser.selected_positions(depth)
+        };
         positions.extend(own);
         positions.sort_unstable();
         positions.dedup();

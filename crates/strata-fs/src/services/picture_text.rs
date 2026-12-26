@@ -34,6 +34,8 @@ const MAX_PICTURES: usize = 50_000;
 const MAX_DEPTH: usize = 16;
 const MAX_INDEX_BYTES: u64 = 256 * 1024 * 1024;
 const SAVE_EVERY: usize = 10;
+/// A save writes the whole index, so a larger one is saved less often.
+const SAVE_SHARE: usize = 100;
 const SNIPPET_CHARS: usize = 80;
 const FORMAT_VERSION: u32 = 1;
 
@@ -266,7 +268,7 @@ impl PictureTextStore {
             Picture::new(picture.size, picture.modified, text),
         );
         state.unsaved += 1;
-        if state.unsaved >= SAVE_EVERY
+        if state.unsaved >= SAVE_EVERY.max(state.pictures.len() / SAVE_SHARE)
             && let Err(error) = self.save(&mut state)
         {
             tracing::warn!(%error, "unable to save the text read from pictures");

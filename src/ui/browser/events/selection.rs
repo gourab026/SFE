@@ -162,9 +162,7 @@ impl ViewState {
         if self.child_mirror_blocked(force) {
             return;
         }
-        if let Some(source) = self.pending_mirror.borrow_mut().take() {
-            source.remove();
-        }
+        self.cancel_pending_mirror();
         let weak = Rc::downgrade(self);
         let source = glib::timeout_add_local_once(FOCUS_PREVIEW_DELAY, move || {
             let Some(state) = weak.upgrade() else {
@@ -174,6 +172,18 @@ impl ViewState {
             state.apply_child_mirror(depth, position, force);
         });
         self.pending_mirror.replace(Some(source));
+    }
+
+    fn cancel_pending_mirror(&self) {
+        if let Some(source) = self.pending_mirror.borrow_mut().take() {
+            source.remove();
+        }
+    }
+
+    /// A mirror still waiting would open the closed pane again.
+    pub(in crate::ui::browser) fn close_pane(&self, depth: usize) {
+        self.cancel_pending_mirror();
+        self.browser.close_column(depth);
     }
 
     /// Mirroring is a Columns keyboard feature that must not interrupt an edit or a visual range.
@@ -205,9 +215,7 @@ impl ViewState {
     /// delayed mirror, so the child column follows it at once. The item is being
     /// renamed, not browsed, so no preview opens.
     pub(in crate::ui::browser) fn mirror_rename_target(self: &Rc<Self>) {
-        if let Some(source) = self.pending_mirror.borrow_mut().take() {
-            source.remove();
-        }
+        self.cancel_pending_mirror();
         let Some((depth, _, entry)) = self.browser.focused_item() else {
             return;
         };

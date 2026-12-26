@@ -13,8 +13,8 @@ use std::{
 use crate::{
     model::{EntryKind, FileEntry, Location},
     services::{
-        DirectoryChange, DirectoryEvent, DirectoryRequest, LoadHandle, RequestId, SubfolderListing,
-        SubfolderRequest, WatchRequest, is_photo_or_video,
+        DirectoryChange, DirectoryEvent, DirectoryRequest, ListedFolder, LoadHandle, RequestId,
+        SubfolderListing, SubfolderRequest, is_photo_or_video,
     },
 };
 
@@ -89,6 +89,7 @@ impl Browser {
             location: request.location.clone(),
             include_metadata: request.include_metadata,
             max_entries: SUBFOLDER_PHOTOS_LIMIT,
+            max_stamps: WATCHED_FOLDERS,
             time_budget: DIRECTORY_LOAD_TIME_BUDGET,
         };
         let search = Rc::new(RefCell::new(None));
@@ -182,7 +183,7 @@ impl Browser {
         self: &Rc<Self>,
         request_id: RequestId,
         root: &Location,
-        folders: Vec<Location>,
+        folders: Vec<ListedFolder>,
     ) {
         let Some(depth) = self.state.borrow().depth_for_request(request_id) else {
             return;
@@ -194,37 +195,29 @@ impl Browser {
         let mut watches = HashMap::new();
         for folder in watched {
             let watch = kept
-                .remove(folder)
+                .remove(&folder.location)
                 .unwrap_or_else(|| self.watch_below(depth, root, folder));
-            watches.insert(folder.clone(), watch);
+            watches.insert(folder.location.clone(), watch);
         }
         drop(kept);
         drop(self.with_photo_folders(depth, |folders| std::mem::replace(folders, watches)));
+        let gathered = folders.into_iter().map(|folder| folder.location).collect();
         self.state
             .borrow_mut()
-            .set_gathered_folders(depth, folders.into_iter().collect());
+            .set_gathered_folders(depth, gathered);
     }
 
     fn watch_below(
         self: &Rc<Self>,
         depth: usize,
         root: &Location,
-        folder: &Location,
+        folder: &ListedFolder,
     ) -> LoadHandle {
-        let weak = Rc::downgrade(self);
-        let (root, watched) = (root.clone(), folder.clone());
-        self.source.start_watch(
-            WatchRequest {
-                location: folder.clone(),
-                include_hidden: true,
-                began_on: None,
-            },
-            Rc::new(move |change| {
-                if let Some(browser) = weak.upgrade() {
-                    browser.change_below((depth, &root), &watched, change);
-                }
-            }),
-            Rc::new(|_| {}),
+        let (root, watched) = (root.clone(), folder.location.clone());
+        self.watch_listed(
+            folder.location.clone(),
+            folder.stamp.clone(),
+            move |browser, change| browser.change_below((depth, &root), &watched, change),
         )
     }
 

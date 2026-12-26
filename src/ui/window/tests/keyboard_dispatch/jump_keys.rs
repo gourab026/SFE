@@ -194,6 +194,28 @@ fn wait_mirrored(browser: &crate::app::Browser, name: &str) {
     wait_loaded(browser, 1);
 }
 
+#[test]
+fn a_pane_closed_right_after_a_move_stays_closed() {
+    crate::test_support::gtk_test(
+        "ui::window::tests::keyboard_dispatch::jump_keys::a_pane_closed_right_after_a_move_stays_closed",
+        || {
+            let fixture = KeyboardFixture::new();
+            PreferenceManager::shared().set_columns_mirror_selection(true);
+            fixture.view.set_columns_mirror_selection(true);
+            let browser = fixture.view.browser();
+            let folder = fixture._directory.path().join("closing");
+            open_folders(&fixture, &folder, &["a-dir", "b-dir"]);
+            fixture.press(Key::Down, NONE);
+            wait_mirrored(&browser, "b-dir");
+
+            fixture.press(Key::Up, NONE);
+            fixture.view.close_pane(1);
+            pump(200);
+            assert!(browser.location_at(1).is_none());
+        },
+    );
+}
+
 fn end_key_jumps_to_the_file_and_drops_the_mirror(
     fixture: &KeyboardFixture,
     browser: &crate::app::Browser,

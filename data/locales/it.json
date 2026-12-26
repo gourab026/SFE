@@ -2467,5 +2467,21 @@
   "Each step works on the files the step before it made. If a step fails, the rest do not run.": "Ogni passaggio lavora sui file creati da quello precedente. Se un passaggio non riesce, gli altri non vengono eseguiti.",
   "Only macros can list steps": "Solo le macro possono contenere passaggi",
   "A macro cannot run itself": "Una macro non può eseguire se stessa",
-  "settings_keywords.new-macro": "passaggi catena sequenza più azioni ordine automazione batch"
+  "settings_keywords.new-macro": "passaggi catena sequenza più azioni ordine automazione batch",
+  "Install app…": "Installa app…",
+  "Uninstall app…": "Disinstalla app…",
+  "It moves to your Applications folder and appears in the app menu.": "Viene spostata nella cartella Applications e compare nel menu delle app.",
+  "This replaces the installed version, which goes to the Trash.": "Sostituisce la versione installata, che va nel cestino.",
+  "Apps run with all your permissions. Only use apps you trust.": "Le app vengono eseguite con tutti i tuoi permessi. Usa solo app di cui ti fidi.",
+  "Run once": "Esegui una volta",
+  "Destination": "Destinazione",
+  "Uninstall": "Disinstalla",
+  "It goes to the Trash and leaves the app menu. The app's own settings and files stay.": "Va nel cestino e scompare dal menu delle app. Le impostazioni e i file dell’app restano.",
+  "Unable to install the app": "Impossibile installare l’app",
+  "Unable to uninstall the app": "Impossibile disinstallare l’app",
+  "This is not an AppImage.": "Questo non è un AppImage.",
+  "This app can't run on this computer": "Questa app non può essere eseguita su questo computer",
+  "It needs libfuse2. Install the package called libfuse2, fuse2 or fuse-libs, then open the app again.": "Ha bisogno di libfuse2. Installa il pacchetto chiamato libfuse2, fuse2 o fuse-libs, poi riapri l’app.",
+  "Programs can't run on this drive. Install the app to use it.": "I programmi non possono essere eseguiti su questa unità. Installa l’app per usarla.",
+  "Programs can't run on the drive with your Applications folder.": "I programmi non possono essere eseguiti sull’unità che contiene la cartella Applications."
 }

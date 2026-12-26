@@ -4,7 +4,11 @@ use std::{
     io::{Read, Write},
     net::{IpAddr, Ipv4Addr, TcpStream},
     path::PathBuf,
-    sync::atomic::AtomicBool,
+    sync::{
+        Arc, Mutex,
+        atomic::{AtomicBool, AtomicU64},
+        mpsc,
+    },
     time::{Duration, Instant},
 };
 
@@ -372,6 +376,28 @@ fn a_request_sent_one_byte_at_a_time_is_dropped_at_the_deadline() {
     assert!(started.elapsed() < Duration::from_secs(3));
     drop(stream);
     sender.join().expect("sender");
+}
+
+#[test]
+fn a_phone_that_connects_while_the_share_stops_does_not_hold_it_open() {
+    let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).expect("listener");
+    let phone = TcpStream::connect(listener.local_addr().expect("address")).expect("connect");
+    let (stream, _) = listener.accept().expect("accept");
+    let (events, _received) = mpsc::channel();
+    let served = super::Served {
+        token: TOKEN.into(),
+        files: Vec::new(),
+        stop: Arc::new(AtomicBool::new(true)),
+        events,
+        open: Mutex::new(Vec::new()),
+        next_connection: AtomicU64::new(0),
+    };
+
+    let started = Instant::now();
+    super::serve(stream, &served);
+
+    assert!(started.elapsed() < super::HEAD_TIMEOUT / 2);
+    drop(phone);
 }
 
 #[test]

@@ -274,6 +274,28 @@ pub(super) async fn query_exists(file: &gio::File, cancellable: &gio::Cancellabl
     .is_ok()
 }
 
+/// Fails where the location does not tell, as a cancelled or timed out one.
+pub(super) async fn is_absent(
+    file: &gio::File,
+    cancellable: &gio::Cancellable,
+) -> Result<bool, glib::Error> {
+    let found = await_cancellable(file, cancellable, |file, cancellable, result| {
+        file.query_info_async(
+            gio::FILE_ATTRIBUTE_STANDARD_TYPE,
+            gio::FileQueryInfoFlags::NOFOLLOW_SYMLINKS,
+            glib::Priority::DEFAULT,
+            Some(cancellable),
+            move |output| result.resolve(output),
+        );
+    })
+    .await;
+    match found {
+        Ok(_) => Ok(false),
+        Err(error) if error.matches(gio::IOErrorEnum::NotFound) => Ok(true),
+        Err(error) => Err(error),
+    }
+}
+
 pub(super) async fn next_children(
     enumerator: &gio::FileEnumerator,
     cancellable: &gio::Cancellable,

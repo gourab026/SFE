@@ -66,6 +66,9 @@ pub(in crate::ui) fn open_location_at(
             }
             return;
         }
+        if super::appimage::open(&location, &parent, &context).await {
+            return;
+        }
         match resolve_default_application(&file).await {
             Ok(DefaultApplication {
                 content_type,

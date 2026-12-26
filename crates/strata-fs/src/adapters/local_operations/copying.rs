@@ -386,7 +386,14 @@ async fn copy_unstaged(
             progress: copy.progress.clone(),
             names: GioNames::new(copy.names.clone(), LeftOut::default()),
         };
-        copy_tree(source.clone(), target, file)
+        let source = source.clone();
+        async move {
+            // A failed copy removes what is at the name.
+            if !is_absent(&target, &file.cancellable).await? {
+                return Err(placement_error(PlaceError::Exists));
+            }
+            copy_tree(source, target, file).await
+        }
     })
     .await
     .map(|(target, ())| target)

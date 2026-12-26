@@ -1175,5 +1175,9 @@
   "“%{name}”: %{reason}": "“%{name}”: %{reason}",
   "Step %{number} of %{total}: %{name}": "%{total}단계 중 %{number}단계: %{name}",
   "Step %{number}, “%{name}”, failed, so the macro stopped there": "%{number}단계 “%{name}”이(가) 실패하여 매크로가 거기서 멈췄습니다",
-  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "%{number}단계 “%{name}”은(는) 전달받은 파일을 처리할 수 없어 매크로가 거기서 멈췄습니다"
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "%{number}단계 “%{name}”은(는) 전달받은 파일을 처리할 수 없어 매크로가 거기서 멈췄습니다",
+  "Install “%{name}”?": "“%{name}”을(를) 설치할까요?",
+  "Uninstall “%{name}”?": "“%{name}”을(를) 제거할까요?",
+  "“%{name}” is in your app menu.": "“%{name}”이(가) 앱 메뉴에 있습니다.",
+  "It was made for another type of processor: %{processor}.": "다른 종류의 프로세서용으로 만들어졌습니다: %{processor}."
 }

@@ -232,6 +232,12 @@ impl ItemMenu {
                 crate::ui::browser::desktop::confirm_run_program(&entry.location, &state.overlay);
             }
         });
+        self.on_entry(&single.install_app, |state, _, entry| {
+            crate::ui::browser::appimage::show_install(&entry.location, &state.overlay);
+        });
+        self.on_entry(&single.uninstall_app, |state, _, entry| {
+            crate::ui::browser::appimage::show_uninstall(&entry.location, &state.overlay);
+        });
         self.on_open_with(&multiple.open, lookup, open_with_default_app);
         self.on_open_with(&single.open_with, lookup, show_open_with);
         self.on_open_with(&multiple.open_with, lookup, show_open_with);
@@ -593,6 +599,16 @@ impl ItemMenuOptions {
             .set_visible(recent_removable);
     }
 
+    fn refresh_app_rows(&self, target: &MenuTarget) {
+        let rows = if self.in_trash || target.entries.len() != 1 {
+            Default::default()
+        } else {
+            crate::ui::browser::appimage::menu_rows(target.entry)
+        };
+        self.single_open.install_app.set_visible(rows.install);
+        self.single_open.uninstall_app.set_visible(rows.uninstall);
+    }
+
     fn refresh_open_rows(&self, target: &MenuTarget) {
         let (entry, entries) = (target.entry, target.entries);
         let single = &self.single_open;
@@ -719,8 +735,10 @@ impl ItemMenuOptions {
         self.single_open.run.set_visible(
             !self.in_trash
                 && target.entries.len() == 1
-                && crate::ui::browser::desktop::entry_is_regular_executable(target.entry),
+                && crate::ui::browser::desktop::entry_is_regular_executable(target.entry)
+                && !crate::ui::browser::appimage::has_own_rows(target.entry),
         );
+        self.refresh_app_rows(target);
         self.creation
             .container
             .set_visible(target.can_create_in_pane());

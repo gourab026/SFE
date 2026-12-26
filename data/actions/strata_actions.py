@@ -127,9 +127,16 @@ class Context:
 
     def output(self, path: str) -> None:
         """Reporting only; this does not create a file."""
+        self._emit_path("output", path)
+
+    def unchanged(self, path: str) -> None:
+        """Passes an input left as it is on to the next step of a macro."""
+        self._emit_path("unchanged", path)
+
+    def _emit_path(self, event: str, path: str) -> None:
         if not path or not os.path.isabs(path):
             return
-        self._emit({"event": "output", "path": path})
+        self._emit({"event": event, "path": path})
 
     def log(self, message: str) -> None:
         # Ordinary UTF-8 locales such as en_US.UTF-8 use a strict stdout handler.

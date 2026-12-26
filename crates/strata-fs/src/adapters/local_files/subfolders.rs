@@ -5,7 +5,7 @@
 use super::*;
 use crate::{
     adapters::local_operations::list_folder,
-    services::{is_photo_or_video, listed_kind},
+    services::{ListedFolder, is_photo_or_video, listed_kind},
 };
 
 pub(super) fn enumerate(
@@ -63,11 +63,17 @@ impl Search<'_> {
         while let Some(folder) = pending.pop_front() {
             let own = folder == root;
             let mut subfolders = Vec::new();
+            let stamp = (!own && found.folders.len() < self.request.max_stamps)
+                .then(|| read_stamp(&folder, self.progress).ok())
+                .flatten();
             // A folder that cannot be read is left out; the others still count.
             let listed = self.list(&folder, &mut subfolders, (!own).then_some(&mut found));
             self.progress.answered(&listed);
             if !own && listed.is_ok() {
-                found.folders.push(Location::local(folder.clone()));
+                found.folders.push(ListedFolder {
+                    location: Location::local(folder.clone()),
+                    stamp,
+                });
             }
             if found.truncated || self.stops() {
                 found.truncated = true;

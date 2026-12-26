@@ -366,7 +366,17 @@ impl ModeViews {
     }
 
     pub fn set_transfer_handler(&self, handler: TransferHandler) {
-        self.transfer_handler.replace(Some(handler));
+        self.transfer_handler.replace(Some(handler.clone()));
+        // A held folder replaces the pane under the pointer as it opens. The boxes around the
+        // panes stay, so they take what is let go of before the new pane is on screen.
+        for root in [&self.list_root, &self.icons_root] {
+            let browser = Rc::downgrade(&self.browser);
+            super::browser::install_folder_drop_target(
+                root,
+                move || browser.upgrade()?.active_location(),
+                handler.clone(),
+            );
+        }
     }
 
     pub fn set_new_folder_state(&self, state: Weak<ViewState>) {

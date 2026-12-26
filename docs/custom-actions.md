@@ -311,13 +311,17 @@ line to `$STRATA_ACTION_PROGRESS`:
 ```json
 {"event": "progress", "processed": 42, "total": 100, "message": "Converting images"}
 {"event": "output", "path": "/home/you/Pictures/out.webp"}
+{"event": "unchanged", "path": "/home/you/Pictures/small.webp"}
 ```
 
 - `processed` is required and bounded; `total` and `message` are optional.
 - `output` records a created location: absolute paths only, which is why a relative
   path is ignored rather than guessed.
+- `unchanged` names an input the script left as it is. A macro's next step works on it
+  too, along with the reported outputs; it is not counted as created. The Python helper
+  reports it with `ctx.unchanged(path)`.
 - Malformed or unknown lines are ignored, the file is read incrementally, and both
-  the file and the number of events per invocation are bounded.
+  the file and the number of progress updates per invocation are bounded.
 
 Scripts that never report progress still appear as **Running** with elapsed time
 and an indeterminate indicator. stdout and stderr are captured as bounded output

@@ -1175,5 +1175,9 @@
   "“%{name}”: %{reason}": "„%{name}”: %{reason}",
   "Step %{number} of %{total}: %{name}": "%{number}/%{total}. lépés: %{name}",
   "Step %{number}, “%{name}”, failed, so the macro stopped there": "A(z) %{number}. lépés („%{name}”) sikertelen volt, ezért a makró ott leállt",
-  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "A(z) %{number}. lépés („%{name}”) nem tudja kezelni a kapott fájlokat, ezért a makró ott leállt"
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "A(z) %{number}. lépés („%{name}”) nem tudja kezelni a kapott fájlokat, ezért a makró ott leállt",
+  "Install “%{name}”?": "Telepíti: „%{name}”?",
+  "Uninstall “%{name}”?": "Eltávolítja: „%{name}”?",
+  "“%{name}” is in your app menu.": "„%{name}” megtalálható az alkalmazásmenüben.",
+  "It was made for another type of processor: %{processor}.": "Másik processzortípushoz készült: %{processor}."
 }

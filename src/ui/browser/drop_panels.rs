@@ -21,7 +21,7 @@ use crate::{
             prepare_file_drop_target,
         },
         collection::cancel_source,
-        content_drop::{DropHandler, attach_drop_target, commit_dropped_value},
+        content_drop::{attach_drop_target, commit_dropped_value, view_drop_handler},
         drag_card,
         entry::entry_icon,
         paths::is_trash_location,
@@ -470,14 +470,7 @@ impl PanelRows {
         });
         let left = hover.clone();
         drop.connect_leave(move |_| left.mark(false));
-        let handler: DropHandler = {
-            let state = self.state.clone();
-            Rc::new(move |destination, request| {
-                if let Some(state) = state.upgrade() {
-                    state.commit_drop(destination, request);
-                }
-            })
-        };
+        let handler = view_drop_handler(self.state.clone());
         let dropped = handler.clone();
         let state_for_drop = drop_state.clone();
         drop.connect_drop(move |target, value, _, _| {

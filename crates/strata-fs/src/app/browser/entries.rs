@@ -155,6 +155,10 @@ impl Browser {
         self.state.borrow_mut().commit_selection();
     }
 
+    pub fn take_load_cursor(&self, depth: usize) -> bool {
+        self.state.borrow_mut().take_load_cursor(depth)
+    }
+
     pub fn deletion_entries(&self) -> Vec<FileEntry> {
         self.selection_or_descended()
     }

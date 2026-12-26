@@ -1,0 +1,10 @@
+{"scenario":"held-crumb-takes-drop-as-it-opens","modes":["columns","icons","list"],"layout":"us","mutation":null,"known_bug":null,"tree":{"work":{"note.txt":"note\n"}}}
+{"select":{"entry":"work"},"modes":["columns"]}
+{"click":{"entry":"work"},"count":2,"modes":["icons","list"]}
+{"wait":{"directory":"work"},"message":"the browser to be working in 'work'"}
+{"settle":{"pane":"work"}}
+{"drag":{"from":{"entry":"note.txt","dir":"work"},"to":{"role":"button","name":"$root"}},"release":false}
+{"wait":{"directory":"$root"},"message":"the held folder in the path bar to open"}
+{"button_up":1}
+{"fs":{"path":"note.txt","text":"note\n"},"message":"the file to land in the folder that just opened"}
+{"fs":{"path":"work/note.txt","exists":false},"message":"the moved file to leave its folder"}

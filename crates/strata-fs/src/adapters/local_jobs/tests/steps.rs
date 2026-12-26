@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use super::*;
+use crate::model::action::examples::ACTION_EXAMPLES;
 use crate::services::{JobRequest, JobService, JobStatus};
 
 /// Copies each file into a new one with `suffix` added, and reports it.
@@ -90,6 +91,41 @@ fn each_step_works_on_what_the_step_before_it_made() {
             .is_none(),
         "every step's private folder is removed"
     );
+}
+
+#[test]
+fn files_a_rename_leaves_as_they_are_reach_the_next_step_too() {
+    let fixture = Fixture::new();
+    let lowercase = ACTION_EXAMPLES
+        .iter()
+        .find(|example| example.name == "Lowercase file names")
+        .expect("lowercase recipe")
+        .script();
+    fixture.action(
+        "lowercase",
+        &script(ActionRuntime::Python, "main.py", &lowercase),
+        ExecutionMode::WholeSelection,
+    );
+    bash(&fixture, "copy", &copier(".1"), ExecutionMode::PerItem);
+    let inputs = ["Photo.TXT", "already.txt"].map(|name| fixture.path().join(name));
+    for input in &inputs {
+        fs::write(input, "text").expect("input");
+    }
+
+    let action = chain(&fixture, &["lowercase", "copy"]);
+    let outcome = run(&fixture.runner, request(action, &inputs, fixture.path()));
+
+    let (code, _, log) = outcome.ended();
+    assert_eq!(code, Some(0), "{log}");
+    let made = ["photo.txt.1", "already.txt.1"].map(|name| fixture.path().join(name));
+    assert_eq!(outcome.created(), made);
+
+    // On its own the rename does not count them as made.
+    let inputs = ["Song.OGG", "already.txt"].map(|name| fixture.path().join(name));
+    fs::write(&inputs[0], "sound").expect("input");
+    let action = load(&fixture, "lowercase");
+    let outcome = run(&fixture.runner, request(action, &inputs, fixture.path()));
+    assert_eq!(outcome.created(), [fixture.path().join("song.ogg")]);
 }
 
 #[test]

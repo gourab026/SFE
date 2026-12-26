@@ -2467,5 +2467,21 @@
   "Each step works on the files the step before it made. If a step fails, the rest do not run.": "Mỗi bước xử lý các tệp do bước trước tạo ra. Nếu một bước thất bại, các bước còn lại sẽ không chạy.",
   "Only macros can list steps": "Chỉ macro mới có thể có các bước",
   "A macro cannot run itself": "Macro không thể tự chạy chính nó",
-  "settings_keywords.new-macro": "bước chuỗi trình tự nhiều hành động thứ tự tự động hàng loạt"
+  "settings_keywords.new-macro": "bước chuỗi trình tự nhiều hành động thứ tự tự động hàng loạt",
+  "Install app…": "Cài đặt ứng dụng…",
+  "Uninstall app…": "Gỡ cài đặt ứng dụng…",
+  "It moves to your Applications folder and appears in the app menu.": "Ứng dụng được chuyển vào thư mục Applications và xuất hiện trong trình đơn ứng dụng.",
+  "This replaces the installed version, which goes to the Trash.": "Ứng dụng này thay thế phiên bản đã cài đặt; phiên bản cũ được chuyển vào Thùng rác.",
+  "Apps run with all your permissions. Only use apps you trust.": "Ứng dụng chạy với mọi quyền của bạn. Chỉ dùng ứng dụng bạn tin tưởng.",
+  "Run once": "Chạy một lần",
+  "Destination": "Đích",
+  "Uninstall": "Gỡ cài đặt",
+  "It goes to the Trash and leaves the app menu. The app's own settings and files stay.": "Ứng dụng được chuyển vào Thùng rác và biến mất khỏi trình đơn ứng dụng. Cài đặt và tệp riêng của ứng dụng vẫn được giữ lại.",
+  "Unable to install the app": "Không thể cài đặt ứng dụng",
+  "Unable to uninstall the app": "Không thể gỡ cài đặt ứng dụng",
+  "This is not an AppImage.": "Đây không phải là AppImage.",
+  "This app can't run on this computer": "Ứng dụng này không thể chạy trên máy tính này",
+  "It needs libfuse2. Install the package called libfuse2, fuse2 or fuse-libs, then open the app again.": "Ứng dụng cần libfuse2. Hãy cài đặt gói có tên libfuse2, fuse2 hoặc fuse-libs, rồi mở lại ứng dụng.",
+  "Programs can't run on this drive. Install the app to use it.": "Không thể chạy chương trình trên ổ đĩa này. Hãy cài đặt ứng dụng để sử dụng.",
+  "Programs can't run on the drive with your Applications folder.": "Không thể chạy chương trình trên ổ đĩa chứa thư mục Applications của bạn."
 }

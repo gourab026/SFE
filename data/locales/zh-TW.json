@@ -2467,5 +2467,21 @@
   "Each step works on the files the step before it made. If a step fails, the rest do not run.": "每個步驟會處理上一步驟建立的檔案。若某個步驟失敗，其餘步驟不會執行。",
   "Only macros can list steps": "只有巨集可以包含步驟",
   "A macro cannot run itself": "巨集無法執行自己",
-  "settings_keywords.new-macro": "步驟 鏈 順序 多個動作 自動化 批次"
+  "settings_keywords.new-macro": "步驟 鏈 順序 多個動作 自動化 批次",
+  "Install app…": "安裝應用程式…",
+  "Uninstall app…": "解除安裝應用程式…",
+  "It moves to your Applications folder and appears in the app menu.": "它會移到你的 Applications 資料夾，並出現在應用程式選單中。",
+  "This replaces the installed version, which goes to the Trash.": "它會取代已安裝的版本，舊版本會移到垃圾桶。",
+  "Apps run with all your permissions. Only use apps you trust.": "應用程式會以你的所有權限執行。請只使用你信任的應用程式。",
+  "Run once": "執行一次",
+  "Destination": "目的地",
+  "Uninstall": "解除安裝",
+  "It goes to the Trash and leaves the app menu. The app's own settings and files stay.": "它會移到垃圾桶，並從應用程式選單中消失。應用程式本身的設定和檔案會保留。",
+  "Unable to install the app": "無法安裝應用程式",
+  "Unable to uninstall the app": "無法解除安裝應用程式",
+  "This is not an AppImage.": "這不是 AppImage。",
+  "This app can't run on this computer": "此應用程式無法在這部電腦上執行",
+  "It needs libfuse2. Install the package called libfuse2, fuse2 or fuse-libs, then open the app again.": "它需要 libfuse2。請安裝名為 libfuse2、fuse2 或 fuse-libs 的套件，然後重新開啟應用程式。",
+  "Programs can't run on this drive. Install the app to use it.": "無法在此磁碟機上執行程式。請安裝應用程式後再使用。",
+  "Programs can't run on the drive with your Applications folder.": "無法在 Applications 資料夾所在的磁碟機上執行程式。"
 }

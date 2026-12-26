@@ -1175,5 +1175,9 @@
   "“%{name}”: %{reason}": "“%{name}”：%{reason}",
   "Step %{number} of %{total}: %{name}": "第 %{number} 步，共 %{total} 步：%{name}",
   "Step %{number}, “%{name}”, failed, so the macro stopped there": "第 %{number} 步“%{name}”失败，宏已在此停止",
-  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "第 %{number} 步“%{name}”不支持收到的文件，宏已在此停止"
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "第 %{number} 步“%{name}”不支持收到的文件，宏已在此停止",
+  "Install “%{name}”?": "安装“%{name}”？",
+  "Uninstall “%{name}”?": "卸载“%{name}”？",
+  "“%{name}” is in your app menu.": "“%{name}”已在你的应用菜单中。",
+  "It was made for another type of processor: %{processor}.": "它是为另一种处理器制作的：%{processor}。"
 }

@@ -419,6 +419,7 @@ fn new_view_state(parts: StateParts) -> Rc<ViewState> {
         typed_rename: RefCell::new(None),
         pending_click_rename: RefCell::new(None),
         click_rename_generation: Cell::new(0),
+        last_click: RefCell::default(),
         pending_new_entry: RefCell::new(None),
         progress_state: RefCell::new(Rc::new(FileProgressState::new(&overlay))),
         background_file_progress: RefCell::new(HashMap::new()),
@@ -560,14 +561,9 @@ impl ViewState {
                 .set_new_folder_state(Rc::downgrade(self));
         }
         if self.interactive {
-            let weak_state = Rc::downgrade(self);
             self.mode_views
                 .borrow()
-                .set_transfer_handler(Rc::new(move |destination, request| {
-                    if let Some(state) = weak_state.upgrade() {
-                        state.commit_drop(destination, request);
-                    }
-                }));
+                .set_transfer_handler(content_drop::view_drop_handler(Rc::downgrade(self)));
         }
     }
 
@@ -637,6 +633,15 @@ impl ViewState {
             }
         });
         breadcrumb_scroller.add_controller(hierarchy_menu);
+
+        // Holding a file over a crumb opens it, which rebuilds the crumb under the pointer.
+        // The trail around it stays, so it takes the file into the folder now shown.
+        let weak_state = Rc::downgrade(self);
+        install_folder_drop_target(
+            &self.breadcrumbs,
+            move || weak_state.upgrade()?.displayed_location(),
+            content_drop::view_drop_handler(Rc::downgrade(self)),
+        );
     }
 
     fn wire(self: &Rc<Self>, bar: &LocationBar, pending_submit: &PendingSubmit) {

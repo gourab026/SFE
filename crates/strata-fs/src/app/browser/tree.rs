@@ -7,7 +7,7 @@ use std::{cell::RefCell, collections::HashMap, rc::Rc};
 use crate::{
     app::navigation::{EntrySpliceApplication, TreeRow},
     model::{FileEntry, Location},
-    services::{DirectoryChange, DirectoryEvent, DirectoryRequest, LoadHandle, WatchRequest},
+    services::{DirectoryChange, DirectoryEvent, DirectoryRequest, DirectoryStamp, LoadHandle},
 };
 
 use super::{
@@ -151,11 +151,12 @@ impl Browser {
         self.with_open_folders(depth, |folders| {
             folders.entry(place.folder.clone()).or_default();
         });
-        let listed = RefCell::new(Vec::new());
+        let listed = RefCell::new((Vec::new(), None));
         let weak = Rc::downgrade(self);
         let answered = place.clone();
         let emit = Rc::new(move |event| match event {
-            DirectoryEvent::Batch { entries, .. } => listed.borrow_mut().extend(entries),
+            DirectoryEvent::Stamp { stamp, .. } => listed.borrow_mut().1 = Some(*stamp),
+            DirectoryEvent::Batch { entries, .. } => listed.borrow_mut().0.extend(entries),
             DirectoryEvent::Finished { .. } => {
                 if let Some(browser) = weak.upgrade() {
                     browser.show_in_place(&answered, listed.take());
@@ -190,7 +191,11 @@ impl Browser {
         drop(replaced);
     }
 
-    fn show_in_place(self: &Rc<Self>, place: &Place, entries: Vec<FileEntry>) {
+    fn show_in_place(
+        self: &Rc<Self>,
+        place: &Place,
+        (entries, listed): (Vec<FileEntry>, Option<DirectoryStamp>),
+    ) {
         if !self.opens_in_place.get() {
             return;
         }
@@ -211,7 +216,7 @@ impl Browser {
         {
             return;
         }
-        self.watch_in_place(place);
+        self.watch_in_place(place, listed);
         self.publish_tree_change(place.depth, application);
         if self.selection_at(place.depth) != before {
             self.publish_completed_selection(place.depth);
@@ -230,7 +235,7 @@ impl Browser {
         (cursor, selected.map(|entry| entry.location).collect())
     }
 
-    fn watch_in_place(self: &Rc<Self>, place: &Place) {
+    fn watch_in_place(self: &Rc<Self>, place: &Place, listed: Option<DirectoryStamp>) {
         let watched = self
             .with_open_folders(place.depth, |folders| {
                 folders
@@ -241,21 +246,10 @@ impl Browser {
         if watched {
             return;
         }
-        let weak = Rc::downgrade(self);
         let changed = place.clone();
-        let watch = self.source.start_watch(
-            WatchRequest {
-                location: place.folder.clone(),
-                include_hidden: true,
-                began_on: None,
-            },
-            Rc::new(move |change| {
-                if let Some(browser) = weak.upgrade() {
-                    browser.change_in_place(&changed, change);
-                }
-            }),
-            Rc::new(|_| {}),
-        );
+        let watch = self.watch_listed(place.folder.clone(), listed, move |browser, change| {
+            browser.change_in_place(&changed, change);
+        });
         self.with_open_folders(place.depth, |folders| {
             if let Some(open) = folders.get_mut(&place.folder) {
                 open.watch = Some(watch);

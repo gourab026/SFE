@@ -16,6 +16,7 @@ use std::process::Command;
 
 use crate::services::{ModelPreviewStage, model_preview::MAX_MODEL_INPUT_BYTES};
 
+pub mod appimage_launcher;
 #[cfg(feature = "rar")]
 pub mod archive;
 pub mod archive_listing;
@@ -332,6 +333,7 @@ fn output_limit(operation: &ParseOperation) -> u64 {
     match operation {
         ParseOperation::InspectImage => 32,
         ParseOperation::TakenDate => taken_date::MAX_BYTES,
+        ParseOperation::AppImageLauncher => appimage_launcher::MAX_BYTES,
         ParseOperation::MediaMetadata | ParseOperation::AudioTags | ParseOperation::RawMetadata => {
             metadata::MAX_METADATA_BYTES
         }

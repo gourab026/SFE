@@ -266,8 +266,11 @@ pub(super) fn removed(location: &Location) -> LocationChange {
 /// The deadline only turns a hang into a deterministic failure.
 pub(super) fn pump_until(condition: impl Fn() -> bool) {
     let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
+    // A blocking iteration would outlast the deadline when nothing more happens.
     while !condition() && std::time::Instant::now() < deadline {
-        glib::MainContext::default().iteration(true);
+        if !glib::MainContext::default().iteration(false) {
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
     }
 }
 

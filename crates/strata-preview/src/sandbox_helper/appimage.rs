@@ -11,9 +11,10 @@ use std::{
 use tempfile::NamedTempFile;
 
 use super::{bounded_output_with_timeout, render_raw};
-use crate::sandbox::MAX_OUTPUT_BYTES;
+use crate::sandbox::{MAX_OUTPUT_BYTES, appimage_launcher::AppImageLauncher};
 
-const LISTING_LIMIT_BYTES: u64 = 1024 * 1024;
+// Large apps bring tens of thousands of files.
+const LISTING_LIMIT_BYTES: u64 = 16 * 1024 * 1024;
 const DESKTOP_LIMIT_BYTES: u64 = 64 * 1024;
 const LISTING_TIMEOUT: Duration = Duration::from_secs(4);
 // Several candidates each stall only on a pathological image; keep every read
@@ -27,31 +28,9 @@ const ICON_EXTENSIONS: [&str; 3] = ["png", "svg", "xpm"];
 mod tests;
 
 pub(super) fn render(input: &Path, size: i32) -> Result<Vec<u8>, String> {
-    let mut file = fs::File::open(input).map_err(|error| error.to_string())?;
-    let offset = embedded_image_offset(&mut file)
-        .ok_or_else(|| "No SquashFS image follows the ELF runtime".to_owned())?;
-    let listing = unsquashfs(
-        input,
-        offset,
-        "-ll",
-        None,
-        LISTING_LIMIT_BYTES,
-        LISTING_TIMEOUT,
-    )?;
-    let listing = String::from_utf8_lossy(&listing);
-    let entries = root_entries(&listing);
+    let (offset, entries) = read_root(input)?;
     let mut candidates = dir_icon_candidates(&entries);
-    if let Some(desktop) = entries
-        .iter()
-        .find(|entry| entry.is_file && entry.name.ends_with(".desktop"))
-        && let Ok(contents) = unsquashfs(
-            input,
-            offset,
-            "-cat",
-            Some(desktop.name.as_str()),
-            DESKTOP_LIMIT_BYTES,
-            EXTRACT_TIMEOUT,
-        )
+    if let Ok((_, contents)) = read_desktop(input, offset, &entries)
         && let Some(icon) = desktop_icon(&contents)
     {
         candidates.extend(icon_name_candidates(&entries, &icon));
@@ -70,6 +49,65 @@ pub(super) fn render(input: &Path, size: i32) -> Result<Vec<u8>, String> {
         }
     }
     Err("No usable icon inside the AppImage".to_owned())
+}
+
+/// The app's desktop entry as an [`AppImageLauncher`].
+pub(super) fn launcher(input: &Path) -> Result<Vec<u8>, String> {
+    let (offset, entries) = read_root(input)?;
+    let (file_name, contents) = read_desktop(input, offset, &entries)?;
+    let launcher = AppImageLauncher {
+        file_name,
+        contents: String::from_utf8(contents).map_err(|error| error.to_string())?,
+    };
+    serde_json::to_vec(&launcher).map_err(|error| error.to_string())
+}
+
+fn read_root(input: &Path) -> Result<(u64, Vec<RootEntry>), String> {
+    let mut file = fs::File::open(input).map_err(|error| error.to_string())?;
+    let offset = embedded_image_offset(&mut file)
+        .ok_or_else(|| "No SquashFS image follows the ELF runtime".to_owned())?;
+    let listing = unsquashfs(
+        input,
+        offset,
+        "-ll",
+        None,
+        LISTING_LIMIT_BYTES,
+        LISTING_TIMEOUT,
+    )?;
+    Ok((offset, root_entries(&String::from_utf8_lossy(&listing))))
+}
+
+fn read_desktop(
+    input: &Path,
+    offset: u64,
+    entries: &[RootEntry],
+) -> Result<(String, Vec<u8>), String> {
+    let (name, member) = desktop_member(entries).ok_or("No desktop entry in the AppImage")?;
+    let contents = unsquashfs(
+        input,
+        offset,
+        "-cat",
+        Some(member),
+        DESKTOP_LIMIT_BYTES,
+        EXTRACT_TIMEOUT,
+    )?;
+    Ok((name.to_owned(), contents))
+}
+
+/// The desktop entry's name, and the file it is in: many builders only link to it.
+fn desktop_member(entries: &[RootEntry]) -> Option<(&str, &str)> {
+    entries
+        .iter()
+        .filter(|entry| entry.name.ends_with(".desktop"))
+        .find_map(|entry| {
+            let member = if entry.is_file {
+                entry.name.as_str()
+            } else {
+                let target = entry.symlink_target.as_deref()?;
+                target.strip_prefix("./").unwrap_or(target)
+            };
+            (!member.starts_with(['/', '-'])).then_some((entry.name.as_str(), member))
+        })
 }
 
 fn unsquashfs(

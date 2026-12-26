@@ -138,6 +138,10 @@ impl PreviewClick {
             position,
             entry,
         } = clicked;
+        let clicked_before = self
+            .state
+            .upgrade()
+            .is_some_and(|state| state.clicked_before(&entry.location, release.press_count));
         if should_activate_filtered_pointer(release.press_count, &self.filter_query) {
             release.gesture.set_state(gtk::EventSequenceState::Claimed);
             browser.select(self.depth, *position);
@@ -145,7 +149,7 @@ impl PreviewClick {
         } else if self.activates_on_release(release, clicked) {
             release.gesture.set_state(gtk::EventSequenceState::Claimed);
             browser.activate_in_place(self.depth, *position);
-        } else if self.starts_slow_rename(release, clicked) {
+        } else if clicked_before && self.starts_slow_rename(release, clicked) {
             self.schedule_rename(release, rename_label, *position);
         } else if self.previews_on_click(release.press_count, entry) {
             browser.preview(self.depth, *position);
@@ -349,6 +353,10 @@ impl SelectionClick {
         let modifiers = gesture.current_event_state();
         let (control, shift) = press_modifiers(modifiers);
         sequence.press(modifiers);
+        if browser.take_load_cursor(self.depth) && control && !shift {
+            unselect_quietly(&self.selection, &self.syncing);
+            self.clear_other_sections();
+        }
         self.slow_click
             .was_selected
             .set(self.selection.is_selected(position));
@@ -396,9 +404,7 @@ impl SelectionClick {
     fn clear_other_sections(&self) {
         for section in self.sections() {
             if section.selection != self.selection {
-                let was_syncing = section.syncing.replace(true);
-                section.selection.unselect_all();
-                section.syncing.set(was_syncing);
+                unselect_quietly(&section.selection, &section.syncing);
             }
         }
     }
@@ -462,6 +468,12 @@ impl SelectionClick {
             &gtk::Bitset::new_range(0, self.selection.n_items()),
         );
     }
+}
+
+fn unselect_quietly(selection: &gtk::MultiSelection, syncing: &Cell<bool>) {
+    let was_syncing = syncing.replace(true);
+    selection.unselect_all();
+    syncing.set(was_syncing);
 }
 
 /// A modified click on an icon card's content focuses that card.

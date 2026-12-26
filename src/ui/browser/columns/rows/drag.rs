@@ -10,7 +10,7 @@ use crate::ui::browser::{
         FileDropState, PreparedFileDrop, clear_active_drag, drag_actions_for_modifiers,
         file_drag_content, file_drag_hover_target, file_drop_action, prepare_file_drop_target,
     },
-    content_drop::{DropHandler, attach_drop_target, commit_dropped_value},
+    content_drop::{attach_drop_target, commit_dropped_value, view_drop_handler},
 };
 use crate::ui::modal::slide_in_down;
 use gtk::{glib, prelude::*};
@@ -233,14 +233,7 @@ impl RowHandle {
                 row.remove_css_class("drop-destination");
             }
         });
-        let handler: DropHandler = {
-            let weak_state = self.context.state.clone();
-            Rc::new(move |destination, request| {
-                if let Some(state) = weak_state.upgrade() {
-                    state.commit_drop(destination, request);
-                }
-            })
-        };
+        let handler = view_drop_handler(self.context.state.clone());
         let weak_state_for_drop = self.context.state.clone();
         let dropped_row = row.downgrade();
         let state_for_drop = drop_state.clone();

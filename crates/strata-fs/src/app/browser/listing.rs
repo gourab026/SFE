@@ -10,8 +10,8 @@ use std::{
 use crate::{
     model::{FileEntry, Location},
     services::{
-        DirectoryRequest, DirectoryStamp, LoadHandle, RequestId, StampAnswer, WatchRequest,
-        Watching,
+        DirectoryChange, DirectoryRequest, DirectoryStamp, LoadHandle, RequestId, StampAnswer,
+        WatchRequest, Watching,
     },
 };
 
@@ -146,6 +146,49 @@ impl Browser {
             }),
         );
         gap.gap_check.replace(Some(probe));
+    }
+
+    /// Watches a folder shown within a column. Its watch goes live after it was listed, so a
+    /// change in between, which moved the `listed` stamp, is told as a rescan.
+    pub(super) fn watch_listed(
+        self: &Rc<Self>,
+        location: Location,
+        listed: Option<DirectoryStamp>,
+        changed: impl Fn(&Rc<Self>, DirectoryChange) + 'static,
+    ) -> LoadHandle {
+        let weak = Rc::downgrade(self);
+        let notify: Rc<dyn Fn(DirectoryChange)> = Rc::new(move |change| {
+            if let Some(browser) = weak.upgrade() {
+                changed(&browser, change);
+            }
+        });
+        let probe = Rc::new(RefCell::new(None));
+        let weak = Rc::downgrade(self);
+        let (slot, missed, folder) = (probe.clone(), notify.clone(), location.clone());
+        let report = Rc::new(move |watching: Watching| {
+            let (Watching::Live, Some(browser), Some(listed)) =
+                (watching, weak.upgrade(), listed.clone())
+            else {
+                return;
+            };
+            let missed = missed.clone();
+            let compare = Rc::new(move |answer: StampAnswer| {
+                if stamp_moved(&answer, &listed) {
+                    missed(DirectoryChange::Rescan);
+                }
+            });
+            slot.replace(Some(browser.source.probe_stamp(folder.clone(), compare)));
+        });
+        let request = WatchRequest {
+            location,
+            include_hidden: true,
+            began_on: None,
+        };
+        let watch = self.source.start_watch(request, notify, report);
+        LoadHandle::new(move || {
+            drop(watch);
+            drop(probe.take());
+        })
     }
 
     fn monitor_still_watches(

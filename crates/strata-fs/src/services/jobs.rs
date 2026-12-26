@@ -118,6 +118,8 @@ pub enum ActionRunEvent {
     /// Coalesced live tail of captured output.
     LogTail(String),
     Created(PathBuf),
+    /// An input left as it is, for the next step of a macro.
+    Unchanged(PathBuf),
     Exited {
         code: Option<i32>,
         signal: Option<i32>,
@@ -392,6 +394,7 @@ impl JobService {
                 ActionRunEvent::LogTail(text) => {
                     job.live_log = BoundedLog::from_text(&text).text().to_owned();
                 }
+                ActionRunEvent::Unchanged(_) => {}
                 ActionRunEvent::Created(location) => {
                     if job.created.len() < MAX_CREATED_LOCATIONS && location.is_absolute() {
                         job.created.push(location);

@@ -2467,5 +2467,21 @@
   "Each step works on the files the step before it made. If a step fails, the rest do not run.": "각 단계는 이전 단계가 만든 파일을 처리합니다. 한 단계가 실패하면 나머지는 실행되지 않습니다.",
   "Only macros can list steps": "매크로에만 단계를 넣을 수 있습니다",
   "A macro cannot run itself": "매크로는 자기 자신을 실행할 수 없습니다",
-  "settings_keywords.new-macro": "단계 연속 순서 여러 동작 자동화 일괄"
+  "settings_keywords.new-macro": "단계 연속 순서 여러 동작 자동화 일괄",
+  "Install app…": "앱 설치…",
+  "Uninstall app…": "앱 제거…",
+  "It moves to your Applications folder and appears in the app menu.": "Applications 폴더로 이동하고 앱 메뉴에 표시됩니다.",
+  "This replaces the installed version, which goes to the Trash.": "설치된 버전을 바꾸며, 이전 버전은 휴지통으로 이동합니다.",
+  "Apps run with all your permissions. Only use apps you trust.": "앱은 사용자의 모든 권한으로 실행됩니다. 신뢰하는 앱만 사용하세요.",
+  "Run once": "한 번 실행",
+  "Destination": "대상",
+  "Uninstall": "제거",
+  "It goes to the Trash and leaves the app menu. The app's own settings and files stay.": "휴지통으로 이동하고 앱 메뉴에서 사라집니다. 앱 자체의 설정과 파일은 그대로 남습니다.",
+  "Unable to install the app": "앱을 설치할 수 없음",
+  "Unable to uninstall the app": "앱을 제거할 수 없음",
+  "This is not an AppImage.": "AppImage가 아닙니다.",
+  "This app can't run on this computer": "이 앱은 이 컴퓨터에서 실행할 수 없음",
+  "It needs libfuse2. Install the package called libfuse2, fuse2 or fuse-libs, then open the app again.": "libfuse2가 필요합니다. libfuse2, fuse2 또는 fuse-libs라는 패키지를 설치한 다음 앱을 다시 여세요.",
+  "Programs can't run on this drive. Install the app to use it.": "이 드라이브에서는 프로그램을 실행할 수 없습니다. 사용하려면 앱을 설치하세요.",
+  "Programs can't run on the drive with your Applications folder.": "Applications 폴더가 있는 드라이브에서는 프로그램을 실행할 수 없습니다."
 }

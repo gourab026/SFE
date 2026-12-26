@@ -3,8 +3,8 @@
 use std::io::Cursor;
 
 use super::{
-    RootEntry, desktop_icon, dir_icon_candidates, embedded_image_offset, icon_name_candidates,
-    root_entries,
+    RootEntry, desktop_icon, desktop_member, dir_icon_candidates, embedded_image_offset,
+    icon_name_candidates, root_entries,
 };
 
 fn elf64(sections: &[(u32, u64, u64)], tail: &[u8]) -> Vec<u8> {
@@ -154,4 +154,21 @@ fn desktop_icon_name_matches_root_files_case_insensitively() {
         icon_name_candidates(&entries, "icons/app.png"),
         vec!["icons/app.png".to_owned()]
     );
+}
+
+#[test]
+fn the_launcher_is_found_as_a_file_or_through_its_link() {
+    let file = [
+        entry("AppRun", true, None),
+        entry("app.desktop", true, None),
+    ];
+    assert_eq!(desktop_member(&file), Some(("app.desktop", "app.desktop")));
+
+    let inside = "usr/share/applications/org.app.desktop";
+    for target in [inside.to_owned(), format!("./{inside}")] {
+        let linked = [entry("org.app.desktop", false, Some(&target))];
+        assert_eq!(desktop_member(&linked), Some(("org.app.desktop", inside)));
+    }
+    let outside = [entry("app.desktop", false, Some("/etc/app.desktop"))];
+    assert_eq!(desktop_member(&outside), None);
 }

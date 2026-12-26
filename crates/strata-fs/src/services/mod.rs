@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 pub(crate) mod actions;
+pub mod appimage;
 pub mod background_index;
 pub mod cleanup;
 pub mod compare;
@@ -53,10 +54,10 @@ pub use dropped_content::{
     save_new_file,
 };
 pub use file_source::{
-    DirectoryChange, DirectoryEvent, DirectoryRequest, DirectoryStamp, FileSource, LoadHandle,
-    LocationValidationError, MetadataOutcome, MetadataRequest, MetadataUpdate, MountToken,
-    RequestId, Responsiveness, StampAnswer, SubfolderListing, SubfolderRequest, UriCredentials,
-    WatchRequest, Watching, backend_unavailable_message, sanitize_uri_credentials,
+    DirectoryChange, DirectoryEvent, DirectoryRequest, DirectoryStamp, FileSource, ListedFolder,
+    LoadHandle, LocationValidationError, MetadataOutcome, MetadataRequest, MetadataUpdate,
+    MountToken, RequestId, Responsiveness, StampAnswer, SubfolderListing, SubfolderRequest,
+    UriCredentials, WatchRequest, Watching, backend_unavailable_message, sanitize_uri_credentials,
     validate_uri_credentials,
 };
 pub use file_source::{

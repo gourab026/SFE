@@ -1175,5 +1175,9 @@
   "“%{name}”: %{reason}": "“%{name}”: %{reason}",
   "Step %{number} of %{total}: %{name}": "Bước %{number}/%{total}: %{name}",
   "Step %{number}, “%{name}”, failed, so the macro stopped there": "Bước %{number}, “%{name}”, thất bại nên macro đã dừng tại đó",
-  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Bước %{number}, “%{name}”, không dùng được với các tệp nhận được nên macro đã dừng tại đó"
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Bước %{number}, “%{name}”, không dùng được với các tệp nhận được nên macro đã dừng tại đó",
+  "Install “%{name}”?": "Cài đặt “%{name}”?",
+  "Uninstall “%{name}”?": "Gỡ cài đặt “%{name}”?",
+  "“%{name}” is in your app menu.": "“%{name}” đã có trong trình đơn ứng dụng.",
+  "It was made for another type of processor: %{processor}.": "Ứng dụng được tạo cho loại bộ xử lý khác: %{processor}."
 }

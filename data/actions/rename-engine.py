@@ -65,6 +65,7 @@ with ExitStack() as handles:
     for completed, (directory, source, name) in enumerate(plan, start=1):
         if name == source.name:
             ctx.log(f"Unchanged: {source.name!r}")
+            ctx.unchanged(str(source))
         else:
             if renameat2(directory, os.fsencode(source.name), directory, os.fsencode(name), RENAME_NOREPLACE) != 0:
                 error = ctypes.get_errno()

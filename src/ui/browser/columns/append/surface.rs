@@ -6,9 +6,9 @@ use super::super::{BoundRow, file_row_target, is_column_background, is_file_row_
 use super::models::ColumnModels;
 use crate::model::Location;
 use crate::ui::browser::ViewState;
-use crate::ui::browser::clipboard::install_directory_drop_target;
 use crate::ui::browser::context_menu::{install_folder_context_menu, install_item_context_menu};
 use crate::ui::browser::presentation::LoadPresentation;
+use crate::ui::browser::{content_drop::view_drop_handler, install_directory_drop_target};
 use crate::ui::marquee::{ItemVisitor, Marquee, MarqueeSetup, MarqueeTarget};
 use gtk::glib;
 use gtk::prelude::*;
@@ -334,7 +334,8 @@ impl ViewState {
             return;
         }
         for target in targets {
-            install_directory_drop_target(self, *target, location.clone());
+            let handler = view_drop_handler(Rc::downgrade(self));
+            install_directory_drop_target(*target, location.clone(), handler);
         }
     }
 

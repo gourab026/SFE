@@ -1,6 +1,10 @@
 // SPDX-License-Identifier: MIT
 
 use super::*;
+use crate::{
+    adapters::LocalFileSource,
+    services::{SubfolderListing, SubfolderRequest, WatchRequest},
+};
 
 pub(super) struct FakeFileSource;
 
@@ -76,6 +80,61 @@ fn sized_file(path: &str, size: u64) -> FileEntry {
         modified_unix_seconds: MetadataValue::Known(1),
         created_unix_seconds: MetadataValue::Unknown,
         ..fixture_entry(path)
+    }
+}
+
+type WatchReport = Rc<dyn Fn(Watching)>;
+
+/// Lists the disk, but its watches only go live when told, and see nothing themselves.
+#[derive(Default)]
+pub(super) struct LateWatchSource {
+    waiting: RefCell<Vec<WatchReport>>,
+    live: Cell<bool>,
+}
+
+impl LateWatchSource {
+    pub(super) fn watches_go_live(&self) {
+        self.live.set(true);
+        let waiting = self.waiting.take();
+        for report in waiting {
+            report(Watching::Live);
+        }
+    }
+}
+
+impl FileSource for LateWatchSource {
+    fn validate_location(&self, location: &Location) -> Result<(), LocationValidationError> {
+        LocalFileSource.validate_location(location)
+    }
+
+    fn enumerate(&self, request: DirectoryRequest, emit: Rc<dyn Fn(DirectoryEvent)>) -> LoadHandle {
+        LocalFileSource.enumerate(request, emit)
+    }
+
+    fn enumerate_below(
+        &self,
+        request: SubfolderRequest,
+        emit: Rc<dyn Fn(SubfolderListing)>,
+    ) -> LoadHandle {
+        LocalFileSource.enumerate_below(request, emit)
+    }
+
+    fn start_watch(
+        &self,
+        _request: WatchRequest,
+        _notify: Rc<dyn Fn(DirectoryChange)>,
+        report: Rc<dyn Fn(Watching)>,
+    ) -> LoadHandle {
+        if self.live.get() {
+            report(Watching::Live);
+        } else {
+            self.waiting.borrow_mut().push(report);
+        }
+        no_handle()
+    }
+
+    fn probe_stamp(&self, location: Location, emit: Rc<dyn Fn(StampAnswer)>) -> LoadHandle {
+        LocalFileSource.probe_stamp(location, emit)
     }
 }
 
