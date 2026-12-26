@@ -74,7 +74,7 @@ impl Places {
             .filter(|entry| entry.extension().is_some_and(|kind| kind == "desktop"))
             .filter(|entry| reads(&entry.file_name().unwrap_or_default().to_string_lossy()))
             .filter_map(|entry| read_installed(&entry))
-            .find(|installed| installed.path == path)
+            .find(|installed| same_file(&installed.path, path))
     }
 
     /// The version of the same app that SFE installed before.
@@ -95,7 +95,7 @@ impl Places {
         }
         let earlier = self
             .earlier_version(found)
-            .filter(|earlier| earlier.path != found.path);
+            .filter(|earlier| !same_file(&earlier.path, &found.path));
         let path = place(&found.path, &wanted)?;
         let icon = self.write_icon(found);
         let contents =
@@ -169,6 +169,12 @@ impl Places {
     }
 }
 
+/// Also through links, such as a shortcut to an app or a linked home folder.
+fn same_file(first: &Path, second: &Path) -> bool {
+    first == second
+        || matches!((first.canonicalize(), second.canonicalize()), (Ok(first), Ok(second)) if first == second)
+}
+
 fn read_installed(entry: &Path) -> Option<Installed> {
     if entry.metadata().ok()?.len() > MAX_ENTRY_BYTES {
         return None;
@@ -217,10 +223,11 @@ fn place(source: &Path, wanted: &Path) -> Result<PathBuf, Failure> {
         return Ok(wanted.to_path_buf());
     }
     let link = source.symlink_metadata()?.is_symlink();
-    if !link && make_executable(source).is_ok() {
-        if let Ok(moved) = at_free_name(wanted, |target| rename_new(source, target)) {
-            return Ok(moved);
-        }
+    if !link
+        && make_executable(source).is_ok()
+        && let Ok(moved) = at_free_name(wanted, |target| rename_new(source, target))
+    {
+        return Ok(moved);
     }
     let placed = copy(source, wanted)?;
     // The app is installed either way; a read-only folder just keeps its file.

@@ -79,16 +79,36 @@ impl Header {
         (!hosts.contains(&host)).then_some(name)
     }
 
-    /// Whether the system has all the AppImage needs to open its own file.
-    pub(super) fn mounts_itself(&self) -> bool {
-        if !Path::new("/dev/fuse").exists() {
+    /// Whether `system` has all the AppImage needs to open its own file.
+    pub(super) fn mounts_itself(&self, system: &System) -> bool {
+        if !system.fuse {
             return false;
         }
         if !self.dynamic {
-            return is_command("fusermount3") || is_command("fusermount");
+            return system.fusermount3 || system.fusermount;
         }
         let native = self.wide == cfg!(target_pointer_width = "64");
-        native && is_command("fusermount") && has_libfuse2()
+        native && system.fusermount && system.libfuse2
+    }
+}
+
+/// What this computer has for mounting an AppImage.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct System {
+    pub(super) fuse: bool,
+    pub(super) fusermount: bool,
+    pub(super) fusermount3: bool,
+    pub(super) libfuse2: bool,
+}
+
+impl System {
+    pub(super) fn current() -> Self {
+        Self {
+            fuse: Path::new("/dev/fuse").exists(),
+            fusermount: is_command("fusermount"),
+            fusermount3: is_command("fusermount3"),
+            libfuse2: has_libfuse2(),
+        }
     }
 }
 

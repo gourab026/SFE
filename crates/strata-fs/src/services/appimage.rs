@@ -18,7 +18,7 @@ mod header;
 mod install;
 mod launcher;
 
-use header::Header;
+use header::{Header, System};
 pub use install::{Installed, Places};
 pub use launcher::Details;
 
@@ -79,7 +79,7 @@ fn read_header(path: &Path) -> Option<Header> {
 /// Reads the app at `path`; `None` when it is not an AppImage. Blocks.
 pub fn inspect(path: &Path) -> Option<Found> {
     let header = read_header(path)?;
-    let mounts = header.mounts_itself();
+    let mounts = header.mounts_itself(&System::current());
     let mut variables = Vec::new();
     if !mounts {
         variables.push(UNPACK_VARIABLE);

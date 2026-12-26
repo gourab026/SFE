@@ -153,3 +153,19 @@ fn an_app_from_another_tool_is_known_but_not_ours_to_remove() {
     assert_eq!((app.entry, app.own), (entry, false));
     assert_eq!(home.places.own_at(&path), None);
 }
+
+#[test]
+fn a_shortcut_to_an_installed_app_is_that_app() {
+    let home = Home::new();
+    let download = home.download("Todo.AppImage", "Todo", "one");
+    let app = home.places.install(&download).expect("installed");
+    let link = download.path.with_file_name("Shortcut.AppImage");
+    std::os::unix::fs::symlink(&app.path, &link).expect("a link");
+    assert_eq!(home.places.installed_at(&link), Some(app.clone()));
+
+    home.places
+        .install(&found(link.clone(), "Todo"))
+        .expect("installed again");
+    assert_eq!(read(&app.path), "one");
+    assert_eq!(read(&link), "one");
+}

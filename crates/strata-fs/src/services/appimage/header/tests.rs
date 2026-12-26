@@ -68,6 +68,46 @@ fn the_program_tells_what_it_needs_from_the_system() {
 }
 
 #[test]
+fn an_appimage_mounts_itself_only_with_everything_it_needs() {
+    const FULL: System = System {
+        fuse: true,
+        fusermount: true,
+        fusermount3: true,
+        libfuse2: true,
+    };
+    let no_libfuse2 = System {
+        libfuse2: false,
+        ..FULL
+    };
+    let no_commands = System {
+        fusermount: false,
+        fusermount3: false,
+        ..FULL
+    };
+    let no_device = System {
+        fuse: false,
+        ..FULL
+    };
+    for (system, older, newer) in [
+        (FULL, true, true),
+        (no_libfuse2, false, true),
+        (no_commands, false, false),
+        (no_device, false, false),
+    ] {
+        for (segments, mounts) in [(&[1u32, 3][..], older), (&[1], newer)] {
+            let header = parsed(&Program {
+                machine: MACHINE_X86_64,
+                mark: b"AI\x02",
+                segments,
+                tail: b"",
+            })
+            .expect("an AppImage");
+            assert_eq!(header.mounts_itself(&system), mounts, "{system:?}");
+        }
+    }
+}
+
+#[test]
 fn only_processors_this_computer_cannot_stand_in_for_are_foreign() {
     for (machine, host, foreign) in [
         (MACHINE_X86_64, "x86_64", None),
