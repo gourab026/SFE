@@ -21,7 +21,7 @@
   <a href="#questions">Questions</a>
 </p>
 
-![A tour of SFE: the Overview shows what fills a drive, folders open in columns with a preview, a plain-word search finds PDFs from last week, a project page scans its GitHub code for security problems, photos are dragged across a split view, a batch of files is renamed at once, files wait on the shelf, and the quick menu switches the theme](docs/assets/sfe-tour.webp)
+![A tour of SFE: the Overview shows what fills a drive, folders open in columns with a preview, a plain-word search finds PDFs from last week, a project's page shows where the work stopped and what changed each day, all projects stand in one list, a security scan checks a project's GitHub code, photos are dragged across a split view, a batch of files is renamed at once, files wait on the shelf, and the quick menu switches the theme](docs/assets/sfe-tour.webp)
 
 ## See it work
 
@@ -38,10 +38,11 @@ Click a clip to see it larger.
   </tr>
   <tr>
     <td width="50%" valign="top"><a href="docs/assets/clips/rename.webp"><img src="docs/assets/clips/rename.webp" alt="Renaming six photos at once, with every new name shown before anything changes"></a><br><b>Rename many at once</b><br>Check every new name first. One Ctrl+Z takes the whole batch back.</td>
-    <td width="50%" valign="top"><a href="docs/assets/clips/project.webp"><img src="docs/assets/clips/project.webp" alt="Going to a project by typing its name, then scrolling its page: size, Git state, files, notes, checklist and recent files"></a><br><b>Projects</b><br>Folders, files, links, notes and tasks of one job on one page. Nothing is moved.</td>
+    <td width="50%" valign="top"><a href="docs/assets/clips/project.webp"><img src="docs/assets/clips/project.webp" alt="Going to a project by typing its name, then scrolling its page: the stages, the files changed last, what is worth a look, key numbers, and the files changed on each day"></a><br><b>A home for each project</b><br>Where you left off, what needs a look, and what changed each day. Beside your files, notes and tasks; nothing is moved.</td>
   </tr>
   <tr>
-    <td colspan="2" align="center" valign="top"><a href="docs/assets/clips/scan.webp"><img src="docs/assets/clips/scan.webp" width="480" alt="Starting a security scan of an example project, waiting for it, then opening its results: a grade, the problems by severity and folder, and how to fix one"></a><br><b>Security scans, if you want them</b><br>Have a project's code on GitHub checked by <a href="https://sentrint.com">Sentrint</a> and read the results here. Off until you turn it on.<br><sub>The project and its problems in this clip are examples.</sub></td>
+    <td width="50%" valign="top"><a href="docs/assets/clips/projects.webp"><img src="docs/assets/clips/projects.webp" alt="Opening All projects from the sidebar: what is worth a look, the busiest projects, and a table with each project's stage, last 30 days, next task, last change and size"></a><br><b>All projects at a glance</b><br>Stage, activity, next task and size of every project, from electronics to films. No AI, and nothing leaves your computer.</td>
+    <td width="50%" valign="top"><a href="docs/assets/clips/scan.webp"><img src="docs/assets/clips/scan.webp" alt="Starting a security scan of an example project from its Files tab, waiting for it, then opening its results: a grade, the problems by severity and folder, and how to fix one"></a><br><b>Security scans, if you want them</b><br>Have a project's code on GitHub checked by <a href="https://sentrint.com">Sentrint</a> and read the results here. Off until you turn it on.<br><sub>The project and its problems in this clip are examples.</sub></td>
   </tr>
   <tr>
     <td colspan="2" align="center" valign="top"><a href="docs/assets/sfe-themes.webp"><img src="docs/assets/sfe-themes.webp" alt="The same folder in six themes: SFE Tide, Catppuccin Latte, Nightfox, Gruvbox, Pixel Light and 8-bit Dark"></a><br><b>113 themes, light, dark and 8-bit</b><br>Follow your desktop, pick one, or make your own part by part.</td>
