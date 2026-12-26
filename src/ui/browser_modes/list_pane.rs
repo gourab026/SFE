@@ -317,7 +317,7 @@ impl ListListing<'_> {
         view.set_tab_behavior(gtk::ListTabBehavior::Item);
         install_tab_landing(view.upcast_ref(), inputs.state.clone());
         if let Some(destination) = inputs.location() {
-            install_mode_directory_drop_target(&view, destination, inputs.transfer.clone());
+            install_mode_directory_drop_target(&view, destination, &inputs.transfer);
         }
         let activation = CollectionActivation::new(inputs, positions);
         view.connect_activate(move |_, position| activation.activate(position));

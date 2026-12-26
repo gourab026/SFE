@@ -4,7 +4,7 @@
 //! addresses from another application, saved as new files in local folders.
 
 use std::path::Path;
-use std::rc::Rc;
+use std::rc::{Rc, Weak};
 
 use gtk::{gdk, gio, glib, prelude::*};
 
@@ -31,6 +31,15 @@ pub(crate) enum DropRequest {
 }
 
 pub(crate) type DropHandler = Rc<dyn Fn(Location, DropRequest)>;
+
+/// Hands drops to a view for as long as it lives.
+pub(super) fn view_drop_handler(view: Weak<ViewState>) -> DropHandler {
+    Rc::new(move |destination, request| {
+        if let Some(view) = view.upgrade() {
+            view.commit_drop(destination, request);
+        }
+    })
+}
 
 /// Chromium offers a dragged image's encoded bytes this way, optionally followed
 /// by `;name="…"`; GTK has no deserializer for it.

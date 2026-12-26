@@ -364,56 +364,48 @@ fn restatus_file_drop(target: &gtk::DropTarget, state: &Rc<FileDropState>) {
     drop.status(target.actions(), drop_commit_action(commit));
 }
 
-pub(super) fn install_directory_drop_target(
-    state: &Rc<ViewState>,
+/// Takes files dropped on `widget`, which shows the folder `destination`. Trash, Recent and
+/// colour-tag listings refuse them.
+pub(crate) fn install_directory_drop_target(
     widget: &impl IsA<gtk::Widget>,
     destination: Location,
+    handler: DropHandler,
 ) {
     if is_trash_location(&destination) || destination.is_collection() {
         return;
     }
     widget.add_css_class("file-drop-zone");
+    install_folder_drop_target(widget, move || Some(destination.clone()), handler);
+}
+
+/// Takes files dropped on `widget` into the folder `destination` names at that moment.
+pub(crate) fn install_folder_drop_target(
+    widget: &impl IsA<gtk::Widget>,
+    destination: impl Fn() -> Option<Location> + 'static,
+    handler: DropHandler,
+) {
     let PreparedFileDrop {
         target: drop,
         state: drop_state,
-    } = prepare_file_drop_target({
-        let destination = destination.clone();
-        move || Some(destination.clone())
-    });
+    } = prepare_file_drop_target(destination);
     let state_for_enter = drop_state.clone();
     drop.connect_enter(move |target, _, _| file_drop_action(target, &state_for_enter));
     let state_for_motion = drop_state.clone();
     drop.connect_motion(move |target, _, _| file_drop_action(target, &state_for_motion));
-    let weak = Rc::downgrade(state);
-    let handler: DropHandler = Rc::new(move |destination, request| {
-        if let Some(state) = weak.upgrade() {
-            state.commit_drop(destination, request);
-        }
-    });
     let handler_for_drop = handler.clone();
     let state_for_drop = drop_state.clone();
     drop.connect_drop(move |target, value, _, _| {
+        let Some(destination) = state_for_drop.destination() else {
+            return false;
+        };
         let handler = handler_for_drop.clone();
-        let sources = state_for_drop.sources(target);
-        if sources.is_empty() || content_drop::value_kind(value) != content_drop::ValueKind::Files {
-            return commit_dropped_value(
-                target,
-                value,
-                destination.clone(),
-                &state_for_drop,
-                move |destination, request| handler(destination, request),
-            );
-        }
-        file_drop_commit(
+        commit_dropped_value(
             target,
-            destination.clone(),
-            sources.to_vec(),
+            value,
+            destination,
             &state_for_drop,
-            move |destination, sources, commit| {
-                handler(destination, DropRequest::Files(sources, commit));
-            },
-        );
-        true
+            move |destination, request| handler(destination, request),
+        )
     });
     attach_drop_target(widget, &drop, &drop_state, handler);
 }

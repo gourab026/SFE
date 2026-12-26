@@ -111,7 +111,8 @@ pub(super) use crate::ui::browser::clipboard::{
 pub(crate) use crate::ui::browser::clipboard::{
     PreparedFileDrop, active_drag_snapshot, active_file_drag_source, arm_spring_load_navigation,
     clear_active_drag, drag_actions_for_modifiers, file_drag_hover_target, file_drop_action,
-    locations_from_file_list_value, prepare_file_drop_target,
+    install_directory_drop_target, install_folder_drop_target, locations_from_file_list_value,
+    prepare_file_drop_target,
 };
 pub(crate) use crate::ui::browser::collection::{
     ActivePaneFilter, bind_listing_filter, detach_collection_view, filter_placeholder,
