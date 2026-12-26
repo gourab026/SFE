@@ -6,7 +6,6 @@
 use std::{
     ffi::OsString,
     fs, io,
-    io::Write,
     os::unix::fs::PermissionsExt,
     path::{Path, PathBuf},
 };
@@ -15,6 +14,7 @@ use gio::prelude::*;
 use rustix::fs::{Access, CWD, RenameFlags};
 
 use super::{Failure, Found, launcher};
+use crate::storage::atomic_write;
 
 const ENTRY_PREFIX: &str = "sfe-appimage-";
 const STAGE_PREFIX: &str = ".sfe-appimage-";
@@ -103,7 +103,7 @@ impl Places {
                 .details
                 .entry(&path.to_string_lossy(), icon.as_deref(), &found.variables);
         let entry = self.entry_path(found);
-        write_whole(&entry, contents.as_bytes())?;
+        atomic_write(&entry, contents.as_bytes())?;
         if let Some(earlier) = earlier
             && let Err(error) = (self.trash)(&earlier.path)
         {
@@ -147,7 +147,7 @@ impl Places {
         let icon = found.details.icon.as_ref()?;
         let path = self.icon_path(&format!("{ENTRY_PREFIX}{}", found.details.id));
         fs::create_dir_all(&self.icons)
-            .and_then(|()| write_whole(&path, icon))
+            .and_then(|()| atomic_write(&path, icon))
             .inspect_err(|error| tracing::warn!(%error, "unable to save the app's icon"))
             .ok()?;
         path.to_str().map(str::to_owned)
@@ -287,17 +287,6 @@ fn rename_new(source: &Path, target: &Path) -> io::Result<()> {
         }
         result => Ok(result?),
     }
-}
-
-fn write_whole(path: &Path, contents: &[u8]) -> io::Result<()> {
-    let folder = path.parent().unwrap_or(Path::new("/"));
-    let mut stage = tempfile::NamedTempFile::new_in(folder)?;
-    stage.write_all(contents)?;
-    stage
-        .as_file()
-        .set_permissions(fs::Permissions::from_mode(0o644))?;
-    stage.persist(path).map_err(|error| error.error)?;
-    Ok(())
 }
 
 fn move_to_trash(path: &Path) -> io::Result<()> {
