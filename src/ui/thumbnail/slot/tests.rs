@@ -32,3 +32,20 @@ fn resizing_refreshes_fallbacks_without_discarding_decoded_thumbnails() {
         },
     );
 }
+
+#[test]
+fn a_covering_picture_keeps_its_shape_and_leaves_nothing_empty() {
+    let texture = |width: i32, height: i32| -> gdk::Texture {
+        let stride = width as usize * 4;
+        let pixels = glib::Bytes::from_owned(vec![0; stride * height as usize]);
+        gdk::MemoryTexture::new(width, height, gdk::MemoryFormat::R8g8b8a8, &pixels, stride)
+            .upcast()
+    };
+    for (own, drawn) in [
+        ((40, 20), (200.0, 100.0)),
+        ((20, 40), (100.0, 200.0)),
+        ((10, 10), (100.0, 100.0)),
+    ] {
+        assert_eq!(covering(&texture(own.0, own.1), 100.0, 100.0), drawn);
+    }
+}

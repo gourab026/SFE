@@ -120,6 +120,7 @@ pub(super) fn show_files(page: &Rc<Page>, files: &[RecentFile]) {
 impl Picture {
     fn new(page: &Weak<Page>) -> Self {
         let slot = ThumbnailSlot::new(PICTURE_SIZE);
+        slot.fill_with_thumbnail();
         let button = gtk::Button::builder()
             .child(&slot)
             .has_frame(false)

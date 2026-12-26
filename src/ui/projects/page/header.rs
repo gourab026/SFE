@@ -36,6 +36,7 @@ impl Header {
         title.set_ellipsize(gtk::pango::EllipsizeMode::End);
         let name = gtk::Box::new(gtk::Orientation::Horizontal, 12);
         name.set_width_request(NAME_WIDTH);
+        name.set_hexpand(true);
         name.append(&icon);
         name.append(&title);
         let row = WrapRow::new(12);

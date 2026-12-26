@@ -16,6 +16,8 @@ mod imp {
         pub(crate) icon_context: Cell<crate::assets::IconContext>,
         pub content_inset: Cell<i32>,
         pub limit_fallback_height: Cell<bool>,
+        /// A thumbnail covers the whole slot, and what sticks out is cut off.
+        pub fills: Cell<bool>,
         pub fallback_scale: Cell<f64>,
         pub texture: RefCell<Option<gdk::Texture>>,
         pub(super) thumbnail_source: RefCell<Option<super::super::ThumbnailSource>>,
@@ -101,19 +103,8 @@ mod imp {
                 return;
             }
 
-            let scale = if self.texture.borrow().is_some() || marked {
-                1.0
-            } else {
-                self.fallback_scale.get()
-            };
-
-            let inset = f64::from(self.content_inset.get())
-                .min((width - 1.0) / 2.0)
-                .min((height - 1.0) / 2.0);
-
             snapshot.save();
-            let draw_width = (width - 2.0 * inset) * scale;
-            let draw_height = (height - 2.0 * inset) * scale;
+            let (draw_width, draw_height) = self.drawn_size(&texture, marked);
             snapshot.translate(&graphene::Point::new(
                 ((width - draw_width) / 2.0) as f32,
                 ((height - draw_height) / 2.0) as f32,
@@ -125,6 +116,30 @@ mod imp {
     }
 
     impl ThumbnailSlot {
+        /// The room `texture` is fitted into.
+        fn drawn_size(&self, texture: &gdk::Texture, marked: bool) -> (f64, f64) {
+            let (width, height) = (
+                f64::from(self.obj().width()),
+                f64::from(self.obj().height()),
+            );
+            let is_thumbnail = self.texture.borrow().is_some() && !marked;
+            if is_thumbnail && self.fills.get() {
+                return covering(texture, width, height);
+            }
+            let scale = if is_thumbnail || marked {
+                1.0
+            } else {
+                self.fallback_scale.get()
+            };
+            let inset = f64::from(self.content_inset.get())
+                .min((width - 1.0) / 2.0)
+                .min((height - 1.0) / 2.0);
+            (
+                (width - 2.0 * inset) * scale,
+                (height - 2.0 * inset) * scale,
+            )
+        }
+
         fn shows_pixel_drawing(&self, mark_icon: Option<&str>) -> bool {
             mark_icon.map_or_else(
                 || self.texture.borrow().is_none() && self.fallback_pixels.get(),
@@ -159,6 +174,16 @@ fn snapshot_texture(snapshot: &gtk::Snapshot, texture: &gdk::Texture, width: f64
         texture,
         &graphene::Rect::new(x, y, draw_w as f32, draw_h as f32),
     );
+}
+
+/// The smallest size of `texture` that leaves nothing of `width` by `height` empty.
+fn covering(texture: &gdk::Texture, width: f64, height: f64) -> (f64, f64) {
+    let own = (f64::from(texture.width()), f64::from(texture.height()));
+    if own.0 <= 0.0 || own.1 <= 0.0 {
+        return (width, height);
+    }
+    let scale = (width / own.0).max(height / own.1);
+    (own.0 * scale, own.1 * scale)
 }
 
 fn folder_height_scale(texture: &gdk::Texture) -> f64 {
@@ -247,6 +272,10 @@ impl ThumbnailSlot {
             },
         );
         widget
+    }
+
+    pub(crate) fn fill_with_thumbnail(&self) {
+        self.imp().fills.set(true);
     }
 
     pub(super) fn thumbnail_source(&self) -> Option<super::ThumbnailSource> {

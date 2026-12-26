@@ -87,6 +87,14 @@ pub(crate) fn build(view: &BrowserView) -> gtk::Widget {
     scroll.upcast()
 }
 
+/// Keeps a table that is wider than the window from widening the whole page.
+fn scrolled_sideways(table: &gtk::Box) -> gtk::ScrolledWindow {
+    gtk::ScrolledWindow::builder()
+        .child(table)
+        .vscrollbar_policy(gtk::PolicyType::Never)
+        .build()
+}
+
 impl Page {
     fn new(view: &BrowserView, body: &gtk::Box) -> Rc<Self> {
         let title = label(&tr("Projects"), "project-title");
@@ -100,13 +108,15 @@ impl Page {
         row.append(&worth.frame);
         row.append(&busiest.frame);
         content.append(&table.frame);
+        let lines = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        table.body.append(&scrolled_sideways(&lines));
         let page = Rc::new(Self {
             view: view.downgrade(),
             offer: gtk::Box::new(gtk::Orientation::Vertical, 12),
             content,
             advice: worth.body,
             busiest: busiest.body,
-            table: table.body,
+            table: lines,
             rows: RefCell::default(),
             shown: RefCell::default(),
             found: RefCell::default(),
