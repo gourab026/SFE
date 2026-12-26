@@ -18,5 +18,6 @@
 {"click":{"entry":"archive"},"count":2,"modes":["icons","list"]}
 {"wait":{"directory":"archive"},"message":"the browser to be working in 'archive'"}
 {"settle":{"pane":"archive"}}
+{"move":{"pane":"archive"},"at":["50%","50%"],"modes":["columns"]}
 {"key":"ctrl+v"}
 {"fs":{"path":"archive/todo (1).txt","text":"todo\n"},"message":"the clicked file to be pasted, not its name"}
