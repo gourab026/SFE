@@ -168,7 +168,7 @@ fn obstacle_text(obstacle: Option<Obstacle>) -> Option<String> {
 fn failure_text(failure: &Failure, forbidden: &str) -> String {
     match failure {
         Failure::ProgramsForbidden => tr(forbidden),
-        Failure::Io(error) => error.to_string(),
+        Failure::Io(error) => crate::services::io_error_message(error),
     }
 }
 
@@ -358,7 +358,9 @@ fn run_once(found: &Found, parent: &gtk::Widget) {
         } else {
             found.command()
         };
-        command.spawn().map_err(|error| error.to_string())
+        command
+            .spawn()
+            .map_err(|error| crate::services::io_error_message(&error))
     });
     let parent = parent.downgrade();
     glib::spawn_future_local(async move {
@@ -407,7 +409,8 @@ fn uninstall(dialog: &Dialog, app: Installed, parent: &gtk::Widget) {
         match removed {
             Ok(Ok(())) => {}
             Ok(Err(error)) => {
-                show_error_dialog(&parent, &tr(UNINSTALL_ERROR), &error.to_string());
+                let detail = crate::services::io_error_message(&error);
+                show_error_dialog(&parent, &tr(UNINSTALL_ERROR), &detail);
             }
             Err(_) => show_unexpected_error(&parent, UNINSTALL_ERROR),
         }

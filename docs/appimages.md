@@ -6,7 +6,7 @@ An AppImage is an app in one file. Open one in SFE and it offers two ways to use
   app menu, with its own name and icon.
 - **Run once** makes it executable and starts it where it is.
 
-Opening an AppImage that is already in the app menu starts it. This also goes for apps another
+Opening an AppImage that is already in the app menu, or a link to one, starts it. This also goes for apps another
 tool installed, such as AppImageLauncher or Gear Lever. **Open With…** still opens the file in
 any other app.
 
