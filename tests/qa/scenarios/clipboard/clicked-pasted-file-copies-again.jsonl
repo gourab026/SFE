@@ -4,11 +4,13 @@
 {"key":"ctrl+v"}
 {"wait":{"selected":["todo (1).txt"]},"message":"the pasted copy to be selected"}
 {"settle":{"entry":"todo (1).txt"}}
-{"click":{"entry":"todo (1).txt","part":"label"}}
+{"click":{"entry":"todo (1).txt","part":"label"},"at":[4,"50%"],"modes":["columns","list"]}
+{"click":{"entry":"todo (1).txt","part":"label"},"modes":["icons"]}
 {"sleep":600}
 {"expect":{"not":{"field":{"name":"Rename"}}},"message":"the first click on a pasted file must not rename it"}
 {"key":"ctrl+c"}
-{"click":{"entry":"todo (1).txt","part":"label"}}
+{"click":{"entry":"todo (1).txt","part":"label"},"at":[4,"50%"],"modes":["columns","list"]}
+{"click":{"entry":"todo (1).txt","part":"label"},"modes":["icons"]}
 {"wait":{"field":{"name":"Rename","focused":true}},"message":"a second click to rename it"}
 {"key":"Escape"}
 {"wait":{"absent":{"role":"text","name":"Rename"}},"message":"the name editor to close"}
