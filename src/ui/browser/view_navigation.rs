@@ -250,7 +250,7 @@ impl BrowserView {
                     self.state.browser.navigate_to_ancestor(parent);
                 }
             }
-            Some(depth) => self.state.browser.close_column(depth),
+            Some(depth) => self.state.close_pane(depth),
             None => {}
         }
     }
