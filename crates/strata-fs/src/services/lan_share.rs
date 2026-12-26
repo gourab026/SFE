@@ -353,6 +353,11 @@ fn serve(mut stream: TcpStream, served: &Served) {
     if let (Ok(mut open), Ok(copy)) = (served.open.lock(), stream.try_clone()) {
         open.push((id, copy));
     }
+    // Stop shuts down the connections listed so far, which may not have included this one.
+    if served.stop.load(Ordering::SeqCst) {
+        let _ = stream.shutdown(Shutdown::Both);
+        return;
+    }
     answer(&mut stream, served);
     // The copy kept for Stop would hold the connection open; close it for the phone.
     let _ = stream.shutdown(Shutdown::Both);
