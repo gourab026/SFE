@@ -68,6 +68,7 @@ impl ViewState {
         if locations.len() > MAX_BULK_REVEAL_SELECTION {
             locations.truncate(1);
         }
+        self.placed_unclicked.replace(locations.clone());
         if let Some(depth) = self.browser.open_depth(&destination) {
             self.reveal_in_open_folder(depth, destination, locations);
             return;

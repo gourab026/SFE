@@ -498,7 +498,9 @@ impl RowClick {
             return;
         };
         let reopening = state.browser.is_open_child(context.depth, &entry.location);
-        let slow_click_rename = self.is_slow_click_rename(press, &outcome, reopening)
+        let only_placed = state.first_click_on_placed(&entry.location);
+        let slow_click_rename = !only_placed
+            && self.is_slow_click_rename(press, &outcome, reopening)
             && self.renames_entry(&state, &entry)
             && self.hits_name(gesture, press);
         let activate = outcome.activate && !slow_click_rename;

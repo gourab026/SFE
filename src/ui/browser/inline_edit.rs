@@ -194,6 +194,12 @@ impl ViewState {
         }
     }
 
+    /// A pasted item is selected without a click, so the first click on it only selects:
+    /// a rename there would make Ctrl+C copy the name instead of the file.
+    pub(in crate::ui) fn first_click_on_placed(&self, location: &Location) -> bool {
+        self.placed_unclicked.take().contains(location)
+    }
+
     pub(in crate::ui) fn schedule_click_rename(
         self: &Rc<Self>,
         depth: usize,

@@ -190,7 +190,15 @@ impl PreviewClick {
         );
         let renames_here =
             !clicked.browser.is_chooser_mode() && !is_trash_location(&clicked.entry.location);
-        release.press_count == 1 && plain && self.slow_click.was_sole_selection() && renames_here
+        let only_placed = self
+            .state
+            .upgrade()
+            .is_some_and(|state| state.first_click_on_placed(&clicked.entry.location));
+        release.press_count == 1
+            && plain
+            && self.slow_click.was_sole_selection()
+            && renames_here
+            && !only_placed
     }
 
     fn schedule_rename(

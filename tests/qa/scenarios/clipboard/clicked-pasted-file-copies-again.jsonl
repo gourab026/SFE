@@ -1,0 +1,16 @@
+{"scenario":"clicked-pasted-file-copies-again","modes":["columns","icons","list"],"layout":"us","mutation":null,"known_bug":null}
+{"select":{"entry":"todo.txt"}}
+{"key":"ctrl+c"}
+{"key":"ctrl+v"}
+{"wait":{"selected":["todo (1).txt"]},"message":"the pasted copy to be selected"}
+{"settle":{"entry":"todo (1).txt"}}
+{"click":{"entry":"todo (1).txt","part":"label"}}
+{"sleep":600}
+{"expect":{"not":{"field":{"name":"Rename"}}},"message":"the first click on a pasted file must not rename it"}
+{"key":"ctrl+c"}
+{"select":{"entry":"archive"},"modes":["columns"]}
+{"click":{"entry":"archive"},"count":2,"modes":["icons","list"]}
+{"wait":{"directory":"archive"},"message":"the browser to be working in 'archive'"}
+{"settle":{"pane":"archive"}}
+{"key":"ctrl+v"}
+{"fs":{"path":"archive/todo (1).txt","text":"todo\n"},"message":"the clicked file to be pasted, not its name"}

@@ -419,6 +419,7 @@ fn new_view_state(parts: StateParts) -> Rc<ViewState> {
         typed_rename: RefCell::new(None),
         pending_click_rename: RefCell::new(None),
         click_rename_generation: Cell::new(0),
+        placed_unclicked: RefCell::default(),
         pending_new_entry: RefCell::new(None),
         progress_state: RefCell::new(Rc::new(FileProgressState::new(&overlay))),
         background_file_progress: RefCell::new(HashMap::new()),
