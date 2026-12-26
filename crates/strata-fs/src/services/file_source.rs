@@ -48,6 +48,8 @@ pub struct SubfolderRequest {
     pub location: Location,
     pub include_metadata: bool,
     pub max_entries: usize,
+    /// How many of the listed folders are stamped, for those that will be watched.
+    pub max_stamps: usize,
     pub time_budget: Duration,
 }
 
@@ -55,9 +57,16 @@ pub struct SubfolderRequest {
 pub struct SubfolderListing {
     pub entries: Vec<FileEntry>,
     /// Every folder that was looked into, except the one asked for.
-    pub folders: Vec<Location>,
+    pub folders: Vec<ListedFolder>,
     /// A limit of the request ended it early.
     pub truncated: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct ListedFolder {
+    pub location: Location,
+    /// Read before the folder was listed.
+    pub stamp: Option<DirectoryStamp>,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
