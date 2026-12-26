@@ -763,7 +763,7 @@ fn parse_progress_line(line: &str) -> Option<ActionRunEvent> {
                 return None;
             }
             let path = PathBuf::from(path);
-            path.is_absolute().then(|| match kind {
+            path.is_absolute().then_some(match kind {
                 "output" => ActionRunEvent::Created(path),
                 _ => ActionRunEvent::Unchanged(path),
             })

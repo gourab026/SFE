@@ -83,10 +83,12 @@ fn sized_file(path: &str, size: u64) -> FileEntry {
     }
 }
 
+type WatchReport = Rc<dyn Fn(Watching)>;
+
 /// Lists the disk, but its watches only go live when told, and see nothing themselves.
 #[derive(Default)]
 pub(super) struct LateWatchSource {
-    waiting: RefCell<Vec<Rc<dyn Fn(Watching)>>>,
+    waiting: RefCell<Vec<WatchReport>>,
     live: Cell<bool>,
 }
 
