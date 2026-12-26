@@ -100,13 +100,12 @@ mod view_selection;
 mod view_setup;
 mod view_state;
 
-#[cfg(test)]
-pub(super) use crate::ui::browser::clipboard::clipboard_mark;
 #[cfg(feature = "qa")]
 pub(crate) use crate::ui::browser::clipboard::formats::read_mime_bytes;
 pub(in crate::ui) use crate::ui::browser::clipboard::formats::{offers_files, read_files};
 pub(super) use crate::ui::browser::clipboard::{
-    ClipboardMark, ClipboardMarks, file_drag_content, mark_in, set_mark_result_style,
+    ClipboardMark, ClipboardMarks, clipboard_mark, file_drag_content, mark_in,
+    set_mark_result_style,
 };
 pub(crate) use crate::ui::browser::clipboard::{
     PreparedFileDrop, active_drag_snapshot, active_file_drag_source, arm_spring_load_navigation,
