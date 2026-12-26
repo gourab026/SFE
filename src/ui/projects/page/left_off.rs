@@ -121,6 +121,8 @@ impl Picture {
     fn new(page: &Weak<Page>) -> Self {
         let slot = ThumbnailSlot::new(PICTURE_SIZE);
         slot.fill_with_thumbnail();
+        // Keeps the icon small while there is no thumbnail.
+        slot.set_content_inset((PICTURE_SIZE - PICTURE_ICON_SIZE) / 2);
         let button = gtk::Button::builder()
             .child(&slot)
             .has_frame(false)

@@ -38,6 +38,7 @@ const ADVICE_SHOWN: usize = 4;
 const BUSIEST_SHOWN: usize = 7;
 const TITLE_WIDTH: i32 = 160;
 const NAME_CHARS: i32 = 18;
+const SCROLLBAR_ROOM: i32 = 10;
 
 /// What was looked up in a project's folders.
 #[derive(Default)]
@@ -89,6 +90,8 @@ pub(crate) fn build(view: &BrowserView) -> gtk::Widget {
 
 /// Keeps a table that is wider than the window from widening the whole page.
 fn scrolled_sideways(table: &gtk::Box) -> gtk::ScrolledWindow {
+    // Room for the scrollbar, which lies over the last row otherwise.
+    table.set_margin_bottom(SCROLLBAR_ROOM);
     gtk::ScrolledWindow::builder()
         .child(table)
         .vscrollbar_policy(gtk::PolicyType::Never)
