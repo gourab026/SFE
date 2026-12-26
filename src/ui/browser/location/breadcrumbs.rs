@@ -5,7 +5,8 @@ use crate::ui::browser::clipboard::{
     PreparedFileDrop, arm_spring_load_navigation, copy_path_text, prepare_file_drop_target,
 };
 use crate::ui::browser::{
-    DropHandler, ViewState, attach_drop_target, commit_dropped_value, file_drop_action,
+    ViewState, attach_drop_target, commit_dropped_value, content_drop::view_drop_handler,
+    file_drop_action,
 };
 use crate::ui::browser_modes::BrowserMode;
 use crate::ui::collection_interaction::{MiddleClickAction, middle_click_action};
@@ -213,14 +214,7 @@ fn attach_crumb_drop_target(button: &gtk::Button, crumb: Location, weak: &Weak<V
     drop.connect_leave(move |_| {
         state_for_leave.cancel_spring_load_navigation();
     });
-    let handler: DropHandler = {
-        let weak = weak.clone();
-        Rc::new(move |destination, request| {
-            if let Some(state) = weak.upgrade() {
-                state.commit_drop(destination, request);
-            }
-        })
-    };
+    let handler = view_drop_handler(weak.clone());
     let handler_for_drop = handler.clone();
     let state_for_drop = drop_state.clone();
     drop.connect_drop(move |target, value, _, _| {

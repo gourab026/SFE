@@ -304,7 +304,7 @@ impl RowClick {
         let selected_count_before = selection.selection().size();
         self.handle.pointer.was_selected.set(selected_before);
         let change = crate::ui::collection_interaction::pointer_selection(
-            &selection.selection(),
+            &self.selection_to_extend(press),
             press.position,
             anchored_row(context),
             context
@@ -327,6 +327,21 @@ impl RowClick {
             preserve_group,
             activate,
             location_hold,
+        }
+    }
+
+    /// Control adds to what the user picked, which a load cursor is not.
+    fn selection_to_extend(&self, press: &RowPress) -> gtk::Bitset {
+        let context = self.context();
+        let had_load_cursor = !context.search_active.get()
+            && context
+                .state
+                .upgrade()
+                .is_some_and(|state| state.browser.take_load_cursor(context.depth));
+        if had_load_cursor && press.control && !press.shift {
+            gtk::Bitset::new_empty()
+        } else {
+            context.selection.selection()
         }
     }
 
@@ -388,6 +403,7 @@ impl RowClick {
         let Some(state) = context.state.upgrade() else {
             return;
         };
+        state.last_click.take();
         let Some(entry) = context.view_entry(&state, press.position) else {
             return;
         };
@@ -498,7 +514,9 @@ impl RowClick {
             return;
         };
         let reopening = state.browser.is_open_child(context.depth, &entry.location);
-        let slow_click_rename = self.is_slow_click_rename(press, &outcome, reopening)
+        let clicked_before = state.clicked_before(&entry.location, press.count);
+        let slow_click_rename = clicked_before
+            && self.is_slow_click_rename(press, &outcome, reopening)
             && self.renames_entry(&state, &entry)
             && self.hits_name(gesture, press);
         let activate = outcome.activate && !slow_click_rename;

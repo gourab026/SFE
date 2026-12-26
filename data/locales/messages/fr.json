@@ -1175,5 +1175,9 @@
   "“%{name}”: %{reason}": "« %{name} » : %{reason}",
   "Step %{number} of %{total}: %{name}": "Étape %{number} sur %{total} : %{name}",
   "Step %{number}, “%{name}”, failed, so the macro stopped there": "L’étape %{number}, « %{name} », a échoué ; la macro s’est arrêtée là",
-  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "L’étape %{number}, « %{name} », ne prend pas en charge les fichiers reçus ; la macro s’est arrêtée là"
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "L’étape %{number}, « %{name} », ne prend pas en charge les fichiers reçus ; la macro s’est arrêtée là",
+  "Install “%{name}”?": "Installer « %{name} » ?",
+  "Uninstall “%{name}”?": "Désinstaller « %{name} » ?",
+  "“%{name}” is in your app menu.": "« %{name} » est dans votre menu des applications.",
+  "It was made for another type of processor: %{processor}.": "Elle est conçue pour un autre type de processeur : %{processor}."
 }

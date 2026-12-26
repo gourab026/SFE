@@ -82,7 +82,7 @@ impl BrowserView {
 
     pub(in crate::ui) fn close_pane(&self, depth: usize) {
         if self.view_mode() == BrowserMode::Columns {
-            self.state.browser.close_column(depth);
+            self.state.close_pane(depth);
         }
     }
 

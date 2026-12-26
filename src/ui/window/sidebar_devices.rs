@@ -44,7 +44,25 @@ pub(super) enum DeviceRow {
 }
 
 impl SidebarState {
+    /// The name and mounted folder of every drive the sidebar has a row for.
+    pub(super) fn current_devices(&self) -> Vec<(String, Option<Location>)> {
+        let volumes = self.volume_monitor.volumes();
+        let system = super::system_drives::system_drives(&super::home_directory())
+            .into_iter()
+            .map(|drive| (drive.name, Some(Location::local(&drive.root))));
+        let mounts = self
+            .mounts_without_volumes(&volumes)
+            .into_iter()
+            .map(|(name, location, _)| (name, Some(location)));
+        let volumes = volumes
+            .iter()
+            .filter(|volume| !self.hides_volume(volume))
+            .map(|volume| (volume.name().to_string(), mounted_volume_location(volume)));
+        system.chain(mounts).chain(volumes).collect()
+    }
+
     pub(super) fn append_devices(self: &Rc<Self>) {
+        self.listed_devices.replace(self.current_devices());
         let volumes = self.volume_monitor.volumes();
         let mounts = self.mounts_without_volumes(&volumes);
         let password_drives =

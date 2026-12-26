@@ -1,0 +1,7 @@
+{"scenario":"held-folder-takes-drop-as-it-opens","modes":["list","icons"],"layout":"us","mutation":null,"known_bug":null,"tree":{"note.txt":"note\n","work":{}}}
+{"wait":{"entries":{"contains":["note.txt","work"]},"dir":"$root"},"message":"the file and the folder to be listed"}
+{"drag":{"from":{"entry":"note.txt"},"to":{"entry":"work","part":"icon"}},"release":false}
+{"wait":{"directory":"work"},"message":"the held folder to open"}
+{"button_up":1}
+{"fs":{"path":"work/note.txt","text":"note\n"},"message":"the file to land in the folder that just opened"}
+{"fs":{"path":"note.txt","exists":false},"message":"the moved file to leave its folder"}

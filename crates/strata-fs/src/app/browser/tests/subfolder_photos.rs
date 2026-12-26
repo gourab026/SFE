@@ -29,7 +29,11 @@ fn listed(browser: &Browser, root: &Path) -> Vec<String> {
 }
 
 fn open(root: &Path, wanted: &Rc<Cell<bool>>) -> Rc<Browser> {
-    let browser = Browser::new(Rc::new(LocalFileSource));
+    open_from(Rc::new(LocalFileSource), root, wanted)
+}
+
+fn open_from(source: Rc<dyn FileSource>, root: &Path, wanted: &Rc<Cell<bool>>) -> Rc<Browser> {
+    let browser = Browser::new(source);
     let wanted = wanted.clone();
     browser.set_photo_listing(move |_| PhotoListing {
         dates: true,
@@ -115,6 +119,30 @@ fn a_change_in_a_subfolder_updates_only_its_photos() {
             "notes.txt"
         ]
     );
+    drain_main_context();
+}
+
+#[test]
+fn a_photo_added_just_after_the_listing_of_its_subfolder_is_not_missed() {
+    let _serial = crate::test_support::ASYNC_MAIN_CONTEXT_DEFAULT
+        .lock()
+        .expect("async lock");
+    let folder = folder_of_photos();
+    // The later change needs another timestamp than this one.
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    let source = Rc::new(LateWatchSource::default());
+    let browser = open_from(source.clone(), folder.path(), &Rc::new(Cell::new(true)));
+
+    fs::write(folder.path().join("2026/new.jpg"), "photo").expect("photo");
+    source.watches_go_live();
+
+    let shown = || {
+        listed(&browser, folder.path())
+            .iter()
+            .any(|name| name == "2026/new.jpg")
+    };
+    pump_until(shown);
+    assert!(shown());
     drain_main_context();
 }
 

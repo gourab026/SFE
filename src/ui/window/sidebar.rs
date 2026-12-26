@@ -341,6 +341,7 @@ impl SidebarState {
             view,
             volume_monitor,
             mount_monitor: gio_unix::MountMonitor::get(),
+            listed_devices: RefCell::default(),
             sections_shown: RefCell::new(preference_manager.sidebar_sections()),
             section_draft: RefCell::default(),
             blank_menu: RefCell::new(None),
@@ -516,7 +517,11 @@ fn connect_device_changes(
     ];
     let weak = Rc::downgrade(state);
     let mount_handler = state.mount_monitor.connect_mounts_changed(move |_| {
-        if let Some(state) = weak.upgrade() {
+        // Every AppImage or container start mounts something. Rebuilding for those would
+        // drop a click in progress on a row.
+        if let Some(state) = weak.upgrade()
+            && *state.listed_devices.borrow() != state.current_devices()
+        {
             state.queue_rebuild();
         }
     });

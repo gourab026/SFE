@@ -577,6 +577,42 @@ fn a_noisy_progress_file_is_bounded() {
 }
 
 #[test]
+fn every_made_file_is_reported_however_much_is_written_at_once() {
+    const FILES: usize = 3_000;
+    let fixture = tempfile::tempdir().expect("fixture");
+    let progress = fixture.path().join("progress.jsonl");
+    let lines: String = (0..FILES)
+        .map(|index| {
+            format!(
+                "{{\"event\":\"progress\",\"processed\":{index}}}\n\
+                 {{\"event\":\"output\",\"path\":\"/tmp/Größe-日本語-{index}.png\"}}\n"
+            )
+        })
+        .collect();
+    let made = Arc::new(Mutex::new(Vec::new()));
+    let sink: ActionEventSink = {
+        let made = made.clone();
+        Arc::new(move |event| {
+            if let ActionRunEvent::Created(path) = event {
+                made.lock().expect("made files").push(path);
+            }
+        })
+    };
+    // The first part ends inside a character.
+    let cut = lines.find('ö').expect("a long character") + 1;
+    fs::write(&progress, &lines.as_bytes()[..cut]).expect("progress file");
+    let mut reader = ProgressReader::open(&progress);
+    assert_eq!(reader.drain(&sink, 10), 1);
+    fs::write(&progress, &lines).expect("progress file");
+
+    assert_eq!(reader.drain(&sink, 9), 9, "the budget is respected");
+
+    let made = made.lock().expect("made files");
+    assert_eq!(made.len(), FILES);
+    assert_eq!(made[0], PathBuf::from("/tmp/Größe-日本語-0.png"));
+}
+
+#[test]
 fn a_planted_scratch_base_is_refused() {
     let fixture = tempfile::tempdir().expect("fixture");
     let elsewhere = fixture.path().join("elsewhere");

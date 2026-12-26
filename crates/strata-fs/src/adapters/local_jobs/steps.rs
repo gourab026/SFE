@@ -23,6 +23,13 @@ struct Macro<'a> {
     created: Vec<PathBuf>,
 }
 
+#[derive(Default)]
+struct Reported {
+    made: Vec<PathBuf>,
+    /// What was made and what was left as it is, in the order it was reported.
+    next: Vec<PathBuf>,
+}
+
 /// Why a macro ended before its last step finished.
 enum Stop {
     Cancelled,
@@ -102,7 +109,7 @@ impl Macro<'_> {
         let mut known = HashSet::new();
         let mut reported = Vec::new();
         for (batch, inputs) in batches.into_iter().enumerate() {
-            let made = self.run_batch(
+            let batch_reported = self.run_batch(
                 Batch {
                     step: index,
                     number: batch,
@@ -112,13 +119,17 @@ impl Macro<'_> {
                 inputs.clone(),
                 per_item.then_some((batch + 1, total)),
             )?;
-            let result = if made.is_empty() { &inputs } else { &made };
+            let result = if batch_reported.next.is_empty() {
+                &inputs
+            } else {
+                &batch_reported.next
+            };
             for path in result {
                 if fs::symlink_metadata(path).is_ok() && known.insert(path.clone()) {
                     next.push(path.clone());
                 }
             }
-            reported.extend(made);
+            reported.extend(batch_reported.made);
         }
         if !reported.is_empty() {
             self.created = reported;
@@ -132,14 +143,14 @@ impl Macro<'_> {
         action: &ActionHandle,
         inputs: Vec<PathBuf>,
         position: Option<(usize, usize)>,
-    ) -> Result<Vec<PathBuf>, Stop> {
+    ) -> Result<Reported, Stop> {
         if self.cancellation.is_cancelled() {
             return Err(Stop::Cancelled);
         }
         let heading = self.heading(batch.step);
         let steps = self.actions.len();
         (self.sink)(batch.progress(steps, 0.0, &heading));
-        let made = Arc::new(Mutex::new(Vec::new()));
+        let reported = Arc::new(Mutex::new(Reported::default()));
         let invocation = Invocation {
             inputs,
             parent: self.parent.clone(),
@@ -147,13 +158,17 @@ impl Macro<'_> {
             position,
         };
         let watcher = {
-            let (sink, made) = (self.sink.clone(), made.clone());
+            let (sink, reported) = (self.sink.clone(), reported.clone());
             let earlier = self.log.text().to_owned();
             let watched: ActionEventSink = Arc::new(move |event| match event {
                 ActionRunEvent::Created(path) => {
-                    made.lock()
-                        .unwrap_or_else(PoisonError::into_inner)
-                        .push(path);
+                    let mut reported = reported.lock().unwrap_or_else(PoisonError::into_inner);
+                    reported.next.push(path.clone());
+                    reported.made.push(path);
+                }
+                ActionRunEvent::Unchanged(path) => {
+                    let mut reported = reported.lock().unwrap_or_else(PoisonError::into_inner);
+                    reported.next.push(path);
                 }
                 ActionRunEvent::Progress(script) => {
                     sink(batch.progress(steps, script_fraction(&script), &heading));
@@ -172,12 +187,13 @@ impl Macro<'_> {
             &watcher,
             self.cancellation,
         );
-        let made = std::mem::take(&mut *made.lock().unwrap_or_else(PoisonError::into_inner));
+        let reported =
+            std::mem::take(&mut *reported.lock().unwrap_or_else(PoisonError::into_inner));
         if let Err(stop) = self.outcome(batch.step, ended) {
-            self.created.extend(made);
+            self.created.extend(reported.made);
             return Err(stop);
         }
-        Ok(made)
+        Ok(reported)
     }
 
     fn outcome(&mut self, index: usize, ended: io::Result<ActionRunEvent>) -> Result<(), Stop> {

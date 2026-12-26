@@ -36,6 +36,7 @@ const SIZE_NOTICE_DURATION: Duration = Duration::from_millis(1200);
 
 pub(in crate::ui) type PlaybackHandoff = Rc<dyn Fn(&Location) -> Option<Duration>>;
 
+mod appimage;
 mod archive;
 mod bulk_rename;
 pub(super) mod camera_scroll;
@@ -99,17 +100,18 @@ mod view_selection;
 mod view_setup;
 mod view_state;
 
-#[cfg(test)]
-pub(super) use crate::ui::browser::clipboard::clipboard_mark;
 #[cfg(feature = "qa")]
 pub(crate) use crate::ui::browser::clipboard::formats::read_mime_bytes;
+pub(in crate::ui) use crate::ui::browser::clipboard::formats::{offers_files, read_files};
 pub(super) use crate::ui::browser::clipboard::{
-    ClipboardMark, ClipboardMarks, file_drag_content, mark_in, set_mark_result_style,
+    ClipboardMark, ClipboardMarks, clipboard_mark, file_drag_content, mark_in,
+    set_mark_result_style,
 };
 pub(crate) use crate::ui::browser::clipboard::{
     PreparedFileDrop, active_drag_snapshot, active_file_drag_source, arm_spring_load_navigation,
     clear_active_drag, drag_actions_for_modifiers, file_drag_hover_target, file_drop_action,
-    locations_from_file_list_value, prepare_file_drop_target,
+    install_directory_drop_target, install_folder_drop_target, locations_from_file_list_value,
+    prepare_file_drop_target,
 };
 pub(crate) use crate::ui::browser::collection::{
     ActivePaneFilter, bind_listing_filter, detach_collection_view, filter_placeholder,
@@ -293,6 +295,8 @@ pub(super) struct ViewState {
     typed_rename: RefCell<Option<file_commands::TypedRenameFollow>>,
     pending_click_rename: RefCell<Option<glib::SourceId>>,
     click_rename_generation: Cell<u64>,
+    /// The item of the last click, unless that was a double click.
+    last_click: RefCell<Option<Location>>,
     pending_new_entry: RefCell<Option<Rc<PendingEntryRename>>>,
     progress_state: RefCell<Rc<FileProgressState>>,
     /// The move the user started last, until it ends.
@@ -552,8 +556,12 @@ fn paste_destination(
     column: Option<Location>,
     load_cursor: bool,
 ) -> Option<Location> {
+    // A folder that was just copied is still selected; its copy belongs beside it.
+    let copied = |folder: &FileEntry| clipboard_mark(&folder.location) != ClipboardMark::None;
     match selected {
-        [folder] if folder.is_directory() && !load_cursor => Some(folder.location.clone()),
+        [folder] if folder.is_directory() && !load_cursor && !copied(folder) => {
+            Some(folder.location.clone())
+        }
         _ => column,
     }
     .filter(|location| !is_trash_location(location) && !location.is_collection())

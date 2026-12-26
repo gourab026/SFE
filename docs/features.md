@@ -43,6 +43,7 @@ SFE keeps its settings in `~/.config/sfe`, so it runs alongside Strata without t
 | **Free up space** | Finds thumbnails, app caches and old downloads; you choose what goes to the Trash. Off until you turn it on. |
 | **Colour tags** | Coloured dots on files and folders, and a sidebar list of everything with each colour. |
 | **Easy Connect to server** | Windows/NAS shares, SSH, FTP, WebDAV/Nextcloud and NFS with simple fields; `~/.ssh/config` hosts in one click, saved servers, and an optional remembered password. |
+| **Install AppImages** | Open an AppImage and SFE offers to install it: it moves to `~/Applications` and gets an entry in the app menu. Or run it once. Right-click an installed one to uninstall it. See [docs/appimages.md](appimages.md). |
 | **Default file manager in one click** | Settings → General makes SFE open your folders, including Super+E on Xfce. |
 | **Reorganised Settings** | Grouped pages (Basics, Look, More) with search that finds any option. |
 | **Status bar and effects** | Item counts and free space at the bottom; optional subtle motion effects. |

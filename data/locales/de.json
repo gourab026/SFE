@@ -2467,5 +2467,21 @@
   "Each step works on the files the step before it made. If a step fails, the rest do not run.": "Jeder Schritt arbeitet mit den Dateien, die der vorherige erstellt hat. Schlägt ein Schritt fehl, werden die restlichen nicht ausgeführt.",
   "Only macros can list steps": "Nur Makros können Schritte enthalten",
   "A macro cannot run itself": "Ein Makro kann sich nicht selbst ausführen",
-  "settings_keywords.new-macro": "schritte kette reihenfolge mehrere aktionen automatisierung stapel"
+  "settings_keywords.new-macro": "schritte kette reihenfolge mehrere aktionen automatisierung stapel",
+  "Install app…": "App installieren…",
+  "Uninstall app…": "App deinstallieren…",
+  "It moves to your Applications folder and appears in the app menu.": "Die App wird in Ihren Ordner Applications verschoben und erscheint im App-Menü.",
+  "This replaces the installed version, which goes to the Trash.": "Sie ersetzt die installierte Version, die in den Papierkorb kommt.",
+  "Apps run with all your permissions. Only use apps you trust.": "Apps laufen mit all Ihren Berechtigungen. Verwenden Sie nur Apps, denen Sie vertrauen.",
+  "Run once": "Einmal ausführen",
+  "Destination": "Ziel",
+  "Uninstall": "Deinstallieren",
+  "It goes to the Trash and leaves the app menu. The app's own settings and files stay.": "Die App kommt in den Papierkorb und verschwindet aus dem App-Menü. Ihre eigenen Einstellungen und Dateien bleiben erhalten.",
+  "Unable to install the app": "App konnte nicht installiert werden",
+  "Unable to uninstall the app": "App konnte nicht deinstalliert werden",
+  "This is not an AppImage.": "Das ist kein AppImage.",
+  "This app can't run on this computer": "Diese App kann auf diesem Computer nicht ausgeführt werden",
+  "It needs libfuse2. Install the package called libfuse2, fuse2 or fuse-libs, then open the app again.": "Sie benötigt libfuse2. Installieren Sie das Paket libfuse2, fuse2 oder fuse-libs und öffnen Sie die App dann erneut.",
+  "Programs can't run on this drive. Install the app to use it.": "Auf diesem Laufwerk können keine Programme ausgeführt werden. Installieren Sie die App, um sie zu verwenden.",
+  "Programs can't run on the drive with your Applications folder.": "Auf dem Laufwerk mit Ihrem Ordner Applications können keine Programme ausgeführt werden."
 }

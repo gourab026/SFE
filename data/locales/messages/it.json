@@ -1175,5 +1175,9 @@
   "“%{name}”: %{reason}": "“%{name}”: %{reason}",
   "Step %{number} of %{total}: %{name}": "Passaggio %{number} di %{total}: %{name}",
   "Step %{number}, “%{name}”, failed, so the macro stopped there": "Il passaggio %{number}, “%{name}”, non è riuscito, quindi la macro si è fermata lì",
-  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Il passaggio %{number}, “%{name}”, non funziona con i file ricevuti, quindi la macro si è fermata lì"
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Il passaggio %{number}, “%{name}”, non funziona con i file ricevuti, quindi la macro si è fermata lì",
+  "Install “%{name}”?": "Installare “%{name}”?",
+  "Uninstall “%{name}”?": "Disinstallare “%{name}”?",
+  "“%{name}” is in your app menu.": "“%{name}” è nel menu delle app.",
+  "It was made for another type of processor: %{processor}.": "È stata creata per un altro tipo di processore: %{processor}."
 }

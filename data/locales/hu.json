@@ -2467,5 +2467,21 @@
   "Each step works on the files the step before it made. If a step fails, the rest do not run.": "Minden lépés az előző lépés által készített fájlokkal dolgozik. Ha egy lépés sikertelen, a többi nem fut le.",
   "Only macros can list steps": "Csak makrók tartalmazhatnak lépéseket",
   "A macro cannot run itself": "Egy makró nem futtathatja önmagát",
-  "settings_keywords.new-macro": "lépések lánc sorozat több művelet sorrend automatizálás köteg"
+  "settings_keywords.new-macro": "lépések lánc sorozat több művelet sorrend automatizálás köteg",
+  "Install app…": "Alkalmazás telepítése…",
+  "Uninstall app…": "Alkalmazás eltávolítása…",
+  "It moves to your Applications folder and appears in the app menu.": "Az Applications mappába kerül, és megjelenik az alkalmazásmenüben.",
+  "This replaces the installed version, which goes to the Trash.": "Ez lecseréli a telepített verziót, amely a kukába kerül.",
+  "Apps run with all your permissions. Only use apps you trust.": "Az alkalmazások az Ön összes jogosultságával futnak. Csak megbízható alkalmazásokat használjon.",
+  "Run once": "Futtatás egyszer",
+  "Destination": "Cél",
+  "Uninstall": "Eltávolítás",
+  "It goes to the Trash and leaves the app menu. The app's own settings and files stay.": "A kukába kerül, és eltűnik az alkalmazásmenüből. Az alkalmazás saját beállításai és fájljai megmaradnak.",
+  "Unable to install the app": "Nem telepíthető az alkalmazás",
+  "Unable to uninstall the app": "Nem távolítható el az alkalmazás",
+  "This is not an AppImage.": "Ez nem AppImage-fájl.",
+  "This app can't run on this computer": "Ez az alkalmazás nem futtatható ezen a számítógépen",
+  "It needs libfuse2. Install the package called libfuse2, fuse2 or fuse-libs, then open the app again.": "A libfuse2 szükséges hozzá. Telepítse a libfuse2, fuse2 vagy fuse-libs nevű csomagot, majd nyissa meg újra az alkalmazást.",
+  "Programs can't run on this drive. Install the app to use it.": "Ezen a meghajtón nem futtathatók programok. A használatához telepítse az alkalmazást.",
+  "Programs can't run on the drive with your Applications folder.": "Az Applications mappát tartalmazó meghajtón nem futtathatók programok."
 }

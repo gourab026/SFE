@@ -147,7 +147,7 @@ impl PaneBase {
             super::drag_drop::install_mode_directory_drop_target(
                 &self.stack,
                 destination,
-                inputs.transfer.clone(),
+                &inputs.transfer,
             );
         }
         self.content.append(filter_revealer);

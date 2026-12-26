@@ -11,7 +11,7 @@ use std::time::Duration;
 use gtk::prelude::*;
 use gtk::{gio, glib};
 
-use crate::app::bulk_rename::{PlannedName, RenameRule, plan};
+use crate::app::bulk_rename::{PlannedName, RenameRule, plan, shown};
 use crate::model::FileEntry;
 use crate::services::OperationRequestId;
 use crate::ui::browser::ViewState;
@@ -23,6 +23,8 @@ use crate::ui::modal::{
 };
 
 const PREVIEW_HEIGHT: i32 = 220;
+/// Every keystroke draws the preview again.
+const PREVIEW_ROWS: usize = 200;
 const BUSY_RETRIES: u32 = 25;
 
 /// Renames still to start, and the one in flight.
@@ -66,9 +68,18 @@ impl Form {
             self.preview.remove(&child);
         }
         let planned = self.planned();
-        for (index, name) in self.names.iter().enumerate() {
-            let outcome = planned.as_ref().and_then(|planned| planned.get(index));
-            self.preview.append(&preview_row(name, outcome));
+        let rows = planned.as_ref().map_or_else(
+            || (0..self.names.len().min(PREVIEW_ROWS)).collect(),
+            |planned| shown(planned, PREVIEW_ROWS),
+        );
+        for index in &rows {
+            let outcome = planned.as_ref().and_then(|planned| planned.get(*index));
+            self.preview
+                .append(&preview_row(&self.names[*index], outcome));
+        }
+        if self.names.len() > rows.len() {
+            let more = crate::i18n::count("more_items", self.names.len() - rows.len());
+            self.preview.append(&form_label(&more));
         }
         let ready = planned.is_some_and(|planned| {
             !planned.iter().any(PlannedName::blocks)

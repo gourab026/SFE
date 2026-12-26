@@ -14,10 +14,18 @@ use super::{
     wanted::pick,
 };
 
+/// The item's own icon, not the arrow that opens a folder in place.
 fn icon(widget: &gtk::Widget) -> Option<gtk::Widget> {
-    presented(widget)
-        .into_iter()
-        .find(|widget| role_name(widget) == "image" && state::rendered_bounds(widget).is_some())
+    let in_arrow = |image: &gtk::Widget| {
+        image
+            .parent()
+            .is_some_and(|parent| parent.has_css_class("tree-toggle"))
+    };
+    presented(widget).into_iter().find(|widget| {
+        role_name(widget) == "image"
+            && !in_arrow(widget)
+            && state::rendered_bounds(widget).is_some()
+    })
 }
 
 pub(crate) fn locate(

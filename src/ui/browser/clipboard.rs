@@ -6,15 +6,16 @@ use crate::adapters::{
 use crate::model::{FileEntry, Location};
 use crate::services::{
     CrossVolumeDropStrategy, DropActionInput, DropCommit, DropOverride, TransferKind,
-    VolumeRelation, drop_commit, transferable_drop_sources,
+    VolumeRelation, drop_commit, io_error_message, save_new_file, transferable_drop_sources,
 };
 use crate::ui::browser::ViewState;
 use crate::ui::browser::columns::set_mark_path_style;
 use crate::ui::browser::content_drop::{
-    self, DropHandler, DropRequest, attach_drop_target, commit_dropped_value,
+    self, DropHandler, attach_drop_target, commit_dropped_value,
 };
 use crate::ui::browser::paths::{can_remove_location, is_trash_location};
 use crate::ui::browser::transfer::ConflictFocus;
+use crate::ui::modal::show_error_dialog;
 use formats::ClipboardFiles;
 use gtk::glib;
 use gtk::prelude::*;
@@ -363,56 +364,48 @@ fn restatus_file_drop(target: &gtk::DropTarget, state: &Rc<FileDropState>) {
     drop.status(target.actions(), drop_commit_action(commit));
 }
 
-pub(super) fn install_directory_drop_target(
-    state: &Rc<ViewState>,
+/// Takes files dropped on `widget`, which shows the folder `destination`. Trash, Recent and
+/// colour-tag listings refuse them.
+pub(crate) fn install_directory_drop_target(
     widget: &impl IsA<gtk::Widget>,
     destination: Location,
+    handler: DropHandler,
 ) {
     if is_trash_location(&destination) || destination.is_collection() {
         return;
     }
     widget.add_css_class("file-drop-zone");
+    install_folder_drop_target(widget, move || Some(destination.clone()), handler);
+}
+
+/// Takes files dropped on `widget` into the folder `destination` names at that moment.
+pub(crate) fn install_folder_drop_target(
+    widget: &impl IsA<gtk::Widget>,
+    destination: impl Fn() -> Option<Location> + 'static,
+    handler: DropHandler,
+) {
     let PreparedFileDrop {
         target: drop,
         state: drop_state,
-    } = prepare_file_drop_target({
-        let destination = destination.clone();
-        move || Some(destination.clone())
-    });
+    } = prepare_file_drop_target(destination);
     let state_for_enter = drop_state.clone();
     drop.connect_enter(move |target, _, _| file_drop_action(target, &state_for_enter));
     let state_for_motion = drop_state.clone();
     drop.connect_motion(move |target, _, _| file_drop_action(target, &state_for_motion));
-    let weak = Rc::downgrade(state);
-    let handler: DropHandler = Rc::new(move |destination, request| {
-        if let Some(state) = weak.upgrade() {
-            state.commit_drop(destination, request);
-        }
-    });
     let handler_for_drop = handler.clone();
     let state_for_drop = drop_state.clone();
     drop.connect_drop(move |target, value, _, _| {
+        let Some(destination) = state_for_drop.destination() else {
+            return false;
+        };
         let handler = handler_for_drop.clone();
-        let sources = state_for_drop.sources(target);
-        if sources.is_empty() || content_drop::value_kind(value) != content_drop::ValueKind::Files {
-            return commit_dropped_value(
-                target,
-                value,
-                destination.clone(),
-                &state_for_drop,
-                move |destination, request| handler(destination, request),
-            );
-        }
-        file_drop_commit(
+        commit_dropped_value(
             target,
-            destination.clone(),
-            sources.to_vec(),
+            value,
+            destination,
             &state_for_drop,
-            move |destination, sources, commit| {
-                handler(destination, DropRequest::Files(sources, commit));
-            },
-        );
-        true
+            move |destination, request| handler(destination, request),
+        )
     });
     attach_drop_target(widget, &drop, &drop_state, handler);
 }
@@ -1107,10 +1100,19 @@ impl ViewState {
                     _ => nothing(),
                 };
             };
-            if let Some(state) = weak.upgrade() {
-                let move_sources = cut || is_cut_match(&sources);
-                state.paste_transfer(destination, sources, move_sources, focus);
+            let Some(state) = weak.upgrade() else {
+                return;
+            };
+            if sources.iter().any(|source| destination.is_within(source)) {
+                show_error_dialog(
+                    &state.overlay,
+                    &crate::i18n::tr("Unable to transfer"),
+                    &crate::i18n::tr("Can\u{2019}t put a folder inside itself"),
+                );
+                return;
             }
+            let move_sources = cut || is_cut_match(&sources);
+            state.paste_transfer(destination, sources, move_sources, focus);
         });
     }
 
@@ -1124,11 +1126,15 @@ impl ViewState {
         };
         let png_bytes = texture.save_to_png_bytes();
         let stem = crate::i18n::tr("pasted_image.name");
-        gio::spawn_blocking(move || {
-            if let Err(error) =
-                crate::services::save_new_file(&dir, &stem, "png", png_bytes.as_ref())
-            {
-                tracing::warn!(%error, "unable to write pasted image");
+        let overlay = self.overlay.clone();
+        glib::MainContext::default().spawn_local(async move {
+            let saved = gio::spawn_blocking(move || save_new_file(&dir, &stem, "png", &png_bytes));
+            if let Ok(Err(error)) = saved.await {
+                show_error_dialog(
+                    &overlay,
+                    &crate::i18n::tr("Unable to complete operation"),
+                    &io_error_message(&error),
+                );
             }
         });
     }

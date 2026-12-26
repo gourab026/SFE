@@ -18,6 +18,7 @@ fn below(root: &TempDir, max_entries: usize) -> SubfolderListing {
             location: Location::local(root.path()),
             include_metadata: true,
             max_entries,
+            max_stamps: 2,
             time_budget: Duration::from_secs(30),
         },
         Rc::new(move |listing| {
@@ -67,7 +68,8 @@ fn only_photos_and_videos_of_visible_subfolders_are_found() {
 
     let found = below(&root, 100);
     let photos = relative(&root, found.entries.iter().map(|entry| &entry.location));
-    let folders = relative(&root, found.folders.iter());
+    let folders = relative(&root, found.folders.iter().map(|folder| &folder.location));
+    let stamped = found.folders.iter().map(|folder| folder.stamp.is_some());
     let sized = found
         .entries
         .iter()
@@ -75,6 +77,7 @@ fn only_photos_and_videos_of_visible_subfolders_are_found() {
 
     assert_eq!(photos, ["2025/a.jpg", "2025/may/film.mp4", "2026/raw.dng"]);
     assert_eq!(folders, ["2025", "2025/may", "2026"]);
+    assert_eq!(stamped.collect::<Vec<_>>(), [true, true, false]);
     assert!(sized);
     assert!(!found.truncated);
 }

@@ -194,6 +194,14 @@ impl ViewState {
         }
     }
 
+    /// Notes a click and tells whether the one before it was on the same item. An item that was
+    /// selected for the user, by a paste or by opening its folder, must not be renamed by its
+    /// first click: Ctrl+C would then copy the name instead of the file.
+    pub(in crate::ui) fn clicked_before(&self, location: &Location, press_count: i32) -> bool {
+        let click = (press_count == 1).then(|| location.clone());
+        self.last_click.replace(click).as_ref() == Some(location)
+    }
+
     pub(in crate::ui) fn schedule_click_rename(
         self: &Rc<Self>,
         depth: usize,

@@ -1175,5 +1175,9 @@
   "“%{name}”: %{reason}": "「%{name}」: %{reason}",
   "Step %{number} of %{total}: %{name}": "ステップ %{number}/%{total}: %{name}",
   "Step %{number}, “%{name}”, failed, so the macro stopped there": "ステップ %{number}「%{name}」が失敗したため、マクロはそこで停止しました",
-  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "ステップ %{number}「%{name}」は渡されたファイルに対応していないため、マクロはそこで停止しました"
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "ステップ %{number}「%{name}」は渡されたファイルに対応していないため、マクロはそこで停止しました",
+  "Install “%{name}”?": "「%{name}」をインストールしますか？",
+  "Uninstall “%{name}”?": "「%{name}」をアンインストールしますか？",
+  "“%{name}” is in your app menu.": "「%{name}」がアプリメニューに追加されました。",
+  "It was made for another type of processor: %{processor}.": "別の種類のプロセッサ向けに作られています: %{processor}。"
 }

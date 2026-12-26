@@ -1175,5 +1175,9 @@
   "“%{name}”: %{reason}": "«%{name}»: %{reason}",
   "Step %{number} of %{total}: %{name}": "Шаг %{number} из %{total}: %{name}",
   "Step %{number}, “%{name}”, failed, so the macro stopped there": "Шаг %{number}, «%{name}», завершился ошибкой, поэтому макрос остановился на нём",
-  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Шаг %{number}, «%{name}», не подходит для полученных файлов, поэтому макрос остановился на нём"
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Шаг %{number}, «%{name}», не подходит для полученных файлов, поэтому макрос остановился на нём",
+  "Install “%{name}”?": "Установить «%{name}»?",
+  "Uninstall “%{name}”?": "Удалить «%{name}»?",
+  "“%{name}” is in your app menu.": "«%{name}» теперь в меню приложений.",
+  "It was made for another type of processor: %{processor}.": "Оно создано для другого типа процессора: %{processor}."
 }

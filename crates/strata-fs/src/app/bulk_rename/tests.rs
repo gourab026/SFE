@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use super::{PlannedName, RenameRule, plan};
+use super::{PlannedName, RenameRule, plan, shown};
 
 /// Plans `batch` in a folder holding the batch plus `others`.
 fn planned(batch: &[&str], others: &[&str], rule: &RenameRule) -> Vec<PlannedName> {
@@ -112,4 +112,13 @@ fn two_items_wanting_the_same_free_name_both_block() {
         planned(&["b-1", "b-2"], &[], &replacing("-", "")),
         [new("b1"), new("b2")]
     );
+}
+
+#[test]
+fn a_long_batch_shows_the_names_that_block_it_first() {
+    let taken = PlannedName::Taken("b".into());
+    let batch = [new("a"), PlannedName::Unchanged, taken, new("c")];
+
+    assert_eq!(shown(&batch, 4), [0, 1, 2, 3]);
+    assert_eq!(shown(&batch, 2), [2, 0]);
 }

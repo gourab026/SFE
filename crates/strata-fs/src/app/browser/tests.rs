@@ -39,6 +39,7 @@ mod selection;
 mod staged_sort;
 mod staging;
 mod subfolder_photos;
+mod tree;
 mod undo;
 mod undo_refresh;
 use crate::{
