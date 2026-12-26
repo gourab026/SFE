@@ -127,6 +127,9 @@ from a toolbar button or with the sidebar focused, they restore the selection an
 leave focus where it is. Sidebar places, breadcrumbs and typed paths focus the
 listing, as on a first visit.
 
+The item a folder selects as it opens is a starting point for the keyboard, not a
+choice: **Ctrl**+click and a month's **Select all** start without it.
+
 In Columns, Back, Forward, Up and breadcrumbs that return to an ancestor of the
 current directory select the folder you came from, with the cursor on it, and leave
 its column closed. When that folder is gone or hidden, the first row shown is

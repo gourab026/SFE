@@ -353,6 +353,10 @@ impl SelectionClick {
         let modifiers = gesture.current_event_state();
         let (control, shift) = press_modifiers(modifiers);
         sequence.press(modifiers);
+        if browser.take_load_cursor(self.depth) && control && !shift {
+            unselect_quietly(&self.selection, &self.syncing);
+            self.clear_other_sections();
+        }
         self.slow_click
             .was_selected
             .set(self.selection.is_selected(position));
@@ -400,9 +404,7 @@ impl SelectionClick {
     fn clear_other_sections(&self) {
         for section in self.sections() {
             if section.selection != self.selection {
-                let was_syncing = section.syncing.replace(true);
-                section.selection.unselect_all();
-                section.syncing.set(was_syncing);
+                unselect_quietly(&section.selection, &section.syncing);
             }
         }
     }
@@ -466,6 +468,12 @@ impl SelectionClick {
             &gtk::Bitset::new_range(0, self.selection.n_items()),
         );
     }
+}
+
+fn unselect_quietly(selection: &gtk::MultiSelection, syncing: &Cell<bool>) {
+    let was_syncing = syncing.replace(true);
+    selection.unselect_all();
+    syncing.set(was_syncing);
 }
 
 /// A modified click on an icon card's content focuses that card.

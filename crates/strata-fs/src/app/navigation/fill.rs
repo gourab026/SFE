@@ -148,6 +148,19 @@ impl NavigationState {
         self.selection_commit = true;
     }
 
+    /// Makes a load cursor the user's own selection. Returns whether there was one, so a
+    /// caller that adds to the selection can start without it.
+    pub fn take_load_cursor(&mut self, depth: usize) -> bool {
+        let Some(column) = self.columns.get_mut(depth) else {
+            return false;
+        };
+        let taken = column.load_cursor.take().is_some();
+        if taken {
+            column.drop_load_intents();
+        }
+        taken
+    }
+
     pub fn set_selection(
         &mut self,
         depth: usize,

@@ -304,7 +304,7 @@ impl RowClick {
         let selected_count_before = selection.selection().size();
         self.handle.pointer.was_selected.set(selected_before);
         let change = crate::ui::collection_interaction::pointer_selection(
-            &selection.selection(),
+            &self.selection_to_extend(press),
             press.position,
             anchored_row(context),
             context
@@ -327,6 +327,21 @@ impl RowClick {
             preserve_group,
             activate,
             location_hold,
+        }
+    }
+
+    /// Control adds to what the user picked, which a load cursor is not.
+    fn selection_to_extend(&self, press: &RowPress) -> gtk::Bitset {
+        let context = self.context();
+        let had_load_cursor = !context.search_active.get()
+            && context
+                .state
+                .upgrade()
+                .is_some_and(|state| state.browser.take_load_cursor(context.depth));
+        if had_load_cursor && press.control && !press.shift {
+            gtk::Bitset::new_empty()
+        } else {
+            context.selection.selection()
         }
     }
 

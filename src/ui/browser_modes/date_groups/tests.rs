@@ -238,6 +238,12 @@ fn select_all_adds_a_month_and_a_new_file_joins_its_own() {
             let shown = Shown::open(folder.path());
             shown.wait_for_months(&["March 2026", "January 2026"]);
             let browser = shown.view.browser();
+            shown.select_all_in(1);
+            assert_eq!(
+                browser.selected_positions(0).len(),
+                2,
+                "the folder selected as the listing loaded stays out"
+            );
             browser.select(0, shown.position_of("c-new.txt"));
 
             shown.select_all_in(0);
