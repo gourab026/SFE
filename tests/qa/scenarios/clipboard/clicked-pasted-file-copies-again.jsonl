@@ -8,6 +8,10 @@
 {"sleep":600}
 {"expect":{"not":{"field":{"name":"Rename"}}},"message":"the first click on a pasted file must not rename it"}
 {"key":"ctrl+c"}
+{"click":{"entry":"todo (1).txt","part":"label"}}
+{"wait":{"field":{"name":"Rename","focused":true}},"message":"a second click to rename it"}
+{"key":"Escape"}
+{"wait":{"absent":{"role":"text","name":"Rename"}},"message":"the name editor to close"}
 {"select":{"entry":"archive"},"modes":["columns"]}
 {"click":{"entry":"archive"},"count":2,"modes":["icons","list"]}
 {"wait":{"directory":"archive"},"message":"the browser to be working in 'archive'"}

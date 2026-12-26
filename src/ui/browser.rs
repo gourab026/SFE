@@ -295,8 +295,8 @@ pub(super) struct ViewState {
     typed_rename: RefCell<Option<file_commands::TypedRenameFollow>>,
     pending_click_rename: RefCell<Option<glib::SourceId>>,
     click_rename_generation: Cell<u64>,
-    /// What a transfer selected itself, until the next click on an item.
-    placed_unclicked: RefCell<Vec<Location>>,
+    /// The item of the last click, unless that was a double click.
+    last_click: RefCell<Option<Location>>,
     pending_new_entry: RefCell<Option<Rc<PendingEntryRename>>>,
     progress_state: RefCell<Rc<FileProgressState>>,
     /// The move the user started last, until it ends.

@@ -138,6 +138,10 @@ impl PreviewClick {
             position,
             entry,
         } = clicked;
+        let clicked_before = self
+            .state
+            .upgrade()
+            .is_some_and(|state| state.clicked_before(&entry.location, release.press_count));
         if should_activate_filtered_pointer(release.press_count, &self.filter_query) {
             release.gesture.set_state(gtk::EventSequenceState::Claimed);
             browser.select(self.depth, *position);
@@ -145,7 +149,7 @@ impl PreviewClick {
         } else if self.activates_on_release(release, clicked) {
             release.gesture.set_state(gtk::EventSequenceState::Claimed);
             browser.activate_in_place(self.depth, *position);
-        } else if self.starts_slow_rename(release, clicked) {
+        } else if clicked_before && self.starts_slow_rename(release, clicked) {
             self.schedule_rename(release, rename_label, *position);
         } else if self.previews_on_click(release.press_count, entry) {
             browser.preview(self.depth, *position);
@@ -190,15 +194,7 @@ impl PreviewClick {
         );
         let renames_here =
             !clicked.browser.is_chooser_mode() && !is_trash_location(&clicked.entry.location);
-        let only_placed = self
-            .state
-            .upgrade()
-            .is_some_and(|state| state.first_click_on_placed(&clicked.entry.location));
-        release.press_count == 1
-            && plain
-            && self.slow_click.was_sole_selection()
-            && renames_here
-            && !only_placed
+        release.press_count == 1 && plain && self.slow_click.was_sole_selection() && renames_here
     }
 
     fn schedule_rename(

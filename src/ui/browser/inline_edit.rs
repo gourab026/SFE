@@ -194,10 +194,12 @@ impl ViewState {
         }
     }
 
-    /// A pasted item is selected without a click, so the first click on it only selects:
-    /// a rename there would make Ctrl+C copy the name instead of the file.
-    pub(in crate::ui) fn first_click_on_placed(&self, location: &Location) -> bool {
-        self.placed_unclicked.take().contains(location)
+    /// Notes a click and tells whether the one before it was on the same item. An item that was
+    /// selected for the user, by a paste or by opening its folder, must not be renamed by its
+    /// first click: Ctrl+C would then copy the name instead of the file.
+    pub(in crate::ui) fn clicked_before(&self, location: &Location, press_count: i32) -> bool {
+        let click = (press_count == 1).then(|| location.clone());
+        self.last_click.replace(click).as_ref() == Some(location)
     }
 
     pub(in crate::ui) fn schedule_click_rename(

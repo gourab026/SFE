@@ -388,6 +388,7 @@ impl RowClick {
         let Some(state) = context.state.upgrade() else {
             return;
         };
+        state.last_click.take();
         let Some(entry) = context.view_entry(&state, press.position) else {
             return;
         };
@@ -498,8 +499,8 @@ impl RowClick {
             return;
         };
         let reopening = state.browser.is_open_child(context.depth, &entry.location);
-        let only_placed = state.first_click_on_placed(&entry.location);
-        let slow_click_rename = !only_placed
+        let clicked_before = state.clicked_before(&entry.location, press.count);
+        let slow_click_rename = clicked_before
             && self.is_slow_click_rename(press, &outcome, reopening)
             && self.renames_entry(&state, &entry)
             && self.hits_name(gesture, press);
