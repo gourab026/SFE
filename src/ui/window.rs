@@ -133,6 +133,7 @@ pub(super) struct SidebarState {
     browser: Rc<Browser>,
     volume_monitor: gio::VolumeMonitor,
     mount_monitor: gio_unix::MountMonitor,
+    listed_devices: RefCell<Vec<(String, Option<Location>)>>,
     preference_manager: Rc<super::preferences::PreferenceManager>,
     place_order: RefCell<Vec<&'static str>>,
     places_visibility: RefCell<[bool; 11]>,
