@@ -6,15 +6,16 @@ use crate::adapters::{
 use crate::model::{FileEntry, Location};
 use crate::services::{
     CrossVolumeDropStrategy, DropActionInput, DropCommit, DropOverride, TransferKind,
-    VolumeRelation, drop_commit, transferable_drop_sources,
+    VolumeRelation, drop_commit, io_error_message, save_new_file, transferable_drop_sources,
 };
 use crate::ui::browser::ViewState;
 use crate::ui::browser::columns::set_mark_path_style;
 use crate::ui::browser::content_drop::{
-    self, DropHandler, DropRequest, attach_drop_target, commit_dropped_value,
+    self, DropHandler, attach_drop_target, commit_dropped_value,
 };
 use crate::ui::browser::paths::{can_remove_location, is_trash_location};
 use crate::ui::browser::transfer::ConflictFocus;
+use crate::ui::modal::show_error_dialog;
 use formats::ClipboardFiles;
 use gtk::glib;
 use gtk::prelude::*;
@@ -1107,10 +1108,19 @@ impl ViewState {
                     _ => nothing(),
                 };
             };
-            if let Some(state) = weak.upgrade() {
-                let move_sources = cut || is_cut_match(&sources);
-                state.paste_transfer(destination, sources, move_sources, focus);
+            let Some(state) = weak.upgrade() else {
+                return;
+            };
+            if sources.iter().any(|source| destination.is_within(source)) {
+                show_error_dialog(
+                    &state.overlay,
+                    &crate::i18n::tr("Unable to transfer"),
+                    &crate::i18n::tr("Can\u{2019}t put a folder inside itself"),
+                );
+                return;
             }
+            let move_sources = cut || is_cut_match(&sources);
+            state.paste_transfer(destination, sources, move_sources, focus);
         });
     }
 
@@ -1124,11 +1134,15 @@ impl ViewState {
         };
         let png_bytes = texture.save_to_png_bytes();
         let stem = crate::i18n::tr("pasted_image.name");
-        gio::spawn_blocking(move || {
-            if let Err(error) =
-                crate::services::save_new_file(&dir, &stem, "png", png_bytes.as_ref())
-            {
-                tracing::warn!(%error, "unable to write pasted image");
+        let overlay = self.overlay.clone();
+        glib::MainContext::default().spawn_local(async move {
+            let saved = gio::spawn_blocking(move || save_new_file(&dir, &stem, "png", &png_bytes));
+            if let Ok(Err(error)) = saved.await {
+                show_error_dialog(
+                    &overlay,
+                    &crate::i18n::tr("Unable to complete operation"),
+                    &io_error_message(&error),
+                );
             }
         });
     }

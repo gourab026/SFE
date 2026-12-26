@@ -77,8 +77,9 @@ async fn read_sources(
         && let Ok(value) = clipboard
             .read_value_future(gdk::FileList::static_type(), glib::Priority::DEFAULT)
             .await
+        && let Some(sources) = super::locations_from_file_list_value(&value)
     {
-        return super::locations_from_file_list_value(&value);
+        return Some(sources);
     }
     parse_uri_list(&read_mime_bytes(clipboard, URI_LIST).await?)
 }

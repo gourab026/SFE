@@ -556,8 +556,12 @@ fn paste_destination(
     column: Option<Location>,
     load_cursor: bool,
 ) -> Option<Location> {
+    // A folder that was just copied is still selected; its copy belongs beside it.
+    let copied = |folder: &FileEntry| clipboard_mark(&folder.location) != ClipboardMark::None;
     match selected {
-        [folder] if folder.is_directory() && !load_cursor => Some(folder.location.clone()),
+        [folder] if folder.is_directory() && !load_cursor && !copied(folder) => {
+            Some(folder.location.clone())
+        }
         _ => column,
     }
     .filter(|location| !is_trash_location(location) && !location.is_collection())
