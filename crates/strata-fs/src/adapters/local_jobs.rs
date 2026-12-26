@@ -36,7 +36,9 @@ const MAX_PROGRESS_LINE_BYTES: usize = 4096;
 const MAX_PROGRESS_EVENTS: usize = 20_000;
 const MAX_PROGRESS_UNITS: usize = 1_000_000;
 const MAX_PROGRESS_MESSAGE_CHARS: usize = 512;
-const MAX_PROGRESS_FILE_BYTES: u64 = 4 * 1024 * 1024;
+/// Room for a file and a progress update from every input in `MAX_PATHS_BYTES`.
+const MAX_PROGRESS_FILE_BYTES: u64 = 32 * 1024 * 1024;
+const PROGRESS_CHUNK_BYTES: u64 = 64 * 1024;
 const MAX_PATHS_BYTES: usize = 4 * 1024 * 1024;
 const TERMINATION_GRACE: Duration = Duration::from_secs(2);
 const REAP_DEADLINE: Duration = Duration::from_secs(5);
@@ -675,7 +677,8 @@ fn stop_process_group(child: &mut Child, cancellation: &Cancellation) {
 
 struct ProgressReader {
     file: Option<fs::File>,
-    pending: String,
+    /// The start of a line whose end is not written yet.
+    pending: Vec<u8>,
     offset: u64,
 }
 
@@ -683,49 +686,55 @@ impl ProgressReader {
     fn open(path: &Path) -> Self {
         Self {
             file: fs::File::open(path).ok(),
-            pending: String::new(),
+            pending: Vec::new(),
             offset: 0,
         }
     }
 
+    /// Passes on all that was reported since the last call, with at most `budget` progress
+    /// updates, and returns how many. A file is never dropped for the budget, as the next
+    /// step of a macro would then skip it.
     fn drain(&mut self, sink: &ActionEventSink, budget: usize) -> usize {
-        if budget == 0 || self.offset >= MAX_PROGRESS_FILE_BYTES {
-            return 0;
-        }
-        let mut chunk = String::new();
-        if let Some(file) = self.file.as_mut() {
-            let limit = (MAX_PROGRESS_FILE_BYTES - self.offset).min(64 * 1024);
-            if file
-                .by_ref()
-                .take(limit)
-                .read_to_string(&mut chunk)
-                .is_err()
-            {
-                return 0;
-            }
-        } else {
-            return 0;
-        }
-        self.offset += chunk.len() as u64;
-        if chunk.is_empty() {
-            return 0;
-        }
-        self.pending.push_str(&chunk);
-        let mut applied = 0;
-        while applied < budget {
-            let Some(newline) = self.pending.find('\n') else {
-                if self.pending.len() > MAX_PROGRESS_LINE_BYTES {
-                    self.pending.clear();
+        let mut updates = 0;
+        while self.read_chunk() {
+            for line in self.take_lines().split(|byte| *byte == b'\n') {
+                let event = std::str::from_utf8(line)
+                    .ok()
+                    .and_then(|line| parse_progress_line(line.trim_end()));
+                match event {
+                    Some(ActionRunEvent::Progress(_)) if updates == budget => {}
+                    Some(event) => {
+                        updates += usize::from(matches!(event, ActionRunEvent::Progress(_)));
+                        sink(event);
+                    }
+                    None => {}
                 }
-                break;
-            };
-            let line: String = self.pending.drain(..=newline).collect();
-            if let Some(event) = parse_progress_line(line.trim_end()) {
-                sink(event);
-                applied += 1;
             }
         }
-        applied
+        updates
+    }
+
+    /// Whether there was more to read.
+    fn read_chunk(&mut self) -> bool {
+        let Some(file) = self.file.as_mut() else {
+            return false;
+        };
+        let limit = (MAX_PROGRESS_FILE_BYTES - self.offset).min(PROGRESS_CHUNK_BYTES);
+        let known = self.pending.len();
+        let read = file.by_ref().take(limit).read_to_end(&mut self.pending);
+        self.offset += (self.pending.len() - known) as u64;
+        read.is_ok_and(|bytes| bytes > 0)
+    }
+
+    fn take_lines(&mut self) -> Vec<u8> {
+        let Some(newline) = self.pending.iter().rposition(|byte| *byte == b'\n') else {
+            if self.pending.len() > MAX_PROGRESS_LINE_BYTES {
+                self.pending.clear();
+            }
+            return Vec::new();
+        };
+        let unfinished = self.pending.split_off(newline + 1);
+        std::mem::replace(&mut self.pending, unfinished)
     }
 }
 
@@ -748,13 +757,16 @@ fn parse_progress_line(line: &str) -> Option<ActionRunEvent> {
                 message,
             }))
         }
-        "output" => {
+        kind @ ("output" | "unchanged") => {
             let path = value.get("path")?.as_str()?;
             if path.len() > MAX_PROGRESS_LINE_BYTES {
                 return None;
             }
             let path = PathBuf::from(path);
-            path.is_absolute().then_some(ActionRunEvent::Created(path))
+            path.is_absolute().then(|| match kind {
+                "output" => ActionRunEvent::Created(path),
+                _ => ActionRunEvent::Unchanged(path),
+            })
         }
         _ => None,
     }
