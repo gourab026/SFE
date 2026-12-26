@@ -35,7 +35,11 @@ pub(super) async fn copy_whole(
         return copy_beside(source, target, copy, reporter).await;
     }
     // What the copy did not make is not its to remove.
-    let made = copy.into == CopyInto::New || !query_exists(&target, &copy.cancellable).await;
+    let made = copy.into == CopyInto::New
+        || match is_absent(&target, &copy.cancellable).await {
+            Err(error) if error.matches(gio::IOErrorEnum::Cancelled) => return Err(error),
+            absent => absent.unwrap_or(false),
+        };
     let flags = copy.into.file_flags() | gio::FileCopyFlags::NOFOLLOW_SYMLINKS;
     let cancellable = copy.cancellable.clone();
     let copied =
@@ -87,3 +91,6 @@ async fn copy_beside(
         }
     }
 }
+
+#[cfg(test)]
+mod tests;
