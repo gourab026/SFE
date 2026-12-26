@@ -9,7 +9,7 @@ use std::{
     rc::{Rc, Weak},
 };
 
-use gtk::{glib, prelude::*};
+use gtk::prelude::*;
 
 use super::{
     SidebarState, drive_dialogs::PropertiesTarget, home_directory, sidebar_devices::DeviceRow,
@@ -20,6 +20,7 @@ use crate::{
     i18n::tr,
     model::Location,
     ui::{
+        days::{day_name, today},
         disk_space::is_network_mount,
         drive_summary::{self, Change},
         preferences::PreferenceManager,
@@ -43,6 +44,7 @@ pub(super) fn install(state: &Rc<SidebarState>) {
     state
         .view
         .set_overview_builder(move |location| match weak.upgrade() {
+            Some(state) if location.is_projects() => projects::build_list_page(&state.view),
             Some(state) => match (location.scan_page(), location.project_id()) {
                 (Some(page), _) => security_scan::build_page(&state.view, page),
                 (None, Some(id)) => projects::build_page(&state.view, id),
@@ -249,15 +251,4 @@ impl Page {
             }
         });
     }
-}
-
-/// `12 December`, in the user's language.
-fn day_name(day: crate::services::drive_summary::Day) -> String {
-    crate::services::drive_summary::date_of(day).map_or_else(String::new, |date| {
-        crate::util::localized_date(&date, &tr("dates.day"))
-    })
-}
-
-fn today() -> crate::services::drive_summary::Day {
-    glib::DateTime::now_local().map_or(0, |now| crate::services::drive_summary::day_of(&now))
 }

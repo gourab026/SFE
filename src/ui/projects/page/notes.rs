@@ -10,14 +10,18 @@ use std::{
 
 use gtk::{glib, prelude::*};
 
-use super::{Page, clear, hint, on_click, remove_button, row, section, text_button};
+use super::{Page, hint, on_click, remove_button, row, stats};
 use crate::{
     i18n::tr,
     services::projects::{Project, Task},
     ui::{
         accessibility,
         controls::{copyable_text, form_check_button, form_entry},
-        projects::dialogs::{add_snippet, buffer_text, text_area},
+        page_parts::{clear, label, link},
+        projects::{
+            dialogs::{add_snippet, buffer_text, text_area},
+            panel::Panel,
+        },
         settings::WrapRow,
     },
 };
@@ -34,7 +38,7 @@ pub(super) struct Notes {
 }
 
 impl Notes {
-    pub(super) fn new(content: &gtk::Box, page: &Weak<Page>) -> Self {
+    fn new(content: &gtk::Box, page: &Weak<Page>) -> Self {
         let (scroll, text) = text_area(110);
         accessibility::set_label(&text, &tr("Notes"));
         content.append(&scroll);
@@ -91,8 +95,16 @@ impl Notes {
     }
 }
 
-pub(super) fn append_tasks(body: &gtk::Box, page: &Weak<Page>) -> gtk::Box {
-    let content = section(body, "Checklist");
+pub(super) struct Tasks {
+    list: gtk::Box,
+    done: gtk::Label,
+}
+
+pub(super) fn append_tasks(row: &WrapRow, page: &Weak<Page>) -> Tasks {
+    let panel = Panel::new("Checklist");
+    let done = label("", "overview-note");
+    panel.head.append(&done);
+    row.append(&panel.frame);
     let list = gtk::Box::new(gtk::Orientation::Vertical, 4);
     let entry = form_entry();
     entry.set_placeholder_text(Some(&tr("Add a task…")));
@@ -105,16 +117,25 @@ pub(super) fn append_tasks(body: &gtk::Box, page: &Weak<Page>) -> gtk::Box {
             entry.set_text("");
         }
     });
-    content.append(&list);
-    content.append(&entry);
-    list
+    panel.body.append(&list);
+    panel.body.append(&entry);
+    Tasks { list, done }
 }
 
 pub(super) fn show_tasks(page: &Rc<Page>, project: &Project) {
-    clear(&page.tasks);
+    clear(&page.tasks.list);
     for (index, task) in project.tasks.iter().enumerate() {
-        page.tasks.append(&task_row(page, index, task));
+        page.tasks.list.append(&task_row(page, index, task));
     }
+    show_progress(page, project);
+}
+
+fn show_progress(page: &Page, project: &Project) {
+    let done = &page.tasks.done;
+    done.set_visible(!project.tasks.is_empty());
+    done.set_text(&stats::tasks_done(project));
+    page.left_off.show_plan(project);
+    stats::show(page);
 }
 
 fn task_row(page: &Rc<Page>, index: usize, task: &Task) -> gtk::Box {
@@ -133,6 +154,9 @@ fn task_row(page: &Rc<Page>, index: usize, task: &Task) -> gtk::Box {
                 task.done = done;
             }
         });
+        if let Some(project) = page.project() {
+            show_progress(&page, &project);
+        }
     });
     let remove = remove_button("Remove task");
     let text = task.text.clone();
@@ -157,16 +181,23 @@ fn same_task<'a>(project: &'a mut Project, index: usize, text: &str) -> Option<&
         .filter(|task| task.text == text)
 }
 
-pub(super) fn append_snippets(body: &gtk::Box, page: &Weak<Page>) -> gtk::Box {
-    let content = section(body, "Snippets");
-    let list = gtk::Box::new(gtk::Orientation::Vertical, 8);
-    let buttons = WrapRow::new(8);
-    let add = text_button("Add snippet…");
+/// Gives back the notes and the list of snippets under them.
+pub(super) fn append_notes(row: &WrapRow, page: &Weak<Page>) -> (Notes, gtk::Box) {
+    let panel = Panel::new("Notes");
+    let notes = Notes::new(&panel.body, page);
+    let heading = gtk::Box::new(gtk::Orientation::Horizontal, 14);
+    heading.set_margin_top(12);
+    let title = label(&tr("Snippets"), "overview-title");
+    title.set_hexpand(true);
+    let add = link("Add snippet…");
     on_click(&add, page, |page, button| add_snippet(button, &page.id));
-    buttons.append(&add);
-    content.append(&list);
-    content.append(&buttons);
-    list
+    heading.append(&title);
+    heading.append(&add);
+    let snippets = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    panel.body.append(&heading);
+    panel.body.append(&snippets);
+    row.append(&panel.frame);
+    (notes, snippets)
 }
 
 pub(super) fn show_snippets(page: &Rc<Page>, project: &Project) {

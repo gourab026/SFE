@@ -179,6 +179,13 @@ pub(crate) fn worst_problems(project: &str) -> Option<String> {
     .map(|(kind, count)| crate::i18n::count_u64(kind, count.into()))
 }
 
+/// The same as advice for the project's page.
+pub(crate) fn problems_found(project: &str) -> Option<crate::services::projects::Problems> {
+    let found = worst_problems(project)?;
+    let scan = standing(project)?.last?.finished.to_string();
+    Some(crate::services::projects::Problems { found, scan })
+}
+
 fn is_enabled() -> bool {
     hub(|hub| hub.enabled.get())
 }

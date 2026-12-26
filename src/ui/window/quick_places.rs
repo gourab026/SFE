@@ -133,12 +133,14 @@ impl SidebarState {
     }
 
     fn quick_projects(&self) -> Vec<Row> {
-        projects::all()
-            .iter()
+        let all = projects::all();
+        let list = self.place(icons::LIST, tr("All projects"), Location::projects());
+        all.iter()
             .filter_map(|project| {
                 let icon = projects::icon_name_of(&project.id);
                 Some(self.place(icon, &project.name, project.location()?))
             })
+            .chain((!all.is_empty()).then_some(list))
             .collect()
     }
 

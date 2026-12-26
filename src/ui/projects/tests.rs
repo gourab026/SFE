@@ -6,7 +6,7 @@ use super::{page, *};
 use crate::{
     services::{
         git::{self, Tracking},
-        projects::{ActionLink, Item, Rule, TypeUse, target_for},
+        projects::{ActionLink, Item, Rule, Task, TypeUse, target_for},
     },
     ui::browser::BrowserView,
 };
@@ -146,6 +146,13 @@ fn a_repository_says_what_is_left_to_do() {
     assert_eq!(state(0, 1, 0, 2), "1 conflict, 2 commits to pull");
 }
 
+fn view() -> BrowserView {
+    BrowserView::new(
+        Rc::new(crate::adapters::LocalFileSource),
+        crate::ui::browser::PeekBehavior::default(),
+    )
+}
+
 fn texts(widget: &gtk::Widget) -> Vec<String> {
     if let Some(label) = widget.downcast_ref::<gtk::Label>() {
         return vec![label.text().into()];
@@ -181,18 +188,15 @@ fn the_summary_follows_the_projects_folders_and_ignores_overtaken_results() {
                 project
             };
             let (first, second) = (holding("first", 400), holding("second", 2));
-            let view = BrowserView::new(
-                Rc::new(crate::adapters::LocalFileSource),
-                crate::ui::browser::PeekBehavior::default(),
-            );
+            let view = view();
             saved(10, vec![project("a", "Site")]);
             let page = page::build(&view, "a");
-            assert!(!shown_heading(&page, "Summary"));
+            assert!(!shown_heading(&page, "What fills it"));
 
             saved(11, vec![first]);
             saved(12, vec![second]);
             wait_for_text(&page, "2 files, 0 folders");
-            assert!(shown_heading(&page, "Summary"));
+            assert!(shown_heading(&page, "What fills it"));
 
             let settled = Instant::now() + Duration::from_millis(500);
             while Instant::now() < settled {
@@ -200,6 +204,93 @@ fn the_summary_follows_the_projects_folders_and_ignores_overtaken_results() {
                 std::thread::sleep(Duration::from_millis(1));
             }
             wait_for_text(&page, "2 files, 0 folders");
+        },
+    );
+}
+
+/// The check box or toggle that carries the text `name`.
+fn toggle(widget: &gtk::Widget, name: &str) -> Option<gtk::Widget> {
+    let is_toggle = widget.is::<gtk::CheckButton>() || widget.is::<gtk::ToggleButton>();
+    if is_toggle && texts(widget).iter().any(|text| text == name) {
+        return Some(widget.clone());
+    }
+    std::iter::successors(widget.first_child(), WidgetExt::next_sibling)
+        .find_map(|child| toggle(&child, name))
+}
+
+#[test]
+fn ticking_a_task_and_choosing_a_stage_moves_the_project_on() {
+    crate::test_support::gtk_test(
+        "ui::projects::tests::ticking_a_task_and_choosing_a_stage_moves_the_project_on",
+        || {
+            let view = view();
+            let window = gtk::Window::builder().child(&view.widget()).build();
+            window.present();
+            let mut site = project("a", "Site");
+            site.set_stages(vec!["Plan".to_owned(), "Build".to_owned()]);
+            site.tasks = ["Draw it", "Print it"]
+                .map(|text| Task {
+                    text: text.to_owned(),
+                    done: false,
+                })
+                .into();
+            glib::spawn_future_local(change(move |projects| projects.push(site)));
+            let page = page::build(&view, "a");
+            wait_for_text(&page, "Next on the checklist: Draw it");
+
+            let task = toggle(&page, "Draw it").expect("task");
+            task.downcast::<gtk::CheckButton>()
+                .expect("check box")
+                .set_active(true);
+            wait_for_text(&page, "Next on the checklist: Print it");
+            wait_for_text(&page, "1 of 2 done");
+            let stage = toggle(&page, "Build").expect("stage");
+            stage
+                .downcast::<gtk::ToggleButton>()
+                .expect("stage button")
+                .set_active(true);
+
+            let deadline = Instant::now() + Duration::from_secs(20);
+            let saved = || find("a").is_some_and(|site| site.stage == 1 && site.tasks_done() == 1);
+            while !saved() {
+                assert!(Instant::now() < deadline, "{:?}", find("a"));
+                glib::MainContext::default().iteration(false);
+                std::thread::sleep(Duration::from_millis(1));
+            }
+            window.destroy();
+        },
+    );
+}
+
+#[test]
+fn the_list_of_projects_shows_what_waits_in_each() {
+    crate::test_support::gtk_test(
+        "ui::projects::tests::the_list_of_projects_shows_what_waits_in_each",
+        || {
+            let directory = tempfile::tempdir().expect("directory");
+            std::fs::write(directory.path().join("plan.txt"), "x").expect("file");
+            let view = view();
+            let page = list_page::build(&view);
+            let window = gtk::Window::builder().child(&page).build();
+            window.present();
+            assert!(!shown_heading(&page, "All projects"), "there are none yet");
+
+            let mut site = project("a", "Site");
+            site.add(Item::for_location(&Location::local(directory.path()), true).expect("item"));
+            let mut desk = project("b", "Desk");
+            let gone = directory.path().join("gone");
+            desk.add(Item::for_location(&Location::local(&gone), true).expect("item"));
+            desk.tasks.push(Task {
+                text: "Glue the legs".to_owned(),
+                done: false,
+            });
+            saved(10, vec![site, desk]);
+
+            wait_for_text(&page, "Glue the legs");
+            wait_for_text(&page, "1 item is missing");
+            wait_for_text(&page, "1 file");
+            assert!(shown_heading(&page, "All projects"));
+            window.destroy();
         },
     );
 }

@@ -50,6 +50,8 @@ fn types_add_up_to_the_whole_and_generated_folders_stand_apart() {
     assert_eq!(found.bytes, total);
     assert_eq!((found.files, found.folders), (5, 2));
     assert_eq!(found.changed_lately, 4);
+    let days: Vec<_> = found.days.values().copied().collect();
+    assert_eq!(days, [1, 4], "by the day of the last change, oldest first");
     assert_eq!(
         found.generated_bytes,
         on_disk(&root.join(".git/objects/pack")) + on_disk(&root.join("src/target/debug/app"))

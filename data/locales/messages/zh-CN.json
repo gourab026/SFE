@@ -1179,5 +1179,9 @@
   "Install “%{name}”?": "安装“%{name}”？",
   "Uninstall “%{name}”?": "卸载“%{name}”？",
   "“%{name}” is in your app menu.": "“%{name}”已在你的应用菜单中。",
-  "It was made for another type of processor: %{processor}.": "它是为另一种处理器制作的：%{processor}。"
+  "It was made for another type of processor: %{processor}.": "它是为另一种处理器制作的：%{processor}。",
+  "The last commit was on %{date}": "上次提交：%{date}",
+  "Most on %{date}: %{files}": "最多的一天是%{date}：%{files}",
+  "%{done} of %{total} done": "已完成 %{done}/%{total}",
+  "Next on the checklist: %{task}": "下一项任务：%{task}"
 }

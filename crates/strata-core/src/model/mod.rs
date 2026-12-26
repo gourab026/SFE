@@ -206,6 +206,8 @@ pub fn administrator_access_available() -> bool {
 pub const TAGS_SCHEME: &str = "tags";
 /// The start page with places, drives and tools.
 pub const OVERVIEW_URI: &str = "overview:///";
+/// The page that lists every project.
+pub const PROJECTS_URI: &str = "projects:///";
 const PROJECT_PREFIX: &str = "project:///";
 /// Below a project's address, or below the Overview's for [`ScanPage::Connect`] without one.
 const CONNECT_PAGE: &str = "connect";
@@ -368,6 +370,15 @@ impl Location {
         self.uri_value() == Some(OVERVIEW_URI)
     }
 
+    pub fn projects() -> Self {
+        Self::uri(PROJECTS_URI)
+    }
+
+    /// The page that lists every project.
+    pub fn is_projects(&self) -> bool {
+        self.uri_value() == Some(PROJECTS_URI)
+    }
+
     /// The page of the project saved under `id`.
     pub fn project(id: &str) -> Option<Self> {
         let page = Self::uri(format!("{PROJECT_PREFIX}{id}"));
@@ -411,7 +422,10 @@ impl Location {
 
     /// A page SFE draws itself, shown in place of a listing.
     pub fn is_page(&self) -> bool {
-        self.is_overview() || self.project_id().is_some() || self.scan_page().is_some()
+        self.is_overview()
+            || self.is_projects()
+            || self.project_id().is_some()
+            || self.scan_page().is_some()
     }
 
     /// A location only SFE knows; GIO cannot look it up.
@@ -447,6 +461,9 @@ impl Location {
             return page
                 .project()
                 .map_or_else(|| Some(Self::overview()), Self::project);
+        }
+        if self.project_id().is_some() {
+            return Some(Self::projects());
         }
         if self.is_recent_root() || self.is_tag_location() || self.is_page() {
             return None;
@@ -648,6 +665,9 @@ impl Location {
         }
         if self.is_overview() {
             return crate::i18n::tr("Overview");
+        }
+        if self.is_projects() {
+            return crate::i18n::tr("Projects");
         }
         if let Some(id) = self.project_id() {
             return project_name(id);

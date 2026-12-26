@@ -385,6 +385,8 @@ fn a_scan_page_restores_as_the_page_it_was_opened_from() {
         ("project:///a1b2/connect", Some(project)),
         ("overview:///connect", Some(Location::overview())),
         ("overview:///other", None),
+        ("projects:///", Some(Location::projects())),
+        ("projects:///other", None),
     ] {
         assert_eq!(restorable_location(KIND_URI, uri), restored, "{uri}");
     }

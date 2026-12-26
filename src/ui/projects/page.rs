@@ -4,7 +4,7 @@
 
 use std::{
     cell::{Cell, RefCell},
-    collections::HashSet,
+    collections::BTreeSet,
     rc::Rc,
     sync::{Arc, atomic::AtomicBool},
     time::Duration,
@@ -12,29 +12,39 @@ use std::{
 
 use gtk::{glib, prelude::*};
 
-use super::{Watch, dialogs, edit_dialog, look};
+use super::{
+    Watch, activity,
+    panel::{Panel, column, fill_frame, panel_row},
+};
 use crate::{
     assets::icons,
     i18n::tr,
     services::{
         ActionCatalog,
-        projects::{Project, WaitingFile},
+        projects::{Project, Repository, WaitingFile},
     },
     ui::{
         accessibility,
         browser::{BrowserView, WeakBrowserView},
         controls::pane_header_action,
-        security_scan::Panel,
-        settings::WrapRow,
+        security_scan::{self, Panel as SecurityPanel},
     },
 };
 
 mod automations;
+mod changes;
+mod header;
 mod items;
+mod left_off;
+mod menu;
 mod notes;
 mod opening;
 mod recent;
+mod stages;
+mod stats;
 mod summary;
+mod tabs;
+mod worth;
 
 pub(super) use automations::rule_text;
 pub(crate) use summary::repository_state;
@@ -51,37 +61,43 @@ pub(super) struct Page {
     shown: RefCell<Option<Project>>,
     body: gtk::Box,
     gone: gtk::Label,
-    icon: gtk::Image,
-    title: gtk::Label,
-    summary: summary::Section,
-    security: Rc<Panel>,
-    items: items::Section,
-    opening: gtk::Box,
+    header: header::Header,
+    tabs: tabs::Tabs,
+    stages: gtk::Box,
+    left_off: left_off::Section,
+    worth: worth::Section,
+    stats: stats::Stats,
+    changes: changes::Section,
     notes: notes::Notes,
-    tasks: gtk::Box,
+    tasks: notes::Tasks,
     snippets: gtk::Box,
+    items: items::Section,
+    summary: summary::Section,
     recent: gtk::Box,
+    security: Rc<SecurityPanel>,
+    opening: gtk::Box,
     actions: gtk::Box,
     rules: gtk::Box,
     /// Targets of items that are not where they were.
-    missing: RefCell<HashSet<String>>,
+    missing: RefCell<BTreeSet<String>>,
+    repositories: RefCell<Vec<Repository>>,
     catalog: RefCell<Rc<ActionCatalog>>,
     /// Each rule's waiting files; `None` when its folder could not be read.
     waiting: RefCell<Vec<Option<Vec<WaitingFile>>>>,
     scan: RefCell<Arc<AtomicBool>>,
     ticks: Cell<u32>,
     ticking: Cell<bool>,
-    watch: RefCell<Option<Watch>>,
+    watches: RefCell<Vec<Watch>>,
 }
 
 pub(crate) fn build(view: &BrowserView, id: &str) -> gtk::Widget {
     super::load();
+    activity::load();
     let content = gtk::Box::new(gtk::Orientation::Vertical, 0);
     content.add_css_class("overview-page");
     content.add_css_class("project-page");
     let scroll = gtk::ScrolledWindow::builder()
         .child(&content)
-        .hscrollbar_policy(gtk::PolicyType::Never)
         .hexpand(true)
         .vexpand(true)
         .build();
@@ -95,58 +111,96 @@ pub(crate) fn build(view: &BrowserView, id: &str) -> gtk::Widget {
 
 impl Page {
     fn new(view: &BrowserView, id: &str, content: &gtk::Box) -> Rc<Self> {
-        let gone = gtk::Label::new(Some(&tr("This project is no longer here")));
-        gone.add_css_class("project-hint");
-        let body = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        let gone = hint(&tr("This project is no longer here"));
+        let body = column();
         content.append(&gone);
         content.append(&body);
         let page = Rc::new_cyclic(|weak: &std::rc::Weak<Self>| {
-            let (icon, title) = append_header(&body, weak);
-            let summary = summary::Section::new(&body);
-            let security = Panel::new(section, &body, view, id);
-            let items = items::Section::new(&body, weak);
-            let opening = section(&body, "When it opens");
-            let notes = notes::Notes::new(&section(&body, "Notes"), weak);
-            let tasks = notes::append_tasks(&body, weak);
-            let snippets = notes::append_snippets(&body, weak);
-            let recent = section(&body, "Recent files");
-            let actions = automations::append_actions(&body, weak);
-            let rules = automations::append_rules(&body, weak);
+            let header = header::Header::new(&body, weak);
+            let tabs = tabs::Tabs::new(&body, weak);
+            let stages = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            tabs.home.append(&stages);
+            let first = panel_row(&tabs.home);
+            let left_off = left_off::Section::new(&first, weak);
+            let worth = worth::Section::new(&first);
+            let stats = stats::Stats::new(&tabs.home);
+            let changes = changes::Section::new(&tabs.home);
+            let last = panel_row(&tabs.home);
+            let tasks = notes::append_tasks(&last, weak);
+            let (notes, snippets) = notes::append_notes(&last, weak);
+            let items = items::Section::new(&tabs.files, &last, weak);
+            let summary = summary::Section::new(&panel_row(&tabs.files));
+            let recent = append_panel(&tabs.files, "Recent files");
+            let security = SecurityPanel::new(
+                |frame, title| fill_frame(frame, title).1,
+                &tabs.files,
+                view,
+                id,
+            );
+            let opening = append_panel(&tabs.automations, "When it opens");
+            let actions = automations::append_actions(&tabs.automations, weak);
+            let rules = automations::append_rules(&tabs.automations, weak);
             Self {
                 id: id.to_owned(),
                 view: view.downgrade(),
                 shown: RefCell::default(),
                 body: body.clone(),
                 gone,
-                icon,
-                title,
-                summary,
-                security,
-                items,
-                opening,
+                header,
+                tabs,
+                stages,
+                left_off,
+                worth,
+                stats,
+                changes,
                 notes,
                 tasks,
                 snippets,
+                items,
+                summary,
                 recent,
+                security,
+                opening,
                 actions,
                 rules,
                 missing: RefCell::default(),
+                repositories: RefCell::default(),
                 catalog: RefCell::new(crate::ui::actions::loaded_catalog()),
                 waiting: RefCell::default(),
                 scan: RefCell::default(),
                 ticks: Cell::default(),
                 ticking: Cell::default(),
-                watch: RefCell::default(),
+                watches: RefCell::default(),
             }
         });
-        let weak = Rc::downgrade(&page);
-        page.watch.replace(Some(super::connect_changed(move || {
-            if let Some(page) = weak.upgrade() {
-                page.sync();
-                automations::check_rules(&page);
-            }
-        })));
+        page.follow_changes();
         page
+    }
+
+    fn follow_changes(self: &Rc<Self>) {
+        let calling = |run: fn(&Rc<Self>)| {
+            let weak = Rc::downgrade(self);
+            move || {
+                if let Some(page) = weak.upgrade() {
+                    run(&page);
+                }
+            }
+        };
+        self.watches.replace(vec![
+            super::connect_changed(calling(|page| {
+                page.sync();
+                automations::check_rules(page);
+            })),
+            activity::connect_changed(calling(|page| page.show_findings())),
+            security_scan::connect_changed(calling(worth::show)),
+        ]);
+    }
+
+    /// Shows what was found out about the project's folders.
+    fn show_findings(self: &Rc<Self>) {
+        stats::show(self);
+        changes::show(self);
+        worth::show(self);
     }
 
     fn view(&self) -> Option<BrowserView> {
@@ -171,8 +225,7 @@ impl Page {
             before.as_ref().is_none_or(|before| !same(before, &project))
         };
         if changed(|a, b| (&a.name, &a.colour, &a.icon) == (&b.name, &b.colour, &b.icon)) {
-            look::show_icon(&self.icon, &project);
-            self.title.set_text(&project.name);
+            self.header.show(&project);
         }
         if changed(|a, b| a.items == b.items) {
             items::show(self, &project);
@@ -183,6 +236,10 @@ impl Page {
         }
         if changed(|a, b| (&a.items, &a.tabs, a.terminal) == (&b.items, &b.tabs, b.terminal)) {
             opening::show(self, &project);
+            self.left_off.show_plan(&project);
+        }
+        if changed(|a, b| (&a.stages, a.stage) == (&b.stages, b.stage)) {
+            stages::show(self, &project);
         }
         self.notes.show(&project.notes);
         if changed(|a, b| a.tasks == b.tasks) {
@@ -199,6 +256,7 @@ impl Page {
             automations::show_rules(self, &project);
             automations::check_rules(self);
         }
+        self.show_findings();
     }
 
     /// Looks again at what can change outside SFE.
@@ -285,45 +343,6 @@ fn follow(page: &Rc<Page>, scroll: &gtk::ScrolledWindow) {
     });
 }
 
-fn append_header(body: &gtk::Box, page: &std::rc::Weak<Page>) -> (gtk::Image, gtk::Label) {
-    let header = gtk::Box::new(gtk::Orientation::Horizontal, 12);
-    header.add_css_class("project-header");
-    let icon = crate::assets::primary_icon(icons::FOLDER, 28);
-    let title = gtk::Label::new(None);
-    title.add_css_class("project-title");
-    title.set_xalign(0.0);
-    title.set_hexpand(true);
-    title.set_ellipsize(gtk::pango::EllipsizeMode::End);
-    header.append(&icon);
-    header.append(&title);
-    body.append(&header);
-    let buttons = WrapRow::new(8);
-    let open = text_button("Open project");
-    open.add_css_class("primary");
-    on_click(&open, page, |page, _| page.window_action("open-project"));
-    let search = text_button("Search in project…");
-    on_click(&search, page, |page, _| {
-        page.window_action("search-project")
-    });
-    let edit = text_button("Edit…");
-    on_click(&edit, page, |page, button| {
-        if let Some(project) = page.project() {
-            edit_dialog::show_edit(button, &project);
-        }
-    });
-    let delete = text_button("Delete…");
-    on_click(&delete, page, |page, button| {
-        if let Some(project) = page.project() {
-            dialogs::confirm_delete(button, &project);
-        }
-    });
-    for button in [&open, &search, &edit, &delete] {
-        buttons.append(button);
-    }
-    body.append(&buttons);
-    (icon, title)
-}
-
 impl Page {
     /// Runs one of the window's project actions on this project.
     fn window_action(&self, name: &str) {
@@ -335,15 +354,10 @@ impl Page {
     }
 }
 
-/// A heading with an empty box under it.
-fn section(body: &gtk::Box, title: &str) -> gtk::Box {
-    let heading = gtk::Label::new(Some(&tr(title)));
-    heading.add_css_class("overview-heading");
-    heading.set_xalign(0.0);
-    let content = gtk::Box::new(gtk::Orientation::Vertical, 4);
-    body.append(&heading);
-    body.append(&content);
-    content
+fn append_panel(parent: &gtk::Box, title: &str) -> gtk::Box {
+    let panel = Panel::new(title);
+    parent.append(&panel.frame);
+    panel.body
 }
 
 fn text_button(label: &str) -> gtk::Button {
@@ -382,12 +396,6 @@ fn on_click(
             run(&page, button);
         }
     });
-}
-
-fn clear(content: &gtk::Box) {
-    while let Some(child) = content.first_child() {
-        content.remove(&child);
-    }
 }
 
 fn row() -> gtk::Box {

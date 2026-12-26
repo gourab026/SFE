@@ -210,3 +210,27 @@ fn recent_files_are_the_newest_first_without_generated_folders() {
     assert_eq!(paths, [root.join("src/new.rs"), root.join("middle.txt")]);
     assert!(recent_files(&[root], 2, &AtomicBool::new(true)).is_empty());
 }
+
+#[test]
+fn stages_are_read_one_to_a_line_within_limits() {
+    assert_eq!(
+        parse_stages("Idea\n\n  Build \n"),
+        Some(vec!["Idea".to_owned(), "Build".to_owned()])
+    );
+    assert_eq!(parse_stages("  \n"), Some(Vec::new()), "none are wanted");
+    assert_eq!(parse_stages("Only one"), None);
+    assert_eq!(parse_stages("a\nb\nc\nd\ne\nf\ng\nh"), None);
+}
+
+#[test]
+fn renaming_other_stages_keeps_the_current_one() {
+    let stages = |text: &str| parse_stages(text).expect("stages");
+    let mut project = Project::default();
+    project.set_stages(stages("Idea\nBuild\nTest"));
+    project.stage = 2;
+    project.set_stages(stages("Idea\nTest\nShip"));
+    assert_eq!(project.stage, 1);
+    project.stage = 2;
+    project.set_stages(stages("Plan\nDo"));
+    assert_eq!(project.stage, 1, "never past the last one");
+}

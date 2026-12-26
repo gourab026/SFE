@@ -12,11 +12,15 @@ use serde::{Deserialize, Serialize};
 
 use crate::model::Location;
 
+mod activity;
+mod advice;
 mod recent;
 mod rules;
 mod store;
 mod summary;
 
+pub use activity::{ACTIVITY_DAYS, Activity, forget_activity, load_activity, note_activity};
+pub use advice::{Advice, Facts, Problems, Repository, advice, most_urgent};
 pub(super) use recent::GENERATED;
 pub use recent::{RecentFile, recent_files};
 pub use rules::{Rule, WaitingFile, parse_extensions};
@@ -24,6 +28,9 @@ pub use store::{Snapshot, change, load};
 pub use summary::{Summary, TypeUse, summarize};
 
 pub const MAX_NAME_CHARS: usize = 64;
+/// How many stages a project can go through.
+pub const STAGES: std::ops::RangeInclusive<usize> = 2..=7;
+const MAX_STAGE_CHARS: usize = 24;
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -88,6 +95,14 @@ pub struct Project {
     pub tasks: Vec<Task>,
     pub actions: Vec<ActionLink>,
     pub rules: Vec<Rule>,
+    /// The steps the user named; none until then.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub stages: Vec<String>,
+    /// The index of the current one.
+    pub stage: usize,
+    /// Advice the user dismissed: what it was about, and its state then.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub dismissed: BTreeMap<String, String>,
     /// Fields a newer version wrote, kept so saving here does not drop them.
     #[serde(flatten)]
     pub other: BTreeMap<String, serde_json::Value>,
@@ -127,6 +142,24 @@ impl Project {
             .filter(|item| item.kind == ItemKind::Folder)
             .filter_map(Item::path)
             .collect()
+    }
+
+    /// The first task that is not done.
+    pub fn next_task(&self) -> Option<&Task> {
+        self.tasks.iter().find(|task| !task.done)
+    }
+
+    pub fn tasks_done(&self) -> usize {
+        self.tasks.iter().filter(|task| task.done).count()
+    }
+
+    /// Replaces the stages, staying on the current one when it is still there.
+    pub fn set_stages(&mut self, stages: Vec<String>) {
+        let current = self.stages.get(self.stage);
+        self.stage = current
+            .and_then(|current| stages.iter().position(|stage| stage == current))
+            .unwrap_or_else(|| self.stage.min(stages.len().saturating_sub(1)));
+        self.stages = stages;
     }
 
     pub fn contains(&self, path: &Path) -> bool {
@@ -271,6 +304,18 @@ pub fn clean_name(name: &str) -> Option<String> {
         && name.chars().count() <= MAX_NAME_CHARS
         && !name.contains(char::is_control);
     fits.then(|| name.to_owned())
+}
+
+/// The stages typed one to a line, or `None` when there are too few or too many.
+/// Nothing typed at all means no stages.
+pub fn parse_stages(text: &str) -> Option<Vec<String>> {
+    let stages: Vec<_> = text
+        .lines()
+        .map(str::trim)
+        .filter(|stage| !stage.is_empty())
+        .map(|stage| stage.chars().take(MAX_STAGE_CHARS).collect())
+        .collect();
+    (stages.is_empty() || STAGES.contains(&stages.len())).then_some(stages)
 }
 
 /// Whether an action belongs to projects that `folder` is not part of.

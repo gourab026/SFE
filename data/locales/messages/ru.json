@@ -1179,5 +1179,9 @@
   "Install “%{name}”?": "Установить «%{name}»?",
   "Uninstall “%{name}”?": "Удалить «%{name}»?",
   "“%{name}” is in your app menu.": "«%{name}» теперь в меню приложений.",
-  "It was made for another type of processor: %{processor}.": "Оно создано для другого типа процессора: %{processor}."
+  "It was made for another type of processor: %{processor}.": "Оно создано для другого типа процессора: %{processor}.",
+  "The last commit was on %{date}": "Последний коммит: %{date}",
+  "Most on %{date}: %{files}": "Больше всего %{date}: %{files}",
+  "%{done} of %{total} done": "Готово %{done} из %{total}",
+  "Next on the checklist: %{task}": "Следующее дело: %{task}"
 }

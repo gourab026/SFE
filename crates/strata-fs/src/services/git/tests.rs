@@ -162,6 +162,34 @@ fn a_new_repository_and_a_checked_out_commit_have_a_status() {
 }
 
 #[test]
+fn commit_times_are_listed_newest_first() {
+    let repository = Repository::empty();
+    let times = |limit| commit_times(&repository.top, limit, &AtomicBool::new(false));
+    assert_eq!(times(5), Some(Vec::new()), "nothing is committed yet");
+    for (text, date) in [("one", "1700000000 +0100"), ("two", "1700086400 +0100")] {
+        repository.write("a.txt", text);
+        repository.git(&["add", "-A"]);
+        let output = Command::new("git")
+            .args([
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+            ])
+            .args(["-c", "commit.gpgsign=false", "-C"])
+            .arg(&repository.top)
+            .args(["commit", "-q", "-m", text])
+            .env("GIT_CONFIG_GLOBAL", "/dev/null")
+            .env("GIT_COMMITTER_DATE", date)
+            .output()
+            .expect("git");
+        assert!(output.status.success(), "{output:?}");
+    }
+    assert_eq!(times(5), Some(vec![1_700_086_400, 1_700_000_000]));
+    assert_eq!(times(1), Some(vec![1_700_086_400]));
+}
+
+#[test]
 fn the_nearest_repository_above_a_folder_is_found() {
     let repository = Repository::empty();
     let inside = repository.top.join("src/deep");

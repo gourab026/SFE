@@ -542,15 +542,21 @@ fn the_overview_is_a_named_root_that_takes_no_new_items() {
 }
 
 #[test]
-fn a_project_page_is_a_named_root_with_a_plain_id() {
+fn a_project_page_lies_below_the_list_of_projects() {
+    let list = Location::projects();
+    assert!(list.is_projects() && list.is_page() && list.is_served_by_sfe());
+    assert_eq!(
+        (list.display_name().as_str(), list.parent()),
+        ("Projects", None)
+    );
     let page = Location::project("a1b2").expect("project page");
     assert_eq!(page.project_id(), Some("a1b2"));
     assert!(page.is_page() && page.is_collection() && page.is_served_by_sfe());
     assert_eq!(page.display_name(), "Project");
     set_project_names([("a1b2".to_owned(), "Website".to_owned())].into());
     assert_eq!(page.display_name(), "Website");
-    assert_eq!(page.parent(), None);
-    assert_eq!(page.breadcrumbs(), std::slice::from_ref(&page));
+    assert_eq!(page.parent().as_ref(), Some(&list));
+    assert_eq!(page.breadcrumbs(), [list, page]);
     for id in ["", "A1", "a/b", "../x", &"a".repeat(65)] {
         assert_eq!(Location::project(id), None, "{id:?}");
     }
@@ -581,7 +587,7 @@ fn scan_pages_lie_below_their_project_or_the_overview() {
         assert!(page.is_page() && page.is_collection() && !page.is_overview());
         assert_eq!(page.display_name(), name);
         assert_eq!(page.parent().as_ref(), Some(parent));
-        assert_eq!(page.breadcrumbs(), [parent.clone(), page.clone()]);
+        assert_eq!(page.breadcrumbs().last(), Some(&page));
     }
     assert_eq!(project.project_shown(), Some("a1b2"));
     for uri in [

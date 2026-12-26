@@ -1179,5 +1179,9 @@
   "Install “%{name}”?": "Telepíti: „%{name}”?",
   "Uninstall “%{name}”?": "Eltávolítja: „%{name}”?",
   "“%{name}” is in your app menu.": "„%{name}” megtalálható az alkalmazásmenüben.",
-  "It was made for another type of processor: %{processor}.": "Másik processzortípushoz készült: %{processor}."
+  "It was made for another type of processor: %{processor}.": "Másik processzortípushoz készült: %{processor}.",
+  "The last commit was on %{date}": "Utolsó commit: %{date}",
+  "Most on %{date}: %{files}": "A legtöbb: %{date}, %{files}",
+  "%{done} of %{total} done": "%{done} / %{total} kész",
+  "Next on the checklist: %{task}": "Következő teendő: %{task}"
 }

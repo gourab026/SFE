@@ -75,6 +75,12 @@ pub fn status(top: &Path, cancel: &AtomicBool) -> Option<Status> {
     Git::new(program()?, top, cancel).status()
 }
 
+/// When the newest `limit` commits of the checked out branch were made, newest first, in
+/// seconds since 1970. `None` for the reasons [`status`] has none.
+pub fn commit_times(top: &Path, limit: usize, cancel: &AtomicBool) -> Option<Vec<i64>> {
+    Git::new(program()?, top, cancel).commit_times(limit)
+}
+
 /// How the repository at `top` treats `folder` inside it. `None` for the reasons
 /// [`status`] has none, and when `folder` is outside `top`.
 pub fn folder_state(top: &Path, folder: &Path, cancel: &AtomicBool) -> Option<FolderState> {
@@ -186,6 +192,22 @@ impl<'a> Git<'a> {
             &[0],
         )?;
         Some(parse_status(&output))
+    }
+
+    fn commit_times(&mut self, limit: usize) -> Option<Vec<i64>> {
+        self.disarm()?;
+        let count = format!("--max-count={limit}");
+        // Unlike `log`, `rev-list` never runs the signature checker the settings name. It
+        // exits with 128 before the first commit.
+        let listing = self.run(
+            &["rev-list", "--timestamp", &count, "HEAD", "--"],
+            &[0, 128],
+        )?;
+        let listing = String::from_utf8_lossy(&listing);
+        let times = listing
+            .lines()
+            .filter_map(|line| line.split_once(' ')?.0.parse().ok());
+        Some(times.collect())
     }
 
     fn folder_state(&mut self, inside: &Path) -> Option<FolderState> {

@@ -5,7 +5,7 @@
 
 use std::{
     cell::{Cell, RefCell},
-    collections::{HashMap, HashSet},
+    collections::{BTreeSet, HashMap, HashSet},
     path::PathBuf,
     rc::Rc,
     time::Duration,
@@ -42,6 +42,14 @@ thread_local! {
 /// How many files wait to be moved by the rules of project `id`.
 pub(crate) fn waiting_in(id: &str) -> usize {
     WATCHER.with(|watcher| watcher.waiting.borrow().get(id).map_or(0, HashSet::len))
+}
+
+/// The files [`waiting_in`] counts.
+pub(super) fn files_waiting_in(id: &str) -> BTreeSet<PathBuf> {
+    WATCHER.with(|watcher| {
+        let waiting = watcher.waiting.borrow();
+        waiting.get(id).into_iter().flatten().cloned().collect()
+    })
 }
 
 /// Starts watching for the rest of the process. Later calls do nothing.

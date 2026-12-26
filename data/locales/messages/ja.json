@@ -1179,5 +1179,9 @@
   "Install “%{name}”?": "「%{name}」をインストールしますか？",
   "Uninstall “%{name}”?": "「%{name}」をアンインストールしますか？",
   "“%{name}” is in your app menu.": "「%{name}」がアプリメニューに追加されました。",
-  "It was made for another type of processor: %{processor}.": "別の種類のプロセッサ向けに作られています: %{processor}。"
+  "It was made for another type of processor: %{processor}.": "別の種類のプロセッサ向けに作られています: %{processor}。",
+  "The last commit was on %{date}": "最後のコミット: %{date}",
+  "Most on %{date}: %{files}": "最多は%{date}: %{files}",
+  "%{done} of %{total} done": "%{total} 件中 %{done} 件完了",
+  "Next on the checklist: %{task}": "次のタスク: %{task}"
 }

@@ -4,25 +4,31 @@
 
 use std::{
     cell::{Cell, RefCell},
-    path::{Path, PathBuf},
+    path::PathBuf,
     rc::Rc,
-    sync::atomic::{AtomicBool, Ordering},
+    sync::atomic::Ordering,
     time::{Duration, Instant},
 };
 
 use gtk::{gio, glib, prelude::*};
 
-use super::{Page, clear, hint, row_label, section};
+use super::{Page, hint, row_label};
 use crate::{
-    adapters::mount_watch,
     i18n::{self, tr},
     services::{
         git::{self, Tracking},
-        projects::{Item, Summary, TypeUse, summarize},
+        projects::{Repository, Summary, TypeUse, summarize},
     },
     ui::{
-        browser::format_file_size, disk_space::is_network_mount, latest::Latest,
-        settings::abbreviate_home,
+        browser::format_file_size,
+        latest::Latest,
+        page_parts::{bar, clear},
+        projects::{
+            activity,
+            look_up::{self, Roots},
+            panel::Panel,
+        },
+        settings::{WrapRow, abbreviate_home},
     },
 };
 
@@ -33,7 +39,10 @@ const FRESH: Duration = Duration::from_secs(5 * 60);
 pub(super) struct Section {
     frame: gtk::Box,
     contents: gtk::Box,
+    repositories_frame: gtk::Box,
     repositories: gtk::Box,
+    /// What was measured last while the page is open.
+    pub(super) found: RefCell<Option<Summary>>,
     measured: RefCell<Option<Measured>>,
     measuring: Cell<bool>,
     measurement: Latest,
@@ -46,19 +55,19 @@ struct Measured {
 }
 
 impl Section {
-    pub(super) fn new(body: &gtk::Box) -> Self {
-        let frame = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        frame.set_visible(false);
-        body.append(&frame);
-        let content = section(&frame, "Summary");
-        let contents = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let repositories = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        content.append(&contents);
-        content.append(&repositories);
+    pub(super) fn new(row: &WrapRow) -> Self {
+        let fills = Panel::new("What fills it");
+        let repositories = Panel::new("Git repositories");
+        for panel in [&fills, &repositories] {
+            panel.frame.set_visible(false);
+            row.append(&panel.frame);
+        }
         Self {
-            frame,
-            contents,
-            repositories,
+            frame: fills.frame,
+            contents: fills.body,
+            repositories_frame: repositories.frame,
+            repositories: repositories.body,
+            found: RefCell::default(),
             measured: RefCell::default(),
             measuring: Cell::default(),
             measurement: Latest::default(),
@@ -87,18 +96,16 @@ pub(super) fn refresh(page: &Rc<Page>) {
     let Some(project) = page.project() else {
         return;
     };
-    let mounts = mount_watch::latest();
-    let (remote, local): (Vec<_>, Vec<_>) = project
-        .items
-        .iter()
-        .filter_map(Item::path)
-        .partition(|path| is_network_mount(path) || mounts.is_remote_share(path));
+    let Roots {
+        local,
+        skipped_network,
+    } = look_up::roots(&project);
     page.summary
         .frame
-        .set_visible(!(local.is_empty() && remote.is_empty()));
+        .set_visible(!local.is_empty() || skipped_network);
     read_repositories(page, local.clone());
     if !page.summary.is_fresh(&local) {
-        measure(page, local, !remote.is_empty());
+        measure(page, local, skipped_network);
     }
 }
 
@@ -114,8 +121,8 @@ fn measure(page: &Rc<Page>, roots: Vec<PathBuf>, skipped_network: bool) {
     section.contents.append(&hint(&tr("Measuring…")));
     let weak = Rc::downgrade(page);
     glib::spawn_future_local(async move {
-        let watched = cancel.clone();
-        let found = gio::spawn_blocking(move || summarize(&roots, &cancel)).await;
+        let (watched, measured) = (cancel.clone(), roots.clone());
+        let found = gio::spawn_blocking(move || summarize(&measured, &cancel)).await;
         let Some(page) = weak.upgrade() else {
             return;
         };
@@ -125,6 +132,10 @@ fn measure(page: &Rc<Page>, roots: Vec<PathBuf>, skipped_network: bool) {
         page.summary.measuring.set(false);
         if let Ok(Some(found)) = found {
             show_contents(&page.summary.contents, &found, skipped_network);
+            page.summary.found.replace(Some(found.clone()));
+            if !roots.is_empty() {
+                activity::note(&page.id, roots, found);
+            }
         }
     });
 }
@@ -149,7 +160,12 @@ fn show_contents(contents: &gtk::Box, found: &Summary, skipped_network: bool) {
     contents.append(&line(&held, &lately, &size));
     for (name, used) in shown_types(&found.types) {
         let files = i18n::count("files", used.files);
-        contents.append(&line(&name, &files, &format_file_size(used.bytes)));
+        let size = format_file_size(used.bytes);
+        contents.append(&line(&name, &files, &size));
+        let share = used.bytes as f64 / found.bytes.max(1) as f64;
+        let bar = bar(share, &i18n::list([name, size]), "overview-fill");
+        bar.add_css_class("project-type-bar");
+        contents.append(&bar);
     }
     if found.generated_bytes > 0 {
         let size = format_file_size(found.generated_bytes);
@@ -194,45 +210,48 @@ fn read_repositories(page: &Rc<Page>, roots: Vec<PathBuf>) {
     let weak = Rc::downgrade(page);
     glib::spawn_future_local(async move {
         let watched = cancel.clone();
-        let found = gio::spawn_blocking(move || repositories(&roots, &cancel)).await;
+        let found = gio::spawn_blocking(move || look_up::repositories(&roots, &cancel)).await;
         let Some(page) = weak.upgrade() else {
             return;
         };
         if watched.load(Ordering::Relaxed) {
             return;
         }
+        let found = found.unwrap_or_default();
         let list = &page.summary.repositories;
         clear(list);
-        for (top, status) in found.unwrap_or_default() {
-            list.append(&repository_line(&top, &status));
+        page.summary
+            .repositories_frame
+            .set_visible(!found.is_empty());
+        for Repository { top, status, .. } in &found {
+            let (branch, state) = (branch_name(status), repository_state(status));
+            list.append(&line(&branch, &abbreviate_home(top), &state));
         }
+        page.repositories.replace(found);
+        page.show_findings();
     });
 }
 
-/// Every repository the project reaches into, once.
-fn repositories(roots: &[PathBuf], cancel: &AtomicBool) -> Vec<(PathBuf, git::Status)> {
-    let mut tops: Vec<PathBuf> = Vec::new();
-    for top in roots.iter().filter_map(|root| git::repository_of(root)) {
-        if !tops.contains(&top) {
-            tops.push(top);
-        }
-    }
-    tops.into_iter()
-        .filter_map(|top| git::status(&top, cancel).map(|status| (top, status)))
-        .collect()
-}
-
-fn repository_line(top: &Path, status: &git::Status) -> gtk::Box {
-    let branch = status.branch.as_ref().map_or_else(
+pub(super) fn branch_name(status: &git::Status) -> String {
+    status.branch.as_ref().map_or_else(
         || tr("Not on a branch"),
         |branch| rust_i18n::t!("Branch %{branch}", branch = branch).into_owned(),
-    );
-    line(&branch, &abbreviate_home(top), &repository_state(status))
+    )
 }
 
 pub(crate) fn repository_state(status: &git::Status) -> String {
+    let parts = state_parts(status);
+    if parts.is_empty() {
+        tr("No changes")
+    } else {
+        i18n::list(parts)
+    }
+}
+
+/// What is left to do in a repository, one count each.
+pub(super) fn state_parts(status: &git::Status) -> Vec<String> {
     let Tracking { ahead, behind } = status.tracking.unwrap_or_default();
-    let parts: Vec<_> = [
+    [
         ("git_conflicts", status.conflicts),
         ("changes", status.changes),
         ("commits_to_push", ahead),
@@ -241,12 +260,7 @@ pub(crate) fn repository_state(status: &git::Status) -> String {
     .into_iter()
     .filter(|(_, count)| *count > 0)
     .map(|(kind, count)| i18n::count(kind, count))
-    .collect();
-    if parts.is_empty() {
-        tr("No changes")
-    } else {
-        i18n::list(parts)
-    }
+    .collect()
 }
 
 fn line(name: &str, detail: &str, value: &str) -> gtk::Box {
