@@ -2467,5 +2467,21 @@
   "Each step works on the files the step before it made. If a step fails, the rest do not run.": "每个步骤处理上一步骤生成的文件。如果某个步骤失败，其余步骤不会运行。",
   "Only macros can list steps": "只有宏可以包含步骤",
   "A macro cannot run itself": "宏不能运行自身",
-  "settings_keywords.new-macro": "步骤 链 顺序 多个操作 自动化 批量"
+  "settings_keywords.new-macro": "步骤 链 顺序 多个操作 自动化 批量",
+  "Install app…": "安装应用…",
+  "Uninstall app…": "卸载应用…",
+  "It moves to your Applications folder and appears in the app menu.": "它会移到你的 Applications 文件夹，并出现在应用菜单中。",
+  "This replaces the installed version, which goes to the Trash.": "它会替换已安装的版本，旧版本会移到回收站。",
+  "Apps run with all your permissions. Only use apps you trust.": "应用会以你的全部权限运行。请只使用你信任的应用。",
+  "Run once": "运行一次",
+  "Destination": "目标位置",
+  "Uninstall": "卸载",
+  "It goes to the Trash and leaves the app menu. The app's own settings and files stay.": "它会移到回收站，并从应用菜单中消失。应用自己的设置和文件会保留。",
+  "Unable to install the app": "无法安装应用",
+  "Unable to uninstall the app": "无法卸载应用",
+  "This is not an AppImage.": "这不是 AppImage。",
+  "This app can't run on this computer": "此应用无法在这台电脑上运行",
+  "It needs libfuse2. Install the package called libfuse2, fuse2 or fuse-libs, then open the app again.": "它需要 libfuse2。请安装名为 libfuse2、fuse2 或 fuse-libs 的软件包，然后重新打开应用。",
+  "Programs can't run on this drive. Install the app to use it.": "无法在此驱动器上运行程序。请安装应用后再使用。",
+  "Programs can't run on the drive with your Applications folder.": "无法在 Applications 文件夹所在的驱动器上运行程序。"
 }

@@ -2467,5 +2467,21 @@
   "Each step works on the files the step before it made. If a step fails, the rest do not run.": "Каждый шаг работает с файлами, созданными предыдущим. Если шаг завершится ошибкой, остальные не выполняются.",
   "Only macros can list steps": "Шаги могут быть только у макросов",
   "A macro cannot run itself": "Макрос не может запускать сам себя",
-  "settings_keywords.new-macro": "шаги цепочка последовательность несколько действий порядок автоматизация пакет"
+  "settings_keywords.new-macro": "шаги цепочка последовательность несколько действий порядок автоматизация пакет",
+  "Install app…": "Установить приложение…",
+  "Uninstall app…": "Удалить приложение…",
+  "It moves to your Applications folder and appears in the app menu.": "Приложение будет перемещено в папку Applications и появится в меню приложений.",
+  "This replaces the installed version, which goes to the Trash.": "Она заменит установленную версию, которая попадёт в корзину.",
+  "Apps run with all your permissions. Only use apps you trust.": "Приложения работают со всеми вашими правами. Используйте только те, которым доверяете.",
+  "Run once": "Запустить один раз",
+  "Destination": "Назначение",
+  "Uninstall": "Удалить",
+  "It goes to the Trash and leaves the app menu. The app's own settings and files stay.": "Приложение попадёт в корзину и исчезнет из меню. Его собственные настройки и файлы останутся.",
+  "Unable to install the app": "Не удалось установить приложение",
+  "Unable to uninstall the app": "Не удалось удалить приложение",
+  "This is not an AppImage.": "Это не AppImage.",
+  "This app can't run on this computer": "Это приложение не может работать на этом компьютере",
+  "It needs libfuse2. Install the package called libfuse2, fuse2 or fuse-libs, then open the app again.": "Ему нужна библиотека libfuse2. Установите пакет libfuse2, fuse2 или fuse-libs и откройте приложение снова.",
+  "Programs can't run on this drive. Install the app to use it.": "На этом диске нельзя запускать программы. Установите приложение, чтобы им пользоваться.",
+  "Programs can't run on the drive with your Applications folder.": "На диске с папкой Applications нельзя запускать программы."
 }

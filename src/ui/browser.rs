@@ -36,6 +36,7 @@ const SIZE_NOTICE_DURATION: Duration = Duration::from_millis(1200);
 
 pub(in crate::ui) type PlaybackHandoff = Rc<dyn Fn(&Location) -> Option<Duration>>;
 
+mod appimage;
 mod archive;
 mod bulk_rename;
 pub(super) mod camera_scroll;

@@ -2467,5 +2467,21 @@
   "Each step works on the files the step before it made. If a step fails, the rest do not run.": "Each step works on the files the step before it made. If a step fails, the rest do not run.",
   "Only macros can list steps": "Only macros can list steps",
   "A macro cannot run itself": "A macro cannot run itself",
-  "settings_keywords.new-macro": "steps chain sequence several actions order automation batch workflow combine"
+  "settings_keywords.new-macro": "steps chain sequence several actions order automation batch workflow combine",
+  "Install app…": "Install app…",
+  "Uninstall app…": "Uninstall app…",
+  "It moves to your Applications folder and appears in the app menu.": "It moves to your Applications folder and appears in the app menu.",
+  "This replaces the installed version, which goes to the Trash.": "This replaces the installed version, which goes to the Trash.",
+  "Apps run with all your permissions. Only use apps you trust.": "Apps run with all your permissions. Only use apps you trust.",
+  "Run once": "Run once",
+  "Destination": "Destination",
+  "Uninstall": "Uninstall",
+  "It goes to the Trash and leaves the app menu. The app's own settings and files stay.": "It goes to the Trash and leaves the app menu. The app's own settings and files stay.",
+  "Unable to install the app": "Unable to install the app",
+  "Unable to uninstall the app": "Unable to uninstall the app",
+  "This is not an AppImage.": "This is not an AppImage.",
+  "This app can't run on this computer": "This app can't run on this computer",
+  "It needs libfuse2. Install the package called libfuse2, fuse2 or fuse-libs, then open the app again.": "It needs libfuse2. Install the package called libfuse2, fuse2 or fuse-libs, then open the app again.",
+  "Programs can't run on this drive. Install the app to use it.": "Programs can't run on this drive. Install the app to use it.",
+  "Programs can't run on the drive with your Applications folder.": "Programs can't run on the drive with your Applications folder."
 }

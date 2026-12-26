@@ -1175,5 +1175,9 @@
   "“%{name}”: %{reason}": "“%{name}”: %{reason}",
   "Step %{number} of %{total}: %{name}": "Step %{number} of %{total}: %{name}",
   "Step %{number}, “%{name}”, failed, so the macro stopped there": "Step %{number}, “%{name}”, failed, so the macro stopped there",
-  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there"
+  "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there": "Step %{number}, “%{name}”, does not work with the files it was given, so the macro stopped there",
+  "Install “%{name}”?": "Install “%{name}”?",
+  "Uninstall “%{name}”?": "Uninstall “%{name}”?",
+  "“%{name}” is in your app menu.": "“%{name}” is in your app menu.",
+  "It was made for another type of processor: %{processor}.": "It was made for another type of processor: %{processor}."
 }

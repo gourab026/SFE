@@ -2467,5 +2467,21 @@
   "Each step works on the files the step before it made. If a step fails, the rest do not run.": "各ステップは、前のステップが作成したファイルを処理します。ステップが失敗すると、残りは実行されません。",
   "Only macros can list steps": "ステップを指定できるのはマクロだけです",
   "A macro cannot run itself": "マクロは自分自身を実行できません",
-  "settings_keywords.new-macro": "ステップ 連続 順番 複数 アクション 自動化 一括"
+  "settings_keywords.new-macro": "ステップ 連続 順番 複数 アクション 自動化 一括",
+  "Install app…": "アプリをインストール…",
+  "Uninstall app…": "アプリをアンインストール…",
+  "It moves to your Applications folder and appears in the app menu.": "Applicationsフォルダーに移動し、アプリメニューに表示されます。",
+  "This replaces the installed version, which goes to the Trash.": "インストール済みのバージョンを置き換えます。古いバージョンはゴミ箱に移動します。",
+  "Apps run with all your permissions. Only use apps you trust.": "アプリはあなたのすべての権限で実行されます。信頼できるアプリのみ使用してください。",
+  "Run once": "一度だけ実行",
+  "Destination": "移動先",
+  "Uninstall": "アンインストール",
+  "It goes to the Trash and leaves the app menu. The app's own settings and files stay.": "ゴミ箱に移動し、アプリメニューから消えます。アプリ自体の設定とファイルは残ります。",
+  "Unable to install the app": "アプリをインストールできません",
+  "Unable to uninstall the app": "アプリをアンインストールできません",
+  "This is not an AppImage.": "これはAppImageではありません。",
+  "This app can't run on this computer": "このアプリはこのコンピューターで実行できません",
+  "It needs libfuse2. Install the package called libfuse2, fuse2 or fuse-libs, then open the app again.": "libfuse2が必要です。libfuse2、fuse2、fuse-libsのいずれかの名前のパッケージをインストールしてから、アプリをもう一度開いてください。",
+  "Programs can't run on this drive. Install the app to use it.": "このドライブではプログラムを実行できません。使用するにはアプリをインストールしてください。",
+  "Programs can't run on the drive with your Applications folder.": "Applicationsフォルダーがあるドライブではプログラムを実行できません。"
 }

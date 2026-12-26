@@ -2467,5 +2467,21 @@
   "Each step works on the files the step before it made. If a step fails, the rest do not run.": "Cada etapa usa os arquivos criados pela etapa anterior. Se uma etapa falhar, as demais não são executadas.",
   "Only macros can list steps": "Somente macros podem ter etapas",
   "A macro cannot run itself": "Uma macro não pode executar a si mesma",
-  "settings_keywords.new-macro": "etapas cadeia sequência várias ações ordem automação lote"
+  "settings_keywords.new-macro": "etapas cadeia sequência várias ações ordem automação lote",
+  "Install app…": "Instalar aplicativo…",
+  "Uninstall app…": "Desinstalar aplicativo…",
+  "It moves to your Applications folder and appears in the app menu.": "Ele é movido para a sua pasta Applications e aparece no menu de aplicativos.",
+  "This replaces the installed version, which goes to the Trash.": "Ele substitui a versão instalada, que vai para a lixeira.",
+  "Apps run with all your permissions. Only use apps you trust.": "Os aplicativos são executados com todas as suas permissões. Use apenas aplicativos em que você confia.",
+  "Run once": "Executar uma vez",
+  "Destination": "Destino",
+  "Uninstall": "Desinstalar",
+  "It goes to the Trash and leaves the app menu. The app's own settings and files stay.": "Ele vai para a lixeira e sai do menu de aplicativos. As configurações e os arquivos do próprio aplicativo permanecem.",
+  "Unable to install the app": "Não foi possível instalar o aplicativo",
+  "Unable to uninstall the app": "Não foi possível desinstalar o aplicativo",
+  "This is not an AppImage.": "Isto não é um AppImage.",
+  "This app can't run on this computer": "Este aplicativo não pode ser executado neste computador",
+  "It needs libfuse2. Install the package called libfuse2, fuse2 or fuse-libs, then open the app again.": "Ele precisa do libfuse2. Instale o pacote chamado libfuse2, fuse2 ou fuse-libs e abra o aplicativo novamente.",
+  "Programs can't run on this drive. Install the app to use it.": "Não é possível executar programas nesta unidade. Instale o aplicativo para usá-lo.",
+  "Programs can't run on the drive with your Applications folder.": "Não é possível executar programas na unidade da sua pasta Applications."
 }
