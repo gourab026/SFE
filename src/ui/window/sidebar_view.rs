@@ -9,7 +9,7 @@ use std::{
 
 use gtk::prelude::*;
 
-use super::{SidebarState, device_release};
+use super::{SidebarState, device_release, section_moves::BuildStage};
 
 pub(in crate::ui) struct SidebarView {
     pub(in crate::ui) widget: gtk::Widget,
@@ -144,9 +144,7 @@ impl SidebarState {
         self.tags_section.replace(None);
 
         self.append_static_places();
-        self.append_devices();
-        self.append_projects();
-        self.append_tags();
+        self.append_sections(BuildStage::Complete);
         self.sync_active_place();
         self.sync_rail_rows();
         self.focus_after_rebuild();

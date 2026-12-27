@@ -8,18 +8,13 @@ use gtk::prelude::*;
 
 use super::{Page, on_click};
 use crate::{
-    assets::icons,
-    i18n::tr,
-    services::projects::{Project, parse_stages},
+    services::projects::{Project, Stage},
     ui::{
         accessibility,
-        controls::modal_layout,
         page_parts::{clear, label, link},
-        projects::dialogs::{buffer_text, error_label, present, show_error, text_area},
+        projects::{look::stage_mark, stage_dialog},
     },
 };
-
-const SUGGESTED: [&str; 5] = ["Idea", "Plan", "Build", "Test", "Done"];
 
 pub(super) fn show(page: &Rc<Page>, project: &Project) {
     clear(&page.stages);
@@ -34,7 +29,7 @@ pub(super) fn show(page: &Rc<Page>, project: &Project) {
     strip.set_homogeneous(true);
     strip.set_hexpand(true);
     let mut first: Option<gtk::ToggleButton> = None;
-    for (index, stage) in project.stages.iter().enumerate() {
+    for (index, stage) in project.staged().iter().enumerate() {
         let button = stage_button(stage);
         button.set_group(first.as_ref());
         button.set_active(index == project.stage);
@@ -55,18 +50,16 @@ pub(super) fn show(page: &Rc<Page>, project: &Project) {
     page.stages.append(&strip);
 }
 
-fn stage_button(name: &str) -> gtk::ToggleButton {
-    let mark = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-    mark.add_css_class("project-stage-mark");
+fn stage_button(stage: &Stage) -> gtk::ToggleButton {
     let content = gtk::Box::new(gtk::Orientation::Vertical, 6);
-    content.append(&mark);
-    content.append(&label(name, "project-stage-name"));
+    content.append(&stage_mark(stage));
+    content.append(&label(&stage.name, "project-stage-name"));
     let button = gtk::ToggleButton::builder()
         .child(&content)
         .has_frame(false)
         .build();
     button.add_css_class("project-stage");
-    accessibility::set_label(&button, name);
+    accessibility::set_label(&button, &stage.name);
     button
 }
 
@@ -86,36 +79,10 @@ pub(super) fn edit(page: &Rc<Page>, button: &gtk::Button) {
     let Some(project) = page.project() else {
         return;
     };
-    let layout = modal_layout(
-        icons::ROUTE,
-        &tr("Stages"),
-        &tr("The steps this project goes through"),
-        &tr("Save"),
-    );
-    let (scroll, text) = text_area(150);
-    accessibility::set_label(&text, &tr("Stages"));
-    let stages = if project.stages.is_empty() {
-        SUGGESTED.map(tr).join("\n")
-    } else {
-        project.stages.join("\n")
-    };
-    text.buffer().set_text(&stages);
-    layout.body.append(&scroll);
-    let help = tr("Write two to seven, one to a line. Leave it empty for none.");
-    layout.body.append(&super::hint(&help));
-    let error = error_label(&layout.body);
-    let Some(close) = present(button, &layout) else {
-        return;
-    };
     let page = Rc::downgrade(page);
-    layout.confirm.connect_clicked(move |_| {
-        let Some(stages) = parse_stages(&buffer_text(&text.buffer())) else {
-            show_error(&error, "Write at least two stages and no more than seven");
-            return;
-        };
+    stage_dialog::show(button, &project, move |stages| {
         if let Some(page) = page.upgrade() {
             page.edit(move |project| project.set_stages(stages));
         }
-        close();
     });
 }

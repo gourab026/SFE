@@ -64,7 +64,7 @@
   "%{keys} in the header": "ヘッダーで %{keys}",
   "%{keys} in the preview": "プレビューで %{keys}",
   "%{keys} in the sidebar": "サイドバーで %{keys}",
-  "%{keys} on your own sidebar section": "自分のサイドバーセクションで %{keys}",
+  "%{keys} on a sidebar section": "サイドバーのセクションで %{keys}",
   "%{keys} on the Back button": "「戻る」ボタンで %{keys}",
   "%{keys} in top bar": "トップバーで %{keys}",
   "%{keys} on a file": "ファイル上で %{keys}",
@@ -1183,5 +1183,9 @@
   "The last commit was on %{date}": "最後のコミット: %{date}",
   "Most on %{date}: %{files}": "最多は%{date}: %{files}",
   "%{done} of %{total} done": "%{total} 件中 %{done} 件完了",
-  "Next on the checklist: %{task}": "次のタスク: %{task}"
+  "Next on the checklist: %{task}": "次のタスク: %{task}",
+  "%{first}–%{last} of %{total}": "%{total} 件中 %{first}～%{last}",
+  "Only the latest %{count} files are listed": "最新の %{count} 件のファイルのみ表示しています",
+  "Line %{line}": "%{line} 行目",
+  "Copied the fix for %{name}": "%{name} の修正方法をコピーしました"
 }

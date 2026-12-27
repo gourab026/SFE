@@ -81,7 +81,7 @@ pub(super) fn repositories(roots: &[PathBuf], cancel: &AtomicBool) -> Vec<Reposi
         .filter_map(|top| {
             Some(Repository {
                 status: git::status(&top, cancel)?,
-                commits: git::commit_times(&top, COMMITS_READ, cancel).unwrap_or_default(),
+                commits: git::latest_commits(&top, COMMITS_READ, cancel).unwrap_or_default(),
                 top,
             })
         })

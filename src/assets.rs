@@ -63,6 +63,7 @@ pub mod icons {
     pub const FOLDER_OUTPUT: &str = "strata-folder-output";
     pub const FOLDER_PLUS: &str = "strata-folder-plus";
     pub const GIT_BRANCH: &str = "strata-git-branch";
+    pub const GIT_COMMIT: &str = "strata-git-commit-horizontal";
     pub const HARD_DRIVE: &str = "strata-hard-drive";
     pub const INFO: &str = "strata-info";
     pub const GLOBE: &str = "strata-globe";

@@ -25,12 +25,12 @@ pub(super) use recent::GENERATED;
 pub use recent::{RecentFile, recent_files};
 pub use rules::{Rule, WaitingFile, parse_extensions};
 pub use store::{Snapshot, change, load};
-pub use summary::{Summary, TypeUse, summarize};
+pub use summary::{FILES_NAMED, Summary, TypeUse, summarize};
 
 pub const MAX_NAME_CHARS: usize = 64;
 /// How many stages a project can go through.
 pub const STAGES: std::ops::RangeInclusive<usize> = 2..=7;
-const MAX_STAGE_CHARS: usize = 24;
+pub const MAX_STAGE_CHARS: usize = 24;
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -68,6 +68,14 @@ pub struct Task {
     pub done: bool,
 }
 
+/// A step a project goes through.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct Stage {
+    pub name: String,
+    /// A colour id, empty for the theme's own.
+    pub colour: String,
+}
+
 /// A custom action that belongs to the project.
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(default)]
@@ -98,6 +106,9 @@ pub struct Project {
     /// The steps the user named; none until then.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub stages: Vec<String>,
+    /// The colour id of each stage in the same order, empty for the theme's own.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub stage_colours: Vec<String>,
     /// The index of the current one.
     pub stage: usize,
     /// Advice the user dismissed: what it was about, and its state then.
@@ -154,12 +165,31 @@ impl Project {
     }
 
     /// Replaces the stages, staying on the current one when it is still there.
-    pub fn set_stages(&mut self, stages: Vec<String>) {
+    pub fn set_stages(&mut self, stages: Vec<Stage>) {
         let current = self.stages.get(self.stage);
         self.stage = current
-            .and_then(|current| stages.iter().position(|stage| stage == current))
+            .and_then(|current| stages.iter().position(|stage| stage.name == *current))
             .unwrap_or_else(|| self.stage.min(stages.len().saturating_sub(1)));
-        self.stages = stages;
+        (self.stages, self.stage_colours) = stages
+            .into_iter()
+            .map(|stage| (stage.name, stage.colour))
+            .unzip();
+        if self.stage_colours.iter().all(String::is_empty) {
+            self.stage_colours.clear();
+        }
+    }
+
+    /// The stages with their colours.
+    pub fn staged(&self) -> Vec<Stage> {
+        let colour = |index| self.stage_colours.get(index).cloned().unwrap_or_default();
+        self.stages
+            .iter()
+            .enumerate()
+            .map(|(index, name)| Stage {
+                name: name.clone(),
+                colour: colour(index),
+            })
+            .collect()
     }
 
     pub fn contains(&self, path: &Path) -> bool {
@@ -306,14 +336,16 @@ pub fn clean_name(name: &str) -> Option<String> {
     fits.then(|| name.to_owned())
 }
 
-/// The stages typed one to a line, or `None` when there are too few or too many.
-/// Nothing typed at all means no stages.
-pub fn parse_stages(text: &str) -> Option<Vec<String>> {
-    let stages: Vec<_> = text
-        .lines()
-        .map(str::trim)
-        .filter(|stage| !stage.is_empty())
-        .map(|stage| stage.chars().take(MAX_STAGE_CHARS).collect())
+/// The stages that have a name, or `None` when they are too few or too many.
+/// No names at all means no stages.
+pub fn clean_stages(stages: impl IntoIterator<Item = Stage>) -> Option<Vec<Stage>> {
+    let stages: Vec<_> = stages
+        .into_iter()
+        .map(|stage| Stage {
+            name: stage.name.trim().chars().take(MAX_STAGE_CHARS).collect(),
+            ..stage
+        })
+        .filter(|stage| !stage.name.is_empty())
         .collect();
     (stages.is_empty() || STAGES.contains(&stages.len())).then_some(stages)
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use super::*;
+use crate::ui::preferences::section_order::SidebarSection;
 
 #[test]
 fn all_preference_setters_publish_and_persist_without_duplicate_notifications() {
@@ -96,6 +97,9 @@ fn all_preference_setters_publish_and_persist_without_duplicate_notifications() 
                 |m| m.set_sidebar_tags_collapsed(false),
                 |m| m.set_sidebar_projects_collapsed(false),
                 |m| m.edit_sidebar_sections(|sections| sections.0.clear()),
+                |m| {
+                    m.move_sidebar_section(SidebarSection::Projects, Some(SidebarSection::Tags));
+                },
                 |m| m.set_sidebar_compact(false),
                 |m| m.set_sort_preferences(ViewPreferences::default()),
                 |m| m.set_text_size(TextSize::new(11)),

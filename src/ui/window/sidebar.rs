@@ -15,7 +15,7 @@ use crate::{
 use super::{
     RailPolicy, RecentAvailability, SIDEBAR_WIDTH, SidebarState, SidebarView, TrashContents,
     event_changes_trash_contents, install_sidebar_file_drop, pinned_drop::Dragged,
-    resolve_place_order, select_sidebar_row,
+    resolve_place_order, section_moves::BuildStage, select_sidebar_row,
 };
 
 pub(super) fn install_open_in_tab(
@@ -158,8 +158,9 @@ pub(in crate::ui) fn build_sidebar(
         super::sidebar_projects::follow_changes(&state);
         super::overview_page::install(&state);
     }
-    // Device discovery remains deferred to the window's first-paint callback.
     state.append_static_places();
+    // Device discovery remains deferred to the window's first-paint callback.
+    state.append_sections(BuildStage::BeforeFirstPaint);
     state.sync_active_place();
     let release_watch = {
         let weak = Rc::downgrade(&state);
@@ -343,6 +344,8 @@ impl SidebarState {
             mount_monitor: gio_unix::MountMonitor::get(),
             listed_devices: RefCell::default(),
             sections_shown: RefCell::new(preference_manager.sidebar_sections()),
+            section_order: RefCell::new(preference_manager.sidebar_section_order()),
+            sections_built: RefCell::default(),
             section_draft: RefCell::default(),
             blank_menu: RefCell::new(None),
             focus_section: Cell::new(None),
@@ -428,7 +431,7 @@ impl SidebarState {
                 }
             },
         );
-        self.follow_own_sections();
+        self.follow_sections();
     }
 
     fn observe_navigation_and_trash(self: &Rc<Self>) {

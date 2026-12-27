@@ -2656,6 +2656,12 @@ scrollbar.horizontal > range > trough > slider {
   box-shadow: none;
 }
 
+/* Lies over its neighbors, so that it takes no height of its own. */
+.sidebar-section-gap,
+.sidebar-section-gap:drop(active) {
+  margin: -1px 0;
+}
+
 .sidebar-pin-gap.empty {
   min-height: 8px;
 }
@@ -8265,6 +8271,7 @@ menubutton.column-header-action > button:not(:focus-visible),
 .tag-dot.tag-blue { background: @strata_tag_blue; }
 .tag-dot.tag-purple { background: @strata_tag_purple; }
 .tag-dot.tag-grey { background: @strata_tag_grey; }
+.tag-dot.tag-theme { background: @strata_accent; }
 
 /* Drive usage under a sidebar drive's name. */
 levelbar.sidebar-usage trough {
@@ -8544,6 +8551,28 @@ button.project-stage:checked .project-stage-mark,
   background: @strata_accent;
 }
 
+.project-stage-mark.tag-red { color: @strata_tag_red; }
+.project-stage-mark.tag-orange { color: @strata_tag_orange; }
+.project-stage-mark.tag-yellow { color: @strata_tag_yellow; }
+.project-stage-mark.tag-green { color: @strata_tag_green; }
+.project-stage-mark.tag-blue { color: @strata_tag_blue; }
+.project-stage-mark.tag-purple { color: @strata_tag_purple; }
+.project-stage-mark.tag-grey { color: @strata_tag_grey; }
+
+.project-stage-mark.coloured {
+  background: alpha(currentColor, 0.3);
+}
+
+button.project-stage.passed .project-stage-mark.coloured,
+.project-stage-mark.passed.coloured {
+  background: alpha(currentColor, 0.65);
+}
+
+button.project-stage:checked .project-stage-mark.coloured,
+.project-stage-mark.current.coloured {
+  background: currentColor;
+}
+
 .project-stage-name {
   font-size: 0.92em;
   color: @strata_dim_text;
@@ -8558,17 +8587,70 @@ button.project-stage:checked .project-stage-name {
   font-weight: 600;
 }
 
-.project-chart {
-  border-bottom: 1px solid alpha(@strata_border, 0.7);
+.project-day-sample {
+  border-radius: 3px;
 }
 
-.project-commit {
-  border-radius: 999px;
-  background: @strata_dim_text;
+flowbox.project-calendar > flowboxchild {
+  min-height: 46px;
+  padding: 0;
+  border-radius: 4px;
+  font-size: 0.92em;
 }
 
-.project-type-bar {
-  margin: 0 12px 4px;
+.project-calendar .level-0,
+.project-day-sample.level-0 {
+  background: @strata_day_0;
+  color: @strata_on_day_0;
+}
+
+.project-calendar .level-1,
+.project-day-sample.level-1 {
+  background: @strata_day_1;
+  color: @strata_on_day_1;
+}
+
+.project-calendar .level-2,
+.project-day-sample.level-2 {
+  background: @strata_day_2;
+  color: @strata_on_day_2;
+}
+
+.project-calendar .level-3,
+.project-day-sample.level-3 {
+  background: @strata_day_3;
+  color: @strata_on_day_3;
+}
+
+.project-calendar .level-4,
+.project-day-sample.level-4 {
+  background: @strata_day_4;
+  color: @strata_on_day_4;
+}
+
+flowbox.project-calendar > flowboxchild.today {
+  box-shadow: 0 0 0 1px @strata_surface, 0 0 0 2px @strata_dim_text;
+}
+
+flowbox.project-calendar > flowboxchild:hover {
+  box-shadow: 0 0 0 1px @strata_surface, 0 0 0 2px @strata_text;
+}
+
+flowbox.project-calendar > flowboxchild:selected {
+  box-shadow: 0 0 0 1px @strata_surface, 0 0 0 3px @strata_text;
+}
+
+flowbox.project-calendar > flowboxchild:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 1px @strata_surface, 0 0 0 3px @strata_accent;
+}
+
+.project-types {
+  padding: 6px 12px 4px;
+}
+
+.project-commit-line {
+  padding: 1px 12px;
 }
 
 .project-table-heading {
@@ -8590,8 +8672,11 @@ button.project-stage:checked .project-stage-name {
   background: @strata_highlight;
 }
 
-button.project-row-main {
+.project-row-main {
   padding: 5px 6px;
+}
+
+button.project-row-main {
   border: none;
   border-radius: 6px;
   background: transparent;
@@ -8599,7 +8684,8 @@ button.project-row-main {
 }
 
 button.project-row-main:focus-visible,
-button.project-choice:focus-visible {
+button.project-choice:focus-visible,
+menubutton.project-colour > button:focus-visible {
   outline: 2px solid @strata_accent;
   outline-offset: -2px;
 }
@@ -8622,6 +8708,14 @@ button.project-choice:focus-visible {
   color: @strata_danger;
 }
 
+.project-task {
+  color: @strata_text;
+}
+
+checkbutton:checked .project-task {
+  color: @strata_dim_text;
+}
+
 .project-text-frame {
   border: 1px solid @strata_border;
   border-radius: 8px;
@@ -8638,7 +8732,8 @@ textview.project-text text {
   color: @strata_text;
 }
 
-button.project-choice {
+button.project-choice,
+menubutton.project-colour > button {
   min-width: 32px;
   min-height: 32px;
   padding: 0;
@@ -8647,7 +8742,8 @@ button.project-choice {
   background: transparent;
 }
 
-button.project-choice:hover {
+button.project-choice:hover,
+menubutton.project-colour > button:hover {
   background: @strata_highlight;
 }
 
@@ -8656,7 +8752,8 @@ button.project-choice:checked {
   background: @strata_highlight;
 }
 
-button.project-choice .tag-dot {
+button.project-choice .tag-dot,
+menubutton.project-colour .tag-dot {
   min-width: 16px;
   min-height: 16px;
   margin-left: 0;

@@ -64,7 +64,7 @@
   "%{keys} in the header": "%{keys} in the header",
   "%{keys} in the preview": "%{keys} in the preview",
   "%{keys} in the sidebar": "%{keys} in the sidebar",
-  "%{keys} on your own sidebar section": "%{keys} on your own sidebar section",
+  "%{keys} on a sidebar section": "%{keys} on a sidebar section",
   "%{keys} on the Back button": "%{keys} on the Back button",
   "%{keys} in top bar": "%{keys} in top bar",
   "%{keys} on a file": "%{keys} on a file",
@@ -1183,5 +1183,9 @@
   "The last commit was on %{date}": "The last commit was on %{date}",
   "Most on %{date}: %{files}": "Most on %{date}: %{files}",
   "%{done} of %{total} done": "%{done} of %{total} done",
-  "Next on the checklist: %{task}": "Next on the checklist: %{task}"
+  "Next on the checklist: %{task}": "Next on the checklist: %{task}",
+  "%{first}–%{last} of %{total}": "%{first}–%{last} of %{total}",
+  "Only the latest %{count} files are listed": "Only the latest %{count} files are listed",
+  "Line %{line}": "Line %{line}",
+  "Copied the fix for %{name}": "Copied the fix for %{name}"
 }

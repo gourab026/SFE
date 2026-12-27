@@ -492,7 +492,8 @@ levelbar.sidebar-usage trough, levelbar.sidebar-usage block.filled { min-height:
 
 /* The Overview keeps its layout and loses its round corners. */
 .overview-storage, button.overview-fill-row, button.overview-row, .overview-day-bar,
-.project-panel, button.project-picture, .project-stage-mark, .project-commit { border-radius: 0; }
+.project-panel, button.project-picture, .project-stage-mark, .project-day-sample,
+flowbox.project-calendar > flowboxchild { border-radius: 0; }
 .nearly-full + .block-bar, .error + .block-bar { color: @strata_danger; }
 
 /* Tabs. */

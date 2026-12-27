@@ -42,8 +42,10 @@ project's last scan.
 ## The results
 
 **Show problems** lists them from the worst to the least, with search and three filters.
-The same problem in several places is one row. Selecting one shows how to fix it, if the
-account's plan includes that, and where it is. Clicking a place selects the file in its
+The same problem in several places is one row, and a page has eight rows. Selecting one shows
+what is wrong, the installed and the fixed version of a package, how to fix it, if the account's
+plan includes that, and where it is. **Copy fix** copies only the steps that fix it, without the
+explanation above them. Clicking a place selects the file in its
 folder; it is never opened. A path that leads out of the repository, by its name or
 through a link, is refused.
 

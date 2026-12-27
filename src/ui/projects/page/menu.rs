@@ -2,37 +2,46 @@
 
 //! A small menu below one of the page's buttons.
 
-use std::rc::{Rc, Weak};
+use std::{
+    cell::RefCell,
+    rc::{Rc, Weak},
+};
 
 use gtk::prelude::*;
 
 use super::Page;
-use crate::ui::{accessibility, controls::menu_action};
+use crate::ui::{
+    accessibility,
+    controls::menu_action,
+    paged::{PagedList, ROWS},
+};
 
 pub(super) struct Menu {
     popover: gtk::Popover,
-    options: gtk::Box,
+    content: gtk::Box,
+    options: RefCell<Vec<gtk::Widget>>,
     page: Weak<Page>,
 }
 
 impl Menu {
     pub(super) fn new(page: &Rc<Page>) -> Self {
-        let options = accessibility::menu_box();
-        options.add_css_class("folder-context-menu");
+        let content = accessibility::menu_box();
+        content.add_css_class("folder-context-menu");
         let popover = gtk::Popover::builder()
-            .child(&options)
+            .child(&content)
             .has_arrow(false)
             .build();
         popover.add_css_class("folder-context-popover");
         Self {
             popover,
-            options,
+            content,
+            options: RefCell::default(),
             page: Rc::downgrade(page),
         }
     }
 
     pub(super) fn append(&self, text: &gtk::Label) {
-        self.options.append(text);
+        self.options.borrow_mut().push(text.clone().upcast());
     }
 
     /// An option that closes the menu and then does `run`.
@@ -47,10 +56,21 @@ impl Menu {
                 run(&page);
             }
         });
-        self.options.append(&option);
+        self.options.borrow_mut().push(option.upcast());
     }
 
     pub(super) fn show(self, button: &gtk::Button) {
+        let options = self.options.take();
+        if options.len() > ROWS {
+            let list = PagedList::new(ROWS, 0);
+            list.show(&options);
+            list.append_to(&self.content);
+            list.keep_with(&self.content);
+        } else {
+            for option in &options {
+                self.content.append(option);
+            }
+        }
         self.popover.set_parent(button);
         self.popover.connect_closed(|popover| popover.unparent());
         self.popover.popup();

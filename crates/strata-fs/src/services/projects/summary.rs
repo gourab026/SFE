@@ -11,12 +11,17 @@ use std::{
     time::{Duration, Instant, SystemTime},
 };
 
-use super::{activity::is_kept, recent::GENERATED};
+use super::{
+    activity::is_kept,
+    recent::{GENERATED, RecentFile, newest},
+};
 use crate::services::drive_summary::{Day, day_of};
 
 const TIME_BUDGET: Duration = Duration::from_secs(15);
 const LATELY: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 const MAX_EXTENSION_CHARS: usize = 12;
+/// How many files of each day are named.
+pub const FILES_NAMED: usize = 40;
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct Summary {
@@ -27,6 +32,8 @@ pub struct Summary {
     pub changed_lately: usize,
     /// Files by the day of their last change, for the days [`super::Activity`] keeps.
     pub days: BTreeMap<Day, u64>,
+    /// The latest [`FILES_NAMED`] files of each of these days, newest first. Never saved.
+    pub files_by_day: BTreeMap<Day, Vec<RecentFile>>,
     /// The latest change to any file, in seconds since 1970.
     pub last_changed: Option<i64>,
     /// Largest first.
@@ -164,7 +171,7 @@ impl Walk<'_> {
         self.summary.files += 1;
         self.summary.bytes += bytes;
         if let Ok(modified) = metadata.modified() {
-            self.changed(modified);
+            self.changed(path, modified);
         }
         let extension = extension(path);
         let used = self
@@ -178,7 +185,7 @@ impl Walk<'_> {
         used.bytes += bytes;
     }
 
-    fn changed(&mut self, at: SystemTime) {
+    fn changed(&mut self, path: &Path, at: SystemTime) {
         self.summary.changed_lately += usize::from(at >= self.since);
         // A date in the future says nothing about when the work was done.
         if let (Some(day), Some(today)) = (day_at(at), self.today)
@@ -187,11 +194,27 @@ impl Walk<'_> {
             self.summary.last_changed = self.summary.last_changed.max(unix_seconds(at));
             if is_kept(day, today) {
                 *self.summary.days.entry(day).or_default() += 1;
+                self.name(day, path, at);
             }
         }
     }
 
-    fn finish(self) -> Summary {
+    fn name(&mut self, day: Day, path: &Path, modified: SystemTime) {
+        let files = self.summary.files_by_day.entry(day).or_default();
+        files.push(RecentFile {
+            path: path.to_path_buf(),
+            modified,
+        });
+        // Thousands of files can carry the date they were copied on.
+        if files.len() >= FILES_NAMED * 4 {
+            *files = newest(std::mem::take(files), FILES_NAMED);
+        }
+    }
+
+    fn finish(mut self) -> Summary {
+        for files in self.summary.files_by_day.values_mut() {
+            *files = newest(std::mem::take(files), FILES_NAMED);
+        }
         let mut types: Vec<_> = self.types.into_values().collect();
         types.sort_by(|a, b| (b.bytes, &a.extension).cmp(&(a.bytes, &b.extension)));
         Summary {

@@ -18,8 +18,8 @@ const SETTLED: i64 = 2 * 24 * 60 * 60;
 pub struct Repository {
     pub top: PathBuf,
     pub status: git::Status,
-    /// When its latest commits were made, newest first, in seconds since 1970.
-    pub commits: Vec<i64>,
+    /// Its latest commits, newest first.
+    pub commits: Vec<git::Commit>,
 }
 
 /// What a security scan found.
@@ -123,7 +123,7 @@ pub fn advice(facts: &Facts, dismissed: &BTreeMap<String, String>, now: i64) -> 
     let waiting = (!facts.waiting.is_empty()).then(|| Advice::Waiting(facts.waiting.clone()));
     let left_behind = |repository: &&Repository| {
         let last = repository.commits.first();
-        last.is_some_and(|last| now - last >= SETTLED)
+        last.is_some_and(|last| now - last.time >= SETTLED)
     };
     let repositories = || facts.repositories.iter().filter(left_behind);
     let not_committed = repositories().filter_map(|repository| {
@@ -131,7 +131,7 @@ pub fn advice(facts: &Facts, dismissed: &BTreeMap<String, String>, now: i64) -> 
         (changes > 0).then(|| Advice::NotCommitted {
             top: repository.top.clone(),
             changes,
-            last_commit: repository.commits[0],
+            last_commit: repository.commits[0].time,
         })
     });
     let not_pushed = repositories().filter_map(|repository| {
@@ -139,7 +139,7 @@ pub fn advice(facts: &Facts, dismissed: &BTreeMap<String, String>, now: i64) -> 
         (commits > 0).then(|| Advice::NotPushed {
             top: repository.top.clone(),
             commits,
-            last_commit: repository.commits[0],
+            last_commit: repository.commits[0].time,
         })
     });
     [problems, missing, waiting]

@@ -14,6 +14,7 @@ use gtk::{gio, glib, prelude::*};
 
 use super::{Page, hint, row_label};
 use crate::{
+    assets::icons,
     i18n::{self, tr},
     services::{
         git::{self, Tracking},
@@ -22,7 +23,9 @@ use crate::{
     ui::{
         browser::format_file_size,
         latest::Latest,
+        modified_date::set_date_with_time,
         page_parts::{bar, clear},
+        paged::PagedList,
         projects::{
             activity,
             look_up::{self, Roots},
@@ -33,6 +36,9 @@ use crate::{
 };
 
 const TYPES_SHOWN: usize = 5;
+/// Each has its latest commit below it, so these are eight lines.
+const REPOSITORIES_SHOWN: usize = 4;
+const COMMIT_ICON_SIZE: i32 = 14;
 /// Measuring reads every folder, so it is repeated only after this long.
 const FRESH: Duration = Duration::from_secs(5 * 60);
 
@@ -40,7 +46,7 @@ pub(super) struct Section {
     frame: gtk::Box,
     contents: gtk::Box,
     repositories_frame: gtk::Box,
-    repositories: gtk::Box,
+    repositories: Rc<PagedList>,
     /// What was measured last while the page is open.
     pub(super) found: RefCell<Option<Summary>>,
     measured: RefCell<Option<Measured>>,
@@ -62,11 +68,13 @@ impl Section {
             panel.frame.set_visible(false);
             row.append(&panel.frame);
         }
+        let list = PagedList::new(REPOSITORIES_SHOWN, 6);
+        list.append_to(&repositories.body);
         Self {
             frame: fills.frame,
             contents: fills.body,
             repositories_frame: repositories.frame,
-            repositories: repositories.body,
+            repositories: list,
             found: RefCell::default(),
             measured: RefCell::default(),
             measuring: Cell::default(),
@@ -158,22 +166,51 @@ fn show_contents(contents: &gtk::Box, found: &Summary, skipped_network: bool) {
         changed => i18n::count("changed_this_week", changed),
     };
     contents.append(&line(&held, &lately, &size));
-    for (name, used) in shown_types(&found.types) {
-        let files = i18n::count("files", used.files);
-        let size = format_file_size(used.bytes);
-        contents.append(&line(&name, &files, &size));
-        let share = used.bytes as f64 / found.bytes.max(1) as f64;
-        let bar = bar(share, &i18n::list([name, size]), "overview-fill");
-        bar.add_css_class("project-type-bar");
-        contents.append(&bar);
-    }
-    if found.generated_bytes > 0 {
-        let size = format_file_size(found.generated_bytes);
-        contents.append(&line(&tr("Git history and generated folders"), "", &size));
-    }
+    contents.append(&type_table(found));
     if skipped_network {
         contents.append(&hint(&tr("Folders on the network are not measured")));
     }
+}
+
+/// One line for each type: its name, its share, how many files and their size.
+fn type_table(found: &Summary) -> gtk::Grid {
+    let table = gtk::Grid::builder()
+        .column_spacing(12)
+        .row_spacing(8)
+        .build();
+    table.add_css_class("project-types");
+    for (row, (name, used)) in (0..).zip(shown_types(&found.types)) {
+        let size = format_file_size(used.bytes);
+        let share = used.bytes as f64 / found.bytes.max(1) as f64;
+        let bar = bar(
+            share,
+            &i18n::list([name.clone(), size.clone()]),
+            "overview-fill",
+        );
+        let name = row_label(&name, "project-row-name");
+        name.set_max_width_chars(18);
+        table.attach(&name, 0, row, 1, 1);
+        table.attach(&bar, 1, row, 1, 1);
+        table.attach(&amount(&i18n::count("files", used.files)), 2, row, 1, 1);
+        table.attach(&amount(&size), 3, row, 1, 1);
+    }
+    if found.generated_bytes > 0 {
+        let row = shown_types(&found.types).len() as i32;
+        let name = row_label(
+            &tr("Git history and generated folders"),
+            "project-row-detail",
+        );
+        table.attach(&name, 0, row, 3, 1);
+        let size = format_file_size(found.generated_bytes);
+        table.attach(&amount(&size), 3, row, 1, 1);
+    }
+    table
+}
+
+fn amount(text: &str) -> gtk::Label {
+    let label = gtk::Label::builder().label(text).xalign(1.0).build();
+    label.add_css_class("project-row-detail");
+    label
 }
 
 /// The largest types by name, with the rest added up.
@@ -218,18 +255,55 @@ fn read_repositories(page: &Rc<Page>, roots: Vec<PathBuf>) {
             return;
         }
         let found = found.unwrap_or_default();
-        let list = &page.summary.repositories;
-        clear(list);
         page.summary
             .repositories_frame
             .set_visible(!found.is_empty());
-        for Repository { top, status, .. } in &found {
-            let (branch, state) = (branch_name(status), repository_state(status));
-            list.append(&line(&branch, &abbreviate_home(top), &state));
-        }
+        let commits = commits_each(found.len());
+        let rows: Vec<_> = found
+            .iter()
+            .map(|repository| repository_row(repository, commits).upcast())
+            .collect();
+        page.summary.repositories.show(&rows);
         page.repositories.replace(found);
         page.show_findings();
     });
+}
+
+/// Fewer repositories leave room for more of what was last done in each.
+fn commits_each(repositories: usize) -> usize {
+    match repositories {
+        1 => 7,
+        2 => 3,
+        _ => 1,
+    }
+}
+
+fn repository_row(repository: &Repository, commits: usize) -> gtk::Box {
+    let Repository { top, status, .. } = repository;
+    let row = gtk::Box::new(gtk::Orientation::Vertical, 2);
+    row.append(&line(
+        &branch_name(status),
+        &abbreviate_home(top),
+        &repository_state(status),
+    ));
+    for commit in repository.commits.iter().take(commits) {
+        row.append(&commit_line(commit));
+    }
+    row
+}
+
+fn commit_line(commit: &git::Commit) -> gtk::Box {
+    let icon = crate::assets::primary_icon(icons::GIT_COMMIT, COMMIT_ICON_SIZE);
+    let subject = row_label(&commit.subject, "project-row-detail");
+    subject.set_hexpand(true);
+    let date = amount("");
+    set_date_with_time(&date, Some(commit.time));
+    let line = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    line.add_css_class("project-commit-line");
+    line.append(&icon);
+    line.append(&subject);
+    line.append(&date);
+    line
 }
 
 pub(super) fn branch_name(status: &git::Status) -> String {

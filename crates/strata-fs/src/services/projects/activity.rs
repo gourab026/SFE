@@ -15,8 +15,8 @@ use super::Summary;
 use crate::services::drive_summary::{Day, day_of};
 
 const VERSION: u32 = 1;
-/// How many days are shown and kept, today included.
-pub const ACTIVITY_DAYS: usize = 30;
+/// How many days are kept, today included: enough for five weeks of a calendar.
+pub const ACTIVITY_DAYS: usize = 35;
 
 /// What the last look at a project found, with the days before it.
 #[derive(Clone, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]

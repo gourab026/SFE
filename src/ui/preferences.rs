@@ -47,6 +47,7 @@ pub(in crate::ui) mod own_sections;
 mod persistence;
 mod preview_settings;
 mod save_notice;
+pub(in crate::ui) mod section_order;
 mod sidebar_settings;
 mod stored;
 mod text_size;
@@ -270,6 +271,9 @@ pub(in crate::ui) struct Preferences {
     sidebar_projects_collapsed: bool,
     #[serde(default)]
     sidebar_sections: own_sections::OwnSections,
+    /// Keys of the sections, empty until the user moves one.
+    #[serde(default)]
+    sidebar_section_order: Vec<String>,
     #[serde(default)]
     sidebar_compact: bool,
     #[serde(default)]

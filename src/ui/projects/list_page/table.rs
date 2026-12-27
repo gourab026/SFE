@@ -125,9 +125,8 @@ fn stage_cell(project: &Project) -> gtk::Box {
     };
     let marks = gtk::Box::new(gtk::Orientation::Horizontal, 3);
     marks.set_homogeneous(true);
-    for index in 0..project.stages.len() {
-        let mark = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        mark.add_css_class("project-stage-mark");
+    for (index, stage) in project.staged().iter().enumerate() {
+        let mark = look::stage_mark(stage);
         if index <= project.stage {
             mark.add_css_class(if index == project.stage {
                 "current"

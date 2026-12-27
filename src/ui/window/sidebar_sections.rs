@@ -9,6 +9,7 @@ use std::{
 
 use gtk::prelude::*;
 
+pub(super) use crate::ui::preferences::section_order::SidebarSection;
 use crate::ui::{motion::animations_enabled, preferences::PreferenceManager};
 
 use super::{SidebarState, sidebar_drop_feedback, sidebar_rows::reparent_in_order};
@@ -134,16 +135,6 @@ impl SectionHeader {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum SidebarSection {
-    Pinned,
-    Devices,
-    Projects,
-    Tags,
-    /// One the user made, by its id.
-    Own(u32),
-}
-
 impl SidebarSection {
     pub(super) fn is_collapsed(self, manager: &PreferenceManager) -> bool {
         match self {
@@ -227,9 +218,7 @@ impl SidebarState {
                 section.set_collapsed(manager, !section.is_collapsed(manager));
             }
         });
-        if !self.local_only && !matches!(section, SidebarSection::Own(_)) {
-            self.attach_new_section_menu(&toggle);
-        }
+        self.make_section_movable(&toggle, section);
         self.widget.append(&toggle);
         SectionHeader {
             toggle,

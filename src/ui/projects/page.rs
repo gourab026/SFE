@@ -14,7 +14,7 @@ use gtk::{glib, prelude::*};
 
 use super::{
     Watch, activity,
-    panel::{Panel, column, fill_frame, panel_row},
+    panel::{Panel, column, panel_row},
 };
 use crate::{
     assets::icons,
@@ -27,12 +27,14 @@ use crate::{
         accessibility,
         browser::{BrowserView, WeakBrowserView},
         controls::pane_header_action,
+        paged::PagedList,
         security_scan::{self, Panel as SecurityPanel},
     },
 };
 
 mod automations;
 mod changes;
+mod day;
 mod header;
 mod items;
 mod left_off;
@@ -70,14 +72,14 @@ pub(super) struct Page {
     changes: changes::Section,
     notes: notes::Notes,
     tasks: notes::Tasks,
-    snippets: gtk::Box,
+    snippets: Rc<PagedList>,
     items: items::Section,
     summary: summary::Section,
     recent: gtk::Box,
     security: Rc<SecurityPanel>,
     opening: gtk::Box,
-    actions: gtk::Box,
-    rules: gtk::Box,
+    actions: Rc<PagedList>,
+    rules: Rc<PagedList>,
     /// Targets of items that are not where they were.
     missing: RefCell<BTreeSet<String>>,
     repositories: RefCell<Vec<Repository>>,
@@ -124,7 +126,7 @@ impl Page {
             let left_off = left_off::Section::new(&first, weak);
             let worth = worth::Section::new(&first);
             let stats = stats::Stats::new(&tabs.home);
-            let changes = changes::Section::new(&tabs.home);
+            let changes = changes::Section::new(&tabs.home, weak);
             let last = panel_row(&tabs.home);
             let tasks = notes::append_tasks(&last, weak);
             let (notes, snippets) = notes::append_notes(&last, weak);
@@ -132,7 +134,7 @@ impl Page {
             let summary = summary::Section::new(&panel_row(&tabs.files));
             let recent = append_panel(&tabs.files, "Recent files");
             let security = SecurityPanel::new(
-                |frame, title| fill_frame(frame, title).1,
+                |frame, title| Panel::of(frame, title).body,
                 &tabs.files,
                 view,
                 id,
@@ -238,7 +240,7 @@ impl Page {
             opening::show(self, &project);
             self.left_off.show_plan(&project);
         }
-        if changed(|a, b| (&a.stages, a.stage) == (&b.stages, b.stage)) {
+        if changed(|a, b| (a.staged(), a.stage) == (b.staged(), b.stage)) {
             stages::show(self, &project);
         }
         self.notes.show(&project.notes);
@@ -406,6 +408,17 @@ fn row() -> gtk::Box {
 
 /// The wide part of a row: an icon, a name and a quieter second line.
 fn row_button(icon: &impl IsA<gtk::Widget>, name: &str, detail: &str) -> gtk::Button {
+    let button = gtk::Button::builder()
+        .child(&row_content(icon, name, detail))
+        .has_frame(false)
+        .hexpand(true)
+        .build();
+    button.add_css_class("project-row-main");
+    accessibility::set_label(&button, name);
+    button
+}
+
+fn row_content(icon: &impl IsA<gtk::Widget>, name: &str, detail: &str) -> gtk::Box {
     let labels = gtk::Box::new(gtk::Orientation::Vertical, 0);
     labels.set_hexpand(true);
     labels.set_valign(gtk::Align::Center);
@@ -416,14 +429,7 @@ fn row_button(icon: &impl IsA<gtk::Widget>, name: &str, detail: &str) -> gtk::Bu
     let content = gtk::Box::new(gtk::Orientation::Horizontal, 10);
     content.append(icon);
     content.append(&labels);
-    let button = gtk::Button::builder()
-        .child(&content)
-        .has_frame(false)
-        .hexpand(true)
-        .build();
-    button.add_css_class("project-row-main");
-    accessibility::set_label(&button, name);
-    button
+    content
 }
 
 fn row_label(text: &str, class: &str) -> gtk::Label {

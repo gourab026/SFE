@@ -7,7 +7,7 @@ use crate::ui::keys::Binding;
 catalog! {
     listed {
         FILTER_DESCEND: Binding = Binding::plain(Key::slash);
-        // On the heading of one of the user's sidebar sections.
+        // On the heading of a sidebar section.
         SECTION_UP: Binding = Binding::alt(Key::Up);
         SECTION_DOWN: Binding = Binding::alt(Key::Down);
     }

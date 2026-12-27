@@ -234,8 +234,16 @@ impl Git<'_> {
     }
 
     fn remote_commits(&mut self, remote: &str, branch: &str, limit: usize) -> Option<Vec<Commit>> {
+        self.commits(&format!("refs/remotes/{remote}/{branch}"), limit, &[0])
+    }
+
+    pub(super) fn commits(
+        &mut self,
+        revision: &str,
+        limit: usize,
+        accepted: &[i32],
+    ) -> Option<Vec<Commit>> {
         self.disarm()?;
-        let tracking = format!("refs/remotes/{remote}/{branch}");
         let count = format!("--max-count={limit}");
         // Unlike `log`, `rev-list` never runs the signature checker the settings name.
         let listing = self.run(
@@ -244,10 +252,10 @@ impl Git<'_> {
                 &count,
                 "--encoding=UTF-8",
                 "--format=%ct %s",
-                &tracking,
+                revision,
                 "--",
             ],
-            &[0],
+            accepted,
         )?;
         Some(parse_commits(&String::from_utf8_lossy(&listing)))
     }

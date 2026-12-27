@@ -849,7 +849,7 @@ pub(super) const DEFAULT_TOOLS: &[Shortcut] = &[
         "Switch focus between sidebar and browser",
     ),
     within(
-        "%{keys} on your own sidebar section",
+        "%{keys} on a sidebar section",
         Any(shown![SECTION_UP, SECTION_DOWN]),
         "Move the section up / down",
     ),
@@ -968,7 +968,7 @@ pub(super) const TENXER_HEADER_AND_SIDEBAR: &[Shortcut] = &[
         "Return to the files",
     ),
     within(
-        "%{keys} on your own sidebar section",
+        "%{keys} on a sidebar section",
         Any(shown![SECTION_UP, SECTION_DOWN]),
         "Move the section up / down",
     ),

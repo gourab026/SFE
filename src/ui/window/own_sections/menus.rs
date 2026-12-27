@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! The menus that make, change and fill the user's own sections.
+//! The menus of the section headings, which also make and fill the user's own.
 
 use std::{cell::OnceCell, rc::Rc};
 
@@ -20,10 +20,12 @@ use crate::{
 use super::super::{
     SidebarState,
     pinned_drop::can_pin,
+    section_moves::install_section_drop,
     sidebar_context_menu::{sidebar_context_option, titled_context_option},
     sidebar_devices::is_network_share,
     sidebar_pins::pin_status,
     sidebar_popover::{context_popover, open_on_secondary_click, popdown},
+    sidebar_sections::SidebarSection,
 };
 
 fn section_menu_box() -> gtk::Box {
@@ -63,48 +65,43 @@ fn append_end_icon(option: &gtk::Button, icon: &str) {
 }
 
 impl SidebarState {
-    /// The menu of a built-in heading, which only makes a new section.
-    pub(in crate::ui::window) fn attach_new_section_menu(self: &Rc<Self>, toggle: &gtk::Button) {
+    /// The menu of a heading. Only the user's own sections can be renamed, filled
+    /// from here and removed.
+    pub(in crate::ui::window) fn attach_section_menu(
+        self: &Rc<Self>,
+        toggle: &gtk::Button,
+        section: SidebarSection,
+    ) {
         let menu = section_menu_box();
+        let popover = context_popover(toggle, &menu);
+        let own = match section {
+            SidebarSection::Own(id) => Some(id),
+            _ => None,
+        };
+        if let Some(id) = own {
+            self.append_own_options(&menu, &popover, id);
+        }
+        self.append_move_options(&menu, &popover, section);
+        menu.append(&menu_separator());
         let new = sidebar_context_option(icons::PLUS, "New section", false);
         menu.append(&new);
-        let popover = context_popover(toggle, &menu);
         self.connect_state_item(&new, &popover, |state| state.new_section(None));
+        if let Some(id) = own {
+            let remove = sidebar_context_option(icons::X, "Remove section", false);
+            menu.append(&remove);
+            self.connect_state_item(&remove, &popover, move |state| state.remove_section(id));
+        }
         open_on_secondary_click(toggle, &popover);
     }
 
-    pub(super) fn attach_section_menu(self: &Rc<Self>, toggle: &gtk::Button, id: u32) {
-        let menu = section_menu_box();
+    fn append_own_options(self: &Rc<Self>, menu: &gtk::Box, popover: &gtk::Popover, id: u32) {
         let rename = option_with_key(icons::PENCIL, "Rename section", RENAME.shown());
         let add = sidebar_context_option(icons::FOLDER_PLUS, "Add this folder", false);
-        let up = option_with_key(icons::ARROW_UP, "Move up", SECTION_UP.shown());
-        let down = option_with_key(icons::ARROW_DOWN, "Move down", SECTION_DOWN.shown());
-        let new = sidebar_context_option(icons::PLUS, "New section", false);
-        let remove = sidebar_context_option(icons::X, "Remove section", false);
-        for option in [&rename, &add] {
-            menu.append(option);
-        }
+        menu.append(&rename);
+        menu.append(&add);
         menu.append(&menu_separator());
-        for option in [&up, &down] {
-            menu.append(option);
-        }
-        menu.append(&menu_separator());
-        for option in [&new, &remove] {
-            menu.append(option);
-        }
-        let sections = self.sections_shown.borrow();
-        let index = sections.position(id);
-        up.set_sensitive(index.is_some_and(|index| index > 0));
-        down.set_sensitive(index.is_some_and(|index| index + 1 < sections.0.len()));
-        drop(sections);
-
-        let popover = context_popover(toggle, &menu);
-        self.connect_state_item(&rename, &popover, move |state| state.rename_section(id));
-        self.connect_state_item(&add, &popover, move |state| state.add_open_folder(id));
-        self.connect_state_item(&up, &popover, move |state| state.move_section(id, false));
-        self.connect_state_item(&down, &popover, move |state| state.move_section(id, true));
-        self.connect_state_item(&new, &popover, |state| state.new_section(None));
-        self.connect_state_item(&remove, &popover, move |state| state.remove_section(id));
+        self.connect_state_item(&rename, popover, move |state| state.rename_section(id));
+        self.connect_state_item(&add, popover, move |state| state.add_open_folder(id));
         let weak = Rc::downgrade(self);
         popover.connect_show(move |_| {
             let addable = weak
@@ -112,7 +109,29 @@ impl SidebarState {
                 .is_some_and(|state| state.open_folder_to_add(id).is_some());
             add.set_sensitive(addable);
         });
-        open_on_secondary_click(toggle, &popover);
+    }
+
+    fn append_move_options(
+        self: &Rc<Self>,
+        menu: &gtk::Box,
+        popover: &gtk::Popover,
+        section: SidebarSection,
+    ) {
+        let up = option_with_key(icons::ARROW_UP, "Move up", SECTION_UP.shown());
+        let down = option_with_key(icons::ARROW_DOWN, "Move down", SECTION_DOWN.shown());
+        for (option, down) in [(up, false), (down, true)] {
+            menu.append(&option);
+            self.connect_state_item(&option, popover, move |state| {
+                state.move_section(section, down)
+            });
+            let weak = Rc::downgrade(self);
+            popover.connect_show(move |_| {
+                let movable = weak
+                    .upgrade()
+                    .is_some_and(|state| state.can_move_section(section, down));
+                option.set_sensitive(movable);
+            });
+        }
     }
 
     /// The folder open in this tab, when `section` can list it and does not yet.
@@ -253,7 +272,7 @@ pub(in crate::ui::window) fn install(state: &Rc<SidebarState>, shell: &gtk::Box)
     if state.local_only {
         return;
     }
-    super::install_section_drop(state);
+    install_section_drop(state);
     let click = gtk::GestureClick::new();
     click.set_button(3);
     let weak_state = Rc::downgrade(state);

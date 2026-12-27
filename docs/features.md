@@ -72,7 +72,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **Send to phone** (off by default): Send to → Phone (Wi-Fi)… shows a QR code; your phone downloads the chosen files (folders as a zip) over your own network for 10 minutes; see [`send-to-phone.md`](send-to-phone.md).
 - **Folder styles**: right-click → More → Customize… changes a folder's colors, finish, texture, shape and symbol, for one folder or many; see [`folder-styles.md`](folder-styles.md).
 - **Photos by date**: in the icons view, sort menu → Group by date taken shows a folder by month, with a list of months to jump to; it can include the photos in subfolders; see [`preferences.md`](preferences.md#photos-by-date).
-- **Your own sidebar sections**: right-click the sidebar → New section, name it, and drag pinned folders in; see [`keyboard-navigation.md`](keyboard-navigation.md#arrows-the-header-and-the-sidebar).
+- **Your own sidebar sections**: right-click the sidebar → New section, name it, and drag pinned folders in. Every section, built-in ones too, moves up or down by its heading; see [`keyboard-navigation.md`](keyboard-navigation.md#arrows-the-header-and-the-sidebar).
 - **Colour tags**: right-click → More → Colour tag puts a coloured dot on items, and the sidebar's Tags section lists every item of a colour; see [`file-tags.md`](file-tags.md#colour-tags).
 - **Find duplicates** from a folder's menu: identical files grouped by content, the biggest wins first, and you choose which copies go to the Trash; see [`duplicates.md`](duplicates.md).
 - **Git status badges**: an opt-in integration in Settings → Integrations marks conflicted, modified, staged and untracked files; see [`integrations/git/README.md`](../integrations/git/README.md).

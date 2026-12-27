@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::PreferenceManager;
+use super::{PreferenceManager, section_order::SidebarSection};
 
 #[cfg(test)]
 mod tests;
@@ -43,10 +43,6 @@ pub(in crate::ui) fn section_name(typed: &str) -> Option<String> {
 impl OwnSections {
     pub(in crate::ui) fn is_empty(&self) -> bool {
         self.0.is_empty()
-    }
-
-    pub(in crate::ui) fn position(&self, id: u32) -> Option<usize> {
-        self.0.iter().position(|section| section.id == id)
     }
 
     pub(in crate::ui) fn get(&self, id: u32) -> Option<&OwnSection> {
@@ -94,29 +90,6 @@ impl OwnSections {
         self.0.len() != before
     }
 
-    /// Moves a section to `boundary`, counted between the sections as they are
-    /// shown: 0 is before the first one.
-    pub(in crate::ui) fn move_to(&mut self, id: u32, boundary: usize) -> bool {
-        let Some(from) = self.position(id) else {
-            return false;
-        };
-        if boundary > self.0.len() || boundary == from || boundary == from + 1 {
-            return false;
-        }
-        let section = self.0.remove(from);
-        self.0
-            .insert(boundary - usize::from(boundary > from), section);
-        true
-    }
-
-    pub(in crate::ui) fn move_by_one(&mut self, id: u32, down: bool) -> bool {
-        match self.position(id) {
-            Some(index) if down => self.move_to(id, index + 2),
-            Some(index) if index > 0 => self.move_to(id, index - 1),
-            _ => false,
-        }
-    }
-
     /// Lists `folders` under `section`, or under Pinned, and nowhere else.
     pub(in crate::ui) fn file_under(&mut self, section: Option<u32>, folders: &[String]) -> bool {
         let before = self.clone();
@@ -148,7 +121,16 @@ impl PreferenceManager {
         let mut sections = self.sidebar_sections();
         let result = edit(&mut sections);
         if sections != self.preferences.borrow().sidebar_sections {
-            self.preferences.borrow_mut().sidebar_sections = sections;
+            let mut preferences = self.preferences.borrow_mut();
+            // A later section may get the id of a removed one, but not its place.
+            preferences
+                .sidebar_section_order
+                .retain(|key| match SidebarSection::from_key(key) {
+                    Some(SidebarSection::Own(id)) => sections.get(id).is_some(),
+                    _ => true,
+                });
+            preferences.sidebar_sections = sections;
+            drop(preferences);
             self.save_preferences();
         }
         result

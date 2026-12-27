@@ -16,6 +16,8 @@ use crate::{
             ModalHost, close_on_escape, dismiss_modal_layer, focus_modal_layer, modal_layer,
             remember_modal_focus,
         },
+        notice::show_notice,
+        projects::NOTICE_TIME,
     },
 };
 
@@ -78,10 +80,13 @@ impl ViewState {
             button.connect_clicked(move |_| close());
         }
         {
-            let (view, close) = (view.clone(), close.clone());
+            let (view, close, shown) = (view.clone(), close.clone(), self.overlay.downgrade());
             layout.confirm.connect_clicked(move |button| {
                 button.clipboard().set_text(&view.text());
                 close();
+                if let Some(overlay) = shown.upgrade() {
+                    show_notice(&overlay, None, &crate::i18n::tr("Text copied"), NOTICE_TIME);
+                }
             });
         }
         close_on_escape(&layer, move || close());

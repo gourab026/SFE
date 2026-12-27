@@ -69,6 +69,7 @@ impl Default for Preferences {
             sidebar_expanded: true,
             sidebar_pinned_collapsed: false,
             sidebar_sections: Default::default(),
+            sidebar_section_order: Vec::new(),
             sidebar_devices_collapsed: false,
             sidebar_tags_collapsed: false,
             sidebar_projects_collapsed: false,

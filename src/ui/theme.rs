@@ -19,6 +19,7 @@ use crate::services::LoadHandle;
 
 mod color;
 mod custom_css;
+mod day_colors;
 pub(crate) use custom_css::run as run_io;
 mod desktop_theme;
 mod document_style;

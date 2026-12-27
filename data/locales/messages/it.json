@@ -64,7 +64,7 @@
   "%{keys} in the header": "%{keys} nell’intestazione",
   "%{keys} in the preview": "%{keys} nell’anteprima",
   "%{keys} in the sidebar": "%{keys} nella barra laterale",
-  "%{keys} on your own sidebar section": "%{keys} su una propria sezione della barra laterale",
+  "%{keys} on a sidebar section": "%{keys} su una sezione della barra laterale",
   "%{keys} on the Back button": "%{keys} sul pulsante Indietro",
   "%{keys} in top bar": "%{keys} nella barra superiore",
   "%{keys} on a file": "%{keys} su un file",
@@ -1183,5 +1183,9 @@
   "The last commit was on %{date}": "Ultimo commit: %{date}",
   "Most on %{date}: %{files}": "Massimo, %{date}: %{files}",
   "%{done} of %{total} done": "%{done} di %{total} completate",
-  "Next on the checklist: %{task}": "Prossima attività: %{task}"
+  "Next on the checklist: %{task}": "Prossima attività: %{task}",
+  "%{first}–%{last} of %{total}": "%{first}–%{last} di %{total}",
+  "Only the latest %{count} files are listed": "Sono elencati solo i %{count} file più recenti",
+  "Line %{line}": "Riga %{line}",
+  "Copied the fix for %{name}": "Correzione copiata per %{name}"
 }

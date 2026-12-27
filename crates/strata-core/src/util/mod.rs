@@ -42,6 +42,8 @@ impl DateFormat {
 #[derive(Clone, Copy)]
 pub enum DateDisplay {
     Preferred,
+    /// The day and the time, and the year unless it is this one.
+    WithTime,
     Full,
 }
 
@@ -86,8 +88,20 @@ pub fn modified_date_for_seconds(seconds: i64, display: DateDisplay) -> String {
     let Some(now) = glib::DateTime::now_local().ok() else {
         return localized_date(&modified, &format.absolute_pattern());
     };
+    if matches!(display, DateDisplay::WithTime) {
+        return date_with_time(&modified, &now, format);
+    }
 
     modified_date_at(&modified, &now, format)
+}
+
+fn date_with_time(modified: &glib::DateTime, now: &glib::DateTime, format: DateFormat) -> String {
+    let pattern = match format {
+        DateFormat::Relative if modified.year() == now.year() => crate::i18n::tr("dates.recent"),
+        DateFormat::Relative => crate::i18n::tr("dates.recent_year"),
+        _ => format.absolute_pattern(),
+    };
+    localized_date(modified, &pattern)
 }
 
 pub fn localized_date(date: &glib::DateTime, pattern: &str) -> String {

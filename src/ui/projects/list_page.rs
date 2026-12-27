@@ -27,6 +27,7 @@ use crate::{
         browser::{BrowserView, WeakBrowserView},
         latest::Latest,
         page_parts::{bar, button, clear, label, note, primary},
+        paged::{PagedList, ROWS},
         security_scan::{self, problems_found},
         settings::WrapRow,
     },
@@ -53,7 +54,8 @@ struct Page {
     content: gtk::Box,
     advice: gtk::Box,
     busiest: gtk::Box,
-    table: gtk::Box,
+    heading: gtk::Box,
+    table: Rc<PagedList>,
     rows: RefCell<Vec<table::Row>>,
     shown: RefCell<Rc<Vec<Project>>>,
     /// By project id.
@@ -111,15 +113,21 @@ impl Page {
         row.append(&worth.frame);
         row.append(&busiest.frame);
         content.append(&table.frame);
+        let heading = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        let list = PagedList::new(ROWS, 4);
         let lines = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        lines.append(&heading);
+        lines.append(&list.rows);
         table.body.append(&scrolled_sideways(&lines));
+        table.body.append(&list.pager.widget);
         let page = Rc::new(Self {
             view: view.downgrade(),
             offer: gtk::Box::new(gtk::Orientation::Vertical, 12),
             content,
             advice: worth.body,
             busiest: busiest.body,
-            table: lines,
+            heading,
+            table: list,
             rows: RefCell::default(),
             shown: RefCell::default(),
             found: RefCell::default(),
@@ -201,19 +209,20 @@ impl Page {
     }
 
     fn fill_table(self: &Rc<Self>, projects: &[Project]) {
-        clear(&self.table);
+        clear(&self.heading);
         let columns = table::Columns::default();
-        self.table.append(&columns.heading());
+        self.heading.append(&columns.heading());
         let rows = projects.iter().filter_map(|project| {
             let location = project.location()?;
             let row = columns.row(project);
             self.on_click(&row.button, move |view, _| {
                 view.navigate_location(location.clone());
             });
-            self.table.append(&row.button);
             Some(row)
         });
-        let rows = rows.collect();
+        let rows: Vec<_> = rows.collect();
+        let buttons = rows.iter().map(|row| row.button.clone().upcast());
+        self.table.show(&buttons.collect::<Vec<gtk::Widget>>());
         self.rows.replace(rows);
     }
 

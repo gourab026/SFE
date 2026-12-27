@@ -64,7 +64,7 @@
   "%{keys} in the header": "%{keys} в заголовке",
   "%{keys} in the preview": "%{keys} в предпросмотре",
   "%{keys} in the sidebar": "%{keys} в боковой панели",
-  "%{keys} on your own sidebar section": "%{keys} на своём разделе боковой панели",
+  "%{keys} on a sidebar section": "%{keys} на разделе боковой панели",
   "%{keys} on the Back button": "%{keys} на кнопке «Назад»",
   "%{keys} in top bar": "%{keys} в верхней панели",
   "%{keys} on a file": "%{keys} на файле",
@@ -1183,5 +1183,9 @@
   "The last commit was on %{date}": "Последний коммит: %{date}",
   "Most on %{date}: %{files}": "Больше всего %{date}: %{files}",
   "%{done} of %{total} done": "Готово %{done} из %{total}",
-  "Next on the checklist: %{task}": "Следующее дело: %{task}"
+  "Next on the checklist: %{task}": "Следующее дело: %{task}",
+  "%{first}–%{last} of %{total}": "%{first}–%{last} из %{total}",
+  "Only the latest %{count} files are listed": "Показаны только последние файлы: %{count}",
+  "Line %{line}": "Строка %{line}",
+  "Copied the fix for %{name}": "Исправление для %{name} скопировано"
 }

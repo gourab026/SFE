@@ -2,6 +2,7 @@
 
 //! What a scan found, arranged for the table. All text here comes from the service.
 
+use super::wording::Package;
 use crate::services::{
     fold_for_search,
     sentrint::{Category, Finding, Id, Severity},
@@ -27,13 +28,23 @@ pub(super) struct Place {
 }
 
 impl Problem {
-    /// The service names no title, so the first sentence is it.
-    pub(super) fn title(&self) -> &str {
-        self.sentences().0
+    /// The dependency the problem is in, if it is in one.
+    pub(super) fn package(&self) -> Option<Package<'_>> {
+        Package::read(&self.message)
     }
 
+    /// The service names no title, so the package or the first sentence is it.
+    pub(super) fn title(&self) -> &str {
+        self.package()
+            .map_or_else(|| self.sentences().0, |package| package.name)
+    }
+
+    /// Empty for a package: its message only lists what [`Self::package`] tells.
     pub(super) fn explanation(&self) -> &str {
-        self.sentences().1
+        match self.package() {
+            Some(_) => "",
+            None => self.sentences().1,
+        }
     }
 
     fn sentences(&self) -> (&str, &str) {
