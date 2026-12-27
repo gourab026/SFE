@@ -110,10 +110,10 @@ pub(super) use crate::ui::browser::clipboard::{
     set_mark_result_style,
 };
 pub(crate) use crate::ui::browser::clipboard::{
-    PreparedFileDrop, active_drag_snapshot, active_file_drag_source, arm_spring_load_navigation,
-    clear_active_drag, drag_actions_for_modifiers, file_drag_hover_target, file_drop_action,
-    install_directory_drop_target, install_folder_drop_target, locations_from_file_list_value,
-    prepare_file_drop_target,
+    DragSnapshot, PreparedFileDrop, active_drag_snapshot, active_file_drag_source,
+    arm_spring_load_navigation, clear_active_drag, drag_actions_for_modifiers, dragged_files,
+    file_drag_hover_target, file_drop_action, install_directory_drop_target,
+    install_folder_drop_target, locations_from_file_list_value, prepare_file_drop_target,
 };
 pub(crate) use crate::ui::browser::collection::{
     ActivePaneFilter, bind_listing_filter, detach_collection_view, filter_placeholder,
@@ -131,7 +131,9 @@ pub(super) use crate::ui::browser::context_menu::{
     install_item_context_menu, install_resolved_item_context_menu,
 };
 pub(super) use crate::ui::browser::desktop::{launch_terminal, open_location_at};
-pub(in crate::ui) use crate::ui::browser::drag_card::install as install_drag_card;
+pub(in crate::ui) use crate::ui::browser::drag_card::{
+    DRAG_STARTED, DRAG_STARTED_GROUP, install as install_drag_card,
+};
 #[cfg(test)]
 pub(in crate::ui) use crate::ui::browser::entry::catppuccin;
 pub(super) use crate::ui::browser::entry::{

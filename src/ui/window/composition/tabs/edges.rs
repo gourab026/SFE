@@ -6,7 +6,7 @@
 use std::{cell::Cell, rc::Rc};
 
 use gtk::{
-    gdk,
+    gdk, gio,
     graphene::{Point, Rect},
     prelude::*,
 };
@@ -19,7 +19,10 @@ use super::{
 use crate::{
     model::Location,
     ui::{
-        browser::{active_drag_snapshot, is_entry_row},
+        browser::{
+            DRAG_STARTED, DRAG_STARTED_GROUP, DragSnapshot, active_drag_snapshot,
+            active_file_drag_source, dragged_files, is_entry_row,
+        },
         window::pinned_drop,
     },
 };
@@ -35,6 +38,7 @@ pub(super) struct EdgeDrop {
     zone: gtk::Box,
     /// The pointer has been off the edges, so a drag that starts on one is not taken at once.
     armed: Cell<bool>,
+    pressed: Cell<Option<Point>>,
 }
 
 impl EdgeDrop {
@@ -60,6 +64,7 @@ impl EdgeDrop {
             bands,
             zone,
             armed: Cell::new(false),
+            pressed: Cell::new(None),
         }
     }
 
@@ -83,6 +88,11 @@ impl EdgeDrop {
         for (_, band) in &self.bands {
             band.set_can_target(false);
         }
+    }
+
+    fn end(&self) {
+        self.armed.set(false);
+        self.withdraw();
     }
 }
 
@@ -128,8 +138,11 @@ fn can_scroll_towards(scroller: &gtk::ScrolledWindow, side: Side) -> bool {
 }
 
 fn dragged_folder(drop: &gdk::Drop) -> Option<Location> {
-    let folders = active_drag_snapshot(drop)?.folders?;
-    match &*folders {
+    single_folder(&active_drag_snapshot(drop)?)
+}
+
+fn single_folder(files: &DragSnapshot) -> Option<Location> {
+    match files.folders.as_deref()? {
         [(folder, _)] => Some(folder.clone()),
         _ => None,
     }
@@ -145,6 +158,7 @@ fn opens_in_tab(drop: &gdk::Drop) -> bool {
 impl TabWindow {
     pub(super) fn install_edge_drop(self: &Rc<Self>) {
         self.watch_folder_drags();
+        self.watch_drag_starts();
         for (side, band) in &self.edges.bands {
             band.add_controller(self.edge_target(*side));
         }
@@ -185,7 +199,7 @@ impl TabWindow {
                 return false;
             };
             state.mark_snap(&state.edges.zone, None);
-            state.edges.withdraw();
+            state.edges.end();
             let Some(drop) = target.current_drop() else {
                 return false;
             };
@@ -205,7 +219,6 @@ impl TabWindow {
             let (Some(state), Some(drop)) = (weak.upgrade(), motion.drop()) else {
                 return;
             };
-            state.edges.armed.set(false);
             state.show_new_tab_drop(!state.blocked() && opens_in_tab(&drop));
             state.follow_folder(&drop, &Point::new(x as f32, y as f32));
         });
@@ -219,14 +232,76 @@ impl TabWindow {
         motion.connect_leave(move |_| {
             if let Some(state) = weak.upgrade() {
                 state.show_new_tab_drop(false);
-                state.edges.withdraw();
+                state.edges.end();
             }
         });
         self.edges.overlay.add_controller(motion);
     }
 
+    /// A flick can reach an edge before the window hears of the drag, so the edges are
+    /// readied when it starts.
+    fn watch_drag_starts(self: &Rc<Self>) {
+        let press = gtk::GestureClick::new();
+        press.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let weak = Rc::downgrade(self);
+        press.connect_pressed(move |_, _, x, y| {
+            if let Some(state) = weak.upgrade() {
+                let point = Point::new(x as f32, y as f32);
+                state.edges.pressed.set(Some(point));
+            }
+        });
+        self.edges.overlay.add_controller(press);
+
+        let started = gio::SimpleAction::new(DRAG_STARTED, None);
+        let weak = Rc::downgrade(self);
+        started.connect_activate(move |_, _| {
+            if let Some(state) = weak.upgrade() {
+                state.drag_started();
+            }
+        });
+        let group = gio::SimpleActionGroup::new();
+        group.add_action(&started);
+        self.edges
+            .overlay
+            .insert_action_group(DRAG_STARTED_GROUP, Some(&group));
+    }
+
+    fn drag_started(self: &Rc<Self>) {
+        let (Some(drag), Some(point)) = (
+            active_file_drag_source().and_then(|source| source.drag()),
+            self.edges.pressed.get(),
+        ) else {
+            return;
+        };
+        if dragged_files(&drag)
+            .as_ref()
+            .and_then(single_folder)
+            .is_none()
+        {
+            return;
+        }
+        // Without this a drag that ends before it is heard of leaves the bands in the way.
+        let weak = Rc::downgrade(self);
+        let end = move || {
+            if let Some(state) = weak.upgrade() {
+                state.edges.end();
+            }
+        };
+        let cancelled = end.clone();
+        drag.connect_cancel(move |_, _| cancelled());
+        drag.connect_dnd_finished(move |_| end());
+        self.ready_edges(&point);
+    }
+
     fn follow_folder(&self, drop: &gdk::Drop, point: &Point) {
-        if self.layout() == PaneLayout::Four || self.blocked() || dragged_folder(drop).is_none() {
+        if dragged_folder(drop).is_none() {
+            return self.edges.withdraw();
+        }
+        self.ready_edges(point);
+    }
+
+    fn ready_edges(&self, point: &Point) {
+        if self.layout() == PaneLayout::Four || self.blocked() {
             return self.edges.withdraw();
         }
         let Some(area) = self.files_area() else {

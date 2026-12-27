@@ -58,7 +58,11 @@ fn active_drag_locations(target: &gtk::DropTarget) -> Option<Rc<[Location]>> {
 }
 
 pub(crate) fn active_drag_snapshot(drop: &gtk::gdk::Drop) -> Option<DragSnapshot> {
-    drag_snapshot_for_content(&drop.drag()?.content())
+    dragged_files(&drop.drag()?)
+}
+
+pub(crate) fn dragged_files(drag: &gtk::gdk::Drag) -> Option<DragSnapshot> {
+    drag_snapshot_for_content(&drag.content())
 }
 
 fn drag_snapshot_for_content(content: &gtk::gdk::ContentProvider) -> Option<DragSnapshot> {
