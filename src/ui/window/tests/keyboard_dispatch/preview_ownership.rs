@@ -72,7 +72,7 @@ pub(super) fn ownership_fixture() -> KeyboardFixture {
     std::fs::write(root.join("short.txt"), b"short").expect("short document");
     std::fs::write(root.join("bundle.zip"), b"zip").expect("archive");
     std::fs::write(root.join("locked.zip"), b"zip").expect("locked archive");
-    std::fs::write(root.join("package.deb"), b"!<arch>").expect("unsupported file");
+    std::fs::write(root.join("package.rpm"), b"!<arch>").expect("unsupported file");
     std::fs::create_dir(root.join("empty")).expect("empty folder");
     let preferences = PreferenceManager::shared();
     preferences.set_tenxer_mode(true);
@@ -475,7 +475,7 @@ fn tenxer_preview_owns_document_keys_until_returned() {
                 PreferenceManager::shared().set_tenxer_mode(true);
                 fixture.preview.close();
 
-                move_to_named(&fixture, &browser, "package.deb");
+                move_to_named(&fixture, &browser, "package.rpm");
                 fixture.shortcuts.dismiss_feedback();
                 fixture.press(Key::l, ModifierType::empty());
                 assert_eq!(fixture.shortcuts.feedback_text(), "Nothing to preview");
