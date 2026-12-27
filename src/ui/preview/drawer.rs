@@ -201,6 +201,11 @@ impl PreviewDrawer {
             BrowserEvent::EntriesSpliced { depth, splices } if self.is_enabled() => {
                 self.follow_removal(browser, *depth, splices);
             }
+            BrowserEvent::MetadataFilled { updates, .. } => {
+                for (_, entry) in updates {
+                    self.state.fill_details(entry);
+                }
+            }
             _ => {}
         }
     }

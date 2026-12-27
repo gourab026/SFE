@@ -480,3 +480,39 @@ fn a_page_without_files_has_no_empty_panel_beside_it() {
         },
     );
 }
+
+#[test]
+fn a_replaced_file_gets_its_size_when_the_listing_learns_it() {
+    crate::test_support::gtk_test(
+        "ui::preview::tests::a_replaced_file_gets_its_size_when_the_listing_learns_it",
+        || {
+            let provider = Rc::new(Provider::default());
+            let drawer = PreviewDrawer::new(provider.clone(), false);
+            let browser = Browser::new(Rc::new(EmptySource));
+            let sized = |name: &str, bytes| FileEntry {
+                size: MetadataValue::Known(bytes),
+                ..entry(name)
+            };
+            drawer.show(
+                FileEntry {
+                    size: MetadataValue::Unknown,
+                    ..entry("turned.jpg")
+                },
+                None,
+            );
+            for (name, bytes, shown) in [
+                ("other.jpg", 1000, "—".to_owned()),
+                ("turned.jpg", 2000, format_file_size(2000)),
+                ("turned.jpg", 3000, format_file_size(2000)),
+            ] {
+                let filled = BrowserEvent::MetadataFilled {
+                    depth: 0,
+                    updates: vec![(0, sized(name, bytes))],
+                };
+                drawer.handle_browser_event(&browser, &filled);
+                assert_eq!(drawer.state.size.text(), shown, "{name} at {bytes}");
+            }
+            assert_eq!(provider.0.borrow().len(), 1, "nothing is loaded again");
+        },
+    );
+}
