@@ -5,7 +5,7 @@
 {"key":"Escape"}
 {"button_up":1}
 {"during":{"absent":{"role":"page tab","name":"pictures"}},"ms":500,"message":"Escape over the edge opens nothing"}
-{"drag":{"from":{"entry":"pictures","dir":"$root"},"to":{"window":true},"to_at":[-8,"50%"]},"steps":4}
+{"drag":{"from":{"entry":"pictures","dir":"$root"},"to":{"window":true},"to_at":[-8,"50%"]},"steps":8}
 {"wait":{"all":[{"directory":"pictures"},{"entry":"photo.txt","dir":"pictures"},{"entry":"readme.md","dir":"$root"}]},"message":"a folder dropped on the right edge to open beside the folder it came from"}
 {"expect":{"compare":{"left":{"count":{"role":"page tab"}},"op":"==","right":2}},"message":"one new tab"}
 {"drag":{"from":{"sidebar":"Pinned documents"},"to":{"window":true},"to_at":["60%",-60]}}

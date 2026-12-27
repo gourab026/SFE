@@ -1,6 +1,5 @@
 {"scenario":"select-by-pattern","modes":["columns","icons","list"],"layout":"us"}
 {"wait":{"entry":"todo.txt","dir":"$root"},"message":"the listing"}
-{"select":{"entry":"archive","dir":"$root"}}
 {"key":"ctrl+s"}
 {"wait":{"dialog":true},"message":"Ctrl+S to ask for a pattern"}
 {"wait":{"field":{}},"message":"the pattern field to take focus"}
