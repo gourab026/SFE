@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //! What the undo history shows of itself: one step per undo, newest first.
 
-use crate::model::Location;
+use crate::{model::Location, services::image_rotation::Turn};
 
 use super::{PENDING_UNDO, PendingUndo, UndoEntry};
 
@@ -12,6 +12,7 @@ pub enum UndoAction {
     AddedTo(Option<Location>),
     RenamedTo(String),
     GroupedInto(Location),
+    Rotated(Turn),
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -84,6 +85,11 @@ fn describe(entry: &UndoEntry) -> Option<(UndoAction, usize, Location)> {
             UndoAction::GroupedInto(folder.clone()),
             records.len(),
             records.first()?.original.clone(),
+        )),
+        UndoEntry::Rotate { pictures, turn } => Some((
+            UndoAction::Rotated(*turn),
+            pictures.len(),
+            pictures.first()?.clone(),
         )),
     }
 }

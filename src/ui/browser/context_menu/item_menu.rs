@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use super::item_options::{
-    ColourTagRow, CreationOptions, DeleteOptions, ItemMenuOptions, OpenInRow,
+    ColourTagRow, CreationOptions, DeleteOptions, ItemMenuOptions, OpenInRow, PictureRows,
 };
 use super::open_with::{
     OpenWithButtons, OpenWithLookup, OpenWithSelection, prepare_open_with,
@@ -17,7 +17,7 @@ use super::{
 };
 use crate::adapters::gio_file_for_location;
 use crate::model::{FileEntry, Location};
-use crate::services::ArchiveFormat;
+use crate::services::{ArchiveFormat, image_rotation::Turn};
 use crate::ui::browser::chooser_context;
 use crate::ui::browser::clipboard::{copy_locations, copy_names};
 use crate::ui::browser::customization::{Targets, show_customize_modal};
@@ -285,6 +285,8 @@ impl ItemMenu {
         self.on_entry(&options.single.more.recognize_text, |state, _, entry| {
             state.show_text_recognition(&entry);
         });
+        self.connect_picture_rows(&single.more.picture);
+        self.connect_picture_rows(&options.multiple.more.picture);
         self.on_selection(&options.multiple.compare, |state, entries| {
             state.show_comparison(&entries);
         });
@@ -299,6 +301,21 @@ impl ItemMenu {
         for button in [&single.more.customize, &options.multiple.more.customize] {
             self.on_selection(button, |state, entries| customize_entries(state, &entries));
         }
+    }
+
+    fn connect_picture_rows(&self, rows: &PictureRows) {
+        for (button, turn) in [
+            (&rows.rotate_left, Turn::Left),
+            (&rows.rotate_right, Turn::Right),
+        ] {
+            self.on_selection(button, move |state, entries| {
+                state.rotate_entries(entries, turn);
+            });
+        }
+        self.on_entry(&rows.wallpaper, |state, _, entry| {
+            state.set_as_wallpaper(&entry);
+        });
+        self.on_entry(&rows.print, |state, _, entry| state.print_entry(&entry));
     }
 
     fn connect_creation_rows(&self, creation: &CreationOptions) {
@@ -701,6 +718,7 @@ impl ItemMenuOptions {
                 && target.entries.len() == 1
                 && crate::ui::browser::text_recognition::offers_recognition(entry),
         );
+        self.refresh_picture_rows(target);
         let customizable = !self.in_trash
             && target
                 .entries
@@ -714,6 +732,21 @@ impl ItemMenuOptions {
         }
         for row in [&self.single.more.colour_tag, &self.multiple.more.colour_tag] {
             super::colour_tags::refresh(row, target.entries, self.in_trash);
+        }
+    }
+
+    fn refresh_picture_rows(&self, target: &MenuTarget) {
+        let rotatable = !self.in_trash && crate::ui::browser::rotate::can_rotate(target.entries);
+        let alone = !self.in_trash && target.entries.len() == 1;
+        for more in [&self.single.more, &self.multiple.more] {
+            let rows = &more.picture;
+            rows.rotate_left.set_visible(rotatable);
+            rows.rotate_right.set_visible(rotatable);
+            rows.wallpaper.set_visible(
+                alone && crate::ui::browser::wallpaper::can_be_wallpaper(target.entry),
+            );
+            rows.print
+                .set_visible(alone && crate::ui::browser::print_file::can_print(target.entry));
         }
     }
 

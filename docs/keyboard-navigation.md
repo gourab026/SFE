@@ -226,6 +226,13 @@ location would store as another (see [Names the user
 types](filesystem-compatibility.md#names-the-user-types)), filesystem-specific
 limits, and permission errors retain the original item and report an error.
 
+## Select by pattern
+
+**Ctrl+S**, or **Select by Pattern…** in the menu of a folder's empty space, selects the
+shown items whose names match what you type: `*` stands for any text and `?` for one
+character. Several patterns can be separated with commas. While you type in a search field,
+and in the file chooser, the key keeps its usual meaning.
+
 ## Undo history
 
 **Ctrl+Alt+Z**, or **Undo History…** in the menu of a folder's empty space, lists what

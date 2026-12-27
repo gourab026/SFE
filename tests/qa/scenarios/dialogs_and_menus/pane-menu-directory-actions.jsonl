@@ -2,6 +2,6 @@
 {"click":{"background":true},"button":3}
 {"wait":{"menu_items":{}},"message":"the pane context menu"}
 {"expect":{"menu_items":{"contains":["New Folder","Select All","Refresh"]}},"message":"unexpected pane menu"}
-{"expect":{"menu_items":{"in_order":["New Folder","New File","Paste","Open With…","Open in Terminal","Select All","Refresh","Customize…","Properties"]}},"message":"unexpected action order"}
+{"expect":{"menu_items":{"in_order":["New Folder","New File","Paste","Open With…","Open in Terminal","Select All","Select by Pattern…","Refresh","Customize…","Properties"]}},"message":"unexpected action order"}
 {"key":"Escape"}
 {"wait":{"menu_items":null},"message":"the menu to close"}

@@ -5,6 +5,7 @@ mod document;
 pub mod document_media;
 pub mod docx;
 pub mod image_conversion;
+pub mod image_rotation;
 pub mod model_preview;
 pub(crate) mod odt;
 mod preview;

@@ -28,6 +28,9 @@ SFE keeps its settings in `~/.config/sfe`, so it runs alongside Strata without t
 | **Shelf** | Collect files from several folders with Ctrl+Alt+B, then copy or move them together. See [docs/shelf.md](shelf.md). |
 | **Disk Usage** | Right-click an empty space or a drive to see what fills it, largest first. See [docs/disk-usage.md](disk-usage.md). |
 | **Undo history** | Ctrl+Alt+Z lists what Undo would take back. |
+| **Select by pattern** | Ctrl+S, then `*.pdf`, selects every matching name. |
+| **Rotate pictures** | Turn JPEG and PNG pictures without losing quality, many at once. Ctrl+Z turns them back. |
+| **Wallpaper, print, email, Bluetooth** | In the right-click menu of a picture, a PDF or any file. |
 | **Rules that keep watch** | A project's folder rules also run while its page is closed, and SFE suggests a rule after repeated moves. You still review every move. |
 | **Match desktop theme** | SFE uses the colors of your desktop's GTK theme and changes with it. |
 | **Swipes and notifications** | Swipe with two fingers to go back and forward, and get a desktop notification when a long copy ends. |
@@ -85,6 +88,11 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **Optional effects** (Settings → Effects): a brief glitch on the folder name when you open a folder, and soft particles behind the sidebar; both off by default and still while Reduce motion is on.
 - **Copies you can follow and stop:** each copy shows a speed graph and the time left, and its card can pause and resume it. Turn on Settings → Files → Copy one at a time and new copies wait their turn.
 - **Links:** right-click → More → Create Link puts a link beside the item, and Paste as Link links to what you copied; Ctrl+Z takes it back.
+- **Select by pattern:** Ctrl+S, or **Select by Pattern…** in an empty space's menu. `*` stands for any text and `?` for one character; `*.jpg, *.png` takes either, and plain text matches any name that contains it.
+- **Rotate pictures:** right-click → More → **Rotate Left** or **Rotate Right**, for one or many JPEG and PNG pictures. A JPEG's picture data is not touched, only the note that says which way up it is; a PNG is saved again without loss (up to 16 megapixels). Undo turns them back.
+- **Set as Wallpaper:** right-click → More, on GNOME, Cinnamon, MATE, Xfce, KDE Plasma, Budgie and Pantheon.
+- **Print…:** right-click → More, for pictures and PDFs.
+- **Send to → Email… and Bluetooth…** hand files to your mail program or Bluetooth. They show when this computer has one, and only for files.
 - **New from Template:** files in your Templates folder are offered in the right-click menu; the new file opens for renaming at once.
 - **Copies that say what is wrong:** SFE asks before a copy that will not fit, goes on past a file it cannot copy and lists it at the end, shows what a slow pendrive has really stored, and offers to delete an unfinished copy left on a drive.
 - **Verify copies** (Settings → Files → File transfers): each copy is read back and compared with the original before it is kept.

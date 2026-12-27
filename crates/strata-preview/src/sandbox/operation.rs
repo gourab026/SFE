@@ -12,6 +12,9 @@ use crate::{
     },
 };
 
+/// An A4 page at 300 dots per inch.
+pub(crate) const PRINT_EDGE: u32 = 3508;
+
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum MediaPreviewBackend {
     Automatic,
@@ -161,6 +164,8 @@ pub enum ParseOperation {
     PreviewRaw,
     InspectImage,
     ConvertImage,
+    RotatePng,
+    PrintImage,
     DocumentImage,
     DocumentMermaid,
     DocumentMath {
@@ -204,6 +209,8 @@ impl ParseOperation {
             Self::PreviewRaw => "preview-raw",
             Self::InspectImage => "inspect-image",
             Self::ConvertImage => "convert-image",
+            Self::RotatePng => "rotate-png",
+            Self::PrintImage => "print-image",
             Self::DocumentImage => "document-image",
             Self::DocumentMermaid => "document-mermaid",
             Self::DocumentMath { display: true } => "document-math",
@@ -284,11 +291,12 @@ impl ParseOperation {
             | Self::ThumbnailModel(_)
             | Self::ThumbnailCover(_) => Some((256, 256, 256 * 256)),
             Self::PreviewCover(_) | Self::AudioCover => Some((800, 800, 800 * 800)),
-            Self::ConvertImage => Some((
+            Self::ConvertImage | Self::RotatePng => Some((
                 crate::services::image_conversion::MAX_EDGE,
                 crate::services::image_conversion::MAX_EDGE,
                 crate::services::image_conversion::MAX_PIXELS,
             )),
+            Self::PrintImage => Some((PRINT_EDGE, PRINT_EDGE, u64::from(PRINT_EDGE).pow(2))),
             Self::PreviewImage
             | Self::PreviewRaw
             | Self::DocumentImage
@@ -322,6 +330,7 @@ impl ParseOperation {
             | Self::ThumbnailRaw
             | Self::ThumbnailPdf
             | Self::PreviewImage
+            | Self::PrintImage
             | Self::PreviewRaw
             | Self::RawMetadata
             | Self::PreviewPdf(_) => Some(MAX_RASTER_INPUT_BYTES),
@@ -333,7 +342,7 @@ impl ParseOperation {
             }
             Self::PreviewModel(_) | Self::ThumbnailModel(_) => None,
             Self::ThumbnailCover(_) | Self::PreviewCover(_) => Some(MAX_ARCHIVE_COVER_INPUT_BYTES),
-            Self::InspectImage | Self::ConvertImage => {
+            Self::InspectImage | Self::ConvertImage | Self::RotatePng => {
                 Some(crate::services::image_conversion::MAX_INPUT_BYTES)
             }
             Self::PreviewRoute(_) => Some(crate::services::route_preview::MAX_ROUTE_INPUT_BYTES),

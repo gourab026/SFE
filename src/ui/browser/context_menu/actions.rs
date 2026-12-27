@@ -295,6 +295,8 @@ impl ActionMenuSection {
                     recent_destinations: test_override.recent_destinations,
                     handlers: test_override.handlers,
                     phone: None,
+                    email: None,
+                    bluetooth: None,
                 },
             );
             return;
@@ -313,8 +315,7 @@ impl ActionMenuSection {
         choices: SendToChoices,
     ) {
         self.clear();
-        let sources: Vec<_> = entries.iter().map(|entry| entry.location.clone()).collect();
-        self.rebuild_send_to(&sources, &choices);
+        self.rebuild_send_to(entries, &choices);
 
         let (Some(inputs), Some(paths), Some(parent)) =
             (inputs_for_entries(entries), native_paths(entries), parent)
@@ -335,8 +336,8 @@ impl ActionMenuSection {
         );
     }
 
-    fn rebuild_send_to(&self, sources: &[Location], choices: &SendToChoices) {
-        let transfer_index = match sources.len() {
+    fn rebuild_send_to(&self, entries: &[FileEntry], choices: &SendToChoices) {
+        let transfer_index = match entries.len() {
             0 => None,
             1 => Some(0),
             _ => Some(1),
@@ -350,8 +351,10 @@ impl ActionMenuSection {
             actions: &self.actions,
             dispatch: &self.dispatch,
         };
-        send_to.append_devices(&devices, choices, sources);
-        send_to.append_phone(&devices, choices, sources);
+        let sources: Vec<_> = entries.iter().map(|entry| entry.location.clone()).collect();
+        send_to.append_devices(&devices, choices, &sources);
+        send_to.append_phone(&devices, choices, &sources);
+        send_to.append_programs(&devices, choices, entries);
         self.send_to_transfer_index.set(Some(transfer_index));
         self.set_removable_devices((devices.n_items() > 0).then_some(devices));
         self.sync_send_to_row();

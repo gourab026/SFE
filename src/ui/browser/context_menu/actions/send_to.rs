@@ -4,9 +4,9 @@ use gtk::{gio, prelude::*};
 use std::{collections::HashMap, path::PathBuf, rc::Rc};
 
 use crate::assets::icons;
-use crate::model::Location;
+use crate::model::{FileEntry, Location};
 use crate::ui::browser::context_menu::commands::MenuDispatch;
-use crate::ui::browser::{SendToMenuHandlers, ViewState};
+use crate::ui::browser::{SendToMenuHandlers, ViewState, hand_over};
 
 /// The removable destinations Send to… offers and what choosing one does.
 pub(super) struct SendToChoices {
@@ -15,7 +15,11 @@ pub(super) struct SendToChoices {
     pub(super) handlers: SendToMenuHandlers,
     /// Present while Send to phone is turned on in Settings.
     pub(super) phone: Option<Rc<dyn Fn(Vec<Location>)>>,
+    pub(super) email: Option<SendFiles>,
+    pub(super) bluetooth: Option<SendFiles>,
 }
+
+type SendFiles = Rc<dyn Fn(Vec<PathBuf>)>;
 
 impl SendToChoices {
     pub(super) fn current(state: &Rc<ViewState>) -> Self {
@@ -63,11 +67,24 @@ impl SendToChoices {
                     }
                 }) as Rc<dyn Fn(Vec<Location>)>
             });
+        let ways = hand_over::ways();
+        let send = |available: bool, send: fn(&Rc<ViewState>, Vec<PathBuf>)| {
+            let weak_state = Rc::downgrade(state);
+            available.then(|| {
+                Rc::new(move |files: Vec<PathBuf>| {
+                    if let Some(state) = weak_state.upgrade() {
+                        send(&state, files);
+                    }
+                }) as SendFiles
+            })
+        };
         Self {
             destinations,
             recent_destinations,
             handlers,
             phone,
+            email: send(ways.email, ViewState::send_by_email),
+            bluetooth: send(ways.bluetooth, ViewState::send_by_bluetooth),
         }
     }
 }
@@ -204,5 +221,38 @@ impl SendToActions<'_> {
         item.set_icon(&gio::ThemedIcon::new(icons::NETWORK));
         item.set_attribute_value("x-strata-send-to-device", Some(&true.to_variant()));
         devices.append_item(&item);
+    }
+    /// Email and Bluetooth, which carry files but no folders.
+    pub(super) fn append_programs(
+        &self,
+        devices: &gio::Menu,
+        choices: &SendToChoices,
+        entries: &[FileEntry],
+    ) {
+        let Some(files) = hand_over::files_of(entries) else {
+            return;
+        };
+        for (label, icon, name, send) in [
+            ("Email…", icons::MAIL, "send-by-email", &choices.email),
+            (
+                "Bluetooth…",
+                icons::BLUETOOTH,
+                "send-by-bluetooth",
+                &choices.bluetooth,
+            ),
+        ] {
+            let Some(send) = send.clone() else {
+                continue;
+            };
+            let files = files.clone();
+            self.register(name, Rc::new(move || send(files.clone())));
+            let item = gio::MenuItem::new(
+                Some(&crate::i18n::tr(label)),
+                Some(&format!("custom.{name}")),
+            );
+            item.set_icon(&gio::ThemedIcon::new(icon));
+            item.set_attribute_value("x-strata-send-to-device", Some(&true.to_variant()));
+            devices.append_item(&item);
+        }
     }
 }

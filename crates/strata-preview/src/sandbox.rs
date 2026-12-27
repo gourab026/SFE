@@ -39,6 +39,7 @@ use command::sandbox_input_path;
 use command::{SandboxCommand, runtime_command, sandbox_command};
 pub use command::{gpu_devices, numbered_name, polaris_gpu_available, sandbox_tool};
 pub use decoders::{decodes_animated_webp, decodes_hevc};
+pub(crate) use operation::PRINT_EDGE;
 pub use operation::{
     CoverFormat, DocumentFormat, MediaPreviewBackend, PDF_PASSWORD_PROTECTED, ParseOperation,
     PdfPreviewError, PdfRenderSize,
@@ -176,6 +177,7 @@ fn input_limit_message(operation: &ParseOperation) -> String {
         ParseOperation::InspectImage | ParseOperation::ConvertImage => {
             "The image exceeds the 32 MiB conversion limit. Choose a smaller image.".to_owned()
         }
+        ParseOperation::RotatePng => "The picture is too large to rotate".to_owned(),
         ParseOperation::PreviewRoute(_) => {
             "This route file exceeds the 32 MiB preview limit.".to_owned()
         }
@@ -301,6 +303,7 @@ fn reports_failure(operation: &ParseOperation) -> bool {
             | ParseOperation::PreviewRoute(_)
             | ParseOperation::InspectImage
             | ParseOperation::ConvertImage
+            | ParseOperation::RotatePng
             | ParseOperation::PreviewPdf(_)
     )
 }

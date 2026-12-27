@@ -65,6 +65,7 @@ mod file_commands;
 pub(in crate::ui) mod find;
 pub(super) mod fly_to_trash;
 mod free_up_space;
+mod hand_over;
 mod inline_edit;
 mod leftovers;
 mod listing_filter;
@@ -78,9 +79,12 @@ mod peek;
 mod preferences;
 mod presentation;
 mod preview;
+mod print_file;
 pub(in crate::ui) mod progress;
 mod properties;
 mod result_selection;
+mod rotate;
+mod select_by_pattern;
 mod send_to_phone;
 mod space_question;
 mod swipe;
@@ -101,6 +105,7 @@ mod view_navigation;
 mod view_selection;
 mod view_setup;
 mod view_state;
+mod wallpaper;
 
 #[cfg(feature = "qa")]
 pub(crate) use crate::ui::browser::clipboard::formats::read_mime_bytes;

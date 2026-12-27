@@ -4,11 +4,14 @@
 use std::{fs, os::fd::RawFd, path::Path};
 
 use super::{
-    appimage, archive_cover, document_media, image_conversion, media, model, pdf,
+    appimage, archive_cover, document_media, image_conversion, image_rotation, media, model, pdf,
     raster::{render_camera_raw, render_camera_raw_preview, render_raw},
     raw_metadata, render_media, route, run_archive_list, taken_date, write_media_metadata,
 };
-use crate::sandbox::{CoverFormat, DocumentFormat, MAX_OUTPUT_BYTES, MediaPreviewBackend};
+use crate::{
+    sandbox::{CoverFormat, DocumentFormat, MAX_OUTPUT_BYTES, MediaPreviewBackend, PRINT_EDGE},
+    services::image_rotation::Turn,
+};
 
 /// One parsed `[operation, input, output, value, media_backend]` invocation.
 pub(super) struct Request<'a> {
@@ -51,6 +54,7 @@ type Write = fn(&Request<'_>) -> Result<(), String>;
 
 const WRITES: &[(&[&str], Write)] = &[
     (&["inspect-image", "convert-image"], convert_image),
+    (&["rotate-png"], rotate_png),
     (&["preview-media", "preview-audio"], preview_media),
     (&["audio-peaks"], |request| {
         media::run_peaks(request.input, request.output)
@@ -100,6 +104,12 @@ fn convert_image(request: &Request<'_>) -> Result<(), String> {
         request.output,
         request.operation == "convert-image",
     )
+}
+
+fn rotate_png(request: &Request<'_>) -> Result<(), String> {
+    let turn = Turn::from_argument(request.value).ok_or("Invalid turn")?;
+    let rotated = request.report(image_rotation::run(request.input, turn))?;
+    write_output(request.output, rotated)
 }
 
 fn preview_media(request: &Request<'_>) -> Result<(), String> {
@@ -214,6 +224,9 @@ const RENDERS: &[(&[&str], Render)] = &[
     }),
     (&["preview-image", "document-image"], |request| {
         Ok(document_media::image(request.input, 800)?.into())
+    }),
+    (&["print-image"], |request| {
+        Ok(render_raw(request.input, PRINT_EDGE as i32)?.into())
     }),
     (&["document-mermaid"], |request| {
         Ok(document_media::mermaid(request.input)?.into())

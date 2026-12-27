@@ -43,6 +43,7 @@ struct FolderMenuOptions {
     paste: gtk::Button,
     paste_link: gtk::Button,
     select_all: gtk::Button,
+    select_pattern: gtk::Button,
     refresh: gtk::Button,
     undo_history: gtk::Button,
     toggle_hidden: gtk::Button,
@@ -95,6 +96,11 @@ impl FolderMenuOptions {
                 icons::LIST_CHECKS,
                 "Select All",
                 ContextHint::SelectAll,
+            ),
+            select_pattern: context_menu_option(
+                icons::FUNNEL,
+                "Select by Pattern…",
+                ContextHint::SelectByPattern,
             ),
             refresh: context_menu_option(icons::REFRESH, "Refresh", ContextHint::Refresh),
             undo_history: context_menu_option(
@@ -156,6 +162,7 @@ impl FolderMenuOptions {
         self.content.append(&self.compare_halves);
         self.content.set_visible(self.directory_actions);
         self.remaining.append(&self.select_all);
+        self.remaining.append(&self.select_pattern);
         self.remaining.append(&self.refresh);
         self.remaining.append(&self.toggle_hidden);
         self.remaining.append(&self.undo_history);
@@ -229,6 +236,9 @@ impl FolderMenu {
         });
         self.on_click(&options.select_all, |state, menu| {
             state.select_all(menu.depth)
+        });
+        self.on_click(&options.select_pattern, |state, menu| {
+            state.show_select_by_pattern(menu.depth);
         });
         self.on_click(&options.refresh, |state, menu| {
             crate::adapters::trash_support::forget_all();
@@ -321,6 +331,9 @@ impl FolderMenuParts {
         options.paste.set_sensitive(pasteable);
         options.paste_link.set_sensitive(files);
         options.select_all.set_sensitive(has_entries);
+        options
+            .select_pattern
+            .set_sensitive(has_entries && !state.shows_search_results());
         options
             .open_terminal
             .set_sensitive(can_open_terminal(location));

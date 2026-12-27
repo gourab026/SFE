@@ -352,6 +352,10 @@ impl BrowserView {
         if let Some((generation, created, overwritten)) = browser.pending_undo_merge() {
             return Some(self.state.undo_merge(generation, created, overwritten));
         }
+        if let Some(replay) = browser.replay_rotation(false) {
+            self.state.replay_rotation(replay);
+            return Some(true);
+        }
         None
     }
 
@@ -410,6 +414,10 @@ impl BrowserView {
         }
         if let Some((generation, locations)) = self.state.browser.pending_redo_trash() {
             return self.state.redo_trash(generation, locations);
+        }
+        if let Some(replay) = self.state.browser.replay_rotation(true) {
+            self.state.replay_rotation(replay);
+            return true;
         }
         false
     }

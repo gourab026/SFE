@@ -2,6 +2,7 @@
 
 pub mod disk_image;
 pub mod font_catalog;
+pub mod hand_over;
 pub mod icon_packs;
 mod install_source;
 pub mod integration_catalog;
@@ -14,6 +15,7 @@ pub mod text_recognition;
 pub mod update_check;
 mod update_install;
 pub mod user_fonts;
+pub mod wallpaper;
 
 pub(crate) use strata_fs::services::*;
 

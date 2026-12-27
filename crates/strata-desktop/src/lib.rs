@@ -10,7 +10,7 @@ rust_i18n::i18n!(
     backend = strata_core::i18n::Catalogs::compiled()
 );
 
-use strata_core::{i18n, storage, trusted_command, util};
+use strata_core::{error_text, i18n, storage, trusted_command, util};
 
 pub mod build_info;
 pub mod portal_setup;

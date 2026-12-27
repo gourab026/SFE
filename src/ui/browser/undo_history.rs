@@ -12,6 +12,7 @@ use crate::{
     assets::icons,
     i18n::{count, tr},
     model::Location,
+    services::image_rotation::Turn,
     ui::{
         controls::{ModalTone, modal_layout_with_tone},
         modal::{
@@ -136,6 +137,8 @@ fn step_icon(step: &UndoStep) -> &'static str {
         UndoAction::AddedTo(_) => icons::PLUS,
         UndoAction::RenamedTo(_) => icons::PENCIL,
         UndoAction::GroupedInto(_) => icons::FOLDER_PLUS,
+        UndoAction::Rotated(Turn::Left) => icons::ROTATE_CCW,
+        UndoAction::Rotated(Turn::Right) => icons::ROTATE_CW,
     }
 }
 
@@ -171,6 +174,8 @@ fn step_text(step: &UndoStep) -> String {
             name = folder.display_name(),
             items = what
         ),
+        UndoAction::Rotated(Turn::Left) => rust_i18n::t!("Rotated left: %{items}", items = what),
+        UndoAction::Rotated(Turn::Right) => rust_i18n::t!("Rotated right: %{items}", items = what),
     }
     .into_owned()
 }

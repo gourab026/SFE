@@ -22,7 +22,7 @@ pub(super) fn run(input: &Path, output: &Path, convert: bool) -> Result<(), Stri
     }
 }
 
-fn limits() -> Limits {
+pub(super) fn limits() -> Limits {
     let mut limits = Limits::default();
     limits.max_image_width = Some(MAX_EDGE);
     limits.max_image_height = Some(MAX_EDGE);

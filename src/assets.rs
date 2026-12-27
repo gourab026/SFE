@@ -75,6 +75,9 @@ pub mod icons {
     pub const ELLIPSIS: &str = "strata-ellipsis";
     pub const CORNER_DOWN_RIGHT: &str = "strata-corner-down-right";
     pub const FUNNEL: &str = "strata-funnel";
+    pub const ROTATE_CW: &str = "strata-rotate-cw";
+    pub const ROTATE_CCW: &str = "strata-rotate-ccw";
+    pub const BLUETOOTH: &str = "strata-bluetooth";
     pub const COLUMNS: &str = "strata-columns";
     pub const COLUMNS_2: &str = "strata-columns-2";
     pub const GRID_2X2: &str = "strata-grid-2x2";
@@ -112,6 +115,7 @@ pub mod icons {
     pub const PLUS_SYMBOLIC: &str = "strata-plus-symbolic";
     pub const PRESENTATION: &str = "strata-presentation";
     pub const PRINTER: &str = "strata-printer";
+    pub const MAIL: &str = "strata-mail";
     pub const PICTURES: &str = "strata-image";
     pub const ROUTE: &str = "strata-route";
     pub const SCAN_ATTENTION: &str = "strata-scan-attention-symbolic";
