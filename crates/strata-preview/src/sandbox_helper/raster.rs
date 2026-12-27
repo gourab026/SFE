@@ -386,15 +386,43 @@ fn scale_embedded_thumbnail_as(
     if dimensions.is_some_and(|(width, height)| exceeds_decoded_frame_budget(width, height)) {
         return Err("Embedded thumbnail exceeds the decoded frame budget".to_owned());
     }
-    scale_embedded_thumbnail_pixbuf(data, size, orientation)
-        .or_else(|_| render_imagemagick_bytes(data, size))
+    let png = scale_embedded_thumbnail_pixbuf(data, size)
+        .or_else(|_| render_imagemagick_bytes(data, size))?;
+    let turn = orientation
+        .filter(|_| !notes_orientation(data))
+        .and_then(|value| Orientation::from_exif(u8::try_from(value).ok()?))
+        .filter(|turn| *turn != Orientation::NoTransforms);
+    match turn {
+        Some(turn) => turned_png(&png, turn),
+        None => Ok(png),
+    }
 }
 
-fn scale_embedded_thumbnail_pixbuf(
-    data: &[u8],
-    size: i32,
-    orientation: Option<u32>,
-) -> Result<Vec<u8>, String> {
+fn notes_orientation(data: &[u8]) -> bool {
+    exif::Reader::new()
+        .continue_on_error(true)
+        .read_from_container(&mut io::Cursor::new(data))
+        .or_else(|error| error.distill_partial_result(|_| {}))
+        .is_ok_and(|exif| {
+            exif.get_field(exif::Tag::Orientation, exif::In::PRIMARY)
+                .is_some()
+        })
+}
+
+/// Turned here rather than by the pixbuf loader: what a loader makes of the orientation
+/// differs between systems.
+fn turned_png(png: &[u8], turn: Orientation) -> Result<Vec<u8>, String> {
+    let mut image = image::load_from_memory_with_format(png, image::ImageFormat::Png)
+        .map_err(|error| error.to_string())?;
+    image.apply_orientation(turn);
+    let mut turned = Vec::new();
+    image
+        .write_to(&mut io::Cursor::new(&mut turned), image::ImageFormat::Png)
+        .map_err(|error| error.to_string())?;
+    Ok(turned)
+}
+
+fn scale_embedded_thumbnail_pixbuf(data: &[u8], size: i32) -> Result<Vec<u8>, String> {
     let loader = gdk_pixbuf::PixbufLoader::new();
     loader
         .write(data)
@@ -403,11 +431,6 @@ fn scale_embedded_thumbnail_pixbuf(
     let pixbuf = loader
         .pixbuf()
         .ok_or_else(|| "Unable to decode embedded thumbnail".to_owned())?;
-    if let Some(orientation) = orientation
-        && pixbuf.option("orientation").is_none()
-    {
-        pixbuf.set_option("orientation", &orientation.to_string());
-    }
     let pixbuf = upright(pixbuf);
     let width = pixbuf.width().max(1);
     let height = pixbuf.height().max(1);
