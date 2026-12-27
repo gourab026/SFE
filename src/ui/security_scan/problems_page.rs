@@ -36,8 +36,10 @@ mod chart;
 mod detail;
 mod files;
 mod filters;
+mod parts;
 mod rows;
 mod table;
+mod wording;
 
 /// How far back earlier scans are looked for in the branch.
 const COMMITS_READ: usize = 1000;
@@ -298,10 +300,9 @@ impl Page {
                 "security-detail",
             ));
         }
-        let columns = WrapRow::new(12).aligned_to_top();
+        let columns = WrapRow::new(12).with_equal_heights();
         results.table.widget.set_hexpand(true);
         results.table.widget.set_size_request(TABLE_WIDTH, -1);
-        results.table.widget.set_valign(gtk::Align::Start);
         columns.append(&results.table.widget);
         columns.append(&results.detail.widget);
         self.body.append(&columns);
@@ -369,7 +370,7 @@ struct Results {
     total: usize,
     bars: Vec<cards::Bar>,
     filters: filters::Filters,
-    table: table::Table,
+    table: Rc<table::Table>,
     detail: Rc<detail::Detail>,
     /// The controls are being set, so their changes are not the user's.
     applying: Cell<bool>,

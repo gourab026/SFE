@@ -66,6 +66,11 @@ fn the_first_sentence_is_the_title() {
         ("One line\nand another.", "One line", "and another."),
         ("  ", "", ""),
         ("漏洩。次", "漏洩。次", ""),
+        (
+            "Package: tar\nInstalled Version: 6.2.0\nFixed Version: 6.2.1",
+            "tar",
+            "",
+        ),
     ] {
         let problems = problems(&findings(&[("a.py", "LOW", message)]));
         assert_eq!(

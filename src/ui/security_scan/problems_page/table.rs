@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! The list of problems, one row each.
+//! The list of problems, one row each and a page at a time.
 
 use std::{cell::RefCell, rc::Rc};
 
@@ -12,14 +12,19 @@ use super::{
 };
 use crate::{
     i18n::{self, tr},
-    ui::accessibility,
+    ui::{
+        accessibility,
+        paged::{Pager, ROWS},
+    },
 };
 
 pub(super) struct Table {
     pub(super) widget: gtk::Box,
     pub(super) list: gtk::ListBox,
     problems: Rc<Vec<Problem>>,
-    filter: Rc<RefCell<Filter>>,
+    /// The problems the filters leave, by their place in `problems`.
+    found: RefCell<Vec<usize>>,
+    pager: Rc<Pager>,
 }
 
 /// Keeps the severity and file columns as wide in every row.
@@ -29,9 +34,11 @@ struct Columns {
 }
 
 impl Table {
-    pub(super) fn new(problems: Rc<Vec<Problem>>) -> Self {
+    pub(super) fn new(problems: Rc<Vec<Problem>>) -> Rc<Self> {
         let widget = gtk::Box::new(gtk::Orientation::Vertical, 0);
         widget.add_css_class("security-table");
+        // The list takes the height the other card needs; the page around it does not.
+        widget.set_vexpand(false);
         let columns = Columns {
             severity: gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal),
             file: gtk::SizeGroup::new(gtk::SizeGroupMode::Horizontal),
@@ -45,6 +52,7 @@ impl Table {
         widget.append(&header);
         let list = gtk::ListBox::new();
         list.add_css_class("security-table-rows");
+        list.set_vexpand(true);
         accessibility::set_label(&list, &tr("Problems"));
         for problem in problems.iter() {
             list.append(&columns.problem_row(problem));
@@ -54,44 +62,64 @@ impl Table {
             "security-empty",
         )));
         widget.append(&list);
-        let filter = Rc::new(RefCell::new(Filter::default()));
-        let (shown, filtering) = (problems.clone(), filter.clone());
-        list.set_filter_func(move |row| {
-            shown
-                .get(row.index() as usize)
-                .is_some_and(|problem| filtering.borrow().shows(problem))
-        });
-        Self {
+        let pager = Pager::new(ROWS, false);
+        pager.widget.add_css_class("security-table-footer");
+        widget.append(&pager.widget);
+        let table = Rc::new(Self {
             widget,
             list,
             problems,
-            filter,
+            found: RefCell::default(),
+            pager,
+        });
+        let weak = Rc::downgrade(&table);
+        table.pager.connect_turned(move || {
+            if let Some(table) = weak.upgrade() {
+                table.show_page();
+            }
+        });
+        table
+    }
+
+    /// Returns how many problems are left. Goes to the page of the selected one, or to
+    /// the first when it is not among them.
+    pub(super) fn apply(&self, filter: &Filter) -> usize {
+        let found: Vec<usize> = (0..self.problems.len())
+            .filter(|index| filter.shows(&self.problems[*index]))
+            .collect();
+        let count = found.len();
+        let selected = self.selected_index();
+        let place = found.iter().position(|index| Some(*index) == selected);
+        self.found.replace(found);
+        self.pager.set_total(count);
+        self.pager.go_to(place.unwrap_or(0));
+        self.show_page();
+        count
+    }
+
+    /// Shows the rows of the page and selects the first unless one of them is selected.
+    fn show_page(&self) {
+        let page = self.found.borrow()[self.pager.range()].to_vec();
+        for (index, row) in self.rows().enumerate() {
+            row.set_visible(page.contains(&index));
+        }
+        let is_shown = |selected| page.contains(&selected);
+        if !self.selected_index().is_some_and(is_shown) {
+            let first = page.first().and_then(|index| self.rows().nth(*index));
+            self.list.select_row(first.as_ref());
         }
     }
 
-    /// Returns how many problems are left. The first of them is selected when the
-    /// selected one is not among them.
-    pub(super) fn apply(&self, filter: &Filter) -> usize {
-        self.filter.replace(filter.clone());
-        self.list.invalidate_filter();
-        let shown: Vec<i32> = (0..)
-            .zip(self.problems.iter())
-            .filter(|(_, problem)| filter.shows(problem))
-            .map(|(index, _)| index)
-            .collect();
-        let selected = self.list.selected_row().map(|row| row.index());
-        if selected.is_none_or(|selected| !shown.contains(&selected)) {
-            let first = shown
-                .first()
-                .and_then(|index| self.list.row_at_index(*index));
-            self.list.select_row(first.as_ref());
-        }
-        shown.len()
+    fn rows(&self) -> impl Iterator<Item = gtk::ListBoxRow> + '_ {
+        (0..).map_while(|index| self.list.row_at_index(index))
+    }
+
+    fn selected_index(&self) -> Option<usize> {
+        usize::try_from(self.list.selected_row()?.index()).ok()
     }
 
     pub(super) fn selected(&self) -> Option<Problem> {
-        let row = self.list.selected_row()?;
-        self.problems.get(row.index() as usize).cloned()
+        self.problems.get(self.selected_index()?).cloned()
     }
 }
 
