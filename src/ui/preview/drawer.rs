@@ -6,6 +6,7 @@ mod header;
 mod more_menu;
 mod open_with_menu;
 
+use crate::services::image_rotation::is_rotatable;
 use header::Header;
 
 impl PreviewDrawer {
@@ -199,7 +200,9 @@ impl PreviewDrawer {
                 self.clear_target()
             }
             BrowserEvent::EntriesSpliced { depth, splices } if self.is_enabled() => {
-                self.follow_removal(browser, *depth, splices);
+                if !self.follow_changed_picture(*depth, splices) {
+                    self.follow_removal(browser, *depth, splices);
+                }
             }
             BrowserEvent::MetadataFilled { updates, .. } => {
                 for (_, entry) in updates {
@@ -219,6 +222,34 @@ impl PreviewDrawer {
                 .lend_slot_to_child(browser, depth, entry.as_ref());
             self.clear_target();
         }
+    }
+
+    /// Loads the shown picture again when the listing reports that its file changed, as
+    /// Rotate does. Returns whether the picture is among the entries that `splices` list.
+    fn follow_changed_picture(&self, depth: usize, splices: &[crate::app::EntrySplice]) -> bool {
+        let state = &self.state;
+        if state.current_depth.get() != Some(depth) {
+            return false;
+        }
+        let Some(current) = state.current.borrow().clone() else {
+            return false;
+        };
+        let Some(entry) = splices
+            .iter()
+            .flat_map(|splice| &splice.entries)
+            .find(|entry| entry.location == current.location)
+        else {
+            return false;
+        };
+        let changed = entry.size != current.size
+            || entry.modified_unix_seconds != current.modified_unix_seconds;
+        // A pending show reads the file afresh, or is for the file focused since.
+        let showing = state.revealer.reveals_child() && state.pending_show.borrow().is_none();
+        let picture = entry.location.native_path().is_some_and(is_rotatable);
+        if changed && showing && picture {
+            state.show_after_focus_change(entry.clone(), Some(depth));
+        }
+        true
     }
 
     /// Clears the preview when its file is spliced out of the shown listing.
