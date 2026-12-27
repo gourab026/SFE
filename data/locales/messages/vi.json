@@ -64,7 +64,7 @@
   "%{keys} in the header": "%{keys} ở tiêu đề",
   "%{keys} in the preview": "%{keys} trong bản xem trước",
   "%{keys} in the sidebar": "%{keys} ở thanh bên",
-  "%{keys} on your own sidebar section": "%{keys} trên mục thanh bên của bạn",
+  "%{keys} on a sidebar section": "%{keys} trên một mục của thanh bên",
   "%{keys} on the Back button": "%{keys} trên nút Quay lại",
   "%{keys} in top bar": "%{keys} ở thanh trên cùng",
   "%{keys} on a file": "%{keys} trên một tệp",
@@ -1183,5 +1183,9 @@
   "The last commit was on %{date}": "Commit gần nhất: %{date}",
   "Most on %{date}: %{files}": "Nhiều nhất vào %{date}: %{files}",
   "%{done} of %{total} done": "Đã xong %{done}/%{total}",
-  "Next on the checklist: %{task}": "Việc tiếp theo: %{task}"
+  "Next on the checklist: %{task}": "Việc tiếp theo: %{task}",
+  "%{first}–%{last} of %{total}": "%{first}–%{last} trong %{total}",
+  "Only the latest %{count} files are listed": "Chỉ liệt kê %{count} tệp mới nhất",
+  "Line %{line}": "Dòng %{line}",
+  "Copied the fix for %{name}": "Đã sao chép cách sửa cho %{name}"
 }

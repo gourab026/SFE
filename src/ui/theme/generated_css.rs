@@ -100,6 +100,7 @@ pub(super) fn tokens_css(
     crate::ui::tag_colours::set_light_theme(light);
     colors
         + &component_colors_css(tokens)
+        + &super::day_colors::css(tokens)
         + &super::scan_colors::css(tokens)
         + &crate::ui::tag_colours::palette_css(light)
         + &sizing
@@ -112,22 +113,25 @@ pub(super) fn is_light(tokens: &ThemeTokens) -> bool {
     lightness(&tokens.background) > lightness(&tokens.text)
 }
 
-/// Text on an accent fill, such as a primary button, at WCAG AA contrast.
-const ON_ACCENT_CONTRAST: f64 = 4.5;
+/// Text on a fill, such as a primary button, at WCAG AA contrast.
+const ON_FILL_CONTRAST: f64 = 4.5;
 
-/// The theme's background or text color, whichever contrasts more with the accent.
-/// When neither reaches [`ON_ACCENT_CONTRAST`], the one nearer the better pole, black
-/// or white, moves toward it until it does; the better pole always reaches 4.5:1.
 pub(super) fn on_accent(tokens: &ThemeTokens) -> String {
-    let accent = &tokens.accent;
-    let score = |color: &str| contrast(color, accent).unwrap_or(0.0);
+    text_on(&tokens.accent, tokens)
+}
+
+/// The theme's background or text color, whichever contrasts more with `fill`.
+/// When neither reaches [`ON_FILL_CONTRAST`], the one nearer the better pole, black
+/// or white, moves toward it until it does; the better pole always reaches 4.5:1.
+pub(super) fn text_on(fill: &str, tokens: &ThemeTokens) -> String {
+    let score = |color: &str| contrast(color, fill).unwrap_or(0.0);
     let (background, text) = (score(&tokens.background), score(&tokens.text));
     let theme_color = if background >= text {
         &tokens.background
     } else {
         &tokens.text
     };
-    if background.max(text) >= ON_ACCENT_CONTRAST || contrast(accent, accent).is_none() {
+    if background.max(text) >= ON_FILL_CONTRAST || contrast(fill, fill).is_none() {
         return theme_color.clone();
     }
     let pole = if score("#000000") >= score("#ffffff") {
@@ -143,7 +147,7 @@ pub(super) fn on_accent(tokens: &ThemeTokens) -> String {
     };
     (1..=64)
         .map(|step| super::blend(start, pole, f64::from(step) / 64.0))
-        .find(|color| score(color) >= ON_ACCENT_CONTRAST)
+        .find(|color| score(color) >= ON_FILL_CONTRAST)
         .unwrap_or_else(|| pole.to_owned())
 }
 

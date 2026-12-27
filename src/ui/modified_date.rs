@@ -28,6 +28,11 @@ pub(crate) fn set_full_modified_date(label: &gtk::Label, seconds: Option<i64>) {
     bind_modified_date(label, seconds, "—", DateDisplay::Full);
 }
 
+/// `Dec 25, 14:32`, where the hour matters as much as the day.
+pub(crate) fn set_date_with_time(label: &gtk::Label, seconds: Option<i64>) {
+    bind_modified_date(label, seconds, "", DateDisplay::WithTime);
+}
+
 pub fn set_modified_date(label: &gtk::Label, entry: Option<&FileEntry>, fallback: &str) {
     let seconds = entry.and_then(|entry| match entry.modified_unix_seconds {
         MetadataValue::Known(seconds) => Some(seconds),

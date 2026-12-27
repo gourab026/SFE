@@ -62,6 +62,7 @@ button.security-link:focus-visible {
 
 .security-panel,
 .security-card,
+.security-problem,
 .security-table {
   background: @strata_surface;
   border: 1px solid @strata_scan_border;
@@ -168,6 +169,7 @@ button.security-bar:focus-visible {
 .security-table-rows { background: transparent; }
 
 .security-table-rows > row {
+  min-height: 50px;
   background: transparent;
   color: @strata_scan_text;
 }
@@ -192,3 +194,55 @@ button.security-bar:focus-visible {
 .security-row-file { color: @strata_scan_dim; }
 
 .security-empty { padding: 20px 14px; }
+
+.security-table-footer {
+  border-top: 1px solid @strata_scan_border;
+  padding: 6px 10px 6px 14px;
+}
+
+/* One problem. */
+
+.security-part { padding: 14px 18px; }
+
+.security-part + .security-part { border-top: 1px solid @strata_scan_border; }
+
+.security-part.copied { background: @strata_scan_selected; }
+
+.security-part-head { min-height: 32px; }
+
+.security-versions {
+  background: @strata_bg;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.security-version,
+.security-version-fixed {
+  color: @strata_scan_text;
+  font-size: 1.1em;
+}
+
+.security-version-fixed {
+  color: @strata_scan_link;
+  font-weight: 600;
+}
+
+button.security-place {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  box-shadow: none;
+  color: @strata_scan_text;
+  margin: 0 -8px;
+  padding: 7px 8px;
+}
+
+button.security-place:hover,
+button.security-place:active {
+  background: mix(@strata_surface, @strata_scan_selected, 0.4);
+}
+
+button.security-place:focus-visible {
+  outline: 2px solid @strata_scan_accent;
+  outline-offset: -2px;
+}

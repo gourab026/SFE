@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use super::{page_content, scrollable_page, settings_group};
-use crate::{assets::icons, services};
+use crate::{assets::icons, services, ui::copy_button::copy_button};
 use gtk::prelude::*;
 
 pub(super) fn about_page() -> gtk::Widget {
@@ -42,10 +42,8 @@ pub(super) fn about_page() -> gtk::Widget {
     description.add_css_class("about-description");
     copy.append(&description);
     identity.append(&copy);
-    let button = gtk::Button::with_label(&crate::i18n::tr("Copy version info"));
-    button.add_css_class("settings-action-button");
+    let button = copy_button("Copy version info", "settings-action-button", version_info);
     button.set_valign(gtk::Align::Center);
-    button.connect_clicked(|button| button.clipboard().set_text(&version_info()));
     identity.append(&button);
     content.append(&identity);
 

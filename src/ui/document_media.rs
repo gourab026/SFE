@@ -6,6 +6,7 @@ use crate::{
         DocumentMedia,
         document_media::{self, DOCUMENT_MEDIA_LIMIT},
     },
+    ui::copy_button::copy_button,
 };
 use gtk::{gdk, gio, glib, prelude::*, subclass::prelude::*};
 use std::{
@@ -191,11 +192,9 @@ fn show_entry(row: &gtk::Box, entry: &Entry) {
             };
             if let Some((source, label)) = source_to_copy {
                 register_diagram(&frame);
-                let button = gtk::Button::with_label(&crate::i18n::tr(label));
-                button.add_css_class("preview-header-action");
-                button.set_halign(gtk::Align::End);
                 let source = source.clone();
-                button.connect_clicked(move |button| button.clipboard().set_text(&source));
+                let button = copy_button(label, "preview-header-action", move || source.clone());
+                button.set_halign(gtk::Align::End);
                 row.append(&button);
             }
         }

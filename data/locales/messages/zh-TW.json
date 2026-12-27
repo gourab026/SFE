@@ -64,7 +64,7 @@
   "%{keys} in the header": "%{keys}（標題列中）",
   "%{keys} in the preview": "%{keys}（預覽中）",
   "%{keys} in the sidebar": "%{keys}（側邊欄中）",
-  "%{keys} on your own sidebar section": "在自訂側邊欄區段上按 %{keys}",
+  "%{keys} on a sidebar section": "在側邊欄區段上按 %{keys}",
   "%{keys} on the Back button": "在「上一頁」按鈕上按 %{keys}",
   "%{keys} in top bar": "%{keys}（頂端列）",
   "%{keys} on a file": "%{keys}（檔案上）",
@@ -1183,5 +1183,9 @@
   "The last commit was on %{date}": "上次提交：%{date}",
   "Most on %{date}: %{files}": "最多的一天是%{date}：%{files}",
   "%{done} of %{total} done": "已完成 %{done}/%{total}",
-  "Next on the checklist: %{task}": "下一項工作：%{task}"
+  "Next on the checklist: %{task}": "下一項工作：%{task}",
+  "%{first}–%{last} of %{total}": "第 %{first}–%{last} 項，共 %{total} 項",
+  "Only the latest %{count} files are listed": "僅列出最新的 %{count} 個檔案",
+  "Line %{line}": "第 %{line} 行",
+  "Copied the fix for %{name}": "已複製 %{name} 的修正方法"
 }

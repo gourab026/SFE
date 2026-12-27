@@ -64,7 +64,7 @@
   "%{keys} in the header": "헤더에서 %{keys}",
   "%{keys} in the preview": "미리 보기에서 %{keys}",
   "%{keys} in the sidebar": "사이드바에서 %{keys}",
-  "%{keys} on your own sidebar section": "내 사이드바 섹션에서 %{keys}",
+  "%{keys} on a sidebar section": "사이드바 섹션에서 %{keys}",
   "%{keys} on the Back button": "뒤로 버튼에서 %{keys}",
   "%{keys} in top bar": "상단 표시줄에서 %{keys}",
   "%{keys} on a file": "파일에서 %{keys}",
@@ -1183,5 +1183,9 @@
   "The last commit was on %{date}": "마지막 커밋: %{date}",
   "Most on %{date}: %{files}": "가장 많은 날 %{date}: %{files}",
   "%{done} of %{total} done": "%{total}개 중 %{done}개 완료",
-  "Next on the checklist: %{task}": "다음 할 일: %{task}"
+  "Next on the checklist: %{task}": "다음 할 일: %{task}",
+  "%{first}–%{last} of %{total}": "%{total}개 중 %{first}–%{last}",
+  "Only the latest %{count} files are listed": "최근 파일 %{count}개만 표시됩니다",
+  "Line %{line}": "%{line}행",
+  "Copied the fix for %{name}": "%{name} 수정 방법을 복사했습니다"
 }

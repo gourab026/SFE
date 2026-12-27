@@ -64,7 +64,7 @@
   "%{keys} in the header": "%{keys} a fejlécben",
   "%{keys} in the preview": "%{keys} az előnézetben",
   "%{keys} in the sidebar": "%{keys} az oldalsávban",
-  "%{keys} on your own sidebar section": "%{keys} saját oldalsávszakaszon",
+  "%{keys} on a sidebar section": "%{keys} egy oldalsávszakaszon",
   "%{keys} on the Back button": "%{keys} a „Vissza” gombon",
   "%{keys} in top bar": "%{keys} a felső sávban",
   "%{keys} on a file": "%{keys} egy fájlon",
@@ -1183,5 +1183,9 @@
   "The last commit was on %{date}": "Utolsó commit: %{date}",
   "Most on %{date}: %{files}": "A legtöbb: %{date}, %{files}",
   "%{done} of %{total} done": "%{done} / %{total} kész",
-  "Next on the checklist: %{task}": "Következő teendő: %{task}"
+  "Next on the checklist: %{task}": "Következő teendő: %{task}",
+  "%{first}–%{last} of %{total}": "%{first}–%{last} / %{total}",
+  "Only the latest %{count} files are listed": "Csak a legutóbbi %{count} fájl szerepel",
+  "Line %{line}": "%{line}. sor",
+  "Copied the fix for %{name}": "Javítás másolva: %{name}"
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-use super::{DateFormat, modified_date_at};
+use super::{DateFormat, date_with_time, modified_date_at};
 
 fn date_in_timezone(
     timezone: &glib::TimeZone,
@@ -115,6 +115,30 @@ fn older_relative_dates_follow_calendar_boundaries() {
         ),
         "Thursday"
     );
+}
+
+#[test]
+fn a_date_with_time_names_the_year_only_when_it_is_another() {
+    let now = utc_date(2026, 9, 8, 12, 0);
+    for (modified, format, expected) in [
+        (
+            utc_date(2026, 9, 8, 9, 5),
+            DateFormat::Relative,
+            "Sep 8, 09:05",
+        ),
+        (
+            utc_date(2025, 12, 31, 14, 5),
+            DateFormat::Relative,
+            "Dec 31, 2025, 14:05",
+        ),
+        (
+            utc_date(2026, 9, 8, 9, 5),
+            DateFormat::Iso8601,
+            "2026-09-08 09:05",
+        ),
+    ] {
+        assert_eq!(date_with_time(&modified, &now, format), expected);
+    }
 }
 
 #[test]
