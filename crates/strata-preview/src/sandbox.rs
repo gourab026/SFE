@@ -3,7 +3,7 @@
 use std::{
     fs, io,
     path::{Path, PathBuf},
-    process::Stdio,
+    process::{Command, Stdio},
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -11,13 +11,9 @@ use std::{
     time::Duration,
 };
 
-#[cfg(any(test, feature = "rar"))]
-use std::process::Command;
-
 use crate::services::{ModelPreviewStage, model_preview::MAX_MODEL_INPUT_BYTES};
 
 pub mod appimage_launcher;
-#[cfg(feature = "rar")]
 pub mod archive;
 pub mod archive_listing;
 pub mod browser;
@@ -144,6 +140,7 @@ fn hides_archive_failure(cancellation: &Cancellation, message: &str) -> bool {
 fn is_archive_contract_message(message: &str) -> bool {
     message == archive_listing::INVALID_ARCHIVE
         || message == archive_listing::ARCHIVE_TOO_LARGE_MESSAGE
+        || crate::sandbox_helper::archive_reader::REFUSALS.contains(&message)
         || message == "Preview cancelled"
         || message == crate::services::file_activity::HELD_FOR_OPERATION
 }

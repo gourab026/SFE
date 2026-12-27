@@ -66,8 +66,6 @@ tracing = "0.1.41"
 tracing-subscriber = "0.3.20"
 unicode-normalization = "0.1.25"
 unicode_categories = "0.1"
-unrar = "0.5.8"
-unrar_sys = "0.5.8"
 # The update downloader implements `ureq::unversioned` transport traits, which
 # may change in a minor release.
 ureq = { version = "~3.4", features = ["json"] }
@@ -100,7 +98,6 @@ workspace = true
 
 [features]
 default = []
-rar = ["strata-core/rar", "strata-fs/rar", "strata-preview/rar"]
 # The scripted `--qa` launch mode and its in-process X or Wayland input. Never in releases.
 qa = [
     "dep:strata-qa",

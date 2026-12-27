@@ -32,7 +32,6 @@ pub(crate) enum CheckId {
     AppImageIcons,
     SyntaxHighlighting,
     FileTypes,
-    RarArchives,
     Gvfs,
     Sftp,
     Smb,
@@ -72,7 +71,6 @@ pub(crate) const GROUPS: [(Group, &[CheckId]); 4] = [
             CheckId::AppImageIcons,
             CheckId::SyntaxHighlighting,
             CheckId::FileTypes,
-            CheckId::RarArchives,
         ],
     ),
     (
@@ -137,8 +135,6 @@ pub(crate) enum Finding {
     LanguagesMissing,
     MimeDatabaseWorks,
     MimeDatabaseMissing,
-    RarIncluded,
-    RarExcluded,
     GvfsRunning,
     GvfsBypassed,
     GvfsMissing,
@@ -420,7 +416,6 @@ fn preview_checks(sender: &Sender<Check>) {
     send(raw_photos(&raw_tools));
     send(appimage_icons(has("unsquashfs")));
     send(file_types());
-    send(rar_archives(cfg!(feature = "rar")));
 }
 
 fn system_checks(sender: &Sender<Check>) {
@@ -679,14 +674,6 @@ fn file_types_for(png_type: &str) -> Check {
     } else {
         Check::problem(CheckId::FileTypes, Finding::MimeDatabaseMissing)
             .fixed_by(packages::SHARED_MIME_INFO)
-    }
-}
-
-fn rar_archives(included: bool) -> Check {
-    if included {
-        Check::passed(CheckId::RarArchives, Finding::RarIncluded)
-    } else {
-        Check::warning(CheckId::RarArchives, Finding::RarExcluded)
     }
 }
 

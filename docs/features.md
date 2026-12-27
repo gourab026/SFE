@@ -9,6 +9,7 @@ Everything SFE does, in short. The [README](../README.md) shows the main ones in
 - **Previews without opening anything.** Space previews video, audio, images, PDFs, code, Markdown and archives. Two halves of a split view can preview two files at once; with four panes previews are off.
 - **Your own players and editors.** A preview's **More** menu lists the apps installed for that file type. Picking one pauses the preview; in mpv, VLC, Celluloid or MPlayer the video continues from the same second.
 - **Rename many files at once.** Select several items and press F2: find and replace, add numbers, and check every new name in a live preview before anything changes. Names that would clash are refused.
+- **Archives.** Extract ZIP, 7z, RAR, TAR (plain, gz, xz, bz2, zst), single gz, xz, bz2 and zst files, ISO, CAB, DEB, JAR, CBZ and CBR from the right-click menu, and mount an ISO to open it like a drive. See [docs/archives.md](archives.md).
 - **Tabs**, global search, custom actions, network shares and phones through GVfs.
 - **Every command has a key.** F1 lists them all, and Settings → Keyboard rebinds them.
 - **113 themes, and a Theme page to make your own.** A new install follows your desktop's theme. SFE Tide is its own look: deep navy and a cyan accent. Edit any theme's colors part by part, try another theme's accent in one click, import and export theme files, or add your own CSS.

@@ -148,11 +148,11 @@ fn archive_list_rejects_unknown_format() {
         "archive-list".to_owned(),
         input.to_string_lossy().into_owned(),
         output.to_string_lossy().into_owned(),
-        "rar".to_owned(),
+        "lha".to_owned(),
         "software".to_owned(),
     ])
     .expect_err("unknown format must fail");
-    assert_eq!(error, "Unknown archive format for preview.");
+    assert_eq!(error, "Unknown archive format");
     assert!(
         !output.exists(),
         "rejected formats must not produce an output file"

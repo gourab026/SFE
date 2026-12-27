@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! Lists metadata without extracting members. TAR.GZ must decompress past file data;
+//! Lists metadata without extracting members. Compressed TARs must decompress past file data;
 //! readable 7z headers remain listable even when their file contents are encrypted.
 
 pub use crate::sandbox::archive_listing::{
@@ -8,6 +8,7 @@ pub use crate::sandbox::archive_listing::{
     INVALID_ARCHIVE, MAX_ARCHIVE_ENTRIES, decode_archive_listing,
 };
 use crate::sandbox::archive_listing::{MemberNameBudget, invalid_archive};
+use crate::sandbox_helper::archive_reader::{Decompressed, for_each_member};
 use crate::services::{ArchiveFileEntry, ArchiveFormat};
 use std::{
     cell::Cell,
@@ -21,8 +22,8 @@ use std::{
 #[cfg(test)]
 mod tests;
 
-pub const MAX_TAR_GZ_COMPRESSED_BYTES: u64 = 1024 * 1024 * 1024;
-pub const MAX_TAR_GZ_DECOMPRESSED_BYTES: u64 = 1024 * 1024 * 1024;
+pub const MAX_COMPRESSED_TAR_BYTES: u64 = 1024 * 1024 * 1024;
+pub const MAX_DECOMPRESSED_TAR_BYTES: u64 = 1024 * 1024 * 1024;
 
 /// Parses untrusted input with ambient authority; production callers must run inside the sandbox.
 pub fn list_archive_entries_direct(
@@ -34,9 +35,23 @@ pub fn list_archive_entries_direct(
     match format {
         ArchiveFormat::Zip => list_zip(archive_path, password, cancelled),
         ArchiveFormat::SevenZ => list_7z(archive_path, password, cancelled),
-        ArchiveFormat::Tar => list_tar(archive_path, false, cancelled),
-        ArchiveFormat::TarGz => list_tar(archive_path, true, cancelled),
-        ArchiveFormat::Rar => Err(ARCHIVE_UNSUPPORTED_MESSAGE.to_owned()),
+        ArchiveFormat::Tar => list_tar(archive_path, cancelled),
+        ArchiveFormat::TarGz => {
+            let file = File::open(archive_path)
+                .map_err(|error| crate::services::io_error_message(&error))?;
+            let decoder = flate2::read::GzDecoder::new(file);
+            list_compressed_tar(archive_path, decoder, cancelled)
+        }
+        ArchiveFormat::TarXz | ArchiveFormat::TarBz2 | ArchiveFormat::TarZst => {
+            let decoder = Decompressed::open(archive_path, format)?;
+            list_compressed_tar(archive_path, decoder, cancelled)
+        }
+        ArchiveFormat::Rar | ArchiveFormat::Iso | ArchiveFormat::Cab | ArchiveFormat::Ar => {
+            list_members(archive_path, format, cancelled)
+        }
+        ArchiveFormat::Gz | ArchiveFormat::Xz | ArchiveFormat::Bz2 | ArchiveFormat::Zst => {
+            Err(ARCHIVE_UNSUPPORTED_MESSAGE.to_owned())
+        }
     }
 }
 
@@ -231,43 +246,63 @@ fn list_7z(
     Ok(ArchiveListing::open(entries))
 }
 
-fn list_tar(
+fn list_members(
     archive_path: &Path,
-    gzip: bool,
+    format: ArchiveFormat,
     cancelled: &AtomicBool,
 ) -> Result<ArchiveListing, String> {
+    let mut entries = Vec::new();
+    let mut budget = MemberNameBudget::default();
+    for_each_member(archive_path, format, |name, directory, size| {
+        check_cancelled(cancelled)?;
+        ensure_entry_budget(entries.len())?;
+        budget.check(&name)?;
+        entries.push(ArchiveFileEntry {
+            name,
+            directory,
+            size,
+        });
+        Ok(())
+    })?;
+    Ok(ArchiveListing::open(entries))
+}
+
+fn list_compressed_tar(
+    archive_path: &Path,
+    decoder: impl Read,
+    cancelled: &AtomicBool,
+) -> Result<ArchiveListing, String> {
+    let length = std::fs::metadata(archive_path).map_or(0, |metadata| metadata.len());
+    if length > MAX_COMPRESSED_TAR_BYTES {
+        return Err(ARCHIVE_TOO_LARGE_MESSAGE.to_owned());
+    }
+    let reader = BudgetReader {
+        inner: decoder,
+        remaining: MAX_DECOMPRESSED_TAR_BYTES,
+        cancelled,
+    };
+    let mut archive = tar::Archive::new(reader);
+    let entries = archive.entries().map_err(tar_list_error)?;
+    collect_tar_members(entries, cancelled)
+}
+
+fn list_tar(archive_path: &Path, cancelled: &AtomicBool) -> Result<ArchiveListing, String> {
     let file =
         File::open(archive_path).map_err(|error| crate::services::io_error_message(&error))?;
-    if gzip {
-        if file.metadata().map(|metadata| metadata.len()).unwrap_or(0) > MAX_TAR_GZ_COMPRESSED_BYTES
-        {
-            return Err(ARCHIVE_TOO_LARGE_MESSAGE.to_owned());
-        }
-        let decoder = flate2::read::GzDecoder::new(file);
-        let reader = BudgetReader {
-            inner: decoder,
-            remaining: MAX_TAR_GZ_DECOMPRESSED_BYTES,
-            cancelled,
-        };
-        let mut archive = tar::Archive::new(reader);
-        let entries = archive.entries().map_err(tar_list_error)?;
-        collect_tar_members(entries, cancelled)
-    } else {
-        let file_len = file
-            .metadata()
-            .map(|metadata| metadata.len())
-            .unwrap_or(u64::MAX);
-        let furthest_seek = Rc::new(Cell::new(0u64));
-        let tracker = SeekTargetTracker {
-            inner: file,
-            furthest: furthest_seek.clone(),
-        };
-        let listing = collect_tar_seekable(tracker, cancelled)?;
-        if furthest_seek.get() > file_len {
-            return Err(INVALID_ARCHIVE.to_owned());
-        }
-        Ok(listing)
+    let file_len = file
+        .metadata()
+        .map(|metadata| metadata.len())
+        .unwrap_or(u64::MAX);
+    let furthest_seek = Rc::new(Cell::new(0u64));
+    let tracker = SeekTargetTracker {
+        inner: file,
+        furthest: furthest_seek.clone(),
+    };
+    let listing = collect_tar_seekable(tracker, cancelled)?;
+    if furthest_seek.get() > file_len {
+        return Err(INVALID_ARCHIVE.to_owned());
     }
+    Ok(listing)
 }
 
 struct BudgetReader<'a, R> {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! ZIP, TAR/gzip and 7z decoding adapters feeding the same extraction session.
+//! ZIP, TAR and 7z decoding adapters feeding the same extraction session.
 //! Format-specific member enumeration, passwords and error translation stay here.
 //!
 
@@ -28,10 +28,8 @@ use super::{
     },
 };
 
-#[cfg(feature = "rar")]
-mod rar;
-#[cfg(feature = "rar")]
-pub(super) use rar::extract_rar;
+mod streamed;
+pub(super) use streamed::extract_with_libarchive;
 
 #[cfg(test)]
 mod tests;
@@ -397,16 +395,18 @@ pub(super) fn extract_zip_from_archive(
     })
 }
 
-enum TarInput {
+enum TarInput<'a> {
     Plain(std::fs::File),
     Gzip(GzipMembers<BufReader<std::fs::File>>),
+    Decompressed(&'a mut dyn Read),
 }
 
-impl Read for TarInput {
+impl Read for TarInput<'_> {
     fn read(&mut self, buffer: &mut [u8]) -> std::io::Result<usize> {
         match self {
             Self::Plain(file) => file.read(buffer),
             Self::Gzip(members) => members.read(buffer),
+            Self::Decompressed(reader) => reader.read(buffer),
         }
     }
 }
@@ -421,15 +421,43 @@ pub(super) fn extract_tar(
     cancelled: &AtomicBool,
     report: &mut TransferReport,
 ) -> Result<ArchiveOutcome<Option<String>>, ArchiveError> {
-    let mut session = ExtractionSession::open(dest_dir, archive_name, progress, cancelled, report)?;
-    session.record_hard_link_targets();
+    let session = ExtractionSession::open(dest_dir, archive_name, progress, cancelled, report)?;
     let file = std::fs::File::open(archive_path).map_err(|error| archive_io_failed(&error))?;
-    let reader = if gzip {
+    let input = if gzip {
         TarInput::Gzip(GzipMembers::new(BufReader::with_capacity(32 * 1024, file)))
     } else {
         TarInput::Plain(file)
     };
-    let mut archive = tar::Archive::new(reader);
+    extract_tar_input(input, session, cancelled)
+}
+
+/// Extracts a single gzip-compressed file as `stem`.
+pub(super) fn extract_gzip(
+    archive_path: &Path,
+    stem: &str,
+    mut session: ExtractionSession<'_>,
+    cancelled: &AtomicBool,
+) -> Result<ArchiveOutcome<Option<String>>, ArchiveError> {
+    let file = std::fs::File::open(archive_path).map_err(|error| archive_io_failed(&error))?;
+    let mut members = GzipMembers::new(BufReader::with_capacity(32 * 1024, file));
+    let mut contents = ArchiveReader::new(&mut members);
+    let result = session
+        .extract_member(
+            stem,
+            MemberContent::File(&mut contents, None),
+            MemberMetadata::NONE,
+        )
+        .and_then(|()| verify_gzip_trailer(members, cancelled));
+    session.finish(result, Vec::new)
+}
+
+fn extract_tar_input(
+    input: TarInput<'_>,
+    mut session: ExtractionSession<'_>,
+    cancelled: &AtomicBool,
+) -> Result<ArchiveOutcome<Option<String>>, ArchiveError> {
+    session.record_hard_link_targets();
+    let mut archive = tar::Archive::new(input);
     let mut remaining = None;
     let result = (|| {
         for entry in archive
@@ -505,7 +533,16 @@ pub(super) fn extract_tar(
     })();
     let result = result.and_then(|()| match archive.into_inner() {
         TarInput::Gzip(members) => verify_gzip_trailer(members, cancelled),
+        // tar-rs stops before the end, where the decoder reports damage.
+        TarInput::Decompressed(rest) => {
+            copy_with_big_buf(ArchiveReader::new(rest), &mut std::io::sink(), cancelled).map(drop)
+        }
         TarInput::Plain(_) => Ok(()),
+    });
+    // Cancelling closes the decoder's pipe, which reads as a failure.
+    let result = result.map_err(|error| match session.check_cancelled() {
+        Ok(()) => error,
+        Err(cancelled) => cancelled,
     });
     session.finish(result, || remaining.into_iter().collect())
 }

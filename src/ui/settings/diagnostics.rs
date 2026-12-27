@@ -417,7 +417,6 @@ fn title(id: CheckId) -> &'static str {
         CheckId::AppImageIcons => "AppImage icons",
         CheckId::SyntaxHighlighting => "Syntax highlighting",
         CheckId::FileTypes => "File type detection",
-        CheckId::RarArchives => "RAR archives",
         CheckId::Gvfs => "GVfs",
         CheckId::Sftp => "SFTP",
         CheckId::Smb => "Windows shares (SMB)",
@@ -529,8 +528,6 @@ fn sentence(finding: &Finding) -> &'static str {
         Finding::MimeDatabaseMissing => {
             "The shared MIME database is missing, so files can't be recognized by type."
         }
-        Finding::RarIncluded => "This build includes RAR support.",
-        Finding::RarExcluded => "This build doesn't include RAR support.",
         Finding::GvfsRunning => "GVfs is running.",
         Finding::GvfsBypassed => {
             "This session uses local files only because GVfs didn't respond when Strata started. Trash, network locations and devices are unavailable until Strata restarts with GVfs working."

@@ -11,9 +11,8 @@ rust_i18n::i18n!(
 
 use strata_core::{error_text, i18n, model, storage, trusted_command, util};
 
+pub mod archive_stream;
 pub mod media;
-#[cfg(feature = "rar")]
-pub mod rar_extraction;
 pub mod sandbox;
 pub mod sandbox_helper;
 pub mod services;

@@ -12,7 +12,7 @@ use super::{Browser, BrowserEvent, LoadSelection, load_selection};
 
 impl Browser {
     pub(super) fn should_extract_on_activate(&self, entry: &FileEntry) -> bool {
-        !self.is_chooser_mode() && ArchiveFormat::for_entry(entry).is_some()
+        !self.is_chooser_mode() && ArchiveFormat::extracts_on_open(entry)
     }
 
     pub fn preview(self: &Rc<Self>, depth: usize, position: usize) {

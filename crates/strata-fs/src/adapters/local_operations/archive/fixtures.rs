@@ -165,7 +165,7 @@ pub fn write_compression_fixture(
             &progress,
             &cancelled,
         ),
-        ArchiveFormat::Rar => return Err("RAR compression is not supported".to_owned()),
+        _ => return Err("SFE cannot write this format".to_owned()),
     }
     .map_err(|error| error.to_string())?;
     Ok(progress.load(Ordering::Relaxed))
@@ -423,7 +423,7 @@ pub(super) fn write_members(
         ArchiveFormat::Tar => write_tar_members(path, members, false),
         ArchiveFormat::TarGz => write_tar_members(path, members, true),
         ArchiveFormat::SevenZ => write_7z_members(path, members),
-        ArchiveFormat::Rar => Err("RAR fixtures cannot be written".into()),
+        _ => Err("SFE cannot write this format".into()),
     }
 }
 

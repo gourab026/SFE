@@ -11,11 +11,7 @@ rust_i18n::i18n!(
 );
 
 use strata_core::{error_text, i18n, metrics, model, storage, util};
-#[cfg(feature = "rar")]
-use strata_preview::rar_extraction;
-use strata_preview::sandbox;
-#[cfg(any(test, feature = "test-support"))]
-use strata_preview::sandbox_helper;
+use strata_preview::{archive_stream, sandbox, sandbox_helper};
 
 pub mod adapters;
 pub mod app;

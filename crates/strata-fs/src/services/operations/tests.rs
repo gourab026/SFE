@@ -156,9 +156,19 @@ fn archive_formats_are_detected_by_extension() {
         ArchiveFormat::from_extension("files.7z"),
         Some(ArchiveFormat::SevenZ)
     );
-    let rar = cfg!(feature = "rar").then_some(ArchiveFormat::Rar);
-    assert_eq!(ArchiveFormat::from_extension("archive.rar"), rar);
-    assert_eq!(ArchiveFormat::from_extension("ARCHIVE.RAR"), rar);
+    for (name, format) in [
+        ("archive.rar", ArchiveFormat::Rar),
+        ("ARCHIVE.RAR", ArchiveFormat::Rar),
+        ("linux-6.12.tar.xz", ArchiveFormat::TarXz),
+        ("a.txz", ArchiveFormat::TarXz),
+        ("a.tar.bz2", ArchiveFormat::TarBz2),
+        ("a.tbz2", ArchiveFormat::TarBz2),
+        ("a.tbz", ArchiveFormat::TarBz2),
+        ("a.tar.zst", ArchiveFormat::TarZst),
+        ("a.tzst", ArchiveFormat::TarZst),
+    ] {
+        assert_eq!(ArchiveFormat::from_extension(name), Some(format), "{name}");
+    }
     assert_eq!(ArchiveFormat::from_extension("document.pdf"), None);
     assert_eq!(ArchiveFormat::from_extension("no_extension"), None);
 }
@@ -191,6 +201,35 @@ fn extractable_entries_require_a_local_regular_file() {
             ArchiveFormat::for_entry(&candidate),
             expected,
             "{location:?} {kind:?}"
+        );
+    }
+}
+
+#[test]
+fn opening_extracts_only_files_that_no_other_program_is_for() {
+    for (name, format, stem, extracts) in [
+        ("a.zip", ArchiveFormat::Zip, "a", true),
+        ("Photos.TAR.XZ", ArchiveFormat::TarXz, "Photos", true),
+        ("a.tbz2", ArchiveFormat::TarBz2, "a", true),
+        ("a.rar", ArchiveFormat::Rar, "a", true),
+        ("log.txt.gz", ArchiveFormat::Gz, "log.txt", true),
+        ("disk.img.zst", ArchiveFormat::Zst, "disk.img", true),
+        ("system.iso", ArchiveFormat::Iso, "system", false),
+        ("app.jar", ArchiveFormat::Zip, "app", false),
+        ("comic.cbz", ArchiveFormat::Zip, "comic", false),
+        ("comic.cbr", ArchiveFormat::Rar, "comic", false),
+        ("tool_1.2_all.deb", ArchiveFormat::Ar, "tool_1.2_all", false),
+        ("driver.cab", ArchiveFormat::Cab, "driver", false),
+    ] {
+        let mut candidate = entry(Location::local(format!("/fixture/{name}")));
+        candidate.kind = EntryKind::File;
+        candidate.display_name = name.into();
+        assert_eq!(ArchiveFormat::for_entry(&candidate), Some(format), "{name}");
+        assert_eq!(ArchiveFormat::stem(name), Some(stem), "{name}");
+        assert_eq!(
+            ArchiveFormat::extracts_on_open(&candidate),
+            extracts,
+            "{name}"
         );
     }
 }

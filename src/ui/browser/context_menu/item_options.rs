@@ -238,6 +238,7 @@ pub(super) struct SingleOpenOptions {
     pub(super) open_in: OpenInRow,
     pub(super) restore: gtk::Button,
     pub(super) remove_from_recent: gtk::Button,
+    pub(super) mount: gtk::Button,
     pub(super) extract: gtk::Button,
     pub(super) extract_to: gtk::Button,
 }
@@ -285,6 +286,7 @@ impl SingleOpenOptions {
             open_in: OpenInRow::build(),
             restore: restore_option("Restore", in_trash),
             remove_from_recent: remove_from_recent_option(in_recent),
+            mount: item_context_option(icons::DISC, "Mount", ContextHint::None),
             extract: item_context_option(icons::PACKAGE_OPEN, "Extract here", ContextHint::None),
             extract_to: item_context_option(
                 icons::FOLDER_ARCHIVE,
@@ -306,6 +308,7 @@ impl SingleOpenOptions {
                 options.open_in.row.upcast_ref(),
                 options.restore.upcast_ref(),
                 options.remove_from_recent.upcast_ref(),
+                options.mount.upcast_ref(),
                 options.extract.upcast_ref(),
                 options.extract_to.upcast_ref(),
             ],

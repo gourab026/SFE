@@ -75,10 +75,7 @@ pub fn render(input: &Path, format: CoverFormat, edge: i32) -> Result<Vec<u8>, S
         return Err("Cover archive exceeds the input size limit".into());
     }
     let bytes = match format {
-        #[cfg(feature = "rar")]
-        CoverFormat::Cbr => super::archive_rar::cover_image(input)?,
-        #[cfg(not(feature = "rar"))]
-        CoverFormat::Cbr => return Err("RAR support is disabled in this build.".to_owned()),
+        CoverFormat::Cbr => super::archive_reader::cover_image(input)?,
         CoverFormat::Cbz | CoverFormat::Epub => {
             let mut archive =
                 zip::ZipArchive::new(fs::File::open(input).map_err(|e| e.to_string())?)

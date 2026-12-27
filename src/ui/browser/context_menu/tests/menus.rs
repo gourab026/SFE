@@ -27,6 +27,7 @@ impl FileSource for MenuSource {
                 "archive.rar",
                 "folder",
                 "photos.zip",
+                "disc.iso",
             ]
             .into_iter()
             .map(|name| {
@@ -399,9 +400,9 @@ fn context_hints_and_accelerators_follow_keymap_overrides() {
 }
 
 #[test]
-fn archive_extraction_actions_follow_build_support() {
+fn archive_actions_follow_the_file_type() {
     crate::test_support::gtk_test(
-        "ui::browser::context_menu::tests::menus::archive_extraction_actions_follow_build_support",
+        "ui::browser::context_menu::tests::menus::archive_actions_follow_the_file_type",
         || {
             let fixture = tempfile::tempdir().expect("menu fixture");
             let view = BrowserView::new(Rc::new(MenuSource), PeekBehavior::default());
@@ -415,12 +416,13 @@ fn archive_extraction_actions_follow_build_support() {
             view.browser().navigate(Location::local(fixture.path()));
             wait_until(|| {
                 label(&view.widget(), "archive.rar").is_some()
-                    && label(&view.widget(), "photos.zip").is_some()
+                    && label(&view.widget(), "disc.iso").is_some()
             });
             for (name, supported) in [
                 ("archive.zip", true),
-                ("archive.rar", cfg!(feature = "rar")),
+                ("archive.rar", true),
                 ("photos.zip", false),
+                ("disc.iso", true),
             ] {
                 let menu = open_menu(&view, Some(name));
                 let labels = label_texts(&menu);
@@ -439,6 +441,11 @@ fn archive_extraction_actions_follow_build_support() {
                         "{name}: {labels:?}"
                     );
                 }
+                assert_eq!(
+                    labels.iter().any(|label| label == "Mount"),
+                    name == "disc.iso",
+                    "{name}: {labels:?}"
+                );
                 menu.popdown();
                 wait_until(|| !menu.is_mapped());
             }

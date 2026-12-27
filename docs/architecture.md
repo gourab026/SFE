@@ -382,12 +382,10 @@ Decoders pass symlinks, TAR hard links and each member's mode and modification t
 best effort: `EPERM`, `EOPNOTSUPP` and `EINVAL` from filesystems without Unix permissions or times
 are ignored in `destination.rs`, which makes those calls through the `FsOps` seam. TAR extraction
 preserves native path bytes where the destination stores them, and hard-link target identity
-through fixed names. The sandboxed RAR helper streams
-`STRRAR03` records carrying each member's mode and
-time (a RAR 5 FILETIME, or the DOS local time of older formats, which only the parent can
-convert in the user's zone); RAR links are not yet extracted as links. Error records and failed
-member trailers carry a failure kind, so a missing or incorrect password reaches the parent
-without parsing text. Format
+through fixed names. The sandboxed libarchive helper (`archive_reader.rs`) streams
+`SFEARC01` records carrying each member's name bytes, mode, link target and
+time (UTC, or the local time of older RAR formats, which only the parent can
+convert in the user's zone). The parent (`decoders/streamed.rs`) writes them. Format
 libraries remain behind the adapter boundary. See [archive creation](archives.md) for
 container-specific encoding, classification and cancellation behavior. Archive unit tests sit in each module's
 adjacent `tests.rs`; provider-level tests remain in `archive/tests.rs`, with shared test-only builders

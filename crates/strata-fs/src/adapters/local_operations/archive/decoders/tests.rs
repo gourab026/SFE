@@ -141,7 +141,7 @@ impl<'a> Decoder<'a> {
                 &self.cancelled,
                 &mut report,
             ),
-            ArchiveFormat::Rar => unreachable!("no fixture test exercises RAR through this helper"),
+            _ => unreachable!("the sandboxed formats have their own tests"),
         }
     }
 
@@ -170,7 +170,7 @@ fn write_files(
                 .collect();
             write_tar_entries(archive, &entries, format == ArchiveFormat::TarGz)
         }
-        ArchiveFormat::Rar => unreachable!("RAR compression is not supported"),
+        _ => unreachable!("SFE cannot write this format"),
     }
 }
 
