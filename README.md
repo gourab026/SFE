@@ -10,6 +10,7 @@
 <p align="center">
   <a href="https://github.com/gourab026/SFE/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/gourab026/SFE?style=flat-square&amp;label=release&amp;labelColor=101622&amp;color=2b6f61"></a>
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-2b6f61?style=flat-square&amp;labelColor=101622"></a>
+  <a href="https://sentrint.com"><img alt="Sentrint security scan: built in" src="docs/assets/sentrint-badge.svg"></a>
 </p>
 
 <p align="center">
