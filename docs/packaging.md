@@ -41,7 +41,7 @@ address this problem.
 
 ## Nix
 
-`flake.nix` exposes `packages.<system>.default` for `x86_64-linux` and `aarch64-linux`, built from `package.nix` with `nix build`, `nix run`, or a flake input in a NixOS or Home Manager configuration; the README shows the user-facing steps. It compiles from source, with `STRATA_UPDATER=disabled`, without the unfree `rar` feature unless `rarSupport = true`, and with the [sandbox runtime paths](preview-sandbox.md#packaging-non-fhs-runtimes) and `STRATA_TRUSTED_COMMAND_PATH` embedded so bubblewrap and the preview helpers come from the package closure rather than a system profile. `nix flake check` builds the package; the Rust test suite is not run inside the Nix build because it needs the private display and D-Bus session described in [testing.md](testing.md).
+`flake.nix` exposes `packages.<system>.default` for `x86_64-linux` and `aarch64-linux`, built from `package.nix` with `nix build`, `nix run`, or a flake input in a NixOS or Home Manager configuration; the README shows the user-facing steps. It compiles from source, with `STRATA_UPDATER=disabled`, and with the [sandbox runtime paths](preview-sandbox.md#packaging-non-fhs-runtimes) and `STRATA_TRUSTED_COMMAND_PATH` embedded so bubblewrap and the preview helpers come from the package closure rather than a system profile. `nix flake check` builds the package; the Rust test suite is not run inside the Nix build because it needs the private display and D-Bus session described in [testing.md](testing.md).
 
 `wrapGAppsHook4` turns `bin/strata` into a wrapper around `bin/.strata-wrapped`, and every store path changes on update. The runtime-installed integrations (file chooser portal, FileManager1 service, Omarchy setup, udiskie unlock hook) record `/proc/self/exe`, which on Nix is the wrapped binary of one build: a D-Bus-activated instance would start without the wrapper's GStreamer, gdk-pixbuf, and XDG environment, and the next update or garbage collection would leave the files pointing at a stale or missing store path. The package therefore compiles with [`STRATA_INTEGRATIONS=package`](#building-with-package-provided-integrations) and ships the files itself: `passthru.fileChooserPortal` holds `share/xdg-desktop-portal/portals/strata.portal` and the `org.freedesktop.impl.portal.desktop.strata` D-Bus service, and `passthru.fileManagerService` holds the `org.freedesktop.FileManager1` service, each with `Exec` pointing at the package's wrapper. They are separate derivations rather than part of `$out` because NixOS registers every system package's `share/dbus-1/services` with the session bus, so shipping the FileManager1 service in the main package would make every install claim that bus name ahead of or behind the desktop's own file manager, depending on directory order. The README shows the NixOS and Home Manager options that enable them; `nix flake check` builds both derivations. The inactive template under `share/strata` remains for the manual copy the README describes for other installs.
 
@@ -172,7 +172,7 @@ The AppImage holds only SFE itself. Everything else comes from the system it run
 | Part | From the system | Without it |
 | --- | --- | --- |
 | glibc | At least the version the Debian package needs | SFE does not start |
-| GTK 4, GtkSourceView 5, Poppler, GStreamer | The libraries in the Debian package's `Depends` | SFE does not start, and says in a terminal which library is missing |
+| GTK 4, GtkSourceView 5, Poppler, GStreamer, libarchive | The libraries in the Debian package's `Depends` | SFE does not start, and says in a terminal which library is missing |
 | Audio and video | GStreamer's plugins, `ffmpeg` and `ffmpegthumbnailer` | No playback or thumbnails for those formats |
 | Preview sandbox | `bubblewrap` in a system folder | No previews and no thumbnails |
 | Phones and network folders | GVfs | Those locations are missing |
@@ -217,7 +217,7 @@ A distribution whose own packages deliver SFE updates builds with the updater co
 STRATA_UPDATER=disabled cargo build --locked --release
 ```
 
-Such a build never checks for, downloads, or installs a release. Settings has no Updates page and its search finds no update settings, the update notice never appears, and `services::install_update` refuses to run. Diagnostics reports the installation as having in-app updates disabled, which tells a downstream build apart in bug reports. `STRATA_UPDATER` accepts only `disabled` (the default) and `deb` (SFE's own package); any other value, including upstream Strata's former `enabled`, fails the build, so a typo cannot ship an updater. It combines with `--no-default-features` for builds without RAR support.
+Such a build never checks for, downloads, or installs a release. Settings has no Updates page and its search finds no update settings, the update notice never appears, and `services::install_update` refuses to run. Diagnostics reports the installation as having in-app updates disabled, which tells a downstream build apart in bug reports. `STRATA_UPDATER` accepts only `disabled` (the default) and `deb` (SFE's own package); any other value, including upstream Strata's former `enabled`, fails the build, so a typo cannot ship an updater.
 
 ### Building with package-provided integrations
 

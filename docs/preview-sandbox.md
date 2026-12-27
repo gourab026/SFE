@@ -105,7 +105,7 @@ stays in effect. The sandbox still starts with a cleared environment. Media
 helpers receive only the resolved, validated `STRATA_SANDBOX_PRLIMIT` value so
 their per-decoder limits use the same configured executable as the host launcher.
 
-These settings apply to one-shot, pooled browser, media, and RAR extraction
+These settings apply to one-shot, pooled browser, media, and archive extraction
 sandboxes. They do not change host-side trusted bubblewrap lookup, namespace
 isolation, resource limits, or the other narrow optional runtime mounts.
 

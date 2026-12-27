@@ -126,7 +126,7 @@ fn read_compressed_metadata(
         ArchiveFormat::Zip => read_zip_metadata(file, password),
         ArchiveFormat::Tar | ArchiveFormat::TarGz => read_tar_metadata(file, format),
         ArchiveFormat::SevenZ => read_sevenz_metadata(file, password),
-        ArchiveFormat::Rar => Err("RAR compression is not supported".into()),
+        _ => Err("SFE cannot write this format".into()),
     }
 }
 

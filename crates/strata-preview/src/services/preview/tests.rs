@@ -173,9 +173,17 @@ fn archive_preview_format_detects_previewable_archives() {
         archive_preview_format(OsStr::new("a.tar")),
         Some(ArchiveFormat::Tar)
     );
-    assert_eq!(archive_preview_format(OsStr::new("a.rar")), None);
-    assert_eq!(archive_preview_format(OsStr::new("a.gz")), None);
-    assert_eq!(archive_preview_format(OsStr::new("a.txt")), None);
+    for (name, format) in [
+        ("a.rar", ArchiveFormat::Rar),
+        ("a.tar.zst", ArchiveFormat::TarZst),
+        ("a.iso", ArchiveFormat::Iso),
+        ("a.jar", ArchiveFormat::Zip),
+    ] {
+        assert_eq!(archive_preview_format(OsStr::new(name)), Some(format));
+    }
+    for name in ["a.gz", "a.xz", "a.CBZ", "a.cbr", "a.txt"] {
+        assert_eq!(archive_preview_format(OsStr::new(name)), None, "{name}");
+    }
 }
 
 #[test]

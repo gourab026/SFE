@@ -36,7 +36,7 @@ use super::{ArchiveError, extraction::MemberMetadata};
 use crate::{
     adapters::volume::{NameLimit, Strictness},
     model::hidden_names::HiddenName,
-    services::{NameMode, RenameCause, error_detail},
+    services::{ArchiveFormat, NameMode, RenameCause, error_detail},
 };
 
 /// Reading procfs avoids a process-global umask(2) race in the multithreaded GUI.
@@ -196,15 +196,7 @@ fn no_available_name(name: &OsStr) -> String {
 }
 
 pub(super) fn archive_stem(archive_name: &str) -> &str {
-    let lower = archive_name.to_ascii_lowercase();
-    let stem = [".tar.gz", ".tgz", ".tar", ".zip", ".7z", ".rar"]
-        .iter()
-        .find_map(|suffix| {
-            lower
-                .ends_with(suffix)
-                .then(|| &archive_name[..archive_name.len() - suffix.len()])
-        })
-        .unwrap_or(archive_name);
+    let stem = ArchiveFormat::stem(archive_name).unwrap_or(archive_name);
     if stem.trim_matches('.').is_empty() {
         archive_name
     } else {

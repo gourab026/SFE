@@ -19,15 +19,14 @@ fn package(path: &Path, members: &[(&str, &[u8])]) {
     zip.finish().expect("finished archive");
 }
 
-#[cfg(not(feature = "rar"))]
 #[test]
-fn rar_disabled_comic_cover_reports_unsupported_build() {
+fn a_damaged_rar_comic_has_no_cover() {
     let dir = tempfile::tempdir().expect("directory");
     let path = dir.path().join("comic.cbr");
     fs::write(&path, b"not a RAR archive").expect("fixture");
     assert_eq!(
-        thumbnail(&path, CoverFormat::Cbr).expect_err("RAR is not compiled in"),
-        "RAR support is disabled in this build."
+        thumbnail(&path, CoverFormat::Cbr).expect_err("the file is not an archive"),
+        "This file is not a valid archive or is damaged."
     );
 }
 

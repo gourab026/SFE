@@ -13,8 +13,6 @@ workspace = true
 
 [features]
 default = []
-# RAR archives count as a supported format.
-rar = []
 # Test-only items that other crates' tests use. Never in a release build.
 test-support = []
 

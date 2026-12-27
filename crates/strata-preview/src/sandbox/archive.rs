@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-//! Runs UnRAR in a read-only bubblewrap child; the parent writes extracted members.
+//! Runs libarchive in a read-only bubblewrap child; the parent writes extracted members.
 
 use std::{
-    fs,
     io::Read,
     path::Path,
     process::Stdio,
@@ -11,31 +10,36 @@ use std::{
     time::{Duration, Instant},
 };
 
-use crate::rar_extraction as wire;
+use crate::{archive_stream as wire, model::ArchiveFormat};
 
 use super::*;
 
-// Bulk extraction needs more CPU than a preview render.
-const RAR_CPU_TIME_LIMIT_SECS: u64 = 120;
+// Enough for hundreds of gigabytes; the inactivity timeout is what stops a stuck decoder.
+const CPU_TIME_LIMIT_SECS: u64 = 4 * 60 * 60;
 // Limit stalls, not the total time spent extracting a large archive.
 const READ_INACTIVITY_TIMEOUT: Duration = Duration::from_secs(30);
 
 pub enum Member<'a> {
     Directory,
-    File { size: u64, body: &'a mut dyn Read },
+    File {
+        size: Option<u64>,
+        body: &'a mut dyn Read,
+    },
+    Symlink(&'a [u8]),
+    HardLink(&'a [u8]),
 }
 
 /// Callback errors lose their kind; only decoder failures retain it across the wire.
-pub fn stream_rar(
+pub fn stream_archive(
     archive_path: &Path,
-    password: Option<&str>,
+    format: ArchiveFormat,
     cancelled: &AtomicBool,
-    on_member: impl FnMut(&str, Member<'_>, wire::WireMetadata) -> Result<(), String>,
+    on_member: impl FnMut(&[u8], Member<'_>, wire::WireMetadata) -> Result<(), String>,
 ) -> Result<(), wire::Failure> {
-    let mut child = spawn(archive_path, password)?;
+    let mut child = spawn(archive_path, format)?;
     let stdout = child
         .stdout()
-        .ok_or_else(|| "Missing RAR extraction pipe".to_owned())?;
+        .ok_or_else(|| "Missing archive extraction pipe".to_owned())?;
     let reader = TimedPipeReader {
         fd: stdout,
         timeout: READ_INACTIVITY_TIMEOUT,
@@ -52,7 +56,7 @@ pub fn stream_rar(
 
 fn drive(
     mut reader: impl Read,
-    mut on_member: impl FnMut(&str, Member<'_>, wire::WireMetadata) -> Result<(), String>,
+    mut on_member: impl FnMut(&[u8], Member<'_>, wire::WireMetadata) -> Result<(), String>,
 ) -> Result<(), wire::Failure> {
     wire::read_magic(&mut reader).map_err(|error| error.to_string())?;
     loop {
@@ -62,6 +66,13 @@ fn drive(
             wire::Record::Error(failure) => return Err(failure),
             wire::Record::Directory(name, metadata) => {
                 on_member(&name, Member::Directory, metadata)?;
+            }
+            wire::Record::Link(link, metadata) => {
+                let member = match link.kind {
+                    wire::LinkKind::Symbolic => Member::Symlink(&link.target),
+                    wire::LinkKind::Hard => Member::HardLink(&link.target),
+                };
+                on_member(&link.name, member, metadata)?;
             }
             wire::Record::File(name, size, metadata) => {
                 let mut body = wire::FileBody::new(&mut reader, size);
@@ -91,7 +102,7 @@ fn reap(child: &mut Renderer, cancelled: &AtomicBool) -> Result<(), String> {
                 return if status.success() {
                     Ok(())
                 } else {
-                    Err("The sandboxed RAR extraction helper failed".to_owned())
+                    Err(wire::HELPER_STOPPED.to_owned())
                 };
             }
             Ok(None) if Instant::now() >= deadline => {
@@ -101,15 +112,13 @@ fn reap(child: &mut Renderer, cancelled: &AtomicBool) -> Result<(), String> {
             Ok(None) => std::thread::sleep(Duration::from_millis(10)),
             Err(error) => {
                 terminate(child);
-                return Err(format!(
-                    "Unable to monitor the RAR extraction helper: {error}"
-                ));
+                return Err(format!("Unable to monitor the archive helper: {error}"));
             }
         }
     }
 }
 
-fn spawn(archive_path: &Path, password: Option<&str>) -> Result<Renderer, String> {
+fn spawn(archive_path: &Path, format: ArchiveFormat) -> Result<Renderer, String> {
     let archive_path = archive_path
         .canonicalize()
         .map_err(|error| crate::error_text::io_error_message(&error))?;
@@ -122,16 +131,16 @@ fn spawn(archive_path: &Path, password: Option<&str>) -> Result<Renderer, String
         resolve_renderer_executable(&current_executable, &running_executable, output.path())?;
     let bwrap = crate::trusted_command::resolve_unprivileged("bwrap")
         .map_err(|error| super::sandbox_unavailable(&error))?;
-    let mut command = rar_extraction_command(&bwrap, &executable, &archive_path, password)?;
+    let mut command = extraction_command(&bwrap, &executable, &archive_path, format);
     spawn_renderer(&mut command).map_err(|error| super::sandbox_start_failed(&error))
 }
 
-fn rar_extraction_command(
+fn extraction_command(
     bwrap: &Path,
     executable: &Path,
     archive_path: &Path,
-    password: Option<&str>,
-) -> Result<Command, String> {
+    format: ArchiveFormat,
+) -> Command {
     let sandbox_input = sandbox_input_path(archive_path);
     let mut command = runtime_command(bwrap, false);
     command.arg("--ro-bind").arg(executable).arg("/app/strata");
@@ -144,22 +153,17 @@ fn rar_extraction_command(
     command
         .arg(&super::runtime::current().prlimit)
         .arg(format!("--as={ADDRESS_SPACE_LIMIT_BYTES}"))
-        .arg(format!("--cpu={RAR_CPU_TIME_LIMIT_SECS}"))
+        .arg(format!("--cpu={CPU_TIME_LIMIT_SECS}"))
         .arg("--fsize=0")
         .arg("--");
     command
-        .args(["/app/strata", "--preview-helper", "extract-rar"])
+        .args(["/app/strata", "--preview-helper", "extract-archive"])
+        .arg(format.extension())
         .arg(&sandbox_input);
     command.stdin(Stdio::null());
     command.stdout(Stdio::piped());
     command.stderr(Stdio::null());
-    if let Some(password) = password {
-        let secret = stage_secret_anon(password.as_bytes())?;
-        // Duplicates only this child's stdin; concurrent spawns cannot inherit the secret.
-        command.stdin(Stdio::from(fs::File::from(secret)));
-        command.arg("0");
-    }
-    Ok(command)
+    command
 }
 
 #[cfg(test)]

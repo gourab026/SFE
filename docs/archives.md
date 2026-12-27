@@ -96,7 +96,41 @@ CRC32 and length trailer is verified. A mismatch or a truncated trailer is
 reported as a damaged archive. Zero bytes after the last member, as tape
 blocking or `dd` leave them, are padding rather than damage; any other
 trailing bytes are reported as a damaged archive. Members already written are
-kept as described above, but their contents are unverified.
+kept as described above, but their contents are unverified. `.tar.xz`, `.tar.bz2`
+and `.tar.zst` archives are read to the end in the same way, so their checksums are
+verified too.
+
+## RAR, XZ, BZIP2 and Zstandard
+
+The system's libarchive reads these formats, inside the same read-only sandbox as
+previews, and sends each member to SFE through a pipe. It writes nothing itself. A
+compressed TAR is only decompressed there; the TAR inside goes through the decoder
+that reads every other TAR.
+
+RAR archives with a password, and RAR archives split into several parts, are refused
+with a message, because libarchive cannot read them. A decoder may use up to 2 GiB
+of memory; an archive that needs more is refused as well. A decoder that sends
+nothing for 30 seconds is stopped.
+
+## Disc images
+
+**Mount** in the menu of an `.iso` file mounts it read-only through UDisks and opens
+it. The image then appears under Devices like a drive; unmounting it there also
+removes the loop device that UDisks made for it. Mounting an image that is mounted
+already opens the existing folder. UDisks may ask for an administrator's password.
+
+**Extract here** and **Extract to…** copy the files out through libarchive. Files on a
+disc are read-only; the copies can be changed and deleted. libarchive cannot read UDF,
+the file system of Windows installation discs. An image that has UDF, and at most one
+file outside it, is refused with a message that says to mount it instead.
+
+## Single files, packages and comics
+
+A `.gz`, `.xz`, `.bz2` or `.zst` file that is not a TAR holds one file, which is
+extracted under the archive's name without that ending. Its checksum is verified.
+
+`.jar` and `.cbz` files are ZIP archives and `.cbr` files are RAR archives. A `.deb`
+package is extracted into its three parts, two of which are compressed TAR files.
 
 ## Links, permissions and times
 
@@ -121,8 +155,7 @@ writable. A folder listed more than once in the archive is restored once:
 each of its permissions and time comes from the last entry that stores it.
 Folders created only as parents of other members keep default
 permissions. Owner, group, access times, extended attributes and ACLs are not
-restored. RAR archives restore permissions and times, but their link members
-still extract as regular files.
+restored.
 
 On filesystems that cannot store Unix permissions or times, such as FAT and
 exFAT, those are skipped without an error, as `tar` and `unzip` do. Symbolic
@@ -140,7 +173,9 @@ such as sshfs apply it to the target.
 **Extract here** and **Extract to…** in the item context menu, the 10xer `; e`
 and `; E` chords, and extraction on Enter or double-click apply only to a
 regular file, or a symlink to one, with a local path and a recognised archive
-extension. A folder named `photos.zip` opens like any other folder and offers
+extension. Enter and double-click open `.iso`, `.jar`, `.cbz`, `.cbr`, `.deb` and
+`.cab` files in their own program instead; the menu and the chords still extract them.
+A folder named `photos.zip` opens like any other folder and offers
 no Extract actions. FIFOs, sockets, devices, and broken links named like
 archives are not extracted either; activation opens them externally and the
 chords report "Not an archive".
@@ -172,7 +207,7 @@ selected filename extension.
 | 7Z | Copy for known already-compressed members; LZMA2 level 6 for other files | AES-256 for both methods, plus encrypted headers |
 | TAR | No compression | None |
 | TAR.GZ | One gzip member containing the entire TAR stream; stored DEFLATE blocks when all regular-file payloads are known already-compressed, otherwise default gzip compression | None |
-| RAR | Extraction only | No RAR creation |
+| Every other type above | Extraction only | None |
 
 ZIP and 7Z can mix methods in one archive. 7Z currently writes independent,
 non-solid members: one file cannot borrow another file's compression dictionary.

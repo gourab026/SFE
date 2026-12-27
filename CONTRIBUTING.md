@@ -15,7 +15,7 @@ GTK 4, Fontconfig, a C toolchain, and `pkg-config` still come from the system
 package manager. On Arch Linux:
 
 ```bash
-sudo pacman -S --needed base-devel fontconfig gtk4 gtksourceview5 poppler-glib
+sudo pacman -S --needed base-devel fontconfig gtk4 gtksourceview5 libarchive poppler-glib
 ```
 
 Run the application:

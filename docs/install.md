@@ -6,7 +6,7 @@ SFE comes as a ready-made package for two families of Linux, and as an AppImage 
 |---|---|---|
 | Debian 13 or newer, Kali, Ubuntu 26.04 | `sfe_<version>_amd64.deb` | glibc 2.39 or newer |
 | Fedora 44 or 45 | `sfe-<version>.x86_64.rpm` | glibc 2.39 or newer |
-| Another recent system | `sfe-<version>-x86_64.AppImage` | glibc 2.39 or newer, and GTK 4, GtkSourceView 5, Poppler, GStreamer and bubblewrap installed |
+| Another recent system | `sfe-<version>-x86_64.AppImage` | glibc 2.39 or newer, and GTK 4, GtkSourceView 5, Poppler, GStreamer, libarchive and bubblewrap installed |
 
 All of them hold the same program; only the `.deb` can update itself from Settings. On an older system the installer refuses with a message about `GLIBC`; build from source instead.
 
@@ -105,7 +105,7 @@ On Debian, Ubuntu or Kali:
 
 ```bash
 sudo apt-get install -y build-essential pkg-config \
-  libfontconfig1-dev libgtk-4-dev libgtksourceview-5-dev libpoppler-glib-dev \
+  libarchive-dev libfontconfig1-dev libgtk-4-dev libgtksourceview-5-dev libpoppler-glib-dev \
   libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
   ffmpeg ffmpegthumbnailer gstreamer1.0-libav gstreamer1.0-plugins-good gvfs-backends
 ```
@@ -113,7 +113,7 @@ sudo apt-get install -y build-essential pkg-config \
 On Arch:
 
 ```bash
-sudo pacman -S --needed bubblewrap ffmpeg ffmpegthumbnailer fontconfig \
+sudo pacman -S --needed bubblewrap ffmpeg ffmpegthumbnailer fontconfig libarchive \
   gstreamer gst-libav gst-plugins-base gst-plugins-good gtk4 gtksourceview5 gvfs poppler-glib
 ```
 

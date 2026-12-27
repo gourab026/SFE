@@ -685,15 +685,12 @@ pub fn archive_preview_tree(entries: Vec<ArchiveFileEntry>) -> ArchivePreviewTre
 }
 
 pub fn archive_preview_format(name: &OsStr) -> Option<ArchiveFormat> {
-    match ArchiveFormat::from_extension(&name.to_string_lossy()) {
-        Some(
-            format @ (ArchiveFormat::Zip
-            | ArchiveFormat::SevenZ
-            | ArchiveFormat::TarGz
-            | ArchiveFormat::Tar),
-        ) => Some(format),
-        _ => None,
-    }
+    let name = name.to_string_lossy();
+    // Comics show their cover instead.
+    let comic = [".cbz", ".cbr"]
+        .iter()
+        .any(|suffix| name.to_ascii_lowercase().ends_with(suffix));
+    ArchiveFormat::from_extension(&name).filter(|format| !comic && !format.is_single_file())
 }
 
 #[cfg(test)]

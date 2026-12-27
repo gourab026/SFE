@@ -120,7 +120,7 @@ const UNEXTRACTABLE: [(&str, &str); 10] = [
     ("missing.zip", "No such file"),
     ("unreadable.zip", "Permission denied"),
     ("destination.zip", "Not a folder"),
-    ("unknown.iso", "Unsupported archive format"),
+    ("unknown.lzh", "Unsupported archive format"),
     ("folder.zip", "Not an archive: “folder.zip”"),
     ("passwords.zip", "Not an archive: “passwords.zip”"),
 ];

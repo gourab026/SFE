@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+pub mod disk_image;
 pub mod font_catalog;
 pub mod icon_packs;
 mod install_source;

@@ -73,7 +73,7 @@ fn every_encoder_stops_inside_a_member_when_cancelled() -> Result<(), Box<dyn Er
                 &progress,
                 &cancelled,
             ),
-            ArchiveFormat::Rar => unreachable!("read-only format"),
+            _ => unreachable!("read-only format"),
         };
         assert!(
             cancelled.load(Ordering::Relaxed),
