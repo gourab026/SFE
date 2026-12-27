@@ -47,10 +47,12 @@ use crate::{
 use compression::{
     compress_7z, compress_tar, compress_zip, inspect_archive_sources, write_staged_archive,
 };
-#[cfg(feature = "rar")]
-use decoders::extract_rar;
-use decoders::{extract_7z_from_reader, extract_tar, extract_zip_from_archive};
-use extraction::ArchiveOutcome;
+use decoders::{
+    extract_7z_from_reader, extract_gzip, extract_tar, extract_with_libarchive,
+    extract_zip_from_archive,
+};
+use destination::archive_stem;
+use extraction::{ArchiveOutcome, ExtractionSession};
 use gio::prelude::*;
 use rustix::{
     fs::{AtFlags, FileType, Mode, OFlags},
@@ -176,9 +178,9 @@ pub(super) fn compress(request: CompressRequest, emit: Rc<dyn Fn(OperationEvent)
                     ArchiveFormat::Tar => {
                         compress_tar(file, &entries, None, &work_progress, &work_cancelled)
                     }
-                    ArchiveFormat::Rar => Err(ArchiveError::Failed(crate::i18n::tr(
-                        "RAR compression is not supported",
-                    ))),
+                    _ => Err(archive_failed(
+                        "The compress dialog doesn't offer this format",
+                    )),
                 }
             },
         )
@@ -323,20 +325,27 @@ pub(super) fn extract(request: ExtractRequest, emit: Rc<dyn Fn(OperationEvent)>)
                     &work_cancelled,
                     &mut report,
                 ),
-                #[cfg(not(feature = "rar"))]
-                Some(ArchiveFormat::Rar) => Err(archive_failed(crate::i18n::tr(
-                    "RAR support is disabled in this build.",
-                ))),
-                #[cfg(feature = "rar")]
-                Some(ArchiveFormat::Rar) => extract_rar(
-                    &archive_path,
-                    &dest_dir,
-                    &display_name,
-                    password.as_deref(),
-                    &work_progress,
-                    &work_cancelled,
-                    &mut report,
-                ),
+                Some(format) => {
+                    let session = ExtractionSession::open(
+                        &dest_dir,
+                        &display_name,
+                        &work_progress,
+                        &work_cancelled,
+                        &mut report,
+                    )?;
+                    let stem = archive_stem(&display_name);
+                    if format == ArchiveFormat::Gz {
+                        extract_gzip(&archive_path, stem, session, &work_cancelled)
+                    } else {
+                        extract_with_libarchive(
+                            &archive_path,
+                            format,
+                            stem,
+                            session,
+                            &work_cancelled,
+                        )
+                    }
+                }
                 None => Err(archive_failed(rust_i18n::t!(
                     "Unsupported archive format: %{name}",
                     name = display_name

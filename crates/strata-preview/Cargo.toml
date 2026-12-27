@@ -13,8 +13,6 @@ workspace = true
 
 [features]
 default = []
-# RAR listing and extraction through UnRAR.
-rar = ["dep:unrar", "dep:unrar_sys", "strata-core/rar"]
 # Test-only items that other crates' tests use. Never in a release build.
 test-support = ["strata-core/test-support"]
 
@@ -49,8 +47,6 @@ serde.workspace = true
 serde_json.workspace = true
 tempfile.workspace = true
 tracing.workspace = true
-unrar = { workspace = true, optional = true }
-unrar_sys = { workspace = true, optional = true }
 zip.workspace = true
 
 [dev-dependencies]

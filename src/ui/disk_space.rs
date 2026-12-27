@@ -5,6 +5,7 @@
 use std::path::Path;
 
 use gtk::{glib, prelude::*};
+use rustix::fs::{StatVfs, StatVfsMountFlags};
 
 /// Network folders mounted by GVfs can block a space query for a long time.
 pub(in crate::ui) fn is_network_mount(path: &Path) -> bool {
@@ -18,8 +19,13 @@ pub(in crate::ui) const NEARLY_FULL: f64 = 0.9;
 /// Total and available bytes for a mounted path, or `None` when the
 /// filesystem does not report capacity.
 pub(in crate::ui) fn usage_for_path(path: &Path) -> Option<(u64, u64)> {
-    let stat = rustix::fs::statvfs(path).ok()?;
-    if stat.f_blocks == 0 {
+    usage(&rustix::fs::statvfs(path).ok()?)
+}
+
+fn usage(stat: &StatVfs) -> Option<(u64, u64)> {
+    // A disc never has free space, which does not make it nearly full.
+    let is_disc = stat.f_bavail == 0 && stat.f_flag.contains(StatVfsMountFlags::RDONLY);
+    if stat.f_blocks == 0 || is_disc {
         return None;
     }
     let block = if stat.f_frsize > 0 {

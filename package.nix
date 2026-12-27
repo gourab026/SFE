@@ -7,6 +7,7 @@
   glib,
   gtk4,
   gtksourceview5,
+  libarchive,
   poppler,
   fontconfig,
   gst_all_1,
@@ -22,7 +23,6 @@
   coreutils,
   xdg-utils,
   adwaita-icon-theme,
-  rarSupport ? false,
   buildCommit ? null,
 }:
 let
@@ -72,7 +72,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
     ];
   };
   cargoLock.lockFile = ./Cargo.lock;
-  buildNoDefaultFeatures = !rarSupport;
 
   nativeBuildInputs = [
     pkg-config
@@ -82,6 +81,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   buildInputs = [
     gtk4
     gtksourceview5
+    libarchive
     poppler
     fontconfig
     gdk-pixbuf
@@ -149,7 +149,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   meta = {
     inherit (manifest.package) description;
     homepage = "https://github.com/gourab026/SFE";
-    license = [ lib.licenses.mit ] ++ lib.optional rarSupport lib.licenses.unfreeRedistributable;
+    license = [ lib.licenses.mit ];
     platforms = [
       "x86_64-linux"
       "aarch64-linux"

@@ -1,0 +1,14 @@
+{"scenario":"compressed-tar-extracts-from-menu","modes":["columns"],"layout":"us","mutation":null,"known_bug":null,"variants":[{"id":"xz","vars":{"name":"sample.tar.xz"}},{"id":"bz2","vars":{"name":"sample.tar.bz2"}},{"id":"zst","vars":{"name":"sample.tar.zst"}}]}
+{"fs":{"path":"$name","from_repository":"tests/fixtures/tar/$name"}}
+{"wait":{"entry":"$name"},"message":"the entry '$name' to appear"}
+{"click":{"entry":"$name"},"button":3}
+{"wait":{"present":{"menu_item":"Extract here"}},"message":"the menu item 'Extract here'"}
+{"settle":{"menu_item":"Extract here"}}
+{"click":{"menu_item":"Extract here"}}
+{"wait":{"menu_items":null},"message":"the menu to close"}
+{"fs":{"path":"docs/readme.txt","exists":true},"message":"the archive's folder to be extracted"}
+{"wait":{"dialog":null},"message":"extraction progress dismissal"}
+{"fs":{"path":"docs/readme.txt","text":"hello from a tar\n"},"timeout_ms":0}
+{"fs":{"path":"docs/same.txt","text":"hello from a tar\n"},"timeout_ms":0}
+{"fs":{"path":"docs/latest","is":"symlink"},"timeout_ms":0}
+{"fs":{"path":".","glob_none":".strata-extraction-*"},"timeout_ms":0}

@@ -2,8 +2,8 @@
 
 use super::{
     ARCHIVE_TOO_LARGE_MESSAGE, ArchiveListingStatus, BudgetReader, MAX_ARCHIVE_ENTRIES,
-    MAX_TAR_GZ_DECOMPRESSED_BYTES, collect_tar_seekable, decode_archive_listing,
-    ensure_entry_budget, list_archive_entries_direct,
+    MAX_DECOMPRESSED_TAR_BYTES, collect_tar_seekable, decode_archive_listing, ensure_entry_budget,
+    list_archive_entries_direct,
 };
 use crate::{
     adapters::local_operations::archive::fixtures::{
@@ -13,6 +13,7 @@ use crate::{
     sandbox::archive_listing::encode_archive_result,
     services::ArchiveFormat,
 };
+use std::path::Path;
 
 fn list_entries(path: &std::path::Path, format: ArchiveFormat) -> Vec<(String, bool, u64)> {
     list_archive_entries_direct(path, format, None, &never_cancelled())
@@ -577,13 +578,13 @@ fn tar_gz_listing_accepts_exactly_max_archive_entries() {
 
 #[test]
 fn tar_gz_listing_rejects_oversized_compressed_inputs_before_decoding() {
-    use super::MAX_TAR_GZ_COMPRESSED_BYTES;
+    use super::MAX_COMPRESSED_TAR_BYTES;
 
     let dir = tempfile::tempdir().expect("tempdir");
     let path = dir.path().join("huge.tar.gz");
     std::fs::File::create(&path)
         .expect("create sparse input")
-        .set_len(MAX_TAR_GZ_COMPRESSED_BYTES + 1)
+        .set_len(MAX_COMPRESSED_TAR_BYTES + 1)
         .expect("size sparse input");
     match list_archive_entries_direct(&path, ArchiveFormat::TarGz, None, &never_cancelled()) {
         Err(message) => assert_eq!(message, ARCHIVE_TOO_LARGE_MESSAGE),
@@ -682,7 +683,7 @@ fn budget_reader_checks_cancellation_on_every_read() {
     use std::io::Read;
 
     let flag = std::sync::atomic::AtomicBool::new(true);
-    let mut reader = budget_reader(b"hello world", MAX_TAR_GZ_DECOMPRESSED_BYTES, &flag);
+    let mut reader = budget_reader(b"hello world", MAX_DECOMPRESSED_TAR_BYTES, &flag);
     let mut buf = [0u8; 4];
     let error = reader
         .read(&mut buf)
@@ -739,13 +740,13 @@ fn empty_sevenz_input_fails_without_a_listing() {
 
 #[test]
 fn tar_gz_compressed_gate_allows_exactly_one_gib() {
-    use super::MAX_TAR_GZ_COMPRESSED_BYTES;
+    use super::MAX_COMPRESSED_TAR_BYTES;
 
     let dir = tempfile::tempdir().expect("tempdir");
     let path = dir.path().join("exact.tar.gz");
     std::fs::File::create(&path)
         .expect("create sparse input")
-        .set_len(MAX_TAR_GZ_COMPRESSED_BYTES)
+        .set_len(MAX_COMPRESSED_TAR_BYTES)
         .expect("size sparse input");
     match list_archive_entries_direct(&path, ArchiveFormat::TarGz, None, &never_cancelled()) {
         Err(message) => assert_ne!(message, ARCHIVE_TOO_LARGE_MESSAGE),
@@ -778,7 +779,7 @@ fn gnu_long_names_list_with_their_full_path() {
 
 #[test]
 fn tar_gz_listing_rejects_decompressed_output_over_budget() {
-    use super::MAX_TAR_GZ_DECOMPRESSED_BYTES;
+    use super::MAX_DECOMPRESSED_TAR_BYTES;
     use std::io::Read as _;
 
     let dir = tempfile::tempdir().expect("tempdir");
@@ -790,14 +791,14 @@ fn tar_gz_listing_rejects_decompressed_output_over_budget() {
             flate2::Compression::default(),
         ));
         let mut header = tar::Header::new_gnu();
-        header.set_size(MAX_TAR_GZ_DECOMPRESSED_BYTES + 1);
+        header.set_size(MAX_DECOMPRESSED_TAR_BYTES + 1);
         header.set_entry_type(tar::EntryType::Regular);
         header.set_mode(0o644);
         builder
             .append_data(
                 &mut header,
                 "big.bin",
-                std::io::repeat(0).take(MAX_TAR_GZ_DECOMPRESSED_BYTES + 1),
+                std::io::repeat(0).take(MAX_DECOMPRESSED_TAR_BYTES + 1),
             )
             .expect("append bomb member");
         builder
@@ -1038,12 +1039,57 @@ fn sevenz_unsupported_error_reports_unsupported_format() {
 }
 
 #[test]
-fn rar_archives_report_unsupported_format() {
+fn formats_read_by_libarchive_list_their_members() {
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
+    let tar = ["docs/", "docs/readme.txt", "docs/latest", "docs/same.txt"].as_slice();
+    for (fixture, format, expected) in [
+        (
+            "rar/version.rar",
+            ArchiveFormat::Rar,
+            ["VERSION"].as_slice(),
+        ),
+        ("tar/sample.tar.xz", ArchiveFormat::TarXz, tar),
+        ("tar/sample.tar.bz2", ArchiveFormat::TarBz2, tar),
+        ("tar/sample.tar.zst", ArchiveFormat::TarZst, tar),
+        (
+            "archives/sample.cab",
+            ArchiveFormat::Cab,
+            ["hello.txt", "sub/more.txt"].as_slice(),
+        ),
+        (
+            "archives/sample.deb",
+            ArchiveFormat::Ar,
+            ["debian-binary", "control.tar.xz", "data.tar.xz"].as_slice(),
+        ),
+    ] {
+        let path = fixtures.join(fixture);
+        let listing = list_archive_entries_direct(&path, format, None, &never_cancelled())
+            .unwrap_or_else(|error| panic!("{fixture}: {error}"));
+        let names: Vec<_> = listing.entries.iter().map(|entry| &entry.name).collect();
+        assert_eq!(names, expected, "{fixture}");
+    }
+}
+
+#[test]
+fn formats_read_by_libarchive_say_why_they_cannot_be_listed() {
+    use crate::sandbox_helper::archive_reader::RAR_ENCRYPTED;
+
     let dir = tempfile::tempdir().expect("tempdir");
-    let path = dir.path().join("sample.rar");
-    std::fs::write(&path, b"rarrr").expect("write junk");
-    match list_archive_entries_direct(&path, ArchiveFormat::Rar, None, &never_cancelled()) {
-        Err(message) => assert_eq!(message, super::ARCHIVE_UNSUPPORTED_MESSAGE),
-        Ok(_) => panic!("rar must fail"),
+    let junk = dir.path().join("junk");
+    std::fs::write(&junk, b"rarrr").expect("write junk");
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/rar");
+    for (path, format, expected) in [
+        (junk.clone(), ArchiveFormat::Rar, super::INVALID_ARCHIVE),
+        (junk, ArchiveFormat::TarXz, super::INVALID_ARCHIVE),
+        (
+            fixtures.join("comment-hpw-password.rar"),
+            ArchiveFormat::Rar,
+            RAR_ENCRYPTED,
+        ),
+    ] {
+        match list_archive_entries_direct(&path, format, None, &never_cancelled()) {
+            Err(message) => assert_eq!(message, expected, "{}", path.display()),
+            Ok(_) => panic!("{} must fail", path.display()),
+        }
     }
 }

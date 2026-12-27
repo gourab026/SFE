@@ -103,7 +103,7 @@ pub(super) fn read_compressed_entries(
         ArchiveFormat::Zip => read_zip_entries(file, password),
         ArchiveFormat::Tar | ArchiveFormat::TarGz => read_tar_entries(file, format),
         ArchiveFormat::SevenZ => read_sevenz_entries(file, password),
-        ArchiveFormat::Rar => Err("RAR compression is not supported".into()),
+        _ => Err("SFE cannot write this format".into()),
     }
 }
 

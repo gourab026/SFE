@@ -11,5 +11,4 @@ see [LICENSE-MIT](LICENSE-MIT).
 | `encrypted.rar` | `crypted.rar` | `unrar` |
 | `comment-hpw-password.rar` | `comment-hpw-password.rar` | `password` |
 
-The native decoder has a separate restricted license documented in
-[third-party notices](../../../THIRD_PARTY_LICENSES.md#unrar).
+SFE refuses the two with a password; they check that it says why.

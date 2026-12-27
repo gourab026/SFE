@@ -353,6 +353,9 @@ impl ItemMenu {
                 state.show_compress_dialog(entries);
             });
         }
+        self.on_entry(&single_open.mount, |state, _, entry| {
+            state.mount_disk_image(&entry)
+        });
         self.on_entry(&single_open.extract, |state, _, entry| {
             state.extract_entry(entry)
         });
@@ -627,6 +630,9 @@ impl ItemMenuOptions {
             .open_file_location
             .set_visible(target.shows_file_location(self.in_trash));
         let can_extract = ArchiveFormat::for_entry(entry).is_some();
+        single
+            .mount
+            .set_visible(crate::ui::browser::disk_image::can_mount(entry));
         single.extract.set_visible(can_extract);
         single.extract_to.set_visible(can_extract);
     }

@@ -299,7 +299,7 @@ fn decode_into(
                 &mut report,
             )?;
         }
-        ArchiveFormat::Rar => unreachable!("RAR compression is not supported"),
+        _ => unreachable!("SFE cannot write this format"),
     }
     Ok(())
 }

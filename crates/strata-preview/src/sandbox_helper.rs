@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-#[cfg(feature = "rar")]
-use std::io;
-use std::{fs, io::Read, os::fd::RawFd, path::Path, process::Command, time::Duration};
+use std::{fs, io, io::Read, os::fd::RawFd, path::Path, process::Command, time::Duration};
 
 use crate::{
     model::ArchiveFormat,
@@ -15,8 +13,7 @@ use crate::{
 
 mod appimage;
 pub(crate) mod archive_cover;
-#[cfg(feature = "rar")]
-mod archive_rar;
+pub mod archive_reader;
 mod browser;
 mod document_media;
 mod image_conversion;
@@ -105,16 +102,17 @@ fn read_password(descriptor: RawFd) -> Result<String, String> {
     String::from_utf8(secret).map_err(|_| "Archive password is not valid text.".to_owned())
 }
 
-#[cfg(feature = "rar")]
-fn extract_rar(input: &str, rest: &[String]) -> Result<(), String> {
-    let password = match rest {
-        [] => None,
-        [descriptor] => Some(read_password(parse_descriptor(descriptor)?)?),
-        _ => return Err("Invalid preview helper arguments".to_owned()),
-    };
-    let stdout = io::stdout();
-    let mut stdout = stdout.lock();
-    archive_rar::run(Path::new(input), password.as_deref(), &mut stdout)
+/// Streams to its own stdout pipe instead of a bound `/output` file.
+fn extract_archive(format: &str, input: &str) -> Result<(), String> {
+    let format = archive_format(format)?;
+    let mut stdout = io::BufWriter::new(io::stdout().lock());
+    archive_reader::run(Path::new(input), format, &mut stdout)?;
+    io::Write::flush(&mut stdout).map_err(|error| error.to_string())
+}
+
+fn archive_format(extension: &str) -> Result<ArchiveFormat, String> {
+    ArchiveFormat::from_extension(&format!(".{extension}"))
+        .ok_or_else(|| "Unknown archive format".to_owned())
 }
 
 /// Splits the trailing seek position off a media preview's arguments.
@@ -156,21 +154,10 @@ const MEDIA_OPERATIONS: [&str; 8] = [
 ];
 
 pub fn run(arguments: &[String]) -> Result<(), String> {
-    #[cfg(not(feature = "rar"))]
-    if arguments
-        .first()
-        .is_some_and(|operation| operation == "extract-rar")
+    if let [operation, format, input] = arguments
+        && operation == "extract-archive"
     {
-        return Err("RAR support is disabled in this build.".to_owned());
-    }
-    // Streams to its own stdout pipe instead of a bound `/output` file, so it
-    // does not fit the fixed [operation, input, output, value, media_backend]
-    // shape every other operation below shares.
-    #[cfg(feature = "rar")]
-    if let [operation, input, rest @ ..] = arguments
-        && operation == "extract-rar"
-    {
-        return extract_rar(input, rest);
+        return extract_archive(format, input);
     }
     if let [operation, models, input] = arguments
         && operation == "read-text"
@@ -215,13 +202,7 @@ fn run_archive_list(
     format: &str,
     secret_fd: Option<RawFd>,
 ) -> Result<(), String> {
-    let format = match format {
-        "zip" => ArchiveFormat::Zip,
-        "7z" => ArchiveFormat::SevenZ,
-        "tar" => ArchiveFormat::Tar,
-        "tar.gz" => ArchiveFormat::TarGz,
-        _ => return Err("Unknown archive format for preview.".to_owned()),
-    };
+    let format = archive_format(format)?;
     let password = secret_fd.map(read_password).transpose()?;
     // The parent cancels the helper by terminating its process group.
     let cancelled = std::sync::atomic::AtomicBool::new(false);
