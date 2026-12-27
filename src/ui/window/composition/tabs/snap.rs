@@ -170,7 +170,8 @@ impl TabWindow {
             Dragged::Folder(_) => None,
         };
         if self.layout() == PaneLayout::Four {
-            return Some(Landing::on(&self.pane_at(&point, tab)?, None));
+            let pane = self.pane_at(&point, tab)?;
+            return Some(Landing::on(&pane, None));
         }
         // Pressing on the sidebar made its own pane the active one.
         let beside = match dragged {
