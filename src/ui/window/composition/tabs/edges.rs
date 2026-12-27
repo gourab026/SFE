@@ -6,7 +6,7 @@
 use std::{cell::Cell, rc::Rc};
 
 use gtk::{
-    gdk, gio,
+    gdk, gio, glib,
     graphene::{Point, Rect},
     prelude::*,
 };
@@ -23,6 +23,7 @@ use crate::{
             DRAG_STARTED, DRAG_STARTED_GROUP, DragSnapshot, active_drag_snapshot,
             active_file_drag_source, dragged_files, is_entry_row,
         },
+        scrolling::popover::pointer_position,
         window::pinned_drop,
     },
 };
@@ -88,6 +89,26 @@ impl EdgeDrop {
         for (_, band) in &self.bands {
             band.set_can_target(false);
         }
+    }
+
+    fn side_under_pointer(&self) -> Option<Side> {
+        let overlay = self.overlay.upcast_ref::<gtk::Widget>();
+        let pointer = overlay.display().default_seat()?.pointer()?;
+        let (surface, ..) = pointer.surface_at_position();
+        // Another window may lie over this one.
+        if surface != overlay.native()?.surface() {
+            return None;
+        }
+        let point = pointer_position(overlay)?;
+        self.bands
+            .iter()
+            .rev()
+            .filter(|(_, band)| band.can_target())
+            .find(|(_, band)| {
+                band.compute_bounds(overlay)
+                    .is_some_and(|area| area.contains_point(&point))
+            })
+            .map(|(side, _)| *side)
     }
 
     fn end(&self) {
@@ -175,7 +196,8 @@ impl TabWindow {
             let Some(state) = weak.upgrade() else {
                 return gdk::DragAction::empty();
             };
-            state.mark_snap(&state.edges.zone, Some(&Landing::Half(side)));
+            let landing = Landing::on(&state.active_tab(), Some(side));
+            state.mark_snap(&state.edges.zone, Some(&landing));
             let copies = target
                 .current_drop()
                 .is_some_and(|drop| drop.actions().contains(gdk::DragAction::COPY));
@@ -206,7 +228,9 @@ impl TabWindow {
             let Some(folder) = dragged_folder(&drop) else {
                 return false;
             };
-            state.once_dropped(&drop, move |state| state.open_beside(&folder, side))
+            state.once_dropped(&drop, move |state| {
+                state.open_beside(&folder, side, state.active.get())
+            })
         });
         target
     }
@@ -273,24 +297,41 @@ impl TabWindow {
         ) else {
             return;
         };
-        if dragged_files(&drag)
-            .as_ref()
-            .and_then(single_folder)
-            .is_none()
-        {
+        let Some(folder) = dragged_files(&drag).as_ref().and_then(single_folder) else {
             return;
-        }
+        };
         // Without this a drag that ends before it is heard of leaves the bands in the way.
         let weak = Rc::downgrade(self);
-        let end = move || {
+        drag.connect_dnd_finished(move |_| {
             if let Some(state) = weak.upgrade() {
                 state.edges.end();
             }
-        };
-        let cancelled = end.clone();
-        drag.connect_cancel(move |_, _| cancelled());
-        drag.connect_dnd_finished(move |_| end());
+        });
+        let weak = Rc::downgrade(self);
+        drag.connect_cancel(move |_, reason| {
+            if let Some(state) = weak.upgrade() {
+                state.drag_cancelled(&folder, reason);
+            }
+        });
         self.ready_edges(&point);
+    }
+
+    /// A pointer that stopped on an edge before the drag began sends no motion, so
+    /// letting go there reaches no drop target.
+    fn drag_cancelled(self: &Rc<Self>, folder: &Location, reason: gdk::DragCancelReason) {
+        let side = (reason == gdk::DragCancelReason::NoTarget)
+            .then(|| self.edges.side_under_pointer())
+            .flatten();
+        self.edges.end();
+        let Some(side) = side else {
+            return;
+        };
+        let (weak, folder) = (Rc::downgrade(self), folder.clone());
+        glib::idle_add_local_once(move || {
+            if let Some(state) = weak.upgrade() {
+                state.open_beside(&folder, side, state.active.get());
+            }
+        });
     }
 
     fn follow_folder(&self, drop: &gdk::Drop, point: &Point) {

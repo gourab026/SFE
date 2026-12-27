@@ -65,9 +65,21 @@ enum Dragged {
 }
 
 /// Where a dragged tab or folder would land.
-pub(super) enum Landing {
-    Half(Side),
-    Pane { id: u64, area: gtk::Overlay },
+pub(super) struct Landing {
+    id: u64,
+    area: gtk::Overlay,
+    /// `None` takes the whole pane.
+    side: Option<Side>,
+}
+
+impl Landing {
+    pub(super) fn on(tab: &Tab, side: Option<Side>) -> Self {
+        Self {
+            id: tab.id,
+            area: tab.content.overlay.clone(),
+            side,
+        }
+    }
 }
 
 impl TabWindow {
@@ -108,14 +120,15 @@ impl TabWindow {
             let Some(landing) = state.landing(&dragged, x, y) else {
                 return false;
             };
-            match (dragged, landing) {
-                (Dragged::Tab(tab), Landing::Half(side)) => state.snap(tab, side),
-                (Dragged::Tab(tab), Landing::Pane { id, .. }) => state.place_in_pane(tab, id),
-                (Dragged::Folder(folder), landing) => {
+            let Landing { id, side, .. } = landing;
+            match (dragged, side) {
+                (Dragged::Tab(tab), Some(side)) => state.snap(tab, side),
+                (Dragged::Tab(tab), None) => state.place_in_pane(tab, id),
+                (Dragged::Folder(folder), side) => {
                     return target.current_drop().is_some_and(|drop| {
-                        state.once_dropped(&drop, move |state| match landing {
-                            Landing::Half(side) => state.open_beside(&folder, side),
-                            Landing::Pane { id, .. } => state.open_in_pane(&folder, id),
+                        state.once_dropped(&drop, move |state| match side {
+                            Some(side) => state.open_beside(&folder, side, id),
+                            None => state.open_in_pane(&folder, id),
                         })
                     });
                 }
@@ -156,23 +169,30 @@ impl TabWindow {
             Dragged::Folder(_) if !self.files_area()?.contains_point(&point) => return None,
             Dragged::Folder(_) => None,
         };
-        if self.layout() != PaneLayout::Four {
-            return Some(Landing::Half(self.side_at(x, y)));
+        if self.layout() == PaneLayout::Four {
+            return Some(Landing::on(&self.pane_at(&point, tab)?, None));
         }
+        // Pressing on the sidebar made its own pane the active one.
+        let beside = match dragged {
+            Dragged::Tab(_) => None,
+            Dragged::Folder(_) => self.pane_at(&point, None),
+        };
+        let beside = beside.unwrap_or_else(|| self.active_tab());
+        Some(Landing::on(&beside, Some(self.side_at(x, y))))
+    }
+
+    fn pane_at(&self, point: &gtk::graphene::Point, except: Option<u64>) -> Option<Rc<Tab>> {
         self.tabs
             .borrow()
             .iter()
-            .filter(|pane| Some(pane.id) != tab && self.split_contains(pane.id))
+            .filter(|pane| Some(pane.id) != except && self.split_contains(pane.id))
             .find(|pane| {
                 pane.content
                     .overlay
                     .compute_bounds(&self.stack)
-                    .is_some_and(|area| area.contains_point(&point))
+                    .is_some_and(|area| area.contains_point(point))
             })
-            .map(|pane| Landing::Pane {
-                id: pane.id,
-                area: pane.content.overlay.clone(),
-            })
+            .cloned()
     }
 
     fn side_at(&self, x: f64, y: f64) -> Side {
@@ -186,11 +206,7 @@ impl TabWindow {
 
     /// Lays the highlight over the area `landing` names.
     pub(super) fn mark_snap(&self, zone: &gtk::Box, landing: Option<&Landing>) {
-        let overlay = match landing {
-            None => None,
-            Some(Landing::Half(_)) => Some(self.active_tab().content.overlay.clone()),
-            Some(Landing::Pane { area, .. }) => Some(area.clone()),
-        };
+        let overlay = landing.map(|landing| landing.area.clone());
         if zone.parent().as_ref() != overlay.as_ref().map(|overlay| overlay.upcast_ref()) {
             if let Some(parent) = zone.parent().and_downcast::<gtk::Overlay>() {
                 parent.remove_overlay(zone);
@@ -202,8 +218,8 @@ impl TabWindow {
         let (Some(overlay), Some(landing)) = (overlay, landing) else {
             return;
         };
-        let (halign, valign, size) = match landing {
-            Landing::Half(side) => {
+        let (halign, valign, size) = match landing.side {
+            Some(side) => {
                 let (halign, valign, across) = side.placement();
                 let size = if across {
                     (overlay.width() / 2, -1)
@@ -212,7 +228,7 @@ impl TabWindow {
                 };
                 (halign, valign, size)
             }
-            Landing::Pane { .. } => (gtk::Align::Fill, gtk::Align::Fill, (-1, -1)),
+            None => (gtk::Align::Fill, gtk::Align::Fill, (-1, -1)),
         };
         zone.set_halign(halign);
         zone.set_valign(valign);
@@ -268,13 +284,20 @@ impl TabWindow {
         self.persist_session();
     }
 
-    /// Opens `folder` in a new tab on `side` of the tab in view, replacing any split.
-    pub(super) fn open_beside(self: &Rc<Self>, folder: &Location, side: Side) {
-        let current = self.active_tab();
+    /// Opens `folder` in a new tab on `side` of the tab `beside`, replacing any split.
+    pub(super) fn open_beside(self: &Rc<Self>, folder: &Location, side: Side, beside: u64) {
+        let active = self.active_tab();
+        let beside = self
+            .tabs
+            .borrow()
+            .iter()
+            .find(|tab| tab.id == beside)
+            .cloned()
+            .unwrap_or_else(|| active.clone());
         self.open_in_new_tab(folder.clone());
         let opened = self.active_tab();
-        if opened.id != current.id {
-            self.join_beside(opened, current, side);
+        if opened.id != active.id {
+            self.join_beside(opened, beside, side);
         }
     }
 

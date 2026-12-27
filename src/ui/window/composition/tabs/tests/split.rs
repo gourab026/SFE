@@ -209,7 +209,7 @@ fn a_dropped_folder_opens_in_a_tab_beside_the_one_in_view() {
                 (Side::Top, PaneLayout::Stacked, true),
             ] {
                 tabs.select_pane(first);
-                tabs.open_beside(&dragged, side);
+                tabs.open_beside(&dragged, side, tabs.active.get());
                 let opened = tabs.active.get();
                 assert_ne!(opened, first, "{side:?} opens a new tab");
                 let panes = if leads {
@@ -221,6 +221,15 @@ fn a_dropped_folder_opens_in_a_tab_beside_the_one_in_view() {
                 wait_until(|| tabs.active_tab().location().as_ref() == Some(&dragged));
             }
             assert_eq!(tabs.tabs.borrow().len(), 3, "a replaced pane stays a tab");
+
+            let other = tabs.active.get();
+            tabs.select_pane(first);
+            tabs.open_beside(&dragged, Side::Bottom, other);
+            assert_eq!(
+                shown(&tabs),
+                (PaneLayout::Stacked, vec![other, tabs.active.get()]),
+                "the pane it was dropped on stays, though another was active"
+            );
             window.destroy();
         },
     );
