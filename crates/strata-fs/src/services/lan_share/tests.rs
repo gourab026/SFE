@@ -344,6 +344,11 @@ fn stopping_or_expiring_closes_the_address() {
 
     let expiring = on_loopback(&paths, Duration::from_millis(200));
     assert_eq!(wait_for(&expiring), Event::Ended(EndReason::Expired));
+    // The event is sent just before the worker ends.
+    let expired = Instant::now();
+    while expiring.is_running() && expired.elapsed() < Duration::from_secs(5) {
+        std::thread::sleep(Duration::from_millis(20));
+    }
     assert!(!expiring.is_running());
 }
 

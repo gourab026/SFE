@@ -2,7 +2,7 @@
 {"wait":{"all":[{"present":{"sidebar":"photos"}},{"child_names":{"of":{"parent":{"sidebar":"Home"}},"role":"button","names":{"in_order":["Home","Pinned","Devices"]}}}]},"message":"the pin and the drives to load"}
 {"click":{"role":"button","name":"Devices"},"button":3}
 {"click":{"menu_item":"Move up"}}
-{"wait":{"all":[{"child_names":{"of":{"parent":{"sidebar":"Home"}},"role":"button","names":{"in_order":["Home","Devices","Pinned"]}}},{"focused":"Devices"}]},"message":"Devices above Pinned, still below the places"}
+{"wait":{"all":[{"child_names":{"of":{"parent":{"sidebar":"Home"}},"role":"button","names":{"in_order":["Home","Devices","Pinned"]}}},{"state":{"target":{"role":"button","name":"Devices"},"focused":true}}]},"message":"Devices above Pinned, still below the places"}
 {"key":"alt+Down"}
 {"wait":{"child_names":{"of":{"parent":{"sidebar":"Home"}},"role":"button","names":{"in_order":["Home","Pinned","Devices"]}}},"message":"the key to move Devices back down"}
 {"drag":{"from":{"role":"button","name":"Devices"},"to":{"role":"button","name":"Pinned"},"to_at":["50%","1/5"]},"steps":12}
