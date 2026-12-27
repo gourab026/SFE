@@ -126,7 +126,7 @@ strata-desktop.workspace = true
 strata-fs.workspace = true
 strata-preview.workspace = true
 strata-qa = { workspace = true, optional = true }
-ashpd = { version = "=0.13.13", default-features = false, features = ["backend", "email", "file_chooser", "print", "settings", "async-io", "tracing"] }
+ashpd = { version = "=0.14.3", default-features = false, features = ["backend", "email", "file_chooser", "print", "settings", "async-io", "tracing"] }
 async-io = "2.6.0"
 cairo-rs.workspace = true
 flate2.workspace = true
@@ -159,7 +159,7 @@ tar.workspace = true
 tempfile.workspace = true
 toml.workspace = true
 tracing.workspace = true
-zbus = { version = "5.19.0", default-features = false, features = ["async-io"] }
+zbus = { version = "6.9.0", default-features = false, features = ["default-rt", "proxy", "service"] }
 zip.workspace = true
 x11rb = { version = "0.14.0", default-features = false, features = ["xkb", "xtest"], optional = true }
 regex = { workspace = true, optional = true }

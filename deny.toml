@@ -16,9 +16,6 @@ ignore = [
   { id = "RUSTSEC-2026-0548", reason = "zip 8 only via docx-rs, which never uses ZipStreamReader" },
   # Unmaintained, with no patched version (#2616); only fitparser uses it, 0.12 included.
   { id = "RUSTSEC-2026-0543", reason = "chrono only via fitparser, which has no chrono-free release" },
-  { id = "RUSTSEC-2026-0370", reason = "zbus 5 is required by ashpd 0.13" },
-  { id = "RUSTSEC-2026-0371", reason = "zbus 5 is required by ashpd 0.13" },
-  { id = "RUSTSEC-2026-0372", reason = "zbus 5 is required by ashpd 0.13" },
 ]
 
 [licenses]

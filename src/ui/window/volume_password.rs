@@ -8,7 +8,7 @@ use std::{
 
 use super::devices::normalize_luks_uuid;
 use crate::services::keyring::Keyring;
-use zbus::zvariant::OwnedObjectPath;
+use zbus::OwnedObjectPath;
 
 #[cfg(test)]
 mod tests;

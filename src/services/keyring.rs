@@ -5,7 +5,7 @@
 
 use std::{collections::HashMap, time::Duration};
 
-use zbus::{connection::Builder, zvariant::OwnedObjectPath};
+use zbus::{OwnedObjectPath, connection::Builder};
 
 mod secrets;
 
@@ -32,11 +32,8 @@ impl Keyring {
     }
 
     /// Tests pass a private bus.
-    pub(crate) async fn on(
-        bus: zbus::Result<Builder<'_>>,
-        patience: Duration,
-    ) -> zbus::Result<Self> {
-        let connection = bus?.method_timeout(patience).build().await?;
+    pub(crate) async fn on(bus: Builder<'_>, patience: Duration) -> zbus::Result<Self> {
+        let connection = bus.method_timeout(patience).build().await?;
         Ok(Self { connection })
     }
 

@@ -5,7 +5,7 @@
 use std::{collections::HashMap, time::Duration};
 
 use futures_lite::{StreamExt, future};
-use zbus::zvariant::{OwnedObjectPath, OwnedValue, Value};
+use zbus::{OwnedObjectPath, OwnedVariant, Variant};
 
 use super::{Found, ITEM_INTERFACE, Keyring, SERVICE_INTERFACE, SERVICE_PATH};
 
@@ -46,10 +46,10 @@ impl Keyring {
         let collection = self.default_collection().await?;
         self.unlock(&[&collection]).await?;
         let properties = HashMap::from([
-            ("org.freedesktop.Secret.Item.Label", Value::from(label)),
+            ("org.freedesktop.Secret.Item.Label", Variant::from(label)),
             (
                 "org.freedesktop.Secret.Item.Attributes",
-                Value::from(attributes.clone()),
+                Variant::from(attributes.clone()),
             ),
         ]);
         let secret: Secret = (
@@ -108,8 +108,8 @@ impl Keyring {
     /// user's own bus unencrypted, as with libsecret's fallback.
     async fn open_session(&self) -> zbus::Result<OwnedObjectPath> {
         let service = self.proxy(SERVICE_PATH, SERVICE_INTERFACE).await?;
-        let (_, session): (OwnedValue, OwnedObjectPath) = service
-            .call("OpenSession", &("plain", Value::from("")))
+        let (_, session): (OwnedVariant, OwnedObjectPath) = service
+            .call("OpenSession", &("plain", Variant::from("")))
             .await?;
         Ok(session)
     }
@@ -120,7 +120,7 @@ impl Keyring {
         if existing.as_str() != NOTHING {
             return Ok(existing);
         }
-        let label = Value::from("Default");
+        let label = Variant::from("Default");
         let properties = HashMap::from([("org.freedesktop.Secret.Collection.Label", label)]);
         let (_, prompt): (OwnedObjectPath, OwnedObjectPath) = service
             .call("CreateCollection", &(properties, "default"))
@@ -158,7 +158,7 @@ impl Keyring {
             let _ = prompt.call::<_, _, ()>("Dismiss", &()).await;
             return Err(KeyringError::Dismissed);
         };
-        let (dismissed, _): (bool, OwnedValue) = message.body().deserialize()?;
+        let (dismissed, _): (bool, OwnedVariant) = message.body().deserialize()?;
         if dismissed {
             return Err(KeyringError::Dismissed);
         }

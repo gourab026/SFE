@@ -37,10 +37,10 @@ fn close_is_idempotent_and_completion_removes_each_request_once()
     let mut address = String::new();
     BufReader::new(bus.0.stdout.take().expect("private bus stdout")).read_line(&mut address)?;
     async_io::block_on(async {
-        let connection = zbus::connection::Builder::address(address.trim())?
+        let connection = zbus::connection::Builder::address(address.trim())
             .build()
             .await?;
-        let client = zbus::connection::Builder::address(address.trim())?
+        let client = zbus::connection::Builder::address(address.trim())
             .build()
             .await?;
         let service = FileChooserInterface::new(FileChooserBackend::default());

@@ -10,10 +10,8 @@ use std::{
 };
 
 use zbus::{
-    ObjectServer,
-    message::Header,
+    ObjectServer, OwnedObjectPath, OwnedVariant, Variant, message::Header,
     object_server::SignalEmitter,
-    zvariant::{OwnedObjectPath, OwnedValue, Value},
 };
 
 const NAME: &str = "org.freedesktop.secrets";
@@ -139,7 +137,7 @@ impl Vault {
         number
     }
 
-    fn apply(&mut self, change: Change) -> Value<'static> {
+    fn apply(&mut self, change: Change) -> Variant<'static> {
         match change {
             Change::Unlock(paths) => {
                 for path in &paths {
@@ -151,11 +149,11 @@ impl Vault {
                         item.locked = false;
                     }
                 }
-                Value::from(paths)
+                Variant::from(paths)
             }
             Change::CreateCollection => {
                 self.has_default_collection = true;
-                Value::from(path(COLLECTION))
+                Variant::from(path(COLLECTION))
             }
             Change::CreateItem { item, replace } => {
                 if replace {
@@ -163,11 +161,11 @@ impl Vault {
                         .retain(|_, kept| kept.attributes != item.attributes);
                 }
                 let number = self.put(item);
-                Value::from(item_path(number))
+                Variant::from(item_path(number))
             }
             Change::Delete(number) => {
                 self.items.remove(&number);
-                Value::from("")
+                Variant::from("")
             }
         }
     }
@@ -254,15 +252,15 @@ impl Service {
     async fn open_session(
         &self,
         algorithm: &str,
-        _input: Value<'_>,
+        _input: Variant<'_>,
         #[zbus(header)] header: Header<'_>,
-    ) -> Result<(OwnedValue, OwnedObjectPath)> {
+    ) -> Result<(OwnedVariant, OwnedObjectPath)> {
         assert_eq!(algorithm, "plain");
         let sender = header.sender().expect("sender").to_string();
         let mut vault = self.0.vault();
         let session = format!("{SERVICE}/session/{}", vault.number());
         vault.sessions.insert(session.clone(), sender);
-        let output = Value::from("").try_to_owned().expect("empty output");
+        let output = Variant::from("").try_to_owned().expect("empty output");
         Ok((output, path(&session)))
     }
 
@@ -322,7 +320,7 @@ impl Service {
 
     async fn create_collection(
         &self,
-        _properties: HashMap<String, OwnedValue>,
+        _properties: HashMap<String, OwnedVariant>,
         alias: &str,
         #[zbus(object_server)] server: &ObjectServer,
     ) -> Result<(OwnedObjectPath, OwnedObjectPath)> {
@@ -343,7 +341,7 @@ struct Collection(Shared);
 impl Collection {
     async fn create_item(
         &self,
-        properties: HashMap<String, OwnedValue>,
+        properties: HashMap<String, OwnedVariant>,
         secret: Secret,
         replace: bool,
         #[zbus(header)] header: Header<'_>,
@@ -429,7 +427,7 @@ impl Prompt {
         let dismissed = self.answer == Answer::Dismiss;
         let result = match self.change.take() {
             Some(change) if !dismissed => self.shared.vault().apply(change),
-            _ => Value::from(""),
+            _ => Variant::from(""),
         };
         Self::completed(&emitter, dismissed, result).await?;
         Ok(())
@@ -439,7 +437,7 @@ impl Prompt {
     async fn completed(
         emitter: &SignalEmitter<'_>,
         dismissed: bool,
-        result: Value<'_>,
+        result: Variant<'_>,
     ) -> zbus::Result<()>;
 }
 
@@ -454,13 +452,13 @@ impl SecretService {
         let bus = PrivateBus::start();
         let shared = Shared(Arc::new(Mutex::new(vault)));
         let connection = async_io::block_on(async {
-            let mut builder = zbus::connection::Builder::address(bus.address())?
-                .serve_at(SERVICE, Service(shared.clone()))?
-                .serve_at(COLLECTION, Collection(shared.clone()))?;
+            let mut builder = zbus::connection::Builder::address(bus.address())
+                .serve_at(SERVICE, Service(shared.clone()))
+                .serve_at(COLLECTION, Collection(shared.clone()));
             for number in NUMBERS {
-                builder = builder.serve_at(item_path(number), Item(shared.clone()))?;
+                builder = builder.serve_at(item_path(number), Item(shared.clone()));
             }
-            builder.name(NAME)?.build().await
+            builder.name(NAME).build().await
         })
         .expect("fake Secret Service");
         Self {
