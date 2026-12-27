@@ -21,7 +21,9 @@
   <a href="#questions">Questions</a>
 </p>
 
-![A tour of SFE: the Overview shows what fills a drive, folders open in columns with a preview, a plain-word search finds PDFs from last week, a project's page shows where the work stopped and what changed each day, all projects stand in one list, a security scan checks a project's GitHub code, photos are dragged across a split view, a batch of files is renamed at once, files wait on the shelf, and the quick menu switches the theme](docs/assets/sfe-tour.webp)
+![A one-minute film of SFE: six photos without names are renamed at once and the renaming is undone, files are previewed without opening them, a plain sentence finds two PDFs, the Overview names what fills the drive, five of six identical copies are ticked, photos move across a split view, files from two folders wait on the shelf, a project's page and the list of all projects are scrolled, a security scan finds seven problems and the steps that fix one are copied, the undo history opens, then tags, folder styles, unpacking an archive, comparing folders, photos by date, sending to a phone, connecting to a server, moving a sidebar section, the quick menu and nine themes](docs/assets/sfe-film.webp)
+
+<p align="center"><sub>SFE 0.7.4 with made-up files, projects and scan results. The security scan is optional and uses Sentrint, an online service.</sub></p>
 
 ## See it work
 
