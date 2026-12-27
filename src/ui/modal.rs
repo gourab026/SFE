@@ -249,3 +249,37 @@ fn overlay_has_modal_layer(overlay: &gtk::Overlay) -> bool {
     }
     false
 }
+
+/// Takes a dialog away, then runs what follows once nothing covers the window.
+pub(super) type CloseThen = Rc<dyn Fn(Box<dyn FnOnce()>)>;
+
+/// Puts the dialog over the window and returns what takes it away again.
+pub(super) fn show_dialog(layout: &super::controls::ModalLayout, host: ModalHost) -> Rc<dyn Fn()> {
+    let close = show_dialog_then(layout, host);
+    Rc::new(move || close(Box::new(|| {})))
+}
+
+/// Like [`show_dialog`], for a button that opens something else in its place.
+pub(super) fn show_dialog_then(
+    layout: &super::controls::ModalLayout,
+    host: ModalHost,
+) -> CloseThen {
+    let ModalHost {
+        overlay,
+        blurred_root,
+    } = host;
+    let layer = modal_layer(&layout.content, &overlay, blurred_root.clone(), None);
+    remember_modal_focus(&layer, &overlay);
+    overlay.add_overlay(&layer);
+    let close: CloseThen = {
+        let layer = layer.clone();
+        Rc::new(move |then| dismiss_modal_layer_then(&layer, &overlay, blurred_root.as_ref(), then))
+    };
+    for button in [&layout.close, &layout.cancel] {
+        let close = close.clone();
+        button.connect_clicked(move |_| close(Box::new(|| {})));
+    }
+    let escape = close.clone();
+    close_on_escape(&layer, move || escape(Box::new(|| {})));
+    close
+}

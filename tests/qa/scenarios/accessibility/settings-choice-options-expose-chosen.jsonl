@@ -11,6 +11,7 @@
 {"open_menu":{"role":"toggle button","name":"More"},"until":{"present":{"role":"menu item","name":"Settings"}},"message":"the More menu to open","variants":["drag-drop"]}
 {"activate":{"role":"menu item","name":"Settings"},"variants":["drag-drop"]}
 {"wait":{"presented":{"role":"button","name":"Modified date format","rendered":false}},"message":"the General settings page","variants":["drag-drop"]}
+{"click":{"role":"button","name":"Files"},"variants":["drag-drop"]}
 {"reveal":{"role":"button","name":"Drag & drop to another device"},"variants":["drag-drop"]}
 {"open_menu":{"role":"toggle button","name":"Drag & drop to another device","within":{"role":"button","name":"Drag & drop to another device","rendered":false}},"until":{"present":{"role":"radio menu item","name":"Always ask"}},"open_states":["checked","pressed"],"message":"the 'Always ask' option of 'Drag & drop to another device'","variants":["drag-drop"]}
 {"wait":{"present":{"role":"radio menu item","name":"Always ask"}},"message":"the 'Always ask' option","variants":["drag-drop"]}

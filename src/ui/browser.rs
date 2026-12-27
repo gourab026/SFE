@@ -59,11 +59,13 @@ pub(in crate::ui) mod drop_panels;
 mod duplicates;
 mod entry;
 mod entry_animation;
+pub(in crate::ui) use entry_animation::is_entry_row;
 mod events;
 mod file_commands;
 pub(in crate::ui) mod find;
 pub(super) mod fly_to_trash;
 mod free_up_space;
+mod hand_over;
 mod inline_edit;
 mod leftovers;
 mod listing_filter;
@@ -77,10 +79,14 @@ mod peek;
 mod preferences;
 mod presentation;
 mod preview;
+mod print_file;
 pub(in crate::ui) mod progress;
 mod properties;
 mod result_selection;
+mod rotate;
+mod select_by_pattern;
 mod send_to_phone;
+mod share_on_network;
 mod space_question;
 mod swipe;
 mod tab_location;
@@ -100,6 +106,7 @@ mod view_navigation;
 mod view_selection;
 mod view_setup;
 mod view_state;
+mod wallpaper;
 
 #[cfg(feature = "qa")]
 pub(crate) use crate::ui::browser::clipboard::formats::read_mime_bytes;
@@ -109,10 +116,10 @@ pub(super) use crate::ui::browser::clipboard::{
     set_mark_result_style,
 };
 pub(crate) use crate::ui::browser::clipboard::{
-    PreparedFileDrop, active_drag_snapshot, active_file_drag_source, arm_spring_load_navigation,
-    clear_active_drag, drag_actions_for_modifiers, file_drag_hover_target, file_drop_action,
-    install_directory_drop_target, install_folder_drop_target, locations_from_file_list_value,
-    prepare_file_drop_target,
+    DragSnapshot, PreparedFileDrop, active_drag_snapshot, active_file_drag_source,
+    arm_spring_load_navigation, clear_active_drag, drag_actions_for_modifiers, dragged_files,
+    file_drag_hover_target, file_drop_action, install_directory_drop_target,
+    install_folder_drop_target, locations_from_file_list_value, prepare_file_drop_target,
 };
 pub(crate) use crate::ui::browser::collection::{
     ActivePaneFilter, bind_listing_filter, detach_collection_view, filter_placeholder,
@@ -130,7 +137,9 @@ pub(super) use crate::ui::browser::context_menu::{
     install_item_context_menu, install_resolved_item_context_menu,
 };
 pub(super) use crate::ui::browser::desktop::{launch_terminal, open_location_at};
-pub(in crate::ui) use crate::ui::browser::drag_card::install as install_drag_card;
+pub(in crate::ui) use crate::ui::browser::drag_card::{
+    DRAG_STARTED, DRAG_STARTED_GROUP, install as install_drag_card,
+};
 #[cfg(test)]
 pub(in crate::ui) use crate::ui::browser::entry::catppuccin;
 pub(super) use crate::ui::browser::entry::{

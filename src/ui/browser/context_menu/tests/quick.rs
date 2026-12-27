@@ -80,7 +80,12 @@ fn the_selection_decides_which_commands_are_offered() {
             assert!(none.item_rows().is_empty());
             assert_rows(
                 &labels(none.folder_rows()),
-                &["New Folder", "Select All", "Disk Usage…"],
+                &[
+                    "New Folder",
+                    "Select All",
+                    "Select by Pattern…",
+                    "Disk Usage…",
+                ],
                 &["Rename", "Compare with the Other Half…"],
             );
 

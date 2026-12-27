@@ -13,6 +13,9 @@ use super::undo::{UndoEntry, claim_replay, finish_replay, peek_replay};
 mod group;
 mod locations;
 mod rename;
+mod rotate;
+
+pub use rotate::RotationReplay;
 
 /// One claimed undo or redo entry: which stack it came from and its generation.
 #[derive(Clone, Copy)]

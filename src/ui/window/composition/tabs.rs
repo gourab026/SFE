@@ -25,6 +25,7 @@ use crate::{
 
 use super::{WindowContent, layout, tenxer_splash};
 
+mod edges;
 mod layout_choice;
 mod pane_transfer;
 mod panes;
@@ -65,6 +66,7 @@ pub(in crate::ui::window) struct TabWindow {
     window: glib::WeakRef<gtk::ApplicationWindow>,
     preferences: Rc<PreferenceManager>,
     stack: gtk::Stack,
+    edges: edges::EdgeDrop,
     /// Holds the active pane's row of tools while the view is split.
     shared_row: gtk::Box,
     drag_token: String,
@@ -101,7 +103,8 @@ impl TabWindow {
         shell.append(strip.widget());
         let shared_row = gtk::Box::new(gtk::Orientation::Vertical, 0);
         shell.append(&shared_row);
-        shell.append(&stack);
+        let edges = edges::EdgeDrop::around(&stack);
+        shell.append(edges.widget());
         let overlay = gtk::Overlay::new();
         overlay.add_css_class("tab-window");
         overlay.set_child(Some(&BlurBin::new(&shell)));
@@ -110,6 +113,7 @@ impl TabWindow {
             window: window.downgrade(),
             preferences: preferences.clone(),
             stack,
+            edges,
             shared_row,
             strip,
             tabs: RefCell::new(Vec::new()),
@@ -128,6 +132,7 @@ impl TabWindow {
         });
         state.strip.install_drop(&state);
         state.install_snap();
+        state.install_edge_drop();
         state.guard_shared_row();
         state.install_shelf(&shell);
         state.add(None);

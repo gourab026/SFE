@@ -2,12 +2,16 @@
 {"open_menu":{"role":"toggle button","name":"More"},"until":{"present":{"role":"menu item","name":"Settings"}},"message":"the More menu to open"}
 {"activate":{"role":"menu item","name":"Settings"}}
 {"wait":{"presented":{"role":"button","name":"Modified date format","rendered":false}},"message":"the General settings page"}
+{"click":{"role":"button","name":"Files"}}
 {"reveal":{"role":"button","name":"Drag & drop to another device"}}
 {"expect":[{"description":{"target":{"role":"button","name":"Drag & drop to another device","rendered":false},"text":"Always ask"}},{"description":{"target":{"role":"toggle button","name":"Drag & drop to another device","within":{"role":"button","name":"Drag & drop to another device","rendered":false}},"text":"Always ask"}}]}
+{"click":{"role":"button","name":"General"}}
 {"reveal":{"role":"button","name":"Modified date format"}}
 {"expect":[{"description":{"target":{"role":"button","name":"Modified date format","rendered":false},"text":"Relative"}},{"description":{"target":{"role":"toggle button","name":"Modified date format","within":{"role":"button","name":"Modified date format","rendered":false}},"text":"Relative"}}]}
+{"click":{"role":"button","name":"Files"}}
 {"reveal":{"role":"button","name":"Video preview hardware backend"}}
 {"expect":[{"description":{"target":{"role":"button","name":"Video preview hardware backend","rendered":false},"text":"Automatic"}},{"description":{"target":{"role":"toggle button","name":"Video preview hardware backend","within":{"role":"button","name":"Video preview hardware backend","rendered":false}},"text":"Automatic"}}]}
+{"click":{"role":"button","name":"General"}}
 {"reveal":{"role":"button","name":"Modified date format"}}
 {"open_menu":{"role":"toggle button","name":"Modified date format","within":{"role":"button","name":"Modified date format","rendered":false}},"until":{"present":{"role":"radio menu item","name":"ISO 8601"}},"open_states":["checked","pressed"],"message":"the 'ISO 8601' option of 'Modified date format'"}
 {"click":{"role":"radio menu item","name":"ISO 8601"}}

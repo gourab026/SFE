@@ -24,6 +24,7 @@
 {"open_menu":{"role":"toggle button","name":"More","within":{"preview":true}},"until":{"present":{"role":"menu item","name":"View source","within":{"preview":true}}},"message":"the preview's More menu to open","variants":["default"]}
 {"activate":{"role":"menu item","name":"View source","within":{"preview":true}},"variants":["default"]}
 {"wait":{"preview":"Match 1 of 2"},"message":"the kept query to search the source view","variants":["default"]}
+{"wait":{"menu_items":null},"message":"the More menu to close","variants":["default"]}
 {"key":"ctrl+f","variants":["default"]}
 {"wait":{"field":{"name":"Find in preview","selection":[0,6],"focused":true}},"message":"Ctrl+F to focus find with the query selected","variants":["default"]}
 {"type":"x","variants":["default"]}

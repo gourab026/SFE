@@ -157,10 +157,26 @@ impl PreviewState {
             &self.title,
             Some(&entry.location.display_path()),
         );
-        self.size.set_text(&metadata_size(entry));
-        crate::ui::modified_date::set_modified_date(&self.modified, Some(entry), "—");
+        self.show_details(entry);
         if self.model.borrow().is_none() {
             self.content_type.set_text(file_extension(entry));
+        }
+    }
+
+    fn show_details(&self, entry: &FileEntry) {
+        self.size.set_text(&metadata_size(entry));
+        crate::ui::modified_date::set_modified_date(&self.modified, Some(entry), "—");
+    }
+
+    /// A file that was just replaced is shown before its size and date are known. Known ones
+    /// stay, so that a file that differs is still loaded again.
+    pub(super) fn fill_details(&self, entry: &FileEntry) {
+        let awaits = self.current.borrow().as_ref().is_some_and(|current| {
+            current.location == entry.location && current.size == MetadataValue::Unknown
+        });
+        if awaits {
+            self.current.replace(Some(entry.clone()));
+            self.show_details(entry);
         }
     }
 

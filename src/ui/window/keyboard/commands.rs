@@ -213,6 +213,13 @@ impl Dispatcher {
             self.view.show_undo_history();
             return Some(Propagation::Stop);
         }
+        if !event.text_has_focus()
+            && self.chooser.is_none()
+            && event.press.is(SELECT_BY_PATTERN)
+            && self.view.show_select_by_pattern()
+        {
+            return Some(Propagation::Stop);
+        }
         if !event.text_has_focus() && event.press.is(SHELF_ADD) {
             crate::ui::shelf::add(self.view.command_targets());
             return Some(Propagation::Stop);

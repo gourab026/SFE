@@ -60,7 +60,9 @@ fn repeated_dismissal_does_not_repeat_the_confirmed_operation() {
             let calls = Rc::new(Cell::new(0));
             for _ in 0..2 {
                 let calls = calls.clone();
+                let covered = overlay.clone();
                 dismiss_modal_layer_then(&layer, &overlay, None, move || {
+                    assert!(!overlay_has_modal_layer(&covered));
                     calls.set(calls.get() + 1);
                 });
             }

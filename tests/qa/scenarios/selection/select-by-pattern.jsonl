@@ -1,0 +1,17 @@
+{"scenario":"select-by-pattern","modes":["columns","icons","list"],"layout":"us"}
+{"wait":{"entry":"todo.txt","dir":"$root"},"message":"the listing"}
+{"key":"ctrl+s"}
+{"wait":{"dialog":true},"message":"Ctrl+S to ask for a pattern"}
+{"wait":{"field":{}},"message":"the pattern field to take focus"}
+{"type":"*.TXT, read*"}
+{"key":"Return"}
+{"wait":{"dialog":null},"message":"the dialog to close"}
+{"wait":{"selected":["readme.md","todo.txt"],"dir":"$root"},"message":"only the matching names selected, and no hidden file"}
+{"key":"ctrl+s"}
+{"wait":{"field":{}},"message":"the pattern field to take focus again"}
+{"type":"nothing-like-this"}
+{"key":"Return"}
+{"during":{"dialog":true},"ms":300,"message":"a pattern without a match to keep the dialog"}
+{"key":"Escape"}
+{"wait":{"dialog":null},"message":"Escape to close the dialog"}
+{"wait":{"selected":["readme.md","todo.txt"],"dir":"$root"},"message":"the selection to stay after cancelling"}

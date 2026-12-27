@@ -233,12 +233,12 @@ pub(crate) fn run(#[cfg(feature = "qa")] qa: Option<crate::qa::Session>) -> glib
         let result: Result<(), zbus::Error> = async_io::block_on(async {
             use futures_lite::StreamExt as _;
 
-            let connection = zbus::connection::Builder::session()?
+            let connection = zbus::connection::Builder::session()
                 .serve_at(
                     "/org/freedesktop/portal/desktop",
                     dbus::FileChooserInterface::new(backend),
-                )?
-                .name(BACKEND_NAME)?
+                )
+                .name(BACKEND_NAME)
                 .build()
                 .await?;
             let proxy = zbus::fdo::DBusProxy::new(&connection).await?;

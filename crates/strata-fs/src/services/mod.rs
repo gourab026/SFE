@@ -36,6 +36,7 @@ pub mod picture_text;
 pub mod projects;
 pub mod recovery;
 mod remote_download;
+mod rotate_picture;
 mod search;
 pub mod sentrint;
 pub mod templates;
@@ -49,6 +50,8 @@ pub use actions::{
     ActionAvailability, ActionCatalog, ActionHandle, ActionLoadFailure, ActionProgram,
     ActionRegistry, ActionScript, ActionStoreError, ActionWriteRequest, MatchedAction,
 };
+pub use rotate_picture::rotate_picture;
+
 pub use dropped_content::{
     DroppedFile, MAX_DROPPED_FILE_BYTES, WebLink, has_link_extension, save_dropped_files,
     save_new_file,

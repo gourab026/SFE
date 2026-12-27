@@ -17,6 +17,7 @@ pub mod archive_reader;
 mod browser;
 mod document_media;
 mod image_conversion;
+mod image_rotation;
 mod isobmff;
 mod media;
 mod model;

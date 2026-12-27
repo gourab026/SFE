@@ -15,4 +15,5 @@ mod moves;
 mod redo;
 mod rename;
 mod restore;
+mod rotation;
 mod trash;

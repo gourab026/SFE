@@ -11,8 +11,8 @@ use ashpd::{
         Response,
         file_chooser::{OpenFileOptions, SaveFileOptions, SaveFilesOptions, SelectedFiles},
     },
-    zvariant::{Optional, OwnedObjectPath},
 };
+use zbus::{Optional, OwnedObjectPath};
 
 use super::{ChooserRequest, FileChooserBackend, TrackedRequest};
 
@@ -62,7 +62,7 @@ impl FileChooserInterface {
             Err(error) => Err(error),
         };
         // Only the method completing the request removes its interface. Close merely
-        // cancels it, avoiding ashpd 0.13.13's concurrent double-removal race.
+        // cancels it, avoiding a concurrent double-removal race.
         connection
             .object_server()
             .remove::<RequestInterface, _>(handle)

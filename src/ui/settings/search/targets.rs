@@ -285,6 +285,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "phone mobile android iphone qr code wifi wi-fi lan share transfer send files network",
     },
     Target {
+        id: "share-on-network",
+        page: "files",
+        title: "Share on network",
+        aliases: "samba smb cifs windows mac shared folder lan password network share",
+    },
+    Target {
         id: "free-up-space",
         page: "files",
         title: "Free up space",

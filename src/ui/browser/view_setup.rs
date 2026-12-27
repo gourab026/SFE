@@ -713,6 +713,9 @@ impl BrowserView {
             browser,
         });
         state.wire(&bar, &pending_submit);
+        if interactive {
+            super::hand_over::refresh_ways();
+        }
 
         let view = Self { state };
         view.bind_preferences(&preferences);

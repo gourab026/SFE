@@ -1,0 +1,14 @@
+{"scenario":"dragged-folder-opens-beside","modes":["columns","icons","list"],"layout":"us","setup":[{"fs":{"path":"$config/gtk-3.0","mkdir":true,"parents":true}},{"fs":{"path":"$config/gtk-3.0/bookmarks","write":"file://$fixture_quoted/documents Pinned documents\n"}}]}
+{"wait":{"all":[{"present":{"sidebar":"Pinned documents"}},{"entry":"pictures","dir":"$root"}]},"message":"the pinned folder and the listing"}
+{"fs":{"path":".","remember":"before"}}
+{"drag":{"from":{"entry":"pictures","dir":"$root"},"to":{"window":true},"to_at":[-8,"50%"]},"release":false}
+{"key":"Escape"}
+{"button_up":1}
+{"during":{"absent":{"role":"page tab","name":"pictures"}},"ms":500,"message":"Escape over the edge opens nothing"}
+{"drag":{"from":{"entry":"pictures","dir":"$root"},"to":{"window":true},"to_at":[-8,"50%"]},"steps":8}
+{"wait":{"all":[{"directory":"pictures"},{"entry":"photo.txt","dir":"pictures"},{"entry":"readme.md","dir":"$root"}]},"message":"a folder dropped on the right edge to open beside the folder it came from"}
+{"expect":{"compare":{"left":{"count":{"role":"page tab"}},"op":"==","right":2}},"message":"one new tab"}
+{"drag":{"from":{"sidebar":"Pinned documents"},"to":{"window":true},"to_at":["60%",-60]}}
+{"wait":{"all":[{"directory":"documents"},{"entry":"notes.txt","dir":"documents"},{"entry":"photo.txt","dir":"pictures"}]},"message":"a sidebar folder dropped on the lower half to open under the active folder"}
+{"expect":{"compare":{"left":{"count":{"role":"page tab"}},"op":"==","right":3}},"message":"the replaced pane stays a tab"}
+{"fs":{"path":".","unchanged":"before"},"message":"opening folders beside each other moves and copies nothing"}

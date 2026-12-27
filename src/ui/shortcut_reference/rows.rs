@@ -532,6 +532,10 @@ pub(super) const DEFAULT_FILES: &[Shortcut] = &[
         One(SELECT_ALL.shown()),
         "Select all items in the focused pane",
     ),
+    row(
+        One(SELECT_BY_PATTERN.shown()),
+        "Select items whose names match a pattern",
+    ),
     row(Any(shown![EXTEND_UP, EXTEND_DOWN]), "Extend selection"),
     row(
         Any(shown![EXTEND_PAGE_UP, EXTEND_PAGE_DOWN]),
@@ -649,6 +653,10 @@ pub(super) const TENXER_FILES: &[Shortcut] = &[
     row(
         One(SELECT_ALL.shown()),
         "Select all items in the focused pane",
+    ),
+    row(
+        One(SELECT_BY_PATTERN.shown()),
+        "Select items whose names match a pattern",
     ),
     row(One(INVERT_SELECTION.shown()), "Invert the selection"),
     row(One(PROPERTIES.shown()), "Show item properties"),

@@ -8,7 +8,7 @@
 {"wait":{"pref":{"key":"browser_mode","value":"list"}},"message":"the chosen view to be written to settings.toml"}
 {"click":{"header":"Size"}}
 {"wait":{"entries":{"ends_with":["todo.txt","readme.md"]}},"message":"the files to be sorted by size rather than name"}
-{"open_menu":{"role":"toggle button","name":"View"},"until":{"present":{"role":"radio menu item","name":"Columns"}},"message":"the View menu to open"}
+{"open_menu":{"role":"toggle button","name":"More"},"until":{"present":{"role":"menu item","name":"Customize columns…"}},"message":"the More menu to open"}
 {"wait":{"present":{"role":"menu item","name":"Customize columns…"}},"message":"the List column customization action"}
 {"expect":{"state":{"target":{"role":"menu item","name":"Customize columns…"},"sensitive":true}}}
 {"click":{"role":"menu item","name":"Customize columns…"}}

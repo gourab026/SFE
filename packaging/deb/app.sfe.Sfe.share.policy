@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>SFE</vendor>
+  <vendor_url>https://github.com/gourab026/SFE</vendor_url>
+  <icon_name>app.sfe.Sfe</icon_name>
+  <action id="app.sfe.Sfe.share-set-up">
+    <description>Set up sharing folders on the network</description>
+    <message>Administrator permission is needed to set up sharing folders on the network</message>
+    <message xml:lang="fr">L’autorisation d’un administrateur est nécessaire pour configurer le partage de dossiers sur le réseau</message>
+    <message xml:lang="hu">A mappák hálózati megosztásának beállításához rendszergazdai engedély szükséges</message>
+    <message xml:lang="de">Zum Einrichten der Ordnerfreigabe im Netzwerk ist die Erlaubnis eines Administrators erforderlich</message>
+    <message xml:lang="es">Se necesita permiso de administrador para configurar el uso compartido de carpetas en la red</message>
+    <message xml:lang="ja">ネットワークでのフォルダー共有を設定するには管理者の許可が必要です</message>
+    <message xml:lang="pt_BR">É necessária permissão de administrador para configurar o compartilhamento de pastas na rede</message>
+    <message xml:lang="ko">네트워크 폴더 공유를 설정하려면 관리자 권한이 필요합니다</message>
+    <message xml:lang="vi">Cần có quyền quản trị viên để thiết lập chia sẻ thư mục trên mạng</message>
+    <message xml:lang="it">Per configurare la condivisione di cartelle in rete è necessaria l’autorizzazione di un amministratore</message>
+    <message xml:lang="ru">Для настройки общего доступа к папкам по сети требуется разрешение администратора</message>
+    <message xml:lang="zh_CN">设置网络文件夹共享需要管理员权限</message>
+    <message xml:lang="zh_TW">設定網路資料夾分享需要管理員權限</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/sfe/share-set-up</annotate>
+  </action>
+</policyconfig>

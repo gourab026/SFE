@@ -354,6 +354,8 @@ pub(in crate::ui) struct Preferences {
     #[serde(default)]
     send_to_phone: bool,
     #[serde(default)]
+    share_on_network: bool,
+    #[serde(default)]
     security_scans: bool,
     #[serde(default = "default_enabled")]
     zoxide_folders: bool,

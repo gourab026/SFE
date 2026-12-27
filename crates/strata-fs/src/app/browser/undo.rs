@@ -4,7 +4,9 @@ use std::{cell::RefCell, collections::HashMap};
 
 use crate::{
     model::Location,
-    services::{ItemIdentity, MoveRecord, PlacedSnapshot, RenameRecord, UndoMoveItem},
+    services::{
+        ItemIdentity, MoveRecord, PlacedSnapshot, RenameRecord, UndoMoveItem, image_rotation::Turn,
+    },
 };
 
 mod batch;
@@ -43,12 +45,22 @@ pub enum UndoEntry {
         folder: Location,
         records: Vec<MoveRecord>,
     },
+    /// Pictures turned by `turn`.
+    Rotate {
+        pictures: Vec<Location>,
+        turn: Turn,
+    },
 }
 
 impl UndoEntry {
     pub(super) fn is_empty(&self) -> bool {
         match self {
-            Self::Trash { locations, .. } | Self::Copy(locations) => locations.is_empty(),
+            Self::Trash { locations, .. }
+            | Self::Copy(locations)
+            | Self::Rotate {
+                pictures: locations,
+                ..
+            } => locations.is_empty(),
             Self::Merge {
                 created,
                 overwritten,
@@ -71,7 +83,11 @@ impl UndoEntry {
                 .iter()
                 .chain(overwritten)
                 .any(Location::is_administrator),
-            Self::Trash { .. } | Self::Move(_) | Self::Group { .. } | Self::Rename(_) => false,
+            Self::Trash { .. }
+            | Self::Move(_)
+            | Self::Group { .. }
+            | Self::Rename(_)
+            | Self::Rotate { .. } => false,
         }
     }
 
@@ -91,12 +107,21 @@ impl UndoEntry {
                 folder: folder.clone(),
                 records: Vec::new(),
             },
+            Self::Rotate { turn, .. } => Self::Rotate {
+                pictures: Vec::new(),
+                turn: *turn,
+            },
         }
     }
 
     pub(super) fn locations_mut(&mut self) -> Option<&mut Vec<Location>> {
         match self {
-            Self::Trash { locations, .. } | Self::Copy(locations) => Some(locations),
+            Self::Trash { locations, .. }
+            | Self::Copy(locations)
+            | Self::Rotate {
+                pictures: locations,
+                ..
+            } => Some(locations),
             _ => None,
         }
     }

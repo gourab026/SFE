@@ -157,6 +157,11 @@ subfolders in a panel beside the pointer (400 ms; a folder without any gets none
 close 250 ms after the pointer leaves the folder and every panel, and end with the drag. While
 its panel shows, a folder opens in place only after a longer hold. Columns keeps its own next
 column instead.
+A single folder dragged out of the files opens beside the current one from narrow bands along
+their edges (`window/composition/tabs/edges.rs`). A band takes the pointer only where the
+listing cannot scroll that way, only away from items at the top and bottom, and only after the
+pointer has been off the edges, so every other drop still reaches the listing. Sidebar folders
+move nothing, so they take the same halves as a dragged tab.
 Browser and chooser sidebar splits share the same confined handle configuration, including
 in compact rail mode. Marquees anchor and cache mapped item geometry in scroll-content
 coordinates, independent of native GtkScrollable or GtkViewport layout. Edge and wheel scrolling

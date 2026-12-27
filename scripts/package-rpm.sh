@@ -68,11 +68,11 @@ root=$PWD
     echo 'url = "https://github.com/gourab026/SFE"'
     echo 'auto-req = "no"'
     echo 'post_install_script = "update-desktop-database -q /usr/share/applications 2>/dev/null || :; gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || :"'
-    echo 'post_uninstall_script = "update-desktop-database -q /usr/share/applications 2>/dev/null || :; gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || :; [ \"$1\" -gt 0 ] || rmdir /usr/share/sfe /usr/share/doc/sfe/licenses /usr/share/doc/sfe /usr/share/xfce4/helpers /usr/share/xfce4 2>/dev/null || :"'
+    echo 'post_uninstall_script = "update-desktop-database -q /usr/share/applications 2>/dev/null || :; gtk-update-icon-cache -q /usr/share/icons/hicolor 2>/dev/null || :; [ \"$1\" -gt 0 ] || rmdir /usr/lib/sfe /usr/share/sfe /usr/share/doc/sfe/licenses /usr/share/doc/sfe /usr/share/xfce4/helpers /usr/share/xfce4 2>/dev/null || :"'
     echo 'assets = ['
     (cd "$stage" && find . -type f | sort) | while read -r file; do
         path=${file#.}
-        mode=644; [ "$path" = /usr/bin/sfe ] && mode=755
+        mode=644; case $path in /usr/bin/sfe | /usr/lib/sfe/share-set-up) mode=755 ;; esac
         doc=false; case $path in /usr/share/doc/*) doc=true ;; esac
         echo "  { source = \"$root/$stage$path\", dest = \"$path\", mode = \"$mode\", doc = $doc },"
     done

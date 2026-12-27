@@ -19,7 +19,7 @@
 {"wait":{"menu_items":{"contains":["Connect to server…"]}},"message":"the Network place menu","modes":["columns"]}
 {"click":{"menu_item":"Connect to server…"},"modes":["columns"]}
 {"wait":{"dialog":"Connect to server"},"message":"the Connect to server dialog","modes":["columns"]}
-{"wait":{"present":{"role":"text","name":"Server address"}},"message":"the server address field is unnamed","modes":["columns"]}
+{"wait":{"present":{"role":"text","name":"Server"}},"message":"the server address field is unnamed","modes":["columns"]}
 {"key":"Escape","modes":["columns"]}
 {"click":{"entry":"readme.md"},"button":3,"modes":["columns"]}
 {"wait":{"menu_items":{"contains":["Compress…"]}},"message":"the file menu","modes":["columns"]}

@@ -327,6 +327,14 @@ fn oversized_images_exceeding_decoded_frame_budget_are_rejected_safely() {
 }
 
 fn with_exif_thumbnail(main_jpeg: &[u8], thumb_width: i32, thumb_height: i32) -> Vec<u8> {
+    with_oriented_thumbnail(main_jpeg, (thumb_width, thumb_height), 1)
+}
+
+fn with_oriented_thumbnail(
+    main_jpeg: &[u8],
+    (thumb_width, thumb_height): (i32, i32),
+    orientation: u16,
+) -> Vec<u8> {
     let thumb = gdk_pixbuf::Pixbuf::new(
         gdk_pixbuf::Colorspace::Rgb,
         false,
@@ -354,7 +362,7 @@ fn with_exif_thumbnail(main_jpeg: &[u8], thumb_width: i32, thumb_height: i32) ->
     let primary_field = exif::Field {
         tag: exif::Tag::Orientation,
         ifd_num: exif::In::PRIMARY,
-        value: exif::Value::Short(vec![1]),
+        value: exif::Value::Short(vec![orientation]),
     };
     let mut writer = exif::experimental::Writer::new();
     writer.push_field(&primary_field);
@@ -723,4 +731,21 @@ fn embedded_previews_follow_their_exif_orientation() {
     let rendered =
         gdk_pixbuf::Pixbuf::from_read(std::io::Cursor::new(png)).expect("decode rendered png");
     assert_eq!((rendered.width(), rendered.height()), (20, 40));
+}
+
+#[test]
+fn pictures_are_shown_the_way_up_their_orientation_says() {
+    let directory = tempfile::tempdir().expect("image fixture");
+    let path = directory.path().join("sideways.jpg");
+    let source = gdk_pixbuf::Pixbuf::new(gdk_pixbuf::Colorspace::Rgb, false, 8, 40, 20)
+        .expect("allocate source");
+    let ordinary = source.save_to_bufferv("jpeg", &[]).expect("encode jpeg");
+    for (main, thumbnail, size, expected) in [
+        (ordinary, (16, 8), 800, (20, 40)),
+        (flat_gray_jpeg(12000, 12000), (320, 240), 256, (192, 256)),
+    ] {
+        std::fs::write(&path, with_oriented_thumbnail(&main, thumbnail, 6)).expect("write");
+        let shown = render_raw(&path, size).expect("render");
+        assert_eq!(png_size(&shown), Some(expected));
+    }
 }

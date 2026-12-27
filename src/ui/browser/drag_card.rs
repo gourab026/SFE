@@ -14,6 +14,10 @@ use crate::services::DropCommit;
 const SHOWN_NAMES: usize = 3;
 const CARD_ICON_PX: i32 = 32;
 
+/// The action a window can offer to hear of a file drag before it moves.
+pub(in crate::ui) const DRAG_STARTED_GROUP: &str = "file-drag";
+pub(in crate::ui) const DRAG_STARTED: &str = "started";
+
 struct Card {
     root: gtk::Box,
     action: gtk::Label,
@@ -56,7 +60,14 @@ pub(crate) fn drop_labels(commit: DropCommit, destination: &str) -> Option<(Stri
 
 /// Shows the card for drags `source` starts after `prepare`.
 pub(crate) fn install(source: &gtk::DragSource) {
-    source.connect_drag_begin(|_, drag| begin(drag));
+    source.connect_drag_begin(|source, drag| {
+        begin(drag);
+        if let Some(widget) = source.widget() {
+            let action = format!("{DRAG_STARTED_GROUP}.{DRAG_STARTED}");
+            // Windows without tabs don't have it.
+            let _ = widget.activate_action(&action, None);
+        }
+    });
     source.connect_drag_end(|_, _, _| end());
 }
 

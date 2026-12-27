@@ -1204,6 +1204,7 @@ const NAMES: &[(Command, &str)] = &[
     (CUT, "Cut"),
     (PASTE, "Paste"),
     (SELECT_ALL, "Select all"),
+    (SELECT_BY_PATTERN, "Select by pattern"),
     (UNDO, "Undo"),
     (REDO, "Redo"),
     (UNDO_HISTORY, "Undo history"),

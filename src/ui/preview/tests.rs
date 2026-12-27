@@ -480,3 +480,84 @@ fn a_page_without_files_has_no_empty_panel_beside_it() {
         },
     );
 }
+
+#[test]
+fn a_shown_picture_loads_again_when_its_file_changes() {
+    crate::test_support::gtk_test(
+        "ui::preview::tests::a_shown_picture_loads_again_when_its_file_changes",
+        || {
+            let dated = |name: &str, modified| FileEntry {
+                size: MetadataValue::Known(1000),
+                modified_unix_seconds: MetadataValue::Known(modified),
+                ..entry(name)
+            };
+            for (name, listed_at, closed, loads) in [
+                ("turned.jpg", 11, false, 2),
+                ("turned.jpg", 10, false, 1),
+                ("notes.txt", 11, false, 1),
+                ("turned.jpg", 11, true, 1),
+            ] {
+                let provider = Rc::new(Provider::default());
+                let drawer = PreviewDrawer::new(provider.clone(), false);
+                let browser = Browser::new(Rc::new(EmptySource));
+                drawer.show(dated(name, 10), Some(0));
+                if closed {
+                    drawer.state.toggle(None, None);
+                }
+                let spliced = BrowserEvent::EntriesSpliced {
+                    depth: 0,
+                    splices: vec![crate::app::EntrySplice {
+                        position: 0,
+                        removed: 1,
+                        entries: vec![dated(name, listed_at)],
+                    }],
+                };
+                drawer.handle_browser_event(&browser, &spliced);
+                let settled = std::time::Instant::now() + FOCUS_PREVIEW_DELAY * 4;
+                while std::time::Instant::now() < settled {
+                    glib::MainContext::default().iteration(false);
+                    std::thread::sleep(std::time::Duration::from_millis(1));
+                }
+                let case = format!("{name} at {listed_at}, closed: {closed}");
+                assert_eq!(provider.0.borrow().len(), loads, "{case}");
+                assert_eq!(drawer.state.revealer.reveals_child(), !closed, "{case}");
+            }
+        },
+    );
+}
+
+#[test]
+fn a_replaced_file_gets_its_size_when_the_listing_learns_it() {
+    crate::test_support::gtk_test(
+        "ui::preview::tests::a_replaced_file_gets_its_size_when_the_listing_learns_it",
+        || {
+            let provider = Rc::new(Provider::default());
+            let drawer = PreviewDrawer::new(provider.clone(), false);
+            let browser = Browser::new(Rc::new(EmptySource));
+            let sized = |name: &str, bytes| FileEntry {
+                size: MetadataValue::Known(bytes),
+                ..entry(name)
+            };
+            drawer.show(
+                FileEntry {
+                    size: MetadataValue::Unknown,
+                    ..entry("turned.jpg")
+                },
+                None,
+            );
+            for (name, bytes, shown) in [
+                ("other.jpg", 1000, "—".to_owned()),
+                ("turned.jpg", 2000, format_file_size(2000)),
+                ("turned.jpg", 3000, format_file_size(2000)),
+            ] {
+                let filled = BrowserEvent::MetadataFilled {
+                    depth: 0,
+                    updates: vec![(0, sized(name, bytes))],
+                };
+                drawer.handle_browser_event(&browser, &filled);
+                assert_eq!(drawer.state.size.text(), shown, "{name} at {bytes}");
+            }
+            assert_eq!(provider.0.borrow().len(), 1, "nothing is loaded again");
+        },
+    );
+}

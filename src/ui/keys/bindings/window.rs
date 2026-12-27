@@ -10,6 +10,7 @@ catalog! {
         CUT: Command "cut" = Binding::ctrl(Key::x);
         PASTE: Command "paste" = Binding::ctrl(Key::v);
         SELECT_ALL: Command "select_all" = Binding::ctrl(Key::a);
+        SELECT_BY_PATTERN: Command "select_by_pattern" = Binding::ctrl(Key::s);
         UNDO: Command "undo" = Binding::ctrl(Key::z);
         REDO: Command "redo" => [Binding::ctrl_shift(Key::z), Binding::ctrl(Key::y)];
         UNDO_HISTORY: Command "undo_history" = Binding::ctrl_alt(Key::z);

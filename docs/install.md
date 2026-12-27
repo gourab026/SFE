@@ -55,7 +55,7 @@ Everything is in **Settings** (in **More** at the top right):
 - **General → Default file manager** makes SFE open your folders from other apps, Super+E and “Show in folder”. **Undo** gives them back.
 - **General → Start in Overview** chooses whether SFE opens on the Overview page or your home folder.
 - **Theme** picks colours, fonts and icons; **Keyboard** changes any shortcut (F1 lists them all).
-- **Files** turns on extras that start off: Free up space, Recover deleted files and Send to phone.
+- **Files** turns on extras that start off: Free up space, Recover deleted files, Send to phone and Share on network.
 
 Your settings live in `~/.config/sfe`. `/usr/share/doc/sfe/README.Debian` (`README.Fedora` on Fedora) explains how to make SFE the system file chooser too.
 

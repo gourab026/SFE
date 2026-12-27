@@ -133,7 +133,7 @@ pub(super) fn icon_center_in_overlay(
     }
 }
 
-pub(super) fn is_entry_row(widget: &gtk::Widget) -> bool {
+pub(in crate::ui) fn is_entry_row(widget: &gtk::Widget) -> bool {
     ["file-row", "list-row", "icons-card"]
         .iter()
         .any(|class| widget.has_css_class(class))

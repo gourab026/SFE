@@ -93,6 +93,25 @@ impl ColourTagRow {
     }
 }
 
+/// What can be done with a picture or a page: all hidden unless they apply.
+pub(super) struct PictureRows {
+    pub(super) rotate_left: gtk::Button,
+    pub(super) rotate_right: gtk::Button,
+    pub(super) wallpaper: gtk::Button,
+    pub(super) print: gtk::Button,
+}
+
+impl PictureRows {
+    fn build() -> Self {
+        Self {
+            rotate_left: item_context_option(icons::ROTATE_CCW, "Rotate Left", ContextHint::None),
+            rotate_right: item_context_option(icons::ROTATE_CW, "Rotate Right", ContextHint::None),
+            wallpaper: item_context_option(icons::MONITOR, "Set as Wallpaper", ContextHint::None),
+            print: item_context_option(icons::PRINTER, "Print…", ContextHint::None),
+        }
+    }
+}
+
 /// "More" with the rarer rows, so the menu itself stays short.
 pub(super) struct MoreRow {
     pub(super) row: gtk::Box,
@@ -101,9 +120,11 @@ pub(super) struct MoreRow {
     pub(super) duplicate: gtk::Button,
     pub(super) create_link: gtk::Button,
     pub(super) recognize_text: gtk::Button,
+    pub(super) picture: PictureRows,
     pub(super) pin: gtk::Button,
     pub(super) colour_tag: ColourTagRow,
     pub(super) customize: gtk::Button,
+    pub(super) share: gtk::Button,
     pub(super) copy_name: gtk::Button,
 }
 
@@ -120,12 +141,14 @@ impl MoreRow {
         let create_link = item_context_option(icons::LINK, "Create Link", ContextHint::None);
         let recognize_text =
             item_context_option(icons::FILE_TYPE, "Recognize Text…", ContextHint::None);
+        let picture = PictureRows::build();
         let pin = item_context_option(icons::PIN, "Pin to sidebar", ContextHint::Pin);
         let colour_tag = ColourTagRow::build();
         let customize = item_context_option(icons::PALETTE, "Customize…", ContextHint::None);
+        let share = item_context_option(icons::NETWORK, "Share on Network…", ContextHint::None);
         let copy_name = item_context_option(icons::FILE_TYPE, copy_name, ContextHint::None);
         let divider = separator();
-        let entries: [&gtk::Widget; 10] = [
+        let entries: [&gtk::Widget; 15] = [
             shelf.upcast_ref(),
             group.upcast_ref(),
             duplicate.upcast_ref(),
@@ -135,6 +158,11 @@ impl MoreRow {
             pin.upcast_ref(),
             colour_tag.row.upcast_ref(),
             customize.upcast_ref(),
+            share.upcast_ref(),
+            picture.rotate_left.upcast_ref(),
+            picture.rotate_right.upcast_ref(),
+            picture.wallpaper.upcast_ref(),
+            picture.print.upcast_ref(),
             recognize_text.upcast_ref(),
         ];
         Self {
@@ -144,9 +172,11 @@ impl MoreRow {
             duplicate,
             create_link,
             recognize_text,
+            picture,
             pin,
             colour_tag,
             customize,
+            share,
             copy_name,
         }
     }
