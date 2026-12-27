@@ -5,7 +5,7 @@ Everything SFE does, in short. The [README](../README.md) shows the main ones in
 ## What it does
 
 - **Columns, list and icon views.** Folders open to the right, and the arrow keys move between them.
-- **Split view.** F3 opens the current folder beside the one you're in. Shift+F3 stacks the two halves instead. With several tabs open, drag one onto the left, right, top or bottom of the window to show it there beside the current tab. F3 closes the split again. The **More** menu offers one, two or four panes; four need a window with room for them. Shift+F5 copies the selection to the other pane, Shift+F6 moves it; with four panes they ask which one.
+- **Split view.** F3 opens the current folder beside the one you're in. Shift+F3 stacks the two halves instead. With several tabs open, drag one onto the left, right, top or bottom of the window to show it there beside the current tab. Dragging a folder from the files or the sidebar onto an edge opens it there too, and the tab bar or **+** opens it in a new tab. F3 closes the split again. The **More** menu offers one, two or four panes; four need a window with room for them. Shift+F5 copies the selection to the other pane, Shift+F6 moves it; with four panes they ask which one.
 - **Previews without opening anything.** Space previews video, audio, images, PDFs, code, Markdown and archives. Two halves of a split view can preview two files at once; with four panes previews are off.
 - **Your own players and editors.** A preview's **More** menu lists the apps installed for that file type. Picking one pauses the preview; in mpv, VLC, Celluloid or MPlayer the video continues from the same second.
 - **Rename many files at once.** Select several items and press F2: find and replace, add numbers, and check every new name in a live preview before anything changes. Names that would clash are refused.
@@ -39,7 +39,7 @@ SFE keeps its settings in `~/.config/sfe`, so it runs alongside Strata without t
 | **Send to phone** | Right-click → Send to → Phone (Wi-Fi)… shows a QR code; your phone downloads the files, or a folder as one zip, over your own Wi-Fi. A secret link, private network only, ends after 10 minutes. Off until you turn it on. |
 | **Overview start page** | SFE opens on a page that shows how full your drives are and what fills them, with your recent files and projects. See [docs/overview.md](overview.md). |
 | **Drive space at a glance** | Every drive in the sidebar shows a usage bar with "X free of Y" under it, red when nearly full; unmounted drives say so. |
-| **Snap tabs side by side** | Drag a tab onto the left, right, top or bottom of the window to split beside it; F3 unsnaps. **More** also offers four panes at once. |
+| **Snap tabs side by side** | Drag a tab, or a folder, onto the left, right, top or bottom of the window to split beside it; F3 unsnaps. **More** also offers four panes at once. |
 | **Free up space** | Finds thumbnails, app caches and old downloads; you choose what goes to the Trash. Off until you turn it on. |
 | **Colour tags** | Coloured dots on files and folders, and a sidebar list of everything with each colour. |
 | **Easy Connect to server** | Windows/NAS shares, SSH, FTP, WebDAV/Nextcloud and NFS with simple fields; `~/.ssh/config` hosts in one click, saved servers, and an optional remembered password. |
@@ -52,7 +52,7 @@ SFE keeps its settings in `~/.config/sfe`, so it runs alongside Strata without t
 
 SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash, its GTK 4 interface (through [gtk-rs](https://gtk-rs.org/)), and its previews built on GStreamer, GtkSourceView and Poppler. On top of that:
 
-- **Split view.** F3 opens a second folder beside the first (Shift+F3 stacks them), or drag a tab onto an edge of the window to snap it beside the current one; **More → Split the view** also shows four panes; Shift+F5 and Shift+F6 copy or move to another pane, and so do **Copy to pane** and **Move to pane** in the menu of a file; split tabs come back after a restart.
+- **Split view.** F3 opens a second folder beside the first (Shift+F3 stacks them), or drag a tab or a folder onto an edge of the window to snap it beside the current one; **More → Split the view** also shows four panes; Shift+F5 and Shift+F6 copy or move to another pane, and so do **Copy to pane** and **Move to pane** in the menu of a file; split tabs come back after a restart.
 - **Folders open in place.** In List view, the arrow before a folder (or Right) lists its items below it, and Left closes it again.
 - **Type to jump.** Press a letter to go to the next file that starts with it; Settings → General → Typing in a file list brings back filtering instead.
 - **Search filters**: type, date and size as chips you can edit, searches you can save, and plain sentences such as "PDFs from last week over 10 MB", which become those chips. No AI, nothing leaves the computer; see [`search.md`](search.md).

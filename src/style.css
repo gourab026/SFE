@@ -336,6 +336,11 @@ headerbar.browser-header menubutton.header-action > button {
   color: inherit;
 }
 
+/* GTK frames every active drop target in its own green. */
+*:drop(active) {
+  box-shadow: inset 0 0 0 1px alpha(@strata_accent, 0.72);
+}
+
 .browser-tab:drop(active),
 .tab-strip overlay:drop(active),
 .tab-strip .tab-select:drop(active) {
@@ -372,12 +377,19 @@ headerbar.browser-header menubutton.header-action > button {
   color: @strata_accent;
 }
 
+button.header-action.tab-drop-ready,
+headerbar.browser-header menubutton.header-action.tab-drop-ready > button {
+  color: @strata_accent;
+  background: alpha(@strata_accent, 0.07);
+}
+
 button.header-action.tab-drop-hover,
-button.header-action.tab-drop-hover:drop(active) {
+button.header-action.tab-drop-hover:drop(active),
+headerbar.browser-header menubutton.header-action.tab-drop-hover > button {
   color: @strata_accent;
   background: alpha(@strata_accent, 0.15);
-  outline: none;
   box-shadow: none;
+  outline: none;
 }
 
 .tab-key-hint {
@@ -8784,6 +8796,13 @@ menubutton.project-colour .tag-dot {
   border: 2px solid @strata_accent;
   border-radius: 6px;
   margin: 6px;
+}
+
+.snap-target:drop(active),
+.edge-drop-band:drop(active),
+menubutton.header-action:drop(active) {
+  box-shadow: none;
+  outline: none;
 }
 
 .shelf-bar {

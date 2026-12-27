@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: MIT
 
-//! Drag a tab onto the files to show it beside the current tab: the half of
-//! the window under the pointer lights up, and dropping there splits the view.
-//! With four panes the one under the pointer lights up and takes the tab.
+//! Drag a tab, or a folder of the sidebar, onto the files to show it beside the
+//! current tab: the half of the window under the pointer lights up, and dropping
+//! there splits the view. With four panes the one under the pointer lights up and
+//! takes it.
 
 use std::rc::Rc;
 
 use gtk::{gdk, glib, prelude::*};
 
 use super::{
-    TabWindow,
+    Tab, TabWindow,
     panes::{self, PaneLayout},
 };
+use crate::{model::Location, ui::window::pinned_drop};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Side {
@@ -52,13 +54,18 @@ impl Side {
     }
 
     /// Whether the dropped tab takes the first half.
-    fn leads(self) -> bool {
+    pub(super) fn leads(self) -> bool {
         matches!(self, Self::Left | Self::Top)
     }
 }
 
-/// Where a dragged tab would land.
-enum Landing {
+enum Dragged {
+    Tab(u64),
+    Folder(Location),
+}
+
+/// Where a dragged tab or folder would land.
+pub(super) enum Landing {
     Half(Side),
     Pane { id: u64, area: gtk::Overlay },
 }
@@ -77,8 +84,8 @@ impl TabWindow {
                 return gdk::DragAction::empty();
             };
             let landing = state
-                .snappable(target.value().as_ref())
-                .and_then(|dragged| state.landing(dragged, x, y));
+                .dragged(target, target.value().as_ref())
+                .and_then(|dragged| state.landing(&dragged, x, y));
             state.mark_snap(&shown, landing.as_ref());
             landing.map_or(gdk::DragAction::empty(), |_| gdk::DragAction::MOVE)
         });
@@ -90,22 +97,43 @@ impl TabWindow {
             }
         });
         let weak = Rc::downgrade(self);
-        target.connect_drop(move |_, value, x, y| {
+        target.connect_drop(move |target, value, x, y| {
             let Some(state) = weak.upgrade() else {
                 return false;
             };
             state.mark_snap(&zone, None);
-            let Some(dragged) = state.snappable(Some(value)) else {
+            let Some(dragged) = state.dragged(target, Some(value)) else {
                 return false;
             };
-            match state.landing(dragged, x, y) {
-                Some(Landing::Half(side)) => state.snap(dragged, side),
-                Some(Landing::Pane { id, .. }) => state.place_in_pane(dragged, id),
-                None => return false,
+            let Some(landing) = state.landing(&dragged, x, y) else {
+                return false;
+            };
+            match (dragged, landing) {
+                (Dragged::Tab(tab), Landing::Half(side)) => state.snap(tab, side),
+                (Dragged::Tab(tab), Landing::Pane { id, .. }) => state.place_in_pane(tab, id),
+                (Dragged::Folder(folder), landing) => {
+                    return target.current_drop().is_some_and(|drop| {
+                        state.once_dropped(&drop, move |state| match landing {
+                            Landing::Half(side) => state.open_beside(&folder, side),
+                            Landing::Pane { id, .. } => state.open_in_pane(&folder, id),
+                        })
+                    });
+                }
             }
             true
         });
         self.stack.add_controller(target);
+    }
+
+    fn dragged(&self, target: &gtk::DropTarget, value: Option<&glib::Value>) -> Option<Dragged> {
+        let folder = target
+            .current_drop()
+            .as_ref()
+            .and_then(pinned_drop::dragged_location);
+        match folder {
+            Some(folder) => (!self.blocked()).then_some(Dragged::Folder(folder)),
+            None => self.snappable(value).map(Dragged::Tab),
+        }
     }
 
     /// The dragged tab, when it is one of this window's and could go elsewhere.
@@ -120,24 +148,30 @@ impl TabWindow {
         (known && movable).then_some(id)
     }
 
-    fn landing(&self, dragged: u64, x: f64, y: f64) -> Option<Landing> {
+    fn landing(&self, dragged: &Dragged, x: f64, y: f64) -> Option<Landing> {
+        let point = gtk::graphene::Point::new(x as f32, y as f32);
+        let tab = match dragged {
+            Dragged::Tab(tab) => Some(*tab),
+            // Over the sidebar a place is sorted or pinned.
+            Dragged::Folder(_) if !self.files_area()?.contains_point(&point) => return None,
+            Dragged::Folder(_) => None,
+        };
         if self.layout() != PaneLayout::Four {
             return Some(Landing::Half(self.side_at(x, y)));
         }
-        let point = gtk::graphene::Point::new(x as f32, y as f32);
         self.tabs
             .borrow()
             .iter()
-            .filter(|tab| tab.id != dragged && self.split_contains(tab.id))
-            .find(|tab| {
-                tab.content
+            .filter(|pane| Some(pane.id) != tab && self.split_contains(pane.id))
+            .find(|pane| {
+                pane.content
                     .overlay
                     .compute_bounds(&self.stack)
                     .is_some_and(|area| area.contains_point(&point))
             })
-            .map(|tab| Landing::Pane {
-                id: tab.id,
-                area: tab.content.overlay.clone(),
+            .map(|pane| Landing::Pane {
+                id: pane.id,
+                area: pane.content.overlay.clone(),
             })
     }
 
@@ -151,7 +185,7 @@ impl TabWindow {
     }
 
     /// Lays the highlight over the area `landing` names.
-    fn mark_snap(&self, zone: &gtk::Box, landing: Option<&Landing>) {
+    pub(super) fn mark_snap(&self, zone: &gtk::Box, landing: Option<&Landing>) {
         let overlay = match landing {
             None => None,
             Some(Landing::Half(_)) => Some(self.active_tab().content.overlay.clone()),
@@ -221,13 +255,69 @@ impl TabWindow {
         if self.split.borrow().is_some() {
             self.leave_split();
         }
+        self.join_beside(dragged, active, side);
+    }
+
+    fn join_beside(self: &Rc<Self>, dragged: Rc<Tab>, current: Rc<Tab>, side: Side) {
         let tabs = if side.leads() {
-            [dragged, active]
+            [dragged, current]
         } else {
-            [active, dragged]
+            [current, dragged]
         };
         self.join_split(side.layout(), &tabs);
         self.persist_session();
+    }
+
+    /// Opens `folder` in a new tab on `side` of the tab in view, replacing any split.
+    pub(super) fn open_beside(self: &Rc<Self>, folder: &Location, side: Side) {
+        let current = self.active_tab();
+        self.open_in_new_tab(folder.clone());
+        let opened = self.active_tab();
+        if opened.id != current.id {
+            self.join_beside(opened, current, side);
+        }
+    }
+
+    /// Opens `folder` in a new tab that takes the place of `target` among four panes.
+    pub(super) fn open_in_pane(self: &Rc<Self>, folder: &Location, target: u64) {
+        let (shown, dividers) = {
+            let split = self.split.borrow();
+            let Some(split) = split.as_ref() else {
+                return;
+            };
+            (split.panes.clone(), split.dividers())
+        };
+        self.open_in_new_tab(folder.clone());
+        let opened = self.active.get();
+        if shown.contains(&opened) {
+            return;
+        }
+        self.show_panes(PaneLayout::Four, &panes::placed(&shown, opened, target));
+        self.place_dividers(dividers);
+        self.persist_session();
+    }
+
+    /// Runs `open` after the drag has ended: a split moves the dragged row to
+    /// another place in the window.
+    pub(super) fn once_dropped(
+        self: &Rc<Self>,
+        drop: &gdk::Drop,
+        open: impl Fn(&Rc<Self>) + 'static,
+    ) -> bool {
+        let Some(drag) = drop.drag() else {
+            return false;
+        };
+        let weak = Rc::downgrade(self);
+        let open = Rc::new(open);
+        drag.connect_dnd_finished(move |_| {
+            let (weak, open) = (weak.clone(), open.clone());
+            glib::idle_add_local_once(move || {
+                if let Some(state) = weak.upgrade() {
+                    open(&state);
+                }
+            });
+        });
+        true
     }
 }
 

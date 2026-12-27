@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::super::panes::PaneLayout;
+use super::super::{panes::PaneLayout, snap::Side};
 use super::*;
 
 /// Hands Escape to the window's key controllers, as GTK does, until one claims it.
@@ -172,7 +172,7 @@ fn a_tab_dropped_on_an_edge_joins_the_tab_in_view_on_that_side() {
             tabs.add(None);
             let second = tabs.active.get();
             tabs.select(first);
-            tabs.snap(second, super::super::snap::Side::Left);
+            tabs.snap(second, Side::Left);
             let ends = |tabs: &TabWindow| {
                 tabs.split
                     .borrow()
@@ -184,12 +184,64 @@ fn a_tab_dropped_on_an_edge_joins_the_tab_in_view_on_that_side() {
                 Some((vec![second, first], PaneLayout::SideBySide))
             );
             tabs.select_pane(first);
-            tabs.snap(second, super::super::snap::Side::Bottom);
+            tabs.snap(second, Side::Bottom);
             assert_eq!(
                 ends(&tabs),
                 Some((vec![first, second], PaneLayout::Stacked)),
                 "dropping again replaces the split"
             );
+            window.destroy();
+        },
+    );
+}
+
+#[test]
+fn a_dropped_folder_opens_in_a_tab_beside_the_one_in_view() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::a_dropped_folder_opens_in_a_tab_beside_the_one_in_view",
+        || {
+            let folder = tempfile::tempdir().expect("dragged folder");
+            let dragged = Location::local(folder.path());
+            let (window, tabs) = open();
+            let first = tabs.active.get();
+            for (side, layout, leads) in [
+                (Side::Right, PaneLayout::SideBySide, false),
+                (Side::Top, PaneLayout::Stacked, true),
+            ] {
+                tabs.select_pane(first);
+                tabs.open_beside(&dragged, side);
+                let opened = tabs.active.get();
+                assert_ne!(opened, first, "{side:?} opens a new tab");
+                let panes = if leads {
+                    vec![opened, first]
+                } else {
+                    vec![first, opened]
+                };
+                assert_eq!(shown(&tabs), (layout, panes), "{side:?}");
+                wait_until(|| tabs.active_tab().location().as_ref() == Some(&dragged));
+            }
+            assert_eq!(tabs.tabs.borrow().len(), 3, "a replaced pane stays a tab");
+            window.destroy();
+        },
+    );
+}
+
+#[test]
+fn a_folder_dropped_on_one_of_four_panes_takes_its_place() {
+    gtk_test(
+        "ui::window::composition::tabs::tests::split::a_folder_dropped_on_one_of_four_panes_takes_its_place",
+        || {
+            let folder = tempfile::tempdir().expect("pane folder");
+            let (window, tabs) = open_wide(folder.path());
+            tabs.set_layout(PaneLayout::Four);
+            let panes = tabs.shown_panes();
+            tabs.open_in_pane(&Location::local(folder.path()), panes[2]);
+            let opened = tabs.active.get();
+            assert_eq!(
+                shown(&tabs),
+                (PaneLayout::Four, vec![panes[0], panes[1], opened, panes[3]])
+            );
+            assert_eq!(tabs.tabs.borrow().len(), 5, "the replaced pane stays a tab");
             window.destroy();
         },
     );
