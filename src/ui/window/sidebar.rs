@@ -199,6 +199,9 @@ fn reveal_empty_pins_during_file_drags(state: &Rc<SidebarState>, sidebar: &gtk::
                     .contains_type(gtk::gdk::FileList::static_type())
         });
         state.set_file_drag_over(offers_folders);
+        if let Some(drag) = motion.drop().and_then(|drop| drop.drag()) {
+            hide_empty_pins_after(&state, &drag);
+        }
     });
     let weak = Rc::downgrade(state);
     motion.connect_leave(move |_| {
@@ -207,6 +210,19 @@ fn reveal_empty_pins_during_file_drags(state: &Rc<SidebarState>, sidebar: &gtk::
         }
     });
     sidebar.add_controller(motion);
+}
+
+/// A drop that rebuilds the rows under the pointer never reports leaving the sidebar.
+fn hide_empty_pins_after(state: &Rc<SidebarState>, drag: &gtk::gdk::Drag) {
+    let weak = Rc::downgrade(state);
+    let hide = move || {
+        if let Some(state) = weak.upgrade() {
+            state.set_file_drag_over(false);
+        }
+    };
+    let cancelled = hide.clone();
+    drag.connect_cancel(move |_, _| cancelled());
+    drag.connect_dnd_finished(move |_| hide());
 }
 
 fn connect_recent_setting_changes(
