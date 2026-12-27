@@ -8,8 +8,8 @@
 <p align="center"><strong>Smart File Explorer: a keyboard-first file manager for Linux.</strong><br>Written in Rust with GTK 4. Free, open source, and your files stay on your computer.</p>
 
 <p align="center">
-  <a href="https://github.com/gourab026/SFE/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/gourab026/SFE?style=flat-square&amp;label=release&amp;labelColor=101622&amp;color=2b6f61"></a>
-  <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-2b6f61?style=flat-square&amp;labelColor=101622"></a>
+  <a href="https://github.com/gourab026/SFE/releases/latest"><img alt="Latest release" src="docs/assets/release-badge.svg"></a>
+  <a href="LICENSE"><img alt="Licence: MIT" src="docs/assets/licence-badge.svg"></a>
   <a href="https://sentrint.com"><img alt="Sentrint security scan: built in" src="docs/assets/sentrint-badge.svg"></a>
 </p>
 
