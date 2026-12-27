@@ -124,6 +124,7 @@ pub(super) struct MoreRow {
     pub(super) pin: gtk::Button,
     pub(super) colour_tag: ColourTagRow,
     pub(super) customize: gtk::Button,
+    pub(super) share: gtk::Button,
     pub(super) copy_name: gtk::Button,
 }
 
@@ -144,9 +145,10 @@ impl MoreRow {
         let pin = item_context_option(icons::PIN, "Pin to sidebar", ContextHint::Pin);
         let colour_tag = ColourTagRow::build();
         let customize = item_context_option(icons::PALETTE, "Customize…", ContextHint::None);
+        let share = item_context_option(icons::NETWORK, "Share on Network…", ContextHint::None);
         let copy_name = item_context_option(icons::FILE_TYPE, copy_name, ContextHint::None);
         let divider = separator();
-        let entries: [&gtk::Widget; 14] = [
+        let entries: [&gtk::Widget; 15] = [
             shelf.upcast_ref(),
             group.upcast_ref(),
             duplicate.upcast_ref(),
@@ -156,6 +158,7 @@ impl MoreRow {
             pin.upcast_ref(),
             colour_tag.row.upcast_ref(),
             customize.upcast_ref(),
+            share.upcast_ref(),
             picture.rotate_left.upcast_ref(),
             picture.rotate_right.upcast_ref(),
             picture.wallpaper.upcast_ref(),
@@ -173,6 +176,7 @@ impl MoreRow {
             pin,
             colour_tag,
             customize,
+            share,
             copy_name,
         }
     }

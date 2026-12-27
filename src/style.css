@@ -8790,6 +8790,11 @@ menubutton.project-colour .tag-dot {
   border-left: 2px solid @strata_danger;
 }
 
+/* Share on Network. */
+.share-on-network-note {
+  color: @strata_dim_text;
+}
+
 /* A tab dragged onto the files: the half it will take. */
 .snap-zone {
   background: alpha(@strata_accent, 0.14);

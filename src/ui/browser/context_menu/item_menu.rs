@@ -301,6 +301,9 @@ impl ItemMenu {
         for button in [&single.more.customize, &options.multiple.more.customize] {
             self.on_selection(button, |state, entries| customize_entries(state, &entries));
         }
+        self.on_entry(&single.more.share, |state, _, entry| {
+            state.show_share_on_network(&entry);
+        });
     }
 
     fn connect_picture_rows(&self, rows: &PictureRows) {
@@ -727,6 +730,10 @@ impl ItemMenuOptions {
         for button in [&self.single.more.customize, &self.multiple.more.customize] {
             button.set_visible(customizable);
         }
+        self.single.more.share.set_visible(
+            !self.in_trash && crate::ui::browser::share_on_network::is_offered(target.entry),
+        );
+        self.multiple.more.share.set_visible(false);
         for button in [&self.single.more.shelf, &self.multiple.more.shelf] {
             button.set_visible(target.entries.iter().any(crate::ui::shelf::takes));
         }

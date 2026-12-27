@@ -13,11 +13,8 @@ use crate::{
     i18n::{count, tr},
     model::Location,
     ui::{
-        controls::{ModalLayout, ModalTone, form_entry, form_label, modal_layout_with_tone},
-        modal::{
-            ModalHost, close_on_escape, dismiss_modal_layer, modal_layer, remember_modal_focus,
-            submit_on_enter,
-        },
+        controls::{ModalTone, form_entry, form_label, modal_layout_with_tone},
+        modal::{ModalHost, show_dialog, submit_on_enter},
     },
 };
 
@@ -81,28 +78,6 @@ impl BrowserView {
                 .install_pane_fill(folder.depth, &positions, *first);
         }
     }
-}
-
-/// Puts the dialog over the window and returns what takes it away again.
-fn show_dialog(layout: &ModalLayout, host: ModalHost) -> Rc<dyn Fn()> {
-    let ModalHost {
-        overlay,
-        blurred_root,
-    } = host;
-    let layer = modal_layer(&layout.content, &overlay, blurred_root.clone(), None);
-    remember_modal_focus(&layer, &overlay);
-    overlay.add_overlay(&layer);
-    let close: Rc<dyn Fn()> = {
-        let layer = layer.clone();
-        Rc::new(move || dismiss_modal_layer(&layer, &overlay, blurred_root.as_ref()))
-    };
-    for button in [&layout.close, &layout.cancel] {
-        let close = close.clone();
-        button.connect_clicked(move |_| close());
-    }
-    let escape = close.clone();
-    close_on_escape(&layer, move || escape());
-    close
 }
 
 impl ViewState {

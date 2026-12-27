@@ -59,6 +59,11 @@ if [ "${SFE_UPDATER:-deb}" = deb ]; then
     install -Dm644 packaging/deb/app.sfe.Sfe.policy \
         "$stage/usr/share/polkit-1/actions/app.sfe.Sfe.policy"
 fi
+# Its own file, so the administrator prompt says what it is for.
+install -Dm755 crates/strata-desktop/src/services/network_share/set-up.sh \
+    "$stage/usr/lib/sfe/share-set-up"
+install -Dm644 packaging/deb/app.sfe.Sfe.share.policy \
+    "$stage/usr/share/polkit-1/actions/app.sfe.Sfe.share.policy"
 install -Dm644 packaging/deb/README.Debian "$stage/usr/share/doc/sfe/README.Debian"
 cat LICENSE THIRD_PARTY_LICENSES.md | install -Dm644 /dev/stdin "$stage/usr/share/doc/sfe/copyright"
 for license in data/licenses/*.txt; do

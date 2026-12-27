@@ -172,6 +172,7 @@ fn assert_saved_browsing(manager: &PreferenceManager) {
 fn assert_saved_sidebar(manager: &PreferenceManager) {
     assert!(!manager.start_in_overview(), "start in overview");
     assert!(manager.recover_deleted_files(), "recover deleted files");
+    assert!(manager.share_on_network(), "share on network");
     assert_eq!(
         manager.sidebar_order(),
         non_default_preferences().sidebar_order

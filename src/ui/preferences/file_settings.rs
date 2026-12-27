@@ -142,6 +142,16 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    /// Whether a folder's menu offers sharing it on the network.
+    pub fn share_on_network(&self) -> bool {
+        self.preferences.borrow().share_on_network
+    }
+
+    pub fn set_share_on_network(&self, enabled: bool) {
+        self.preferences.borrow_mut().share_on_network = enabled;
+        self.save_preferences();
+    }
+
     /// Whether SFE offers security scans. While off, nothing of them runs.
     pub fn security_scans(&self) -> bool {
         self.preferences.borrow().security_scans

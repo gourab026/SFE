@@ -30,6 +30,7 @@ pub(in crate::ui) use keyboard::command_name;
 mod meaning_search;
 mod model_row;
 mod navigation;
+mod network_sharing;
 mod page;
 mod picture_text;
 mod release_notes;
