@@ -3,6 +3,8 @@
 {"click":{"sidebar":"Home"},"variants":["mouse"]}
 {"key":"Home","variants":["keyboard"]}
 {"key":"Left","variants":["keyboard"]}
+{"wait":{"state":{"target":{"sidebar":"Overview"},"focused":true}},"message":"Left to reach the first sidebar row","variants":["keyboard"]}
+{"key":"Down","variants":["keyboard"]}
 {"wait":{"state":{"target":{"sidebar":"Home"},"focused":true}},"message":"keyboard focus on the Home sidebar button","variants":["keyboard"]}
 {"key":"Return","variants":["keyboard"]}
 {"wait":{"directory":"home"},"message":"the browser to be working in 'home'"}

@@ -7,7 +7,7 @@
 {"settle":{"pane":"scrolling"}}
 {"key":"Home"}
 {"key":"Left"}
-{"wait":{"state":{"target":{"sidebar":"Home"},"focused":true}},"message":"keyboard focus in the sidebar"}
+{"wait":{"state":{"target":{"sidebar":"Overview"},"focused":true}},"message":"keyboard focus in the sidebar"}
 {"wheel":{"viewport":null},"clicks":15}
 {"wait":{"visible":{"first_above":"010.txt"}},"message":"the list to scroll while focus stays in the sidebar"}
 {"note":"visible","pick":0,"as":"first"}

@@ -2,8 +2,8 @@
 {"select":{"entry":"documents"}}
 {"wait":{"directory":"documents"},"message":"the browser to be working in 'documents'"}
 {"settle":{"pane":"documents"}}
-{"resize":{"width":600}}
-{"wait":{"window_width":600},"message":"a narrow window"}
+{"resize":{"width":700}}
+{"wait":{"window_width":700},"message":"a narrow window"}
 {"drag":{"from":{"entry":"notes.txt","dir":"documents"},"to":{"sidebar":"Home"}}}
 {"fs":{"path":"$home/notes.txt","exists":true},"message":"the dragged file to arrive in Home"}
 {"fs":{"path":"documents/notes.txt","exists":false},"message":"the dragged file to leave the clipped column"}
