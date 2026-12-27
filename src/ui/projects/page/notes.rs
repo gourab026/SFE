@@ -13,11 +13,12 @@ use gtk::{glib, prelude::*};
 use super::{Page, hint, on_click, remove_button, row, stats};
 use crate::{
     i18n::tr,
-    services::projects::{Project, Task},
+    services::projects::{Project, Snippet, Task},
     ui::{
         accessibility,
         controls::{copyable_text, form_check_button, form_entry},
-        page_parts::{clear, label, link},
+        page_parts::{label, link},
+        paged::PagedList,
         projects::{
             dialogs::{add_snippet, buffer_text, text_area},
             panel::Panel,
@@ -28,6 +29,9 @@ use crate::{
 
 /// Notes are saved once typing pauses this long.
 const SAVE_DELAY: Duration = Duration::from_millis(800);
+/// How many the cards of the Home tab show at a time.
+const TASKS_SHOWN: usize = 5;
+const SNIPPETS_SHOWN: usize = 5;
 
 pub(super) struct Notes {
     text: gtk::TextView,
@@ -96,8 +100,10 @@ impl Notes {
 }
 
 pub(super) struct Tasks {
-    list: gtk::Box,
+    list: Rc<PagedList>,
     done: gtk::Label,
+    /// The next list to show ends with a task added here.
+    added: Cell<bool>,
 }
 
 pub(super) fn append_tasks(row: &WrapRow, page: &Weak<Page>) -> Tasks {
@@ -105,27 +111,42 @@ pub(super) fn append_tasks(row: &WrapRow, page: &Weak<Page>) -> Tasks {
     let done = label("", "overview-note");
     panel.head.append(&done);
     row.append(&panel.frame);
-    let list = gtk::Box::new(gtk::Orientation::Vertical, 4);
     let entry = form_entry();
     entry.set_placeholder_text(Some(&tr("Add a task…")));
+    entry.set_margin_bottom(4);
     accessibility::set_label(&entry, &tr("Add a task…"));
     let page = page.clone();
     entry.connect_activate(move |entry| {
         let text = entry.text().trim().to_owned();
         if let Some(page) = page.upgrade().filter(|_| !text.is_empty()) {
+            page.tasks.added.set(true);
             page.edit(move |project| project.tasks.push(Task { text, done: false }));
             entry.set_text("");
         }
     });
-    panel.body.append(&list);
     panel.body.append(&entry);
-    Tasks { list, done }
+    let list = PagedList::with_room(TASKS_SHOWN, 4, blank_task);
+    list.append_to(&panel.body);
+    Tasks {
+        list,
+        done,
+        added: Cell::default(),
+    }
 }
 
 pub(super) fn show_tasks(page: &Rc<Page>, project: &Project) {
-    clear(&page.tasks.list);
-    for (index, task) in project.tasks.iter().enumerate() {
-        page.tasks.list.append(&task_row(page, index, task));
+    let Tasks { list, added, .. } = &page.tasks;
+    let tasks = project.tasks.iter().enumerate();
+    let rows: Vec<gtk::Widget> = tasks
+        .map(|(index, task)| task_row(page, index, task).upcast())
+        .collect();
+    if rows.is_empty() {
+        list.say(&tr("No tasks yet"));
+    } else {
+        list.show(&rows);
+    }
+    if added.replace(false) {
+        list.go_to(rows.len().saturating_sub(1));
     }
     show_progress(page, project);
 }
@@ -138,10 +159,29 @@ fn show_progress(page: &Page, project: &Project) {
     stats::show(page);
 }
 
+/// Takes the room of a task that is not there.
+fn blank_task() -> gtk::Widget {
+    let row = row();
+    row.append(&task_check(" "));
+    row.append(&remove_button("Remove task"));
+    row.upcast()
+}
+
+fn task_check(text: &str) -> gtk::CheckButton {
+    let check = form_check_button("");
+    let words = label(text, "project-task");
+    words.set_ellipsize(gtk::pango::EllipsizeMode::None);
+    words.set_wrap(true);
+    words.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    check.set_child(Some(&words));
+    check.set_hexpand(true);
+    accessibility::set_label(&check, text);
+    check
+}
+
 fn task_row(page: &Rc<Page>, index: usize, task: &Task) -> gtk::Box {
     let row = row();
-    let check = form_check_button(&task.text);
-    check.set_hexpand(true);
+    let check = task_check(&task.text);
     check.set_active(task.done);
     let (weak, text) = (Rc::downgrade(page), task.text.clone());
     check.connect_toggled(move |check| {
@@ -182,7 +222,7 @@ fn same_task<'a>(project: &'a mut Project, index: usize, text: &str) -> Option<&
 }
 
 /// Gives back the notes and the list of snippets under them.
-pub(super) fn append_notes(row: &WrapRow, page: &Weak<Page>) -> (Notes, gtk::Box) {
+pub(super) fn append_notes(row: &WrapRow, page: &Weak<Page>) -> (Notes, Rc<PagedList>) {
     let panel = Panel::new("Notes");
     let notes = Notes::new(&panel.body, page);
     let heading = gtk::Box::new(gtk::Orientation::Horizontal, 14);
@@ -193,29 +233,34 @@ pub(super) fn append_notes(row: &WrapRow, page: &Weak<Page>) -> (Notes, gtk::Box
     on_click(&add, page, |page, button| add_snippet(button, &page.id));
     heading.append(&title);
     heading.append(&add);
-    let snippets = gtk::Box::new(gtk::Orientation::Vertical, 8);
     panel.body.append(&heading);
-    panel.body.append(&snippets);
+    let snippets = PagedList::new(SNIPPETS_SHOWN, 8);
+    snippets.append_to(&panel.body);
     row.append(&panel.frame);
     (notes, snippets)
 }
 
 pub(super) fn show_snippets(page: &Rc<Page>, project: &Project) {
-    clear(&page.snippets);
-    for snippet in &project.snippets {
-        let row = row();
-        let title = hint(&snippet.title);
-        title.set_width_chars(14);
-        title.set_max_width_chars(14);
-        row.append(&title);
-        row.append(&copyable_text(&snippet.text, "Copy", "Copied"));
-        let remove = remove_button("Remove snippet");
-        let gone = snippet.clone();
-        on_click(&remove, &Rc::downgrade(page), move |page, _| {
-            let gone = gone.clone();
-            page.edit(move |project| project.snippets.retain(|snippet| *snippet != gone));
-        });
-        row.append(&remove);
-        page.snippets.append(&row);
-    }
+    let snippets = project.snippets.iter();
+    let rows: Vec<gtk::Widget> = snippets
+        .map(|snippet| snippet_row(page, snippet).upcast())
+        .collect();
+    page.snippets.show(&rows);
+}
+
+fn snippet_row(page: &Rc<Page>, snippet: &Snippet) -> gtk::Box {
+    let row = row();
+    let title = hint(&snippet.title);
+    title.set_width_chars(14);
+    title.set_max_width_chars(14);
+    row.append(&title);
+    row.append(&copyable_text(&snippet.text, "Copy", "Copied"));
+    let remove = remove_button("Remove snippet");
+    let gone = snippet.clone();
+    on_click(&remove, &Rc::downgrade(page), move |page, _| {
+        let gone = gone.clone();
+        page.edit(move |project| project.snippets.retain(|snippet| *snippet != gone));
+    });
+    row.append(&remove);
+    row
 }

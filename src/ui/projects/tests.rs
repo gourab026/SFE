@@ -227,7 +227,7 @@ fn ticking_a_task_and_choosing_a_stage_moves_the_project_on() {
             let window = gtk::Window::builder().child(&view.widget()).build();
             window.present();
             let mut site = project("a", "Site");
-            site.set_stages(vec!["Plan".to_owned(), "Build".to_owned()]);
+            site.stages = vec!["Plan".to_owned(), "Build".to_owned()];
             site.tasks = ["Draw it", "Print it"]
                 .map(|text| Task {
                     text: text.to_owned(),

@@ -6,7 +6,10 @@ use gtk::prelude::*;
 
 use crate::{
     assets::icons,
-    services::{file_tags::TagColour, projects::Project},
+    services::{
+        file_tags::TagColour,
+        projects::{Project, Stage},
+    },
     ui::{accessibility, settings::WrapRow, tag_colours},
 };
 
@@ -66,10 +69,7 @@ impl LookChooser {
         let chosen = colour(project);
         let mut colour_buttons: Vec<(gtk::ToggleButton, TagColour)> = Vec::new();
         for colour in TagColour::ALL {
-            let dot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-            dot.add_css_class("tag-dot");
-            dot.add_css_class(&format!("tag-{}", colour.id()));
-            let button = choice(&dot, colour.name());
+            let button = choice(&colour_dot(Some(colour)), colour.name());
             button.set_group(colour_buttons.first().map(|(first, _)| first));
             button.set_active(colour == chosen);
             colours.append(&button);
@@ -109,7 +109,34 @@ impl LookChooser {
     }
 }
 
-fn choice(child: &impl IsA<gtk::Widget>, label: &str) -> gtk::ToggleButton {
+/// A dot in `colour`, or in the theme's own.
+pub(super) fn colour_dot(colour: Option<TagColour>) -> gtk::Box {
+    let dot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    dot.set_halign(gtk::Align::Center);
+    dot.set_valign(gtk::Align::Center);
+    show_colour(&dot, colour);
+    dot
+}
+
+pub(super) fn show_colour(dot: &gtk::Box, colour: Option<TagColour>) {
+    let class = colour.map_or("tag-theme".to_owned(), |colour| {
+        format!("tag-{}", colour.id())
+    });
+    dot.set_css_classes(&["tag-dot", &class]);
+}
+
+/// A stage's part of the line that shows how far a project is.
+pub(super) fn stage_mark(stage: &Stage) -> gtk::Box {
+    let mark = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+    mark.add_css_class("project-stage-mark");
+    if let Some(colour) = TagColour::from_id(&stage.colour) {
+        mark.add_css_class("coloured");
+        mark.add_css_class(&format!("tag-{}", colour.id()));
+    }
+    mark
+}
+
+pub(super) fn choice(child: &impl IsA<gtk::Widget>, label: &str) -> gtk::ToggleButton {
     child.set_halign(gtk::Align::Center);
     child.set_valign(gtk::Align::Center);
     let button = gtk::ToggleButton::builder().child(child).build();

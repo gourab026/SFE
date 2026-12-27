@@ -18,6 +18,7 @@ use crate::{
     model::Location,
     services::projects::{RecentFile, recent_files},
     ui::{
+        modified_date::set_date_with_time,
         page_parts::clear,
         projects::look_up::{self, unix_seconds},
         settings::abbreviate_home,
@@ -25,7 +26,7 @@ use crate::{
     },
 };
 
-const SHOWN: usize = 8;
+const SHOWN: usize = 5;
 const ICON_SIZE: i32 = 18;
 
 pub(super) fn refresh(page: &Rc<Page>) {
@@ -80,7 +81,7 @@ pub(super) fn file_row(page: &Rc<Page>, file: &RecentFile) -> gtk::Box {
     });
     let date = gtk::Label::new(None);
     date.add_css_class("project-row-detail");
-    crate::ui::modified_date::set_preferred_date(&date, unix_seconds(file.modified), "");
+    set_date_with_time(&date, unix_seconds(file.modified));
     row.append(&main);
     row.append(&date);
     row

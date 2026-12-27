@@ -17,31 +17,37 @@ pub(super) const PANEL_WIDTH: i32 = 300;
 pub(super) struct Panel {
     pub(super) frame: gtk::Box,
     pub(super) head: gtk::Box,
+    pub(super) title: gtk::Label,
     pub(super) body: gtk::Box,
 }
 
 impl Panel {
     pub(super) fn new(title: &str) -> Self {
-        let frame = gtk::Box::new(gtk::Orientation::Vertical, 0);
-        let (head, body) = fill_frame(&frame, title);
-        Self { frame, head, body }
+        Self::of(&gtk::Box::new(gtk::Orientation::Vertical, 0), title)
     }
-}
 
-/// Makes a panel of `frame` and gives back its heading's row and its body.
-pub(super) fn fill_frame(frame: &gtk::Box, title: &str) -> (gtk::Box, gtk::Box) {
-    let head = gtk::Box::new(gtk::Orientation::Horizontal, 14);
-    let title = label(&tr(title), "overview-title");
-    title.set_hexpand(true);
-    head.append(&title);
-    let body = gtk::Box::new(gtk::Orientation::Vertical, 4);
-    body.set_margin_top(10);
-    frame.add_css_class("project-panel");
-    frame.set_width_request(PANEL_WIDTH);
-    frame.set_hexpand(true);
-    frame.append(&head);
-    frame.append(&body);
-    (head, body)
+    /// Makes a panel of `frame`.
+    pub(super) fn of(frame: &gtk::Box, title: &str) -> Self {
+        let head = gtk::Box::new(gtk::Orientation::Horizontal, 14);
+        let title = label(&tr(title), "overview-title");
+        title.set_hexpand(true);
+        head.append(&title);
+        let body = gtk::Box::new(gtk::Orientation::Vertical, 4);
+        body.set_margin_top(10);
+        frame.add_css_class("project-panel");
+        frame.set_width_request(PANEL_WIDTH);
+        frame.set_hexpand(true);
+        // What fills a panel does not stretch the page around it.
+        frame.set_vexpand(false);
+        frame.append(&head);
+        frame.append(&body);
+        Self {
+            frame: frame.clone(),
+            head,
+            title,
+            body,
+        }
+    }
 }
 
 /// Panels side by side and equally tall, below each other where there is no room.

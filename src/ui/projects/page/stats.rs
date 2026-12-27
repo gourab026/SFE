@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! A few numbers about the project. One without anything to count is not shown.
+//! A few numbers about the project. What cannot be counted is not shown.
 
 use gtk::prelude::*;
 
@@ -104,13 +104,13 @@ pub(super) fn tasks_done(project: &Project) -> String {
 }
 
 fn show_tasks(stat: &gtk::Box, project: &Project) {
-    if project.tasks.is_empty() {
-        stat.set_visible(false);
-        return;
-    }
-    let done = tasks_done(project);
+    let done = if project.tasks.is_empty() {
+        tr("No tasks yet")
+    } else {
+        tasks_done(project)
+    };
     fill(stat, &tr("Checklist"), &done, "");
-    let share = project.tasks_done() as f64 / project.tasks.len() as f64;
+    let share = project.tasks_done() as f64 / project.tasks.len().max(1) as f64;
     stat.append(&bar(share, &done, "overview-used"));
 }
 

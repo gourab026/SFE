@@ -15,7 +15,8 @@ fn found(days: &[(Day, u64)]) -> Summary {
 #[test]
 fn a_day_keeps_its_highest_count_and_old_days_go() {
     let mut activity = Activity::default();
-    activity.note(&found(&[(TODAY - 29, 4), (TODAY, 7)]), TODAY);
+    let oldest = TODAY + 1 - ACTIVITY_DAYS as Day;
+    activity.note(&found(&[(oldest, 4), (TODAY, 7)]), TODAY);
     // Five of today's files change again tomorrow, so they no longer carry today's date.
     activity.note(&found(&[(TODAY, 2), (TODAY + 1, 5)]), TODAY + 1);
 

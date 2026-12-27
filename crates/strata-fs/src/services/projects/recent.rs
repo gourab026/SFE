@@ -68,7 +68,7 @@ fn walk(root: &Path) -> ignore::Walk {
         .build()
 }
 
-fn newest(mut files: Vec<RecentFile>, limit: usize) -> Vec<RecentFile> {
+pub(super) fn newest(mut files: Vec<RecentFile>, limit: usize) -> Vec<RecentFile> {
     files.sort_by(|a, b| b.modified.cmp(&a.modified).then(a.path.cmp(&b.path)));
     files.truncate(limit);
     files

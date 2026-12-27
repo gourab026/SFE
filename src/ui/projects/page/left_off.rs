@@ -90,14 +90,14 @@ impl Section {
     /// The task to go on with, and what the button brings up.
     pub(super) fn show_plan(&self, project: &Project) {
         self.opens.set_text(&opening::summary(project));
-        let task = project.next_task();
-        self.next.set_visible(task.is_some());
-        if let Some(task) = task {
-            self.next.set_text(&rust_i18n::t!(
-                "Next on the checklist: %{task}",
-                task = task.text
-            ));
-        }
+        // Always there, so that the first task does not push the page down.
+        self.next.set_text(&match project.next_task() {
+            Some(task) => {
+                rust_i18n::t!("Next on the checklist: %{task}", task = task.text).into_owned()
+            }
+            None if project.tasks.is_empty() => tr("No tasks yet"),
+            None => tr("Everything on the checklist is done"),
+        });
     }
 }
 

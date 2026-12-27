@@ -13,7 +13,14 @@ fn repository(changes: usize, ahead: usize, last_commit: Option<i64>) -> Reposit
             changes,
             ..git::Status::default()
         },
-        commits: last_commit.into_iter().collect(),
+        commits: last_commit
+            .map(|time| git::Commit {
+                id: "0".repeat(40),
+                time,
+                subject: "Work".to_owned(),
+            })
+            .into_iter()
+            .collect(),
     }
 }
 

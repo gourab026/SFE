@@ -211,26 +211,49 @@ fn recent_files_are_the_newest_first_without_generated_folders() {
     assert!(recent_files(&[root], 2, &AtomicBool::new(true)).is_empty());
 }
 
+fn stages(names: &[&str]) -> Vec<Stage> {
+    let named = |name: &&str| Stage {
+        name: (*name).to_owned(),
+        ..Stage::default()
+    };
+    names.iter().map(named).collect()
+}
+
 #[test]
-fn stages_are_read_one_to_a_line_within_limits() {
+fn stages_without_a_name_are_left_out_within_limits() {
+    let clean = |names: &[&str]| clean_stages(stages(names));
     assert_eq!(
-        parse_stages("Idea\n\n  Build \n"),
-        Some(vec!["Idea".to_owned(), "Build".to_owned()])
+        clean(&["Idea", "", "  Build ", " "]),
+        Some(stages(&["Idea", "Build"]))
     );
-    assert_eq!(parse_stages("  \n"), Some(Vec::new()), "none are wanted");
-    assert_eq!(parse_stages("Only one"), None);
-    assert_eq!(parse_stages("a\nb\nc\nd\ne\nf\ng\nh"), None);
+    assert_eq!(clean(&["", " "]), Some(Vec::new()), "none are wanted");
+    assert_eq!(clean(&["Only one", ""]), None);
+    assert_eq!(clean(&["a", "b", "c", "d", "e", "f", "g", "h"]), None);
+}
+
+#[test]
+fn a_stage_keeps_its_colour_in_the_saved_file() {
+    let mut project = Project::default();
+    let mut coloured = stages(&["Idea", "Build"]);
+    coloured[1].colour = "green".to_owned();
+    project.set_stages(coloured.clone());
+    let saved = serde_json::to_string(&project).expect("saved");
+    let read: Project = serde_json::from_str(&saved).expect("read");
+    assert_eq!(read.staged(), coloured);
+
+    let older = r#"{"stages": ["Idea", "Build"], "stage": 1}"#;
+    let older: Project = serde_json::from_str(older).expect("an older file");
+    assert_eq!(older.staged(), stages(&["Idea", "Build"]));
 }
 
 #[test]
 fn renaming_other_stages_keeps_the_current_one() {
-    let stages = |text: &str| parse_stages(text).expect("stages");
     let mut project = Project::default();
-    project.set_stages(stages("Idea\nBuild\nTest"));
+    project.set_stages(stages(&["Idea", "Build", "Test"]));
     project.stage = 2;
-    project.set_stages(stages("Idea\nTest\nShip"));
+    project.set_stages(stages(&["Idea", "Test", "Ship"]));
     assert_eq!(project.stage, 1);
     project.stage = 2;
-    project.set_stages(stages("Plan\nDo"));
+    project.set_stages(stages(&["Plan", "Do"]));
     assert_eq!(project.stage, 1, "never past the last one");
 }

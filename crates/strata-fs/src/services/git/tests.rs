@@ -162,10 +162,16 @@ fn a_new_repository_and_a_checked_out_commit_have_a_status() {
 }
 
 #[test]
-fn commit_times_are_listed_newest_first() {
+fn commits_are_listed_newest_first() {
     let repository = Repository::empty();
-    let times = |limit| commit_times(&repository.top, limit, &AtomicBool::new(false));
-    assert_eq!(times(5), Some(Vec::new()), "nothing is committed yet");
+    let commits = |limit| -> Option<Vec<_>> {
+        let found = latest_commits(&repository.top, limit, &AtomicBool::new(false))?;
+        let named = found
+            .into_iter()
+            .map(|commit| (commit.time, commit.subject));
+        Some(named.collect())
+    };
+    assert_eq!(commits(5), Some(Vec::new()), "nothing is committed yet");
     for (text, date) in [("one", "1700000000 +0100"), ("two", "1700086400 +0100")] {
         repository.write("a.txt", text);
         repository.git(&["add", "-A"]);
@@ -185,8 +191,12 @@ fn commit_times_are_listed_newest_first() {
             .expect("git");
         assert!(output.status.success(), "{output:?}");
     }
-    assert_eq!(times(5), Some(vec![1_700_086_400, 1_700_000_000]));
-    assert_eq!(times(1), Some(vec![1_700_086_400]));
+    let two = (1_700_086_400, "two".to_owned());
+    assert_eq!(commits(1), Some(vec![two.clone()]));
+    assert_eq!(
+        commits(5),
+        Some(vec![two, (1_700_000_000, "one".to_owned())])
+    );
 }
 
 #[test]

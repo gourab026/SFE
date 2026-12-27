@@ -26,7 +26,9 @@ use crate::{
 mod activity;
 mod advice;
 mod app_picker;
+mod calendar;
 mod chart;
+mod choice_list;
 mod command_dialog;
 mod dialogs;
 mod edit_dialog;
@@ -37,6 +39,7 @@ mod page;
 mod panel;
 mod picker;
 mod rule_dialog;
+mod stage_dialog;
 mod start;
 mod suggestion;
 mod tidy;

@@ -19,6 +19,7 @@ use crate::{
     ui::{
         browser::{BrowserView, format_file_size},
         controls::{form_check_button, modal_layout},
+        paged::{PagedList, ROWS},
         settings::abbreviate_home,
     },
 };
@@ -37,18 +38,16 @@ pub(super) fn show(view: &BrowserView, rule: &Rule, files: &[WaitingFile]) {
         &tr("Move"),
     );
     layout.content.add_css_class("wide");
-    let list = gtk::Box::new(gtk::Orientation::Vertical, 4);
     let checks: Rc<Vec<_>> = Rc::new(files.iter().map(check_for).collect());
-    for (check, _) in checks.iter() {
-        list.append(check);
-    }
-    let scroll = gtk::ScrolledWindow::builder()
-        .child(&list)
-        .hscrollbar_policy(gtk::PolicyType::Never)
-        .propagate_natural_height(true)
-        .max_content_height(320)
-        .build();
-    layout.body.append(&scroll);
+    let list = PagedList::new(ROWS, 4);
+    let rows: Vec<gtk::Widget> = checks
+        .iter()
+        .map(|(check, _)| check.clone().upcast())
+        .collect();
+    list.show(&rows);
+    layout.body.append(&chosen_count(&checks));
+    list.append_to(&layout.body);
+    list.keep_with(&layout.content);
     let note = crate::ui::controls::form_label(&tr(
         "Undo puts them back. A file with the same name is kept beside the new one.",
     ));
@@ -73,6 +72,31 @@ pub(super) fn show(view: &BrowserView, rule: &Rule, files: &[WaitingFile]) {
             Err(message) => show_error(&error, message),
         }
     });
+}
+
+/// Says how many files are ticked, since some are on other pages.
+fn chosen_count(checks: &Rc<Vec<(gtk::CheckButton, Location)>>) -> gtk::Label {
+    let label = crate::ui::controls::form_label("");
+    let count = {
+        let (label, checks) = (label.downgrade(), Rc::downgrade(checks));
+        move || {
+            let (Some(label), Some(checks)) = (label.upgrade(), checks.upgrade()) else {
+                return;
+            };
+            let ticked = checks.iter().filter(|(check, _)| check.is_active()).count();
+            label.set_text(&rust_i18n::replace_patterns(
+                &crate::i18n::count("selected_of_items", checks.len()),
+                &["selected"],
+                &[crate::i18n::integer(ticked as u64)],
+            ));
+        }
+    };
+    count();
+    for (check, _) in checks.iter() {
+        let count = count.clone();
+        check.connect_toggled(move |_| count());
+    }
+    label
 }
 
 fn check_for(file: &WaitingFile) -> (gtk::CheckButton, Location) {

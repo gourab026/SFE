@@ -20,6 +20,7 @@ use crate::{
         controls::form_check_button,
         file_providers,
         page_parts::{clear, link},
+        paged::{PagedList, ROWS},
         projects::{app_picker, dialogs, look_up, panel::Panel, start},
         settings::{WrapRow, abbreviate_home},
         tabs_session,
@@ -29,10 +30,10 @@ use crate::{
 
 const ICON_SIZE: i32 = 22;
 /// How many the Home tab lists.
-const GLANCE: usize = 6;
+const GLANCE: usize = 5;
 
 pub(super) struct Section {
-    list: gtk::Box,
+    list: Rc<PagedList>,
     glance: gtk::Box,
     /// Folder icons that carry a Git badge, and the line that spells it out.
     git: RefCell<Vec<(ThumbnailSlot, gtk::Label)>>,
@@ -41,15 +42,17 @@ pub(super) struct Section {
 impl Section {
     /// The whole list goes in `files`, and a short one in `home`.
     pub(super) fn new(files: &gtk::Box, home: &WrapRow, page: &Weak<Page>) -> Self {
-        let list = Panel::new("In this project");
-        files.append(&list.frame);
+        let panel = Panel::new("In this project");
+        let list = PagedList::new(ROWS, 4);
+        list.append_to(&panel.body);
+        files.append(&panel.frame);
         let glance = Panel::new("In this project");
         let all = link("Show all");
         on_click(&all, page, |page, _| page.tabs.show_files());
         glance.head.append(&all);
         home.append(&glance.frame);
         Self {
-            list: list.body,
+            list,
             glance: glance.body,
             git: RefCell::default(),
         }
@@ -90,19 +93,22 @@ pub(super) fn add_locations(page: &Weak<Page>, locations: Vec<Location>, folders
 
 pub(super) fn show(page: &Rc<Page>, project: &Project) {
     let Section { list, glance, git } = &page.items;
-    clear(list);
     clear(glance);
     git.borrow_mut().clear();
     if project.items.is_empty() {
         let text = tr(
             "Nothing here yet. Add what belongs to this project; your files stay where they are.",
         );
-        list.append(&hint(&text));
+        list.say(&text);
         glance.append(&hint(&text));
+        return;
     }
-    for item in &project.items {
-        list.append(&item_row(page, item));
-    }
+    let rows: Vec<gtk::Widget> = project
+        .items
+        .iter()
+        .map(|item| item_row(page, item).upcast())
+        .collect();
+    list.show(&rows);
     for item in project.items.iter().take(GLANCE) {
         glance.append(&glance_row(page, item));
     }

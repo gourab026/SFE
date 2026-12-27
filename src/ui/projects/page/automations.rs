@@ -21,20 +21,21 @@ use crate::{
     ui::{
         actions::{DEFAULT_ACTION_ICON, action_icon},
         controls::form_check_button,
-        page_parts::clear,
+        paged::{PagedList, ROWS},
         projects::{command_dialog, panel::Panel, rule_dialog, start, suggestion, tidy},
         settings::WrapRow,
     },
 };
 
-pub(super) fn append_actions(body: &gtk::Box, page: &Weak<Page>) -> gtk::Box {
+pub(super) fn append_actions(body: &gtk::Box, page: &Weak<Page>) -> Rc<PagedList> {
     let Panel {
         frame,
         body: content,
         ..
     } = Panel::new("Actions");
     body.append(&frame);
-    let list = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    let list = PagedList::new(ROWS, 4);
+    list.append_to(&content);
     let buttons = WrapRow::new(8);
     let command = text_button("New command…");
     on_click(&command, page, |page, button| {
@@ -44,7 +45,6 @@ pub(super) fn append_actions(body: &gtk::Box, page: &Weak<Page>) -> gtk::Box {
     on_click(&existing, page, show_action_menu);
     buttons.append(&command);
     buttons.append(&existing);
-    content.append(&list);
     content.append(&hint(&tr(
         "These show only inside this project. Make more in Settings → Actions.",
     )));
@@ -78,16 +78,16 @@ fn show_action_menu(page: &Rc<Page>, button: &gtk::Button) {
 }
 
 pub(super) fn show_actions(page: &Rc<Page>, project: &Project) {
-    clear(&page.actions);
     let catalog = page.catalog.borrow().clone();
-    for link in &project.actions {
+    let row = |link: &ActionLink| -> gtk::Widget {
         let action = catalog
             .actions()
             .iter()
             .find(|action| action.id() == link.id);
-        page.actions
-            .append(&action_row(page, link, action.map(Rc::as_ref)));
-    }
+        action_row(page, link, action.map(Rc::as_ref)).upcast()
+    };
+    let rows: Vec<_> = project.actions.iter().map(row).collect();
+    page.actions.show(&rows);
 }
 
 fn action_row(page: &Rc<Page>, link: &ActionLink, action: Option<&ActionHandle>) -> gtk::Box {
@@ -169,21 +169,21 @@ pub(super) fn reload_actions(page: &Rc<Page>) {
     });
 }
 
-pub(super) fn append_rules(body: &gtk::Box, page: &Weak<Page>) -> gtk::Box {
+pub(super) fn append_rules(body: &gtk::Box, page: &Weak<Page>) -> Rc<PagedList> {
     let Panel {
         frame,
         body: content,
         ..
     } = Panel::new("Folder rules");
     body.append(&frame);
-    let list = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    let list = PagedList::new(ROWS, 4);
+    list.append_to(&content);
     let buttons = WrapRow::new(8);
     let add = text_button("Add rule…");
     on_click(&add, page, |page, button| {
         rule_dialog::show(button, &page.id, None)
     });
     buttons.append(&add);
-    content.append(&list);
     content.append(&hint(&tr(
         "A rule finds files for this project, such as new PDFs in Downloads. Nothing moves until you say so.",
     )));
@@ -192,17 +192,18 @@ pub(super) fn append_rules(body: &gtk::Box, page: &Weak<Page>) -> gtk::Box {
 }
 
 pub(super) fn show_rules(page: &Rc<Page>, project: &Project) {
-    clear(&page.rules);
-    for (index, rule) in project.rules.iter().enumerate() {
-        page.rules.append(&rule_row(page, index, rule));
-    }
+    let rules = project.rules.iter().enumerate();
+    let mut rows: Vec<gtk::Widget> = rules
+        .map(|(index, rule)| rule_row(page, index, rule).upcast())
+        .collect();
     for habit in crate::ui::habits::possible_rules() {
         if project.contains(&habit.to)
             && let Some(rule) = suggestion::rule_from(&habit)
         {
-            page.rules.append(&suggested_rule_row(page, habit, rule));
+            rows.push(suggested_rule_row(page, habit, rule).upcast());
         }
     }
+    page.rules.show(&rows);
 }
 
 /// A rule the user's own moves suggest. It becomes one only through the dialog.

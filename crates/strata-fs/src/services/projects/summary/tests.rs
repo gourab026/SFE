@@ -52,6 +52,15 @@ fn types_add_up_to_the_whole_and_generated_folders_stand_apart() {
     assert_eq!(found.changed_lately, 4);
     let days: Vec<_> = found.days.values().copied().collect();
     assert_eq!(days, [1, 4], "by the day of the last change, oldest first");
+    let old: Vec<_> = found
+        .files_by_day
+        .values()
+        .next()
+        .expect("day")
+        .iter()
+        .collect();
+    assert_eq!(old.len(), 1);
+    assert!(old[0].path.ends_with("src/main.rs"));
     assert_eq!(
         found.generated_bytes,
         on_disk(&root.join(".git/objects/pack")) + on_disk(&root.join("src/target/debug/app"))
@@ -94,6 +103,26 @@ fn folders_whose_names_start_alike_are_both_measured() {
     write(&site.join("a.txt"), 1);
     write(&backup.join("b.txt"), 1);
     assert_eq!(summary(&[&site, &backup]).files, 2);
+}
+
+#[test]
+fn a_day_with_thousands_of_files_names_only_the_latest() {
+    let directory = tempfile::tempdir().expect("directory");
+    let now = SystemTime::now();
+    for index in 0..FILES_NAMED * 5 {
+        let path = directory.path().join(format!("{index:03}.txt"));
+        write(&path, 0);
+        let file = fs::File::options().write(true).open(&path).expect("file");
+        file.set_modified(now - Duration::from_secs(index as u64))
+            .expect("time");
+    }
+
+    let found = summary(&[directory.path()]);
+
+    assert_eq!(found.days.values().sum::<u64>(), FILES_NAMED as u64 * 5);
+    let (_, files) = found.files_by_day.last_key_value().expect("today");
+    assert!(files.len() <= FILES_NAMED);
+    assert!(files[0].path.ends_with("000.txt"));
 }
 
 #[test]
