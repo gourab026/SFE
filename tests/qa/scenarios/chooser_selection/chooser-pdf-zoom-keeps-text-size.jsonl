@@ -4,7 +4,7 @@
 {"wait":{"present":{"row":"page.pdf"}},"message":"the 'page.pdf' row","variants":["default"]}
 {"click":{"row":"page.pdf"},"variants":["default"]}
 {"key":"ctrl+=","variants":["default"]}
-{"wait":{"pref":{"key":"text_size","value":14}},"message":"custom chooser interface text size","variants":["default"]}
+{"wait":{"pref":{"key":"interface_text_size","value":14}},"message":"custom chooser interface text size","variants":["default"]}
 {"key":"space","variants":["default"]}
 {"wait":{"present":{"role":"image","name":"PDF page text"}},"message":"PDF page in chooser preview","variants":["default"]}
 {"remember":{"role":"image","name":"PDF page text"},"as":"page","variants":["default"]}
@@ -14,18 +14,18 @@
 {"wait":{"compare":{"left":{"of":{"remembered":"page"},"get":"width"},"op":">","right":"$fitted"}},"message":"Ctrl+wheel over the chooser PDF to enlarge its page","variants":["default"]}
 {"key":"ctrl+0","variants":["default"]}
 {"wait":{"compare":{"left":{"of":{"remembered":"page"},"get":"width"},"op":"==","right":"$fitted"}},"message":"Ctrl+0 on the focused chooser PDF to restore the fitted page width","variants":["default"]}
-{"expect":{"pref":{"key":"text_size","value":14}},"variants":["default"]}
+{"expect":{"pref":{"key":"interface_text_size","value":14}},"variants":["default"]}
 {"portal_response":{"done":false},"variants":["default"]}
 {"key":"Escape","variants":["default"]}
 {"wait":{"absent":{"role":"image","name":"PDF page text"}},"message":"preview closed before resetting interface text","variants":["default"]}
 {"key":"ctrl+0","variants":["default"]}
-{"wait":{"pref":{"key":"text_size","value":13}},"message":"interface reset after returning focus to chooser files","variants":["default"]}
+{"wait":{"pref":{"key":"interface_text_size","value":13}},"message":"interface reset after returning focus to chooser files","variants":["default"]}
 {"portal_open":"PDF zoom reset","options":{"current_folder":"$fixture"},"variants":["tenxer"]}
 {"adopt":"PDF zoom reset","timeout_ms":20000,"message":"PDF zoom reset chooser","variants":["tenxer"]}
 {"wait":{"present":{"row":"page.pdf"}},"message":"the 'page.pdf' row","variants":["tenxer"]}
 {"click":{"row":"page.pdf"},"variants":["tenxer"]}
 {"key":"ctrl+=","variants":["tenxer"]}
-{"wait":{"pref":{"key":"text_size","value":14}},"message":"custom chooser interface text size","variants":["tenxer"]}
+{"wait":{"pref":{"key":"interface_text_size","value":14}},"message":"custom chooser interface text size","variants":["tenxer"]}
 {"key":"space","variants":["tenxer"]}
 {"wait":{"present":{"role":"image","name":"PDF page text"}},"message":"PDF page in chooser preview","variants":["tenxer"]}
 {"remember":{"role":"image","name":"PDF page text"},"as":"page","variants":["tenxer"]}
@@ -37,9 +37,9 @@
 {"wait":{"compare":{"left":{"of":{"remembered":"page"},"get":"width"},"op":">","right":"$fitted"}},"message":"Ctrl+wheel over the chooser PDF to enlarge its page","variants":["tenxer"]}
 {"key":"ctrl+0","variants":["tenxer"]}
 {"wait":{"compare":{"left":{"of":{"remembered":"page"},"get":"width"},"op":"==","right":"$fitted"}},"message":"Ctrl+0 on the focused chooser PDF to restore the fitted page width","variants":["tenxer"]}
-{"expect":{"pref":{"key":"text_size","value":14}},"variants":["tenxer"]}
+{"expect":{"pref":{"key":"interface_text_size","value":14}},"variants":["tenxer"]}
 {"portal_response":{"done":false},"variants":["tenxer"]}
 {"key":"Escape","variants":["tenxer"]}
 {"wait":{"absent":{"role":"image","name":"PDF page text"}},"message":"preview closed before resetting interface text","variants":["tenxer"]}
 {"key":"ctrl+0","variants":["tenxer"]}
-{"wait":{"pref":{"key":"text_size","value":13}},"message":"interface reset after returning focus to chooser files","variants":["tenxer"]}
+{"wait":{"pref":{"key":"interface_text_size","value":13}},"message":"interface reset after returning focus to chooser files","variants":["tenxer"]}
