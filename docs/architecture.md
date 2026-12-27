@@ -556,6 +556,12 @@ other pin, so a failed save never loses a pin. A section being named is a draft 
 Enter or a focus change keeps it; a rebuild meanwhile carries the typed text over. The
 file chooser shows the sections without their menus.
 
+`ui/window/section_moves.rs` builds all sections below the standard places in the order of
+`sidebar_section_order`, each with a drop gap above it, and moves one from its heading's
+drag, menu or keys. Every move goes through `PreferenceManager::move_sidebar_section`, which
+puts a section directly before another. Before the first paint the sections that wait for
+other programs are left out.
+
 `ui/window/pinned_drop.rs` owns folder pinning through dedicated gaps between pinned
 rows, including an empty section. Existing pins reorder through the same gaps and
 insertion indicator, using a provider-matched location snapshot rather than treating

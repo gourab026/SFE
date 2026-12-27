@@ -13,8 +13,9 @@ Adding something never moves it, and deleting a project never deletes a file.
 - Right-click files or folders → **Add to project**, or drop them on a project
   in the sidebar.
 
-Projects are listed in the sidebar and on the Overview. Ctrl+K finds them by
-name.
+Projects are listed on the Overview and in the sidebar, which starts with **All projects** and
+shows the eight newest below it. Ctrl+K finds them by name. No list on these pages is longer than
+eight rows; the arrows below it turn to the next ones.
 
 ## Keyboard shortcuts
 
@@ -46,7 +47,7 @@ next start. Window positions are not restored.
 ## All projects
 
 **All projects** in the sidebar, or **Show all** on the Overview, lists every project with its
-stage, the files changed on each of the last 30 days, the next task, the last change and the
+stage, how much was done on each of the last 30 days, the next task, the last change and the
 size. Above the list are up to four things worth a look, and the projects with the most files
 changed in seven days. SFE looks into the projects one after another while the page is shown,
 and measures one again after five minutes at the earliest.
@@ -58,7 +59,8 @@ A project's page has three tabs.
 ### Home
 
 - **Stages** are the steps the project goes through, such as Idea, Build and Test. **Set
-  stages…** names two to seven of them. Click a stage to move the project to it.
+  stages…** names two to seven of them and gives each a color of its own if you like. Click a
+  stage to move the project to it.
 - **You left off** has the files changed last, the newest picture among them, the next task and
   **Open project**. There is no picture while thumbnails are turned off.
 - **Worth a look** names at most three things: problems a security scan found, missing items,
@@ -67,8 +69,10 @@ A project's page has three tabs.
   comes back for a new scan, other items or files, or the next commit.
 - **Numbers**: files changed this week and today, tasks done, the Git branch, and the size. One
   without anything to count is not shown.
-- **Files changed each day** covers the last 30 days. Point at a bar to read a day. Dots are
-  commits, at most three a day. Days before SFE first measured the project show only the files
+- **Activity** is a calendar of the last five weeks, darker or brighter the more files and
+  commits a day had. Point at a day to read it, and click it or press Enter to list its commits
+  and files beside the calendar. A file is listed on the day it was last changed, and at most
+  the 40 newest of a day are. Days before SFE first measured the project count only the files
   that have not changed since.
 - **Checklist**, **Notes** and **Snippets**. Notes save themselves shortly after typing stops.
 
@@ -77,22 +81,22 @@ A project's page has three tabs.
 - **In this project** lists everything added. **Missing items** are marked. **Locate…** points
   the project at the new place, including saved tabs and rules below it.
 - **What fills it** counts the project's files and folders, hidden ones included, and
-  shows which file types take the most space on disk. Git history and folders that
+  shows how much of it each of the largest file types takes on disk. Git history and folders that
   tools fill, such as `node_modules` and `target`, stand in a line of their own. A
   file reached twice counts once; links, other drives and network folders are left
   out. **At least** means that something could not be read, or that measuring took
   longer than 15 seconds. It is measured again when the project's folders change,
   or when the page is shown after five minutes.
 - **Git repositories** the project's folders are in are listed there with their
-  branch, changes, and commits to push or pull as of the last fetch. SFE asks the
+  branch, changes, commits to push or pull as of the last fetch, and latest commits. SFE asks the
   system's `git` (2.31 or newer), never contacts a server, and turns off every
   command the repository's own settings name. The Git integration is not needed;
   it adds badges to files and folders.
 - **Security scan** has the pushed code of a repository on GitHub checked by an online
   service. It is shown only when it is turned on in Settings; see
   [Security scans](security-scans.md).
-- **Recent files** looks through the project's folders on this computer, not on
-  network shares.
+- **Recent files** are the five files changed last, with date and time, in the project's
+  folders on this computer, not on network shares.
 
 **Search in project…** at the top searches only the project's folders, and **Add** adds folders,
 files, apps and links. **More** has **Edit…**, **Set stages…** and **Delete…**.
@@ -131,5 +135,5 @@ or was written by a newer version is left untouched, and saving reports an error
 Addresses that contain a user name and password are refused.
 
 `~/.local/state/sfe/project-activity.json` holds how many files changed in each project on each of
-the last 30 days, and its size. It has no file names and stays on this computer. Deleting it only
+the last 35 days, and its size. It has no file names and stays on this computer. Deleting it only
 clears the history; deleting a project removes its part.

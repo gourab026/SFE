@@ -474,7 +474,9 @@ In the default map each file listing is one **Tab** stop; arrows move inside it.
 
 An empty, unreadable or still-loading directory has no rows to focus, so the pane itself takes focus. It draws the accent focus ring, is named after the directory, and is described by what it shows ("This directory is empty", the error, or "Loading"). **Tab** and **Shift+Tab** leave it as they leave a listing. In Columns, an unreadable directory's **Retry** button is the next **Tab** stop inside it. When the entries appear, focus moves back to the keyboard cursor.
 
-**Your own sidebar sections:** right-click the sidebar, or press the **Menu** key on a section heading, and choose **New section**. Pinned folders move in by dragging them onto the section or its heading, or with **Move to section** in their menu. With a section's heading focused, **F2** renames it and **Alt+Up** / **Alt+Down** moves it; dragging the heading does the same. **Remove section** moves its folders back to Pinned and deletes nothing.
+**Your own sidebar sections:** right-click the sidebar, or press the **Menu** key on a section heading, and choose **New section**. Pinned folders move in by dragging them onto the section or its heading, or with **Move to section** in their menu. **F2** on its heading renames it. **Remove section** moves its folders back to Pinned and deletes nothing.
+
+**Moving sidebar sections:** every section below the standard places can be moved: Pinned, Devices, Projects, Tags and your own. With its heading focused, **Alt+Up** / **Alt+Down** moves it; **Move up** and **Move down** in the heading's menu and dragging the heading do the same. The file chooser follows the order.
 
 **Settings → Browsing → Keep arrows in file list** (off by default) stops arrow keys from leaving the file list. Use **Ctrl+Shift+B** to focus the sidebar, or use the mouse. **Ctrl+\\** toggles it live. The file chooser respects the same preference.
 
