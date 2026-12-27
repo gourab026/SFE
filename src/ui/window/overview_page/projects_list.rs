@@ -3,7 +3,7 @@
 //! The projects, each with where its work stands.
 
 use std::{
-    cell::{Cell, RefCell},
+    cell::RefCell,
     path::PathBuf,
     rc::Rc,
     sync::atomic::{AtomicBool, Ordering},
@@ -19,6 +19,7 @@ use super::{
 use crate::{
     adapters::mount_watch,
     i18n::tr,
+    model::Location,
     services::{
         git,
         projects::{Project, recent_files},
@@ -39,7 +40,6 @@ const ICON_SIZE: i32 = 18;
 pub(super) struct Projects {
     list: gtk::Box,
     links: gtk::Box,
-    shows_all: Cell<bool>,
     /// What the last scans found, in the order of the projects.
     problems: RefCell<Vec<Option<String>>>,
     lookup: Latest,
@@ -57,6 +57,9 @@ impl Page {
         let heading = heading("Projects");
         let links = &self.projects.links;
         links.set_spacing(14);
+        let all = link("Show all");
+        self.on_click(&all, |page| page.open(Location::projects()));
+        links.append(&all);
         links.append(&self.new_project(link("New project…"), Start::Empty));
         links.append(&self.new_project(link("Save tabs as project…"), Start::Tabs));
         heading.append(links);
@@ -96,24 +99,11 @@ impl Page {
             self.offer_first_project();
             return;
         }
-        let shown = if self.projects.shows_all.get() {
-            all.len()
-        } else {
-            all.len().min(SHOWN)
-        };
-        let rows: Vec<_> = all[..shown]
+        let rows: Vec<_> = all
             .iter()
+            .take(SHOWN)
             .filter_map(|project| self.project_row(project))
             .collect();
-        if shown < all.len() {
-            let more = link("Show all");
-            more.add_css_class("overview-more");
-            self.on_click(&more, |page| {
-                page.projects.shows_all.set(true);
-                page.show_projects();
-            });
-            list.append(&more);
-        }
         self.look_up_work(rows);
     }
 

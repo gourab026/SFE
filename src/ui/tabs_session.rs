@@ -18,9 +18,9 @@ pub(crate) const MAX_RESTORED_TABS: usize = 32;
 const KIND_PATH: &str = "path";
 const KIND_URI: &str = "uri";
 
-const RESTORABLE_URI_SCHEMES: [&str; 12] = [
+const RESTORABLE_URI_SCHEMES: [&str; 13] = [
     "smb", "sftp", "ftp", "ftps", "dav", "davs", "trash", "network", "recent", "tags", "overview",
-    "project",
+    "project", "projects",
 ];
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
@@ -239,6 +239,7 @@ fn restorable_uri(value: &str) -> Option<Location> {
     match scheme.as_str() {
         "trash" if value != "trash:///" => return None,
         "recent" if value != "recent:///" => return None,
+        "projects" if value != crate::model::PROJECTS_URI => return None,
         "overview" if value != crate::model::OVERVIEW_URI => {
             return Location::uri(value)
                 .scan_page()

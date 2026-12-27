@@ -4,15 +4,14 @@
 
 use std::{
     cell::RefCell,
-    collections::HashSet,
+    path::PathBuf,
     rc::{Rc, Weak},
 };
 
-use gtk::{gio, glib, prelude::*};
+use gtk::{glib, prelude::*};
 
-use super::{Page, clear, hint, on_click, remove_button, row, row_button, section, text_button};
+use super::{Page, hint, on_click, remove_button, row, row_button, row_label, text_button};
 use crate::{
-    adapters::probes::{self, Presence},
     assets::icons,
     i18n::tr,
     model::Location,
@@ -20,7 +19,8 @@ use crate::{
     ui::{
         controls::form_check_button,
         file_providers,
-        projects::{app_picker, dialogs, start},
+        page_parts::{clear, link},
+        projects::{app_picker, dialogs, look_up, panel::Panel, start},
         settings::{WrapRow, abbreviate_home},
         tabs_session,
         thumbnail::{ThumbnailSlot, show_customized_icon, show_fallback_icon},
@@ -28,21 +28,29 @@ use crate::{
 };
 
 const ICON_SIZE: i32 = 22;
+/// How many the Home tab lists.
+const GLANCE: usize = 6;
 
 pub(super) struct Section {
     list: gtk::Box,
+    glance: gtk::Box,
     /// Folder icons that carry a Git badge, and the line that spells it out.
     git: RefCell<Vec<(ThumbnailSlot, gtk::Label)>>,
 }
 
 impl Section {
-    pub(super) fn new(body: &gtk::Box, page: &Weak<Page>) -> Self {
-        let content = section(body, "In this project");
-        let list = gtk::Box::new(gtk::Orientation::Vertical, 4);
-        content.append(&list);
-        content.append(&add_buttons(page));
+    /// The whole list goes in `files`, and a short one in `home`.
+    pub(super) fn new(files: &gtk::Box, home: &WrapRow, page: &Weak<Page>) -> Self {
+        let list = Panel::new("In this project");
+        files.append(&list.frame);
+        let glance = Panel::new("In this project");
+        let all = link("Show all");
+        on_click(&all, page, |page, _| page.tabs.show_files());
+        glance.head.append(&all);
+        home.append(&glance.frame);
         Self {
-            list,
+            list: list.body,
+            glance: glance.body,
             git: RefCell::default(),
         }
     }
@@ -65,37 +73,7 @@ pub(in crate::ui::projects) fn git_status(description: &str) -> Option<&str> {
         .find_map(|part| part.strip_prefix("git: "))
 }
 
-fn add_buttons(page: &Weak<Page>) -> WrapRow {
-    let buttons = WrapRow::new(8);
-    let folder = text_button("Add folder…");
-    on_click(&folder, page, |page, button| {
-        let page = Rc::downgrade(page);
-        dialogs::choose_folder(button, "Add folder", move |location| {
-            add_locations(&page, vec![location], true);
-        });
-    });
-    let files = text_button("Add files…");
-    on_click(&files, page, |page, button| {
-        let page = Rc::downgrade(page);
-        dialogs::choose_files(button, "Add files", move |locations| {
-            add_locations(&page, locations, false);
-        });
-    });
-    let app = text_button("Add app…");
-    on_click(&app, page, |page, button| {
-        app_picker::show(button, &page.id)
-    });
-    let link = text_button("Add link…");
-    on_click(&link, page, |page, button| {
-        dialogs::add_link(button, &page.id)
-    });
-    for button in [&folder, &files, &app, &link] {
-        buttons.append(button);
-    }
-    buttons
-}
-
-fn add_locations(page: &Weak<Page>, locations: Vec<Location>, folders: bool) {
+pub(super) fn add_locations(page: &Weak<Page>, locations: Vec<Location>, folders: bool) {
     let Some(page) = page.upgrade() else {
         return;
     };
@@ -111,31 +89,56 @@ fn add_locations(page: &Weak<Page>, locations: Vec<Location>, folders: bool) {
 }
 
 pub(super) fn show(page: &Rc<Page>, project: &Project) {
-    clear(&page.items.list);
-    page.items.git.borrow_mut().clear();
+    let Section { list, glance, git } = &page.items;
+    clear(list);
+    clear(glance);
+    git.borrow_mut().clear();
     if project.items.is_empty() {
-        page.items.list.append(&hint(&tr(
+        let text = tr(
             "Nothing here yet. Add what belongs to this project; your files stay where they are.",
-        )));
+        );
+        list.append(&hint(&text));
+        glance.append(&hint(&text));
     }
     for item in &project.items {
-        page.items.list.append(&item_row(page, item));
+        list.append(&item_row(page, item));
     }
+    for item in project.items.iter().take(GLANCE) {
+        glance.append(&glance_row(page, item));
+    }
+}
+
+fn open_button(page: &Rc<Page>, item: &Item, icon: &gtk::Widget, detail: &str) -> gtk::Button {
+    let button = row_button(icon, &item.label(), detail);
+    let opened = item.clone();
+    on_click(&button, &Rc::downgrade(page), move |page, _| {
+        if let Some(view) = page.view() {
+            start::open_item(&view, &opened);
+        }
+    });
+    button
+}
+
+fn glance_row(page: &Rc<Page>, item: &Item) -> gtk::Box {
+    let row = row();
+    row.append(&open_button(page, item, &item_icon(item).widget, ""));
+    if page.missing.borrow().contains(&item.target) {
+        row.append(&row_label(&tr("Missing"), "project-missing"));
+    }
+    row
 }
 
 fn item_row(page: &Rc<Page>, item: &Item) -> gtk::Box {
     let weak = Rc::downgrade(page);
     let row = row();
-    let main = row_button(&item_icon(page, item), &item.label(), &detail(item));
-    let opened = item.clone();
-    on_click(&main, &weak, move |page, _| {
-        if let Some(view) = page.view() {
-            start::open_item(&view, &opened);
-        }
-    });
-    row.append(&main);
-    if item.kind == ItemKind::Folder {
-        attach_git_label(page, &row, &main);
+    let icon = item_icon(item);
+    row.append(&open_button(page, item, &icon.widget, &detail(item)));
+    if let Some((slot, path)) = icon.folder {
+        file_providers::bind(&slot, Some(path.as_path()));
+        let status = row_label("", "project-row-detail");
+        status.set_visible(false);
+        row.append(&status);
+        page.items.git.borrow_mut().push((slot, status));
     }
     if page.missing.borrow().contains(&item.target) {
         append_missing(&weak, &row, item);
@@ -169,13 +172,26 @@ fn detail(item: &Item) -> String {
     }
 }
 
-fn item_icon(page: &Rc<Page>, item: &Item) -> gtk::Widget {
+struct Icon {
+    widget: gtk::Widget,
+    /// What a folder on this computer needs to show its Git status.
+    folder: Option<(ThumbnailSlot, PathBuf)>,
+}
+
+fn plain_icon(widget: impl IsA<gtk::Widget>) -> Icon {
+    Icon {
+        widget: widget.upcast(),
+        folder: None,
+    }
+}
+
+fn item_icon(item: &Item) -> Icon {
     let (fallback, location) = match item.kind {
-        ItemKind::Link => return crate::assets::primary_icon(icons::GLOBE, ICON_SIZE).upcast(),
+        ItemKind::Link => return plain_icon(crate::assets::primary_icon(icons::GLOBE, ICON_SIZE)),
         ItemKind::App => {
             return match gio_unix::DesktopAppInfo::new(&item.target) {
-                Some(app) => app_picker::app_icon(&app).upcast(),
-                None => crate::assets::primary_icon(icons::APP_WINDOW, ICON_SIZE).upcast(),
+                Some(app) => plain_icon(app_picker::app_icon(&app)),
+                None => plain_icon(crate::assets::primary_icon(icons::APP_WINDOW, ICON_SIZE)),
             };
         }
         ItemKind::Folder => (icons::FOLDER, item.location()),
@@ -184,30 +200,18 @@ fn item_icon(page: &Rc<Page>, item: &Item) -> gtk::Widget {
             item.location(),
         ),
     };
-    let icon = ThumbnailSlot::new(ICON_SIZE);
-    match location.as_ref().and_then(Location::native_path) {
-        Some(path) => {
-            show_customized_icon(&icon, path, fallback, ICON_SIZE);
-            if item.kind == ItemKind::Folder {
-                file_providers::bind(&icon, Some(path));
-                let status = gtk::Label::new(None);
-                status.add_css_class("project-row-detail");
-                status.set_visible(false);
-                page.items.git.borrow_mut().push((icon.clone(), status));
-            }
-        }
-        None => show_fallback_icon(&icon, fallback, ICON_SIZE),
+    let slot = ThumbnailSlot::new(ICON_SIZE);
+    let path = location.as_ref().and_then(Location::native_path);
+    match path {
+        Some(path) => show_customized_icon(&slot, path, fallback, ICON_SIZE),
+        None => show_fallback_icon(&slot, fallback, ICON_SIZE),
     }
-    icon.upcast()
-}
-
-/// Puts the status line made with a folder's icon beside its name.
-fn attach_git_label(page: &Rc<Page>, row: &gtk::Box, main: &gtk::Button) {
-    let git = page.items.git.borrow();
-    if let Some((icon, label)) = git.last()
-        && icon.is_ancestor(main)
-    {
-        row.append(label);
+    let folder = path
+        .filter(|_| item.kind == ItemKind::Folder)
+        .map(|path| (slot.clone(), path.to_path_buf()));
+    Icon {
+        widget: slot.upcast(),
+        folder,
     }
 }
 
@@ -279,27 +283,9 @@ pub(super) fn check(page: &Rc<Page>) {
     let Some(project) = page.project() else {
         return;
     };
-    let mut missing: HashSet<String> = project
-        .items
-        .iter()
-        .filter(|item| item.kind == ItemKind::App)
-        .filter(|item| gio_unix::DesktopAppInfo::new(&item.target).is_none())
-        .map(|item| item.target.clone())
-        .collect();
-    let (targets, locations): (Vec<_>, Vec<_>) = project
-        .items
-        .iter()
-        .filter_map(|item| Some((item.target.clone(), item.location()?)))
-        .unzip();
     let weak = Rc::downgrade(page);
     glib::spawn_future_local(async move {
-        let found = probes::presence(&locations, &gio::Cancellable::new()).await;
-        let absent = targets
-            .into_iter()
-            .zip(found)
-            .filter(|(_, presence)| matches!(presence, Presence::Absent))
-            .map(|(target, _)| target);
-        missing.extend(absent);
+        let missing = look_up::missing(&project).await;
         let Some(page) = weak.upgrade() else {
             return;
         };
@@ -310,5 +296,6 @@ pub(super) fn check(page: &Rc<Page>) {
         if let Some(project) = page.project() {
             show(&page, &project);
         }
+        super::worth::show(&page);
     });
 }

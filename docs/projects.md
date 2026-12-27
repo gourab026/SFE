@@ -43,11 +43,40 @@ If the project's window is already open, it comes to the front and nothing is
 started twice. A project window does not replace the tabs SFE restores at the
 next start. Window positions are not restored.
 
+## All projects
+
+**All projects** in the sidebar, or **Show all** on the Overview, lists every project with its
+stage, the files changed on each of the last 30 days, the next task, the last change and the
+size. Above the list are up to four things worth a look, and the projects with the most files
+changed in seven days. SFE looks into the projects one after another while the page is shown,
+and measures one again after five minutes at the earliest.
+
 ## The page
 
-- **Missing items** are marked. **Locate…** points the project at the new place,
-  including saved tabs and rules below it.
-- **Summary** counts the project's files and folders, hidden ones included, and
+A project's page has three tabs.
+
+### Home
+
+- **Stages** are the steps the project goes through, such as Idea, Build and Test. **Set
+  stages…** names two to seven of them. Click a stage to move the project to it.
+- **You left off** has the files changed last, the newest picture among them, the next task and
+  **Open project**. There is no picture while thumbnails are turned off.
+- **Worth a look** names at most three things: problems a security scan found, missing items,
+  files waiting for a folder rule, and work in Git that was left uncommitted or unpushed for two
+  days or more. The rules are fixed and run on this computer, without AI. Dismissed advice
+  comes back for a new scan, other items or files, or the next commit.
+- **Numbers**: files changed this week and today, tasks done, the Git branch, and the size. One
+  without anything to count is not shown.
+- **Files changed each day** covers the last 30 days. Point at a bar to read a day. Dots are
+  commits, at most three a day. Days before SFE first measured the project show only the files
+  that have not changed since.
+- **Checklist**, **Notes** and **Snippets**. Notes save themselves shortly after typing stops.
+
+### Files
+
+- **In this project** lists everything added. **Missing items** are marked. **Locate…** points
+  the project at the new place, including saved tabs and rules below it.
+- **What fills it** counts the project's files and folders, hidden ones included, and
   shows which file types take the most space on disk. Git history and folders that
   tools fill, such as `node_modules` and `target`, stand in a line of their own. A
   file reached twice counts once; links, other drives and network folders are left
@@ -62,12 +91,15 @@ next start. Window positions are not restored.
 - **Security scan** has the pushed code of a repository on GitHub checked by an online
   service. It is shown only when it is turned on in Settings; see
   [Security scans](security-scans.md).
-- **Notes** save themselves shortly after typing stops.
 - **Recent files** looks through the project's folders on this computer, not on
   network shares.
-- **Search in project…** searches only the project's folders.
+
+**Search in project…** at the top searches only the project's folders, and **Add** adds folders,
+files, apps and links. **More** has **Edit…**, **Set stages…** and **Delete…**.
 
 ## Automations
+
+The **Automations** tab also has **When it opens**, for the saved tabs and the terminal.
 
 **Actions** are ordinary [custom actions](custom-actions.md). One that belongs to
 a project is offered only inside that project's folders. **New command…** makes
@@ -97,3 +129,7 @@ SFE keeps file types, folders and counts, never file names, in
 Projects are saved in `$XDG_DATA_HOME/sfe/projects.json`. A file that is damaged
 or was written by a newer version is left untouched, and saving reports an error.
 Addresses that contain a user name and password are refused.
+
+`~/.local/state/sfe/project-activity.json` holds how many files changed in each project on each of
+the last 30 days, and its size. It has no file names and stays on this computer. Deleting it only
+clears the history; deleting a project removes its part.

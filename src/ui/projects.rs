@@ -23,12 +23,18 @@ use crate::{
     ui::modal::{ModalHost, show_error_dialog},
 };
 
+mod activity;
+mod advice;
 mod app_picker;
+mod chart;
 mod command_dialog;
 mod dialogs;
 mod edit_dialog;
+mod list_page;
 mod look;
+mod look_up;
 mod page;
+mod panel;
 mod picker;
 mod rule_dialog;
 mod start;
@@ -38,6 +44,7 @@ mod watcher;
 
 pub(in crate::ui) use dialogs::{Close, present as present_dialog};
 pub(crate) use edit_dialog::{Start, show_new};
+pub(crate) use list_page::build as build_list_page;
 pub(crate) use look::{icon_name_of, show_icon};
 pub(crate) use page::{build as build_page, repository_state};
 pub(crate) use picker::{Purpose, choose};

@@ -3,7 +3,7 @@
 //! What a project's folders and files hold, by type.
 
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     fs::{self, Metadata},
     os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
@@ -11,7 +11,8 @@ use std::{
     time::{Duration, Instant, SystemTime},
 };
 
-use super::recent::GENERATED;
+use super::{activity::is_kept, recent::GENERATED};
+use crate::services::drive_summary::{Day, day_of};
 
 const TIME_BUDGET: Duration = Duration::from_secs(15);
 const LATELY: Duration = Duration::from_secs(7 * 24 * 60 * 60);
@@ -24,6 +25,10 @@ pub struct Summary {
     pub bytes: u64,
     /// Files changed in the last seven days.
     pub changed_lately: usize,
+    /// Files by the day of their last change, for the days [`super::Activity`] keeps.
+    pub days: BTreeMap<Day, u64>,
+    /// The latest change to any file, in seconds since 1970.
+    pub last_changed: Option<i64>,
     /// Largest first.
     pub types: Vec<TypeUse>,
     /// Git history and folders tools fill on their own, left out of the rest.
@@ -57,6 +62,7 @@ pub(super) fn summarize_within(
         linked: HashSet::new(),
         pending: Vec::new(),
         since: SystemTime::now() - LATELY,
+        today: day_at(SystemTime::now()),
         deadline: Instant::now() + budget,
         cancel,
     };
@@ -97,6 +103,7 @@ struct Walk<'a> {
     linked: HashSet<(u64, u64)>,
     pending: Vec<Folder>,
     since: SystemTime,
+    today: Option<Day>,
     deadline: Instant,
     cancel: &'a AtomicBool,
 }
@@ -156,8 +163,9 @@ impl Walk<'_> {
         }
         self.summary.files += 1;
         self.summary.bytes += bytes;
-        let lately = metadata.modified().is_ok_and(|at| at >= self.since);
-        self.summary.changed_lately += usize::from(lately);
+        if let Ok(modified) = metadata.modified() {
+            self.changed(modified);
+        }
         let extension = extension(path);
         let used = self
             .types
@@ -170,6 +178,19 @@ impl Walk<'_> {
         used.bytes += bytes;
     }
 
+    fn changed(&mut self, at: SystemTime) {
+        self.summary.changed_lately += usize::from(at >= self.since);
+        // A date in the future says nothing about when the work was done.
+        if let (Some(day), Some(today)) = (day_at(at), self.today)
+            && day <= today
+        {
+            self.summary.last_changed = self.summary.last_changed.max(unix_seconds(at));
+            if is_kept(day, today) {
+                *self.summary.days.entry(day).or_default() += 1;
+            }
+        }
+    }
+
     fn finish(self) -> Summary {
         let mut types: Vec<_> = self.types.into_values().collect();
         types.sort_by(|a, b| (b.bytes, &a.extension).cmp(&(a.bytes, &b.extension)));
@@ -178,6 +199,17 @@ impl Walk<'_> {
             ..self.summary
         }
     }
+}
+
+/// The local calendar day of `at`.
+fn day_at(at: SystemTime) -> Option<Day> {
+    let local = glib::DateTime::from_unix_local(unix_seconds(at)?).ok()?;
+    Some(day_of(&local))
+}
+
+fn unix_seconds(at: SystemTime) -> Option<i64> {
+    let since = at.duration_since(SystemTime::UNIX_EPOCH).ok()?;
+    i64::try_from(since.as_secs()).ok()
 }
 
 fn is_generated(folder: &Path) -> bool {

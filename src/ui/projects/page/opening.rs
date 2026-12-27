@@ -6,11 +6,11 @@ use std::rc::Rc;
 
 use gtk::prelude::*;
 
-use super::{Page, clear, hint, on_click, text_button};
+use super::{Page, hint, on_click, text_button};
 use crate::{
     i18n::tr,
     services::projects::Project,
-    ui::{controls::form_check_button, settings::WrapRow, tabs_session},
+    ui::{controls::form_check_button, page_parts::clear, settings::WrapRow, tabs_session},
 };
 
 pub(super) fn show(page: &Rc<Page>, project: &Project) {
@@ -34,7 +34,8 @@ pub(super) fn show(page: &Rc<Page>, project: &Project) {
     content.append(&buttons);
 }
 
-fn summary(project: &Project) -> String {
+/// What the button that opens the project brings up.
+pub(super) fn summary(project: &Project) -> String {
     if let Some(session) = project.tabs.as_deref().and_then(tabs_session::parse) {
         return crate::i18n::count("saved_tabs", session.tabs.len());
     }

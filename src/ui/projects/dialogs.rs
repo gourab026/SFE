@@ -196,6 +196,7 @@ pub(super) fn confirm_delete(anchor: &impl IsA<gtk::Widget>, project: &Project) 
     layout.confirm.connect_clicked(move |_| {
         close();
         if let Some(anchor) = anchor.upgrade() {
+            super::activity::forget(&id);
             let id = id.clone();
             super::save(&anchor, move |projects| {
                 projects.retain(|project| project.id != id);

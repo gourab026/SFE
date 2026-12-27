@@ -100,6 +100,7 @@ fn the_overview_and_colour_listings_open_without_asking_gio() {
     let _serial = serial();
     for (location, expected) in [
         (Location::overview(), true),
+        (Location::projects(), true),
         (Location::tag_view("red").expect("red listing"), true),
         (Location::uri("tags:///teal"), false),
     ] {

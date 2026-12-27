@@ -1179,5 +1179,9 @@
   "Install “%{name}”?": "Cài đặt “%{name}”?",
   "Uninstall “%{name}”?": "Gỡ cài đặt “%{name}”?",
   "“%{name}” is in your app menu.": "“%{name}” đã có trong trình đơn ứng dụng.",
-  "It was made for another type of processor: %{processor}.": "Ứng dụng được tạo cho loại bộ xử lý khác: %{processor}."
+  "It was made for another type of processor: %{processor}.": "Ứng dụng được tạo cho loại bộ xử lý khác: %{processor}.",
+  "The last commit was on %{date}": "Commit gần nhất: %{date}",
+  "Most on %{date}: %{files}": "Nhiều nhất vào %{date}: %{files}",
+  "%{done} of %{total} done": "Đã xong %{done}/%{total}",
+  "Next on the checklist: %{task}": "Việc tiếp theo: %{task}"
 }

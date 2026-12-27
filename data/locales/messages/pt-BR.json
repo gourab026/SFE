@@ -1179,5 +1179,9 @@
   "Install “%{name}”?": "Instalar “%{name}”?",
   "Uninstall “%{name}”?": "Desinstalar “%{name}”?",
   "“%{name}” is in your app menu.": "“%{name}” está no seu menu de aplicativos.",
-  "It was made for another type of processor: %{processor}.": "Ele foi feito para outro tipo de processador: %{processor}."
+  "It was made for another type of processor: %{processor}.": "Ele foi feito para outro tipo de processador: %{processor}.",
+  "The last commit was on %{date}": "O último commit foi em %{date}",
+  "Most on %{date}: %{files}": "Máximo em %{date}: %{files}",
+  "%{done} of %{total} done": "%{done} de %{total} concluídas",
+  "Next on the checklist: %{task}": "Próxima tarefa: %{task}"
 }

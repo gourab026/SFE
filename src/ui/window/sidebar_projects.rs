@@ -16,6 +16,8 @@ use super::{
 };
 use crate::{
     assets::icons,
+    i18n::tr,
+    model::Location,
     services::projects::Project,
     ui::{browser::locations_from_file_list_value, projects},
 };
@@ -69,8 +71,11 @@ impl SidebarState {
         for project in all.iter() {
             self.append_project_row(project);
         }
-        let count = section.collect_rows(&self.widget);
-        section.header.set_item_count(count);
+        let list = sidebar_button(icons::LIST, &tr("All projects"));
+        self.bind_place_row(&list, Location::projects(), PlaceNavigation::Direct);
+        self.append_sidebar_row(&list);
+        section.collect_rows(&self.widget);
+        section.header.set_item_count(all.len());
         section.apply_state(collapsed, self.rail.get());
         self.projects_section.replace(Some(section));
     }

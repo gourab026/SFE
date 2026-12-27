@@ -1179,5 +1179,9 @@
   "Install “%{name}”?": "“%{name}”을(를) 설치할까요?",
   "Uninstall “%{name}”?": "“%{name}”을(를) 제거할까요?",
   "“%{name}” is in your app menu.": "“%{name}”이(가) 앱 메뉴에 있습니다.",
-  "It was made for another type of processor: %{processor}.": "다른 종류의 프로세서용으로 만들어졌습니다: %{processor}."
+  "It was made for another type of processor: %{processor}.": "다른 종류의 프로세서용으로 만들어졌습니다: %{processor}.",
+  "The last commit was on %{date}": "마지막 커밋: %{date}",
+  "Most on %{date}: %{files}": "가장 많은 날 %{date}: %{files}",
+  "%{done} of %{total} done": "%{total}개 중 %{done}개 완료",
+  "Next on the checklist: %{task}": "다음 할 일: %{task}"
 }

@@ -9,7 +9,7 @@ use std::{
 
 use gtk::{gio, glib, prelude::*};
 
-use super::{Page, clear, hint, on_click, remove_button, row, row_button, section, text_button};
+use super::{Page, hint, menu::Menu, on_click, remove_button, row, row_button, text_button};
 use crate::{
     assets::icons,
     i18n::tr,
@@ -19,16 +19,21 @@ use crate::{
         projects::{ActionLink, Project, Rule},
     },
     ui::{
-        accessibility,
         actions::{DEFAULT_ACTION_ICON, action_icon},
-        controls::{form_check_button, menu_action},
-        projects::{command_dialog, rule_dialog, start, suggestion, tidy},
+        controls::form_check_button,
+        page_parts::clear,
+        projects::{command_dialog, panel::Panel, rule_dialog, start, suggestion, tidy},
         settings::WrapRow,
     },
 };
 
 pub(super) fn append_actions(body: &gtk::Box, page: &Weak<Page>) -> gtk::Box {
-    let content = section(body, "Actions");
+    let Panel {
+        frame,
+        body: content,
+        ..
+    } = Panel::new("Actions");
+    body.append(&frame);
     let list = gtk::Box::new(gtk::Orientation::Vertical, 4);
     let buttons = WrapRow::new(8);
     let command = text_button("New command…");
@@ -52,13 +57,7 @@ fn show_action_menu(page: &Rc<Page>, button: &gtk::Button) {
     let Some(project) = page.project() else {
         return;
     };
-    let menu = accessibility::menu_box();
-    menu.add_css_class("folder-context-menu");
-    let popover = gtk::Popover::builder()
-        .child(&menu)
-        .has_arrow(false)
-        .build();
-    popover.add_css_class("folder-context-popover");
+    let menu = Menu::new(page);
     let catalog = page.catalog.borrow().clone();
     let free: Vec<&Rc<ActionHandle>> = catalog
         .actions()
@@ -69,23 +68,13 @@ fn show_action_menu(page: &Rc<Page>, button: &gtk::Button) {
         menu.append(&hint(&tr("No other actions yet")));
     }
     for action in free {
-        let option = menu_action(action.name());
-        let (id, weak) = (action.id().to_owned(), Rc::downgrade(page));
-        let shown = popover.downgrade();
-        option.connect_clicked(move |_| {
-            if let Some(popover) = shown.upgrade() {
-                popover.popdown();
-            }
-            if let Some(page) = weak.upgrade() {
-                let id = id.clone();
-                page.edit(move |project| project.actions.push(ActionLink { id, on_open: false }));
-            }
+        let id = action.id().to_owned();
+        menu.add(action.name(), move |page| {
+            let id = id.clone();
+            page.edit(move |project| project.actions.push(ActionLink { id, on_open: false }));
         });
-        menu.append(&option);
     }
-    popover.set_parent(button);
-    popover.connect_closed(|popover| popover.unparent());
-    popover.popup();
+    menu.show(button);
 }
 
 pub(super) fn show_actions(page: &Rc<Page>, project: &Project) {
@@ -181,7 +170,12 @@ pub(super) fn reload_actions(page: &Rc<Page>) {
 }
 
 pub(super) fn append_rules(body: &gtk::Box, page: &Weak<Page>) -> gtk::Box {
-    let content = section(body, "Folder rules");
+    let Panel {
+        frame,
+        body: content,
+        ..
+    } = Panel::new("Folder rules");
+    body.append(&frame);
     let list = gtk::Box::new(gtk::Orientation::Vertical, 4);
     let buttons = WrapRow::new(8);
     let add = text_button("Add rule…");
@@ -255,13 +249,7 @@ fn rule_row(page: &Rc<Page>, index: usize, rule: &Rule) -> gtk::Box {
     let icon = crate::assets::primary_icon(icons::FOLDER_INPUT, 18);
     let main = row_button(&icon, &rule_text(rule), &status);
     main.set_sensitive(!files.is_empty());
-    let shown = rule.clone();
-    on_click(&main, &weak, move |page, _| {
-        let waiting = page.waiting.borrow().get(index).cloned().flatten();
-        if let (Some(view), Some(files)) = (page.view(), waiting) {
-            tidy::show(&view, &shown, &files);
-        }
-    });
+    on_click(&main, &weak, move |page, _| review(page, index));
     row.append(&main);
     if !files.is_empty() {
         let review = text_button("Review…");
@@ -281,6 +269,26 @@ fn rule_row(page: &Rc<Page>, index: usize, rule: &Rule) -> gtk::Box {
     });
     row.append(&remove);
     row
+}
+
+/// Shows the files the rule at `index` would move.
+fn review(page: &Page, index: usize) {
+    let waiting = page.waiting.borrow().get(index).cloned().flatten();
+    let rule = page
+        .project()
+        .and_then(|project| project.rules.get(index).cloned());
+    if let (Some(view), Some(rule), Some(files)) = (page.view(), rule, waiting) {
+        tidy::show(&view, &rule, &files);
+    }
+}
+
+/// Shows the files of the first rule that found some.
+pub(super) fn review_first(page: &Page) {
+    let found = |files: &Option<Vec<_>>| files.as_ref().is_some_and(|files| !files.is_empty());
+    let index = page.waiting.borrow().iter().position(found);
+    if let Some(index) = index {
+        review(page, index);
+    }
 }
 
 /// One sentence for a rule, such as "PDF files in Downloads go to Invoices".
@@ -347,6 +355,7 @@ pub(super) fn check_rules(page: &Rc<Page>) {
         if *page.waiting.borrow() != found {
             page.waiting.replace(found);
             show_rules(&page, &project);
+            super::worth::show(&page);
         }
     });
 }
