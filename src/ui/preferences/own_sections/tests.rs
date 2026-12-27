@@ -58,20 +58,6 @@ fn removing_a_section_returns_its_folders_to_pinned_and_keeps_the_others() {
 }
 
 #[test]
-fn sections_move_by_step_and_to_a_dropped_place() {
-    let (mut sections, [work, _, music]) = three();
-    assert!(!sections.move_by_one(work, false), "already the first");
-    assert!(!sections.move_by_one(music, true), "already the last");
-    assert!(sections.move_by_one(work, true));
-    assert_eq!(names(&sections), ["Family", "Work", "Music"]);
-    assert!(sections.move_to(music, 0));
-    assert_eq!(names(&sections), ["Music", "Family", "Work"]);
-    assert!(sections.move_to(music, 3));
-    assert_eq!(names(&sections), ["Family", "Work", "Music"]);
-    assert!(!sections.move_to(music, 3), "dropped where it already is");
-}
-
-#[test]
 fn a_new_section_never_reuses_an_id_in_use() {
     let (mut sections, [work, _, music]) = three();
     sections.remove(work);

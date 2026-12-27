@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use super::*;
+use crate::ui::preferences::section_order::SidebarSection;
 
 fn assert_saved_behaviour(manager: &PreferenceManager) {
     assert_eq!(
@@ -209,6 +210,16 @@ fn assert_saved_sidebar(manager: &PreferenceManager) {
     assert_eq!(
         manager.sidebar_sections(),
         non_default_preferences().sidebar_sections
+    );
+    assert_eq!(
+        manager.sidebar_section_order(),
+        [
+            SidebarSection::Projects,
+            SidebarSection::Pinned,
+            SidebarSection::Own(4),
+            SidebarSection::Devices,
+            SidebarSection::Tags,
+        ]
     );
 }
 

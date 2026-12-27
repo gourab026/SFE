@@ -13,7 +13,10 @@ use crate::{
     ui::{
         browser::BrowserView,
         keys::{KeyPress, Map, SHORTCUT_MODIFIERS, bindings::*},
-        window::{apply_browser_mode, browser_mode_for_digit, is_browser_navigation_key},
+        window::{
+            apply_browser_mode, browser_mode_for_digit, is_browser_navigation_key,
+            sidebar_sections::SidebarSection,
+        },
     },
 };
 
@@ -121,9 +124,9 @@ impl Dispatcher {
         None
     }
 
-    /// The heading of one of the user's sidebar sections takes its own keys,
-    /// and the field that names one keeps every key it can type.
-    pub(super) fn own_section_keys(&self, press: &KeyPress) -> KeyResult {
+    /// The heading of a sidebar section takes its own keys, and the field that
+    /// names one keeps every key it can type.
+    pub(super) fn section_keys(&self, press: &KeyPress) -> KeyResult {
         let sidebar = &self.sidebar.state;
         if sidebar.naming_has_focus() {
             if !press.is(ESCAPE_ANY) {
@@ -133,8 +136,10 @@ impl Dispatcher {
             return Some(Propagation::Stop);
         }
         let section = sidebar.focused_section()?;
-        if press.is(RENAME) {
-            sidebar.rename_section(section);
+        if let SidebarSection::Own(id) = section
+            && press.is(RENAME)
+        {
+            sidebar.rename_section(id);
         } else if press.is(SECTION_UP) {
             sidebar.move_section(section, false);
         } else if press.is(SECTION_DOWN) {

@@ -26,9 +26,7 @@ impl SidebarState {
         if in_use.is_empty() {
             return;
         }
-        if self.widget.first_child().is_some() {
-            self.append_separator();
-        }
+        self.begin_section(SidebarSection::Tags);
         let section = self.append_tags_section();
         for colour in in_use.iter() {
             let Some(location) = Location::tag_view(colour.id()) else {

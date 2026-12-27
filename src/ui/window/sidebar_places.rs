@@ -71,7 +71,6 @@ impl SidebarState {
         for place in self.place_order.borrow().clone() {
             self.append_ordered_place(place);
         }
-        self.append_pinned_places();
     }
 
     pub(super) fn append_ordered_place(self: &Rc<Self>, place: &'static str) {
@@ -171,28 +170,27 @@ impl SidebarState {
         }
     }
 
-    /// The user's own sections, then the folders in none of them.
-    pub(super) fn append_pinned_places(self: &Rc<Self>) {
-        let listed = self.listed_pins();
-        let cache = Rc::new(pinned_drop::FolderDragCache::new(self.local_only));
-        self.append_own_sections(&listed, &cache);
+    /// The pinned folders in none of the user's own sections.
+    pub(super) fn append_pinned_section(
+        self: &Rc<Self>,
+        listed: &[ListedPin],
+        cache: &Rc<pinned_drop::FolderDragCache>,
+    ) {
         let pinned: Vec<_> = listed
-            .into_iter()
+            .iter()
             .filter(|pin| pin.section.is_none())
+            .cloned()
             .collect();
         let empty = pinned.is_empty();
         let before_section = self.widget.last_child();
-        if self.widget.first_child().is_some() {
-            self.append_separator();
-        }
+        self.begin_section(SidebarSection::Pinned);
         let section = self.append_pin_section(SidebarSection::Pinned, pinned.len());
         if !self.sections_shown.borrow().is_empty() {
-            self.accept_folders_on_heading(&section.header.toggle, None, &pinned, &cache);
+            self.accept_folders_on_heading(&section.header.toggle, None, &pinned, cache);
         }
-        self.append_pin_rows(None, &pinned, &cache);
+        self.append_pin_rows(None, &pinned, cache);
         section.collect_items(&self.widget);
         self.pinned_section.replace(Some(section));
-        self.sync_pinned_section_partition();
         let section = if empty {
             self.widgets_after(before_section)
         } else {

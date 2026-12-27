@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
-//! The sidebar's Projects section: one row per project, opening its page.
+//! The sidebar's Projects section: one row per project, opening its page,
+//! below the one that lists them all.
 
 use std::rc::Rc;
 
@@ -22,6 +23,8 @@ use crate::{
     ui::{browser::locations_from_file_list_value, projects},
 };
 
+const PROJECTS_SHOWN: usize = 8;
+
 /// What a row shows of its project; the sidebar is rebuilt when one changes.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub(super) struct Shown([String; 5]);
@@ -36,6 +39,11 @@ impl From<&Project> for Shown {
             projects::waiting_in(&project.id).to_string(),
         ])
     }
+}
+
+/// The projects with a row of their own; the others are under "All projects".
+fn newest(all: &[Project]) -> &[Project] {
+    &all[all.len().saturating_sub(PROJECTS_SHOWN)..]
 }
 
 /// "Invoices (3)" while three files wait for the project's rules.
@@ -57,9 +65,7 @@ impl SidebarState {
         if all.is_empty() {
             return;
         }
-        if self.widget.first_child().is_some() {
-            self.append_separator();
-        }
+        self.begin_section(SidebarSection::Projects);
         let header = self.append_section_header(SidebarSection::Projects);
         let collapsed = self.section_collapsed(SidebarSection::Projects);
         let (revealer, rows) = self.append_section_revealer(collapsed);
@@ -68,12 +74,12 @@ impl SidebarState {
             revealer,
             rows,
         };
-        for project in all.iter() {
-            self.append_project_row(project);
-        }
         let list = sidebar_button(icons::LIST, &tr("All projects"));
         self.bind_place_row(&list, Location::projects(), PlaceNavigation::Direct);
         self.append_sidebar_row(&list);
+        for project in newest(&all) {
+            self.append_project_row(project);
+        }
         section.collect_rows(&self.widget);
         section.header.set_item_count(all.len());
         section.apply_state(collapsed, self.rail.get());

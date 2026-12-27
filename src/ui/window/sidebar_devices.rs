@@ -67,9 +67,7 @@ impl SidebarState {
         let mounts = self.mounts_without_volumes(&volumes);
         let password_drives =
             orphaned_password_drives(&volumes, &self.volume_monitor.connected_drives());
-        if self.widget.first_child().is_some() {
-            self.append_separator();
-        }
+        self.begin_section(SidebarSection::Devices);
         let section = self.append_devices_section();
         self.append_system_drives();
         let mut shown = Vec::new();

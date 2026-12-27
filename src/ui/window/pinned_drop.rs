@@ -7,7 +7,7 @@ use std::{cell::RefCell, future::Future, rc::Rc, time::Duration};
 
 use gtk::{gdk, glib, prelude::*};
 
-use super::SidebarState;
+use super::{SidebarState, sidebar_sections::SidebarSection};
 use crate::{
     model::Location,
     ui::browser::{active_drag_snapshot, paths::is_trash_location},
@@ -24,8 +24,8 @@ const VALIDATION_TIMEOUT: Duration = Duration::from_secs(2);
 pub(super) enum Dragged {
     Place(Folder),
     Pin(Folder),
-    /// One of the user's own sections, by its heading.
-    Section(u32),
+    /// A whole section, by its heading.
+    Section(SidebarSection),
 }
 
 #[derive(Clone)]
@@ -80,9 +80,9 @@ pub(in crate::ui::window) fn dragged_location(drop: &gdk::Drop) -> Option<Locati
     }
 }
 
-pub(super) fn dragged_section(drop: &gdk::Drop) -> Option<u32> {
+pub(super) fn dragged_section(drop: &gdk::Drop) -> Option<SidebarSection> {
     match drag_source(drop)?.item {
-        Dragged::Section(id) => Some(id),
+        Dragged::Section(section) => Some(section),
         Dragged::Place(_) | Dragged::Pin(_) => None,
     }
 }

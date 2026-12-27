@@ -88,6 +88,9 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
             collapsed: true,
             folders: vec!["file:///pinned/invoices".into()],
         }]),
+        sidebar_section_order: ["projects", "pinned", "own:4", "devices", "tags"]
+            .map(String::from)
+            .into(),
         sidebar_compact: true,
         show_hidden: true,
         text_size: Some(TextSize::new(24)),

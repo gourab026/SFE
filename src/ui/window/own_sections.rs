@@ -1,31 +1,26 @@
 // SPDX-License-Identifier: MIT
 
 //! The user's own sidebar sections: listing pinned folders under them, naming
-//! them in place, and moving sections and folders around.
+//! them in place, and moving folders between them.
 
 use std::rc::Rc;
 
-use gtk::{gdk, prelude::*};
+use gtk::prelude::*;
 
 use crate::{
     model::Location,
     ui::{
         collection_edit::kept_focus_in_inactive_window,
-        preferences::{
-            PreferenceManager,
-            own_sections::{NAME_LIMIT, OwnSection, OwnSections, section_name},
-        },
+        preferences::own_sections::{NAME_LIMIT, OwnSection, OwnSections, section_name},
     },
 };
 
 use super::{
     SidebarState,
-    pinned_drop::{self, Dragged, FolderDragCache, PinPlace},
+    pinned_drop::{self, FolderDragCache, PinPlace},
     places::is_standard_place_location,
-    sidebar::install_drag,
-    sidebar_drop_feedback::row_gap,
     sidebar_places::ListedPin,
-    sidebar_sections::{PinnedSection, SidebarSection},
+    sidebar_sections::SidebarSection,
 };
 
 mod menus;
@@ -33,10 +28,6 @@ mod menus;
 mod tests;
 
 pub(super) use menus::install;
-
-const SECTION_DRAG_PREFIX: &str = "section:";
-/// The places between the sections, where a dragged section can go.
-const SECTION_GAP_CLASS: &str = "sidebar-section-gap";
 
 /// A section whose name is being typed. A new one is stored only once named.
 #[derive(Default)]
@@ -66,16 +57,17 @@ fn listed_alike(left: &OwnSections, right: &OwnSections) -> bool {
 }
 
 impl SidebarState {
-    pub(super) fn follow_own_sections(self: &Rc<Self>) {
+    pub(super) fn follow_sections(self: &Rc<Self>) {
         let weak = Rc::downgrade(self);
         self.preference_manager.bind_preference(
             &self.widget,
-            PreferenceManager::sidebar_sections,
-            move |_, sections| {
+            |manager| (manager.sidebar_sections(), manager.sidebar_section_order()),
+            move |_, (sections, order)| {
                 let Some(state) = weak.upgrade() else {
                     return;
                 };
-                let alike = listed_alike(&state.sections_shown.borrow(), &sections);
+                let alike = listed_alike(&state.sections_shown.borrow(), &sections)
+                    && *state.section_order.borrow() == order;
                 state.sections_shown.replace(sections);
                 if alike {
                     state.sync_section_states();
@@ -130,78 +122,31 @@ impl SidebarState {
         }
     }
 
-    /// Builds the user's sections, with the field for one being named.
-    pub(super) fn append_own_sections(
-        self: &Rc<Self>,
-        pins: &[ListedPin],
-        cache: &Rc<FolderDragCache>,
-    ) {
-        let sections = self.preference_manager.sidebar_sections();
-        self.sections_shown.replace(sections.clone());
-        for own in &sections.0 {
-            let listed: Vec<_> = pins
-                .iter()
-                .filter(|pin| pin.section == Some(own.id))
-                .cloned()
-                .collect();
-            self.append_own_section(own, &listed, cache);
-        }
-        self.append_draft();
-        if !sections.is_empty() {
-            self.append_section_gap();
-        }
-    }
-
-    fn append_own_section(
+    /// Builds one of the user's sections with those of the `pins` it lists.
+    pub(super) fn append_own_section(
         self: &Rc<Self>,
         own: &OwnSection,
         pins: &[ListedPin],
         cache: &Rc<FolderDragCache>,
     ) {
-        if self.widget.first_child().is_some() {
-            self.append_separator();
-        }
-        self.append_section_gap();
+        let pins: Vec<_> = pins
+            .iter()
+            .filter(|pin| pin.section == Some(own.id))
+            .cloned()
+            .collect();
+        self.begin_section(SidebarSection::Own(own.id));
         let section = self.append_pin_section(SidebarSection::Own(own.id), pins.len());
         let title = &section.header.title;
         title.set_ellipsize(gtk::pango::EllipsizeMode::End);
-        self.install_heading_controls(&section, own.id, pins, cache);
-        self.append_pin_rows(Some(own.id), pins, cache);
+        // A heading takes folders, which also works while its section is folded.
+        self.accept_folders_on_heading(&section.header.toggle, Some(own.id), &pins, cache);
+        self.append_pin_rows(Some(own.id), &pins, cache);
         if pins.is_empty() {
             self.widget.append(&empty_hint());
         }
         section.collect_items(&self.widget);
         self.show_rename_field(own.id, &section.header.toggle);
         self.own_sections.borrow_mut().push((own.id, section));
-    }
-
-    fn append_section_gap(&self) {
-        let gap = row_gap(None);
-        gap.add_css_class(SECTION_GAP_CLASS);
-        self.widget.append(&gap);
-    }
-
-    /// A heading takes folders, which also works while its section is folded.
-    /// The file chooser lists the sections but does not edit them.
-    fn install_heading_controls(
-        self: &Rc<Self>,
-        section: &PinnedSection,
-        id: u32,
-        pins: &[ListedPin],
-        cache: &Rc<FolderDragCache>,
-    ) {
-        let toggle = &section.header.toggle;
-        self.accept_folders_on_heading(toggle, Some(id), pins, cache);
-        if self.local_only {
-            return;
-        }
-        install_drag(
-            toggle,
-            Dragged::Section(id),
-            format!("{SECTION_DRAG_PREFIX}{id}"),
-            self.drop_feedback.clone(),
-        );
-        self.attach_section_menu(toggle, id);
     }
 
     pub(super) fn accept_folders_on_heading(
@@ -217,52 +162,6 @@ impl SidebarState {
             before: None,
         };
         pinned_drop::install_pin_target(self, toggle.upcast_ref(), place, cache);
-    }
-
-    /// The place nearest to `y` where a dragged section can go.
-    fn section_gap_at(&self, y: f64) -> Option<(usize, gtk::Widget)> {
-        let children = std::iter::successors(self.widget.first_child(), gtk::Widget::next_sibling);
-        children
-            .filter(|child| child.has_css_class(SECTION_GAP_CLASS))
-            .enumerate()
-            .filter_map(|(index, gap)| {
-                let bounds = gap.compute_bounds(&self.widget)?;
-                let centre = f64::from(bounds.y() + bounds.height() / 2.0);
-                Some(((centre - y).abs(), (index, gap)))
-            })
-            .min_by(|(left, _), (right, _)| left.total_cmp(right))
-            .map(|(_, place)| place)
-    }
-
-    fn show_section_gap(&self, y: f64) -> gdk::DragAction {
-        let Some((_, gap)) = self.section_gap_at(y) else {
-            return gdk::DragAction::empty();
-        };
-        self.drop_feedback.enter(&gap);
-        self.drop_feedback.pin(&gap);
-        gdk::DragAction::MOVE
-    }
-
-    fn drop_section(&self, payload: &str, y: f64) -> bool {
-        self.drop_feedback.reset();
-        let id = payload
-            .strip_prefix(SECTION_DRAG_PREFIX)
-            .and_then(|id| id.parse().ok());
-        let (Some(id), Some((boundary, _))) = (id, self.section_gap_at(y)) else {
-            return false;
-        };
-        self.preference_manager
-            .edit_sidebar_sections(|sections| sections.move_to(id, boundary));
-        true
-    }
-
-    pub(super) fn move_section(&self, id: u32, down: bool) {
-        let moved = self
-            .preference_manager
-            .edit_sidebar_sections(|sections| sections.move_by_one(id, down));
-        if moved {
-            self.focus_section.set(Some(id));
-        }
     }
 
     /// Its folders stay pinned and show under Pinned again.
@@ -338,14 +237,15 @@ impl SidebarState {
             (section, None) => section,
         };
         if refocus {
-            self.focus_section.set(named);
+            self.focus_section.set(named.map(SidebarSection::Own));
         }
         self.queue_rebuild();
     }
 
     pub(super) fn cancel_naming(self: &Rc<Self>) {
         if let Some(draft) = self.section_draft.take() {
-            self.focus_section.set(draft.section);
+            self.focus_section
+                .set(draft.section.map(SidebarSection::Own));
             self.queue_rebuild();
         }
     }
@@ -357,15 +257,6 @@ impl SidebarState {
                 .as_ref()
                 .is_some_and(|field| field.focus_child().is_some() || field.has_focus())
         })
-    }
-
-    /// The own section whose heading has the keyboard focus.
-    pub(super) fn focused_section(&self) -> Option<u32> {
-        self.own_sections
-            .borrow()
-            .iter()
-            .find(|(_, section)| section.header.toggle.has_focus())
-            .map(|(id, _)| *id)
     }
 
     /// Saves what was typed before a rebuild takes the field away.
@@ -395,12 +286,9 @@ impl SidebarState {
             }
             return;
         }
-        let Some(id) = self.focus_section.take() else {
-            return;
-        };
-        let sections = self.own_sections.borrow();
-        if let Some((_, section)) = sections.iter().find(|(own, _)| *own == id) {
-            section.header.toggle.grab_focus();
+        let focused = self.focus_section.take();
+        if let Some(toggle) = focused.and_then(|section| self.section_toggle(section)) {
+            toggle.grab_focus();
         }
     }
 
@@ -417,8 +305,8 @@ impl SidebarState {
         }
     }
 
-    /// A new section shows as a field below the other sections until named.
-    fn append_draft(self: &Rc<Self>) {
+    /// A new section shows as a field where it goes until named.
+    pub(super) fn append_draft(self: &Rc<Self>) {
         let is_new = match self.section_draft.borrow().as_ref() {
             Some(draft) => draft.section.is_none(),
             None => return,
@@ -490,30 +378,4 @@ fn empty_hint() -> gtk::Label {
     hint.set_xalign(0.0);
     hint.set_ellipsize(gtk::pango::EllipsizeMode::End);
     hint
-}
-
-/// Dragging a heading reorders the sections. The whole sidebar takes the drop,
-/// at the nearest place between two sections.
-fn install_section_drop(state: &Rc<SidebarState>) {
-    let target = gtk::DropTarget::new(String::static_type(), gdk::DragAction::MOVE);
-    target.set_propagation_phase(gtk::PropagationPhase::Capture);
-    target.connect_accept(|_, drop| pinned_drop::dragged_section(drop).is_some());
-    let weak = Rc::downgrade(state);
-    let hover = move |y: f64| {
-        weak.upgrade()
-            .map_or(gdk::DragAction::empty(), |state| state.show_section_gap(y))
-    };
-    let enter = hover.clone();
-    target.connect_enter(move |_, _, y| enter(y));
-    target.connect_motion(move |_, _, y| hover(y));
-    let feedback = state.drop_feedback.clone();
-    target.connect_leave(move |_| feedback.reset());
-    let weak = Rc::downgrade(state);
-    target.connect_drop(move |_, value, _, y| {
-        let (Some(state), Ok(payload)) = (weak.upgrade(), value.get::<String>()) else {
-            return false;
-        };
-        state.drop_section(&payload, y)
-    });
-    state.widget.add_controller(target);
 }
