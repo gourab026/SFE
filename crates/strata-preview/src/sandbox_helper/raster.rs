@@ -168,10 +168,16 @@ pub(super) fn render_pixbuf(
     {
         return Err("Image dimensions exceed the decoded frame budget".to_owned());
     }
-    gdk_pixbuf::Pixbuf::from_file_at_scale(path, size, size, true)
-        .map_err(|error| error.to_string())?
+    let pixbuf = gdk_pixbuf::Pixbuf::from_file_at_scale(path, size, size, true)
+        .map_err(|error| error.to_string())?;
+    upright(pixbuf)
         .save_to_bufferv("png", &[("compression", "1")])
         .map_err(|error| error.to_string())
+}
+
+/// Turned the way the picture's own note says it was taken.
+fn upright(pixbuf: gdk_pixbuf::Pixbuf) -> gdk_pixbuf::Pixbuf {
+    pixbuf.apply_embedded_orientation().unwrap_or(pixbuf)
 }
 
 pub(super) fn render_webp(path: &Path, size: i32) -> Result<Vec<u8>, String> {
@@ -288,7 +294,10 @@ pub(super) fn read_exif_thumbnail(path: &Path, size: i32) -> Option<Vec<u8>> {
         .and_then(|field| field.value.get_uint(0))? as usize;
     let end = offset.checked_add(len)?;
     let data = exif.buf().get(offset..end)?;
-    scale_embedded_thumbnail(data, size).ok()
+    let orientation = exif
+        .get_field(exif::Tag::Orientation, exif::In::PRIMARY)
+        .and_then(|field| field.value.get_uint(0));
+    scale_embedded_thumbnail_as(data, size, orientation).ok()
 }
 
 pub(super) fn render_imagemagick(path: &Path, size: i32) -> Result<Vec<u8>, String> {
@@ -362,16 +371,30 @@ pub(super) fn render_simple_dcraw(path: &Path, size: i32) -> Result<Vec<u8>, Str
 }
 
 pub(super) fn scale_embedded_thumbnail(data: &[u8], size: i32) -> Result<Vec<u8>, String> {
+    scale_embedded_thumbnail_as(data, size, None)
+}
+
+/// `orientation` is the one noted for the whole picture, which its thumbnail leaves out.
+fn scale_embedded_thumbnail_as(
+    data: &[u8],
+    size: i32,
+    orientation: Option<u32>,
+) -> Result<Vec<u8>, String> {
     let dimensions = read_jpeg_dimensions(&mut io::Cursor::new(data))
         .or_else(|| read_png_dimensions(&mut io::Cursor::new(data)))
         .or_else(|| read_gif_dimensions(&mut io::Cursor::new(data)));
     if dimensions.is_some_and(|(width, height)| exceeds_decoded_frame_budget(width, height)) {
         return Err("Embedded thumbnail exceeds the decoded frame budget".to_owned());
     }
-    scale_embedded_thumbnail_pixbuf(data, size).or_else(|_| render_imagemagick_bytes(data, size))
+    scale_embedded_thumbnail_pixbuf(data, size, orientation)
+        .or_else(|_| render_imagemagick_bytes(data, size))
 }
 
-fn scale_embedded_thumbnail_pixbuf(data: &[u8], size: i32) -> Result<Vec<u8>, String> {
+fn scale_embedded_thumbnail_pixbuf(
+    data: &[u8],
+    size: i32,
+    orientation: Option<u32>,
+) -> Result<Vec<u8>, String> {
     let loader = gdk_pixbuf::PixbufLoader::new();
     loader
         .write(data)
@@ -380,7 +403,12 @@ fn scale_embedded_thumbnail_pixbuf(data: &[u8], size: i32) -> Result<Vec<u8>, St
     let pixbuf = loader
         .pixbuf()
         .ok_or_else(|| "Unable to decode embedded thumbnail".to_owned())?;
-    let pixbuf = pixbuf.apply_embedded_orientation().unwrap_or(pixbuf);
+    if let Some(orientation) = orientation
+        && pixbuf.option("orientation").is_none()
+    {
+        pixbuf.set_option("orientation", &orientation.to_string());
+    }
+    let pixbuf = upright(pixbuf);
     let width = pixbuf.width().max(1);
     let height = pixbuf.height().max(1);
     let scale = (f64::from(size) / f64::from(width))
