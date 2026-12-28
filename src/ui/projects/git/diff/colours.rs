@@ -34,7 +34,7 @@ struct Place {
 impl Colours {
     pub(super) fn new(rows: &[Row], path: &Path) -> Self {
         let versions = [new_source_buffer(), new_source_buffer()];
-        let language = (rows.len() <= MOST_COLOURED)
+        let language = (!rows.is_empty() && rows.len() <= MOST_COLOURED)
             .then(|| source_languages().guess_language(Some(path), None))
             .flatten();
         let mut texts = [String::new(), String::new()];
