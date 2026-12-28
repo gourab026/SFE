@@ -489,7 +489,10 @@ impl Backup {
         make_own_folders(&task)?;
         let opened = File::open(&task.root)?;
         clear_unfinished(&task.unfinished())?;
-        make_folder(&task.unfinished(), 0o700)?;
+        // It stays where it holds something else.
+        if found(&task.unfinished())?.is_none() {
+            make_folder(&task.unfinished(), 0o700)?;
+        }
         let backup = Self {
             task,
             older,
