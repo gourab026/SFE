@@ -23,6 +23,7 @@ const CLASSES: [&str; 7] = [
     "block", "added", "removed", "same", "mine", "theirs", "result",
 ];
 const NUMBER_CHARS: i32 = 4;
+const MOST_BLOCK_CHARS: i32 = 40;
 
 type Shown = Rc<RefCell<HashMap<gtk::ListItem, Rc<Line>>>>;
 type Painted = Rc<RefCell<Option<Colours>>>;
@@ -229,6 +230,15 @@ impl Line {
         let is_block = row.kind == RowKind::Block;
         let is_plain = matches!(row.kind, RowKind::Plain { .. });
         self.new.set_visible(!is_block);
+        // The row is as wide as the longest line, so a button at its end can be out of sight.
+        self.text.set_hexpand(!is_block);
+        let (cut, most) = if is_block {
+            (gtk::pango::EllipsizeMode::End, MOST_BLOCK_CHARS)
+        } else {
+            (gtk::pango::EllipsizeMode::None, -1)
+        };
+        self.text.set_ellipsize(cut);
+        self.text.set_max_width_chars(most);
         for label in [&self.old, &self.sign] {
             label.set_visible(!is_block && !is_plain);
         }
