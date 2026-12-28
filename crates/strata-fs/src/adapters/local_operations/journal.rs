@@ -249,6 +249,13 @@ impl Journal {
     }
 }
 
+impl Drop for Journal {
+    /// A program started at this moment holds the file open until it runs, and the lock with it.
+    fn drop(&mut self) {
+        let _ = lock(&self.file).unlock();
+    }
+}
+
 impl From<&Run> for Line {
     fn from(run: &Run) -> Self {
         Self::Run {
