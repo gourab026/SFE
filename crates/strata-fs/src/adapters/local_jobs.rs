@@ -79,7 +79,12 @@ impl LocalActionRunner {
 
 // Falls back to the user's cache directory, never a shared temp directory.
 fn runtime_root() -> PathBuf {
-    glib::user_runtime_dir().join(strata_core::product::DIR_NAME)
+    crate::host::flatpak()
+        .map_or_else(
+            glib::user_runtime_dir,
+            crate::host::Flatpak::shared_runtime_folder,
+        )
+        .join(strata_core::product::DIR_NAME)
 }
 
 impl ActionRunner for LocalActionRunner {
@@ -181,7 +186,7 @@ impl Cancellation {
     fn cancel(&self) {
         self.cancelled.store(true, Ordering::SeqCst);
         if let Some(pid) = self.process_group() {
-            let _ignored = kill_process_group(pid, Signal::TERM);
+            let _ignored = kill_process_group(pid, crate::host::stop_signal());
         }
     }
 
@@ -241,9 +246,6 @@ fn spawn_and_watch(
 ) -> io::Result<ActionRunEvent> {
     let files = write_invocation_files(action, program, context)?;
     let mut command = build_command(action, context, &files)?;
-    let working_directory =
-        context.working_directory(&action.directory, action.definition.run.working_directory);
-    command.current_dir(&working_directory);
     let mut child = command
         .spawn()
         .map_err(|error| io::Error::other(describe_spawn_failure(program, &error)))?;
@@ -294,7 +296,7 @@ fn watch_process(
         if cancellation.is_cancelled() && termination_deadline.is_none() {
             termination_deadline = Some(Instant::now() + TERMINATION_GRACE);
             if let Some(group) = cancellation.process_group() {
-                let _ignored = kill_process_group(group, Signal::TERM);
+                let _ignored = kill_process_group(group, crate::host::stop_signal());
             }
         }
         if let Some(deadline) = termination_deadline
@@ -402,6 +404,10 @@ fn build_command(
     if let Some((position, _)) = context.position {
         command.env(ENV_POSITION, position.to_string());
     }
+    command.current_dir(
+        context.working_directory(&action.directory, action.definition.run.working_directory),
+    );
+    let mut command = crate::host::attached(command);
     command
         .stdin(Stdio::null())
         .stdout(Stdio::piped())

@@ -66,6 +66,9 @@ pub(in crate::ui) fn open_location_at(
             }
             return;
         }
+        if !super::file_types::may_open(&location, &parent).await {
+            return;
+        }
         if super::appimage::open(&location, &parent, &context).await {
             return;
         }
@@ -301,7 +304,7 @@ fn run_program(location: &Location, parent: &impl IsA<gtk::Widget>) {
     let parent = parent.as_ref().downgrade();
     let launched = terminal::spawn_reaped(move || {
         program_command(&path, terminal::Terminal::resolve)
-            .and_then(|mut command| command.spawn())
+            .and_then(|command| crate::host::detached(command).spawn())
             .map_err(|error| {
                 tracing::warn!(%error, "unable to run program");
                 error.to_string()
@@ -399,7 +402,8 @@ pub(in crate::ui) fn launch_terminal(location: &Location, parent: &impl IsA<gtk:
             tracing::warn!("no terminal emulator found on PATH");
             return Err(terminal::no_terminal_message());
         };
-        terminal.directory_command(&path).spawn().map_err(|error| {
+        let mut command = crate::host::detached(terminal.directory_command(&path));
+        command.spawn().map_err(|error| {
             let program = terminal.program().to_string_lossy();
             tracing::warn!(%error, %program, "unable to launch terminal");
             terminal.launch_failure(&error)

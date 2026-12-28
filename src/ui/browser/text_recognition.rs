@@ -29,16 +29,19 @@ const PICTURE_EXTENSIONS: [&str; 6] = ["png", "jpg", "jpeg", "webp", "bmp", "gif
 
 /// Whether Recognize Text applies to `entry`: a local picture, with the models downloaded.
 pub(super) fn offers_recognition(entry: &FileEntry) -> bool {
-    let is_picture = entry.location.native_path().is_some_and(|path| {
+    is_picture(entry) && text_recognition::is_installed(&text_recognition::directory())
+}
+
+/// A local picture of a kind the recognition reads.
+pub(super) fn is_picture(entry: &FileEntry) -> bool {
+    let has_ending = entry.location.native_path().is_some_and(|path| {
         path.extension()
             .and_then(|extension| extension.to_str())
             .is_some_and(|extension| {
                 PICTURE_EXTENSIONS.contains(&extension.to_ascii_lowercase().as_str())
             })
     });
-    is_picture
-        && !entry.is_directory()
-        && text_recognition::is_installed(&text_recognition::directory())
+    has_ending && !entry.is_directory()
 }
 
 impl ViewState {

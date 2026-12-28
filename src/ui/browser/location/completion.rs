@@ -72,6 +72,18 @@ impl Drop for PathCompletion {
     }
 }
 
+/// The box the user sees around the entry: the toolbar's path field, or the entry itself.
+fn visible_box(entry: &gtk::Entry) -> gtk::Widget {
+    let mut parent = entry.parent();
+    while let Some(widget) = parent {
+        if widget.has_css_class("path-field") {
+            return widget;
+        }
+        parent = widget.parent();
+    }
+    entry.clone().upcast()
+}
+
 fn format_highlighted_markup(display_name: &str, match_len: usize) -> String {
     if match_len == 0 {
         return glib::markup_escape_text(display_name).to_string();
@@ -469,8 +481,8 @@ impl PathCompletion {
         if !entry.is_mapped() || entry.width() <= 0 {
             return;
         }
-        // Include the entry's CSS padding and border, not just its text area.
-        let Some(bounds) = entry.compute_bounds(entry) else {
+        // Include the CSS padding and border, not just the entry's text area.
+        let Some(bounds) = visible_box(entry).compute_bounds(entry) else {
             return;
         };
         let width = bounds.width().ceil() as i32;

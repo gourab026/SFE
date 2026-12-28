@@ -14,6 +14,8 @@ use gtk::{glib, prelude::*};
 
 use super::{
     Watch, activity,
+    file_history::{self, Target},
+    git::Git,
     panel::{Panel, column, panel_row},
 };
 use crate::{
@@ -28,6 +30,7 @@ use crate::{
         browser::{BrowserView, WeakBrowserView},
         controls::pane_header_action,
         paged::PagedList,
+        preferences::PreferenceManager,
         security_scan::{self, Panel as SecurityPanel},
     },
 };
@@ -35,6 +38,7 @@ use crate::{
 mod automations;
 mod changes;
 mod day;
+mod git_automations;
 mod header;
 mod items;
 mod left_off;
@@ -75,6 +79,8 @@ pub(super) struct Page {
     snippets: Rc<PagedList>,
     items: items::Section,
     summary: summary::Section,
+    git: Rc<Git>,
+    git_automations: git_automations::Section,
     recent: gtk::Box,
     security: Rc<SecurityPanel>,
     opening: gtk::Box,
@@ -108,6 +114,16 @@ pub(crate) fn build(view: &BrowserView, id: &str) -> gtk::Widget {
     page.sync();
     // The widget keeps its page; everything inside refers back weakly.
     follow(&page, &scroll);
+    let weak = Rc::downgrade(&page);
+    PreferenceManager::shared().bind_preference(
+        &scroll,
+        PreferenceManager::git_in_projects,
+        move |_, _| {
+            if let Some(page) = weak.upgrade() {
+                page.offer_git();
+            }
+        },
+    );
     scroll.upcast()
 }
 
@@ -132,6 +148,8 @@ impl Page {
             let (notes, snippets) = notes::append_notes(&last, weak);
             let items = items::Section::new(&tabs.files, &last, weak);
             let summary = summary::Section::new(&panel_row(&tabs.files));
+            let git = Git::new(&view.downgrade());
+            tabs.git.append(&git.widget);
             let recent = append_panel(&tabs.files, "Recent files");
             let security = SecurityPanel::new(
                 |frame, title| Panel::of(frame, title).body,
@@ -140,6 +158,7 @@ impl Page {
                 id,
             );
             let opening = append_panel(&tabs.automations, "When it opens");
+            let git_automations = git_automations::Section::new(&tabs.automations);
             let actions = automations::append_actions(&tabs.automations, weak);
             let rules = automations::append_rules(&tabs.automations, weak);
             Self {
@@ -160,6 +179,8 @@ impl Page {
                 snippets,
                 items,
                 summary,
+                git,
+                git_automations,
                 recent,
                 security,
                 opening,
@@ -205,6 +226,29 @@ impl Page {
         worth::show(self);
     }
 
+    fn offer_git(&self) {
+        let repositories = self.repositories.borrow();
+        let tops: Vec<_> = repositories
+            .iter()
+            .map(|repository| repository.top.clone())
+            .collect();
+        drop(repositories);
+        let offered = PreferenceManager::shared().git_in_projects() && !tops.is_empty();
+        self.tabs.offer_git(offered);
+        self.git_automations.frame.set_visible(offered);
+        self.git.set_repositories(tops);
+        if offered {
+            self.git.opened();
+            let shows = file_history::take_for(&self.id).is_some_and(|target| match target {
+                Target::History(file) => self.git.show_history_from_menu(&file),
+                Target::Changes(top) => self.git.show_changes_in(&top),
+            });
+            if shows {
+                self.tabs.show_git();
+            }
+        }
+    }
+
     fn view(&self) -> Option<BrowserView> {
         self.view.upgrade()
     }
@@ -222,6 +266,7 @@ impl Page {
             self.shown.take();
             return;
         };
+        self.git.set_habits(project.git.clone());
         let before = self.shown.replace(Some(project.clone()));
         let changed = |same: fn(&Project, &Project) -> bool| {
             before.as_ref().is_none_or(|before| !same(before, &project))
@@ -252,6 +297,9 @@ impl Page {
         }
         if changed(|a, b| a.actions == b.actions) {
             automations::show_actions(self, &project);
+        }
+        if changed(|a, b| a.git == b.git) {
+            git_automations::show(self, &project);
         }
         if changed(|a, b| a.rules == b.rules) {
             self.waiting.take();

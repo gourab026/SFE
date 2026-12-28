@@ -6,7 +6,7 @@ use gtk::prelude::*;
 
 use crate::{
     i18n::{self, tr},
-    services::projects::{Activity, Project},
+    services::projects::{Activity, Project, Repository},
     ui::{
         accessibility,
         days::today,
@@ -34,6 +34,8 @@ pub(super) struct Columns([gtk::SizeGroup; COLUMNS.len()]);
 pub(super) struct Row {
     pub(super) id: String,
     pub(super) button: gtk::Button,
+    /// Work that is only on this computer.
+    unsent: gtk::Label,
     days: gtk::Box,
     changed: gtk::Label,
     size: gtk::Label,
@@ -69,8 +71,10 @@ impl Columns {
         let next = project.next_task().map_or("", |task| task.text.as_str());
         let days = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         let [changed, size] = ["project-row-detail"; 2].map(|class| label("", class));
+        let unsent = label("", "project-row-detail");
+        unsent.set_visible(false);
         let line = self.line([
-            name_cell(project).upcast(),
+            name_cell(project, &unsent).upcast(),
             stage_cell(project).upcast(),
             days.clone().upcast(),
             label(next, "project-row-name").upcast(),
@@ -86,6 +90,7 @@ impl Columns {
         Row {
             id: project.id.clone(),
             button,
+            unsent,
             days,
             changed,
             size,
@@ -94,6 +99,22 @@ impl Columns {
 }
 
 impl Row {
+    pub(super) fn show_unsent(&self, repositories: &[Repository]) {
+        let statuses = || repositories.iter().map(|repository| &repository.status);
+        let changes: usize = statuses()
+            .map(|status| status.changes + status.conflicts)
+            .sum();
+        let ahead = statuses().filter_map(|status| status.tracking);
+        let commits: usize = ahead.map(|tracking| tracking.ahead).sum();
+        let parts = [("changes", changes), ("commits_to_push", commits)];
+        let parts = parts.into_iter().filter(|(_, count)| *count > 0);
+        let parts: Vec<_> = parts
+            .map(|(kind, count)| i18n::count(kind, count))
+            .collect();
+        self.unsent.set_text(&parts.join(" · "));
+        self.unsent.set_visible(!parts.is_empty());
+    }
+
     /// Nothing is shown before the project was measured for the first time.
     pub(super) fn show(&self, activity: &Activity) {
         clear(&self.days);
@@ -108,12 +129,16 @@ impl Row {
     }
 }
 
-fn name_cell(project: &Project) -> gtk::Box {
+fn name_cell(project: &Project, below: &gtk::Label) -> gtk::Box {
     let icon = crate::assets::blank_icon(ICON_SIZE);
     look::show_icon(&icon, project);
     let cell = gtk::Box::new(gtk::Orientation::Horizontal, 12);
     cell.append(&icon);
-    cell.append(&label(&project.name, "project-row-name"));
+    let names = gtk::Box::new(gtk::Orientation::Vertical, 1);
+    names.set_valign(gtk::Align::Center);
+    names.append(&label(&project.name, "project-row-name"));
+    names.append(below);
+    cell.append(&names);
     cell
 }
 

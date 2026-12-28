@@ -3,6 +3,7 @@
 pub(crate) mod actions;
 pub mod appimage;
 pub mod background_index;
+pub mod backup;
 pub mod cleanup;
 pub mod compare;
 pub mod disk_usage;
@@ -12,6 +13,7 @@ mod dropped_content;
 pub mod duplicates;
 #[cfg(test)]
 mod file_activity_tests;
+pub mod file_kind;
 pub mod file_providers;
 mod file_source;
 pub mod file_tags;
@@ -21,6 +23,7 @@ pub mod git;
 pub mod habits;
 mod item_identity;
 pub(crate) mod jobs;
+pub mod keep_until;
 pub mod lan_share;
 pub mod letter_bookmarks;
 mod listeners;
@@ -39,8 +42,11 @@ mod remote_download;
 mod rotate_picture;
 mod search;
 pub mod sentrint;
+pub mod similar_photos;
+pub mod snapshots;
 pub mod templates;
 mod transfer_action;
+pub mod visits;
 pub mod zoxide;
 
 pub use strata_core::file_activity;
@@ -81,15 +87,15 @@ pub(crate) use native_fs::{
 };
 pub use navigation_history::NavigationHistory;
 pub use operations::{
-    ArchiveFormat, CancelledOperation, CompressRequest, CreateDirectoryRequest, CreateFileRequest,
-    CreateLinksRequest, DeleteBlocker, DeleteRequest, ExtractRequest, FailedItem, Holder,
-    KeptCause, KeptItem, LeftoverInside, MoveRecord, NameMode, OperationEvent, OperationProvider,
-    OperationRequestId, PasswordFailure, PasteItem, PasteRequest, PlaceEntryRequest,
-    PlacedSnapshot, RecoverRequest, RenameCause, RenameRecord, RenameRequest, RenamedItem,
-    ReplacedOriginal, RestoreRequest, RestoreSource, RestoreTrashItem, ReviewedLeftover, ShownName,
-    SkippedItem, SpaceDecision, SpaceShort, SpecialKind, TransferConflict, TransferReport,
-    TypedPath, UndoCopyRequest, UndoMergeRequest, UndoMoveItem, UndoMoveRequest, UndoRenameRequest,
-    validate_basename,
+    ArchiveFormat, CancelledOperation, CompressRequest, ContinueCopyRequest,
+    CreateDirectoryRequest, CreateFileRequest, CreateLinksRequest, DeleteBlocker, DeleteRequest,
+    ExtractRequest, FailedItem, Holder, InterruptedCopy, KeptCause, KeptItem, LeftoverInside,
+    MoveRecord, NameMode, OperationEvent, OperationProvider, OperationRequestId, PasswordFailure,
+    PasteItem, PasteRequest, PlaceEntryRequest, PlacedSnapshot, RecoverRequest, RenameCause,
+    RenameRecord, RenameRequest, RenamedItem, ReplacedOriginal, RestoreRequest, RestoreSource,
+    RestoreTrashItem, ReviewedLeftover, ShownName, SkippedItem, SpaceDecision, SpaceShort,
+    SpecialKind, TransferConflict, TransferReport, TypedPath, UndoCopyRequest, UndoMergeRequest,
+    UndoMoveItem, UndoMoveRequest, UndoRenameRequest, validate_basename,
 };
 pub use path_match::{PathMatcher, PathQuery};
 pub use remote_download::{

@@ -7,6 +7,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
+const DEVICES: &str = "/sys/dev/block";
 const MEMORY_CARD: &str = "SD";
 
 /// The kernel's `removable` flag marks a card reader's or pendrive's medium, but neither a
@@ -15,12 +16,25 @@ pub(super) fn device_is_removable(fd: BorrowedFd<'_>) -> bool {
     let Ok(stat) = rustix::fs::fstat(fd) else {
         return false;
     };
-    let device = PathBuf::from("/sys/dev/block").join(format!(
-        "{}:{}",
-        rustix::fs::major(stat.st_dev),
-        rustix::fs::minor(stat.st_dev)
-    ));
-    node_is_removable(&device, &mut HashSet::new())
+    let node = device_node(Path::new(DEVICES), stat.st_dev);
+    node_is_removable(&node, &mut HashSet::new())
+}
+
+fn device_node(devices: &Path, device: u64) -> PathBuf {
+    let (major, minor) = (rustix::fs::major(device), rustix::fs::minor(device));
+    devices.join(format!("{major}:{minor}"))
+}
+
+/// The kernel forgets a drive as soon as it is pulled out, while its folders can stay open.
+/// Filesystems without a device of their own, such as Btrfs, never tell.
+pub(super) fn device_is_gone(fd: BorrowedFd<'_>) -> bool {
+    rustix::fs::fstat(fd).is_ok_and(|stat| is_forgotten(Path::new(DEVICES), stat.st_dev))
+}
+
+fn is_forgotten(devices: &Path, device: u64) -> bool {
+    rustix::fs::major(device) != 0
+        && devices.is_dir()
+        && matches!(device_node(devices, device).try_exists(), Ok(false))
 }
 
 /// An encrypted or mapped device is as removable as those beneath it.

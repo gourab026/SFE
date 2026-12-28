@@ -1,6 +1,6 @@
 name: Build
 
-# Checks every pull request and push to main and builds the .deb, .rpm and AppImage. Nothing here can publish:
+# Checks every pull request and push to main and builds the .deb, .rpm, AppImage and Flatpak. Nothing here can publish:
 # a maintainer downloads the package, signs it offline and creates the release
 # (docs/packaging.md). Pull requests run without path filters because main requires
 # these checks, and a skipped required check never reports.
@@ -14,6 +14,10 @@ on:
   schedule:
     - cron: "17 5 * * 1"
   workflow_dispatch:
+    inputs:
+      tests:
+        description: Run only the tests whose names contain one of these words, and nothing else
+        default: ""
 
 permissions:
   contents: read
@@ -27,6 +31,7 @@ env:
 
 jobs:
   dependencies:
+    if: ${{ !inputs.tests }}
     name: Dependencies
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -72,26 +77,37 @@ jobs:
       - name: Formatting
         run: scripts/build-container.sh "$BASE" cargo fmt --all --check
       - name: Clippy
+        if: ${{ !inputs.tests }}
         run: scripts/build-container.sh "$BASE" cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - name: Clippy for the Debian package
+        if: ${{ !inputs.tests }}
         run: |
           scripts/build-container.sh "$BASE" env STRATA_UPDATER=deb STRATA_INTEGRATIONS=package \
             cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - name: Selected tests
+        if: inputs.tests
+        env:
+          TESTS: ${{ inputs.tests }}
+        run: |
+          read -ra tests <<< "$TESTS"
+          scripts/build-container.sh "$BASE" scripts/test-headless.py --locked --no-fail-fast -- "${tests[@]}"
       - name: Tests
+        if: ${{ !inputs.tests }}
         run: scripts/build-container.sh "$BASE" scripts/test-headless.py --locked --no-fail-fast
       - name: Tests for the Debian package
+        if: ${{ !inputs.tests }}
         run: |
           scripts/build-container.sh "$BASE" scripts/test-headless.py --locked --no-fail-fast \
             --config 'env.STRATA_UPDATER="deb"' --config 'env.STRATA_INTEGRATIONS="package"' \
             -- update default_app folder_routes integrations
       - name: Keep only third-party builds in the cache
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: ${{ steps.cache.outputs.cache-hit != 'true' && !inputs.tests }}
         run: |
           rm -rf target/debug/incremental target/debug/sfe* target/debug/examples
           find target/debug/deps target/debug/.fingerprint target/debug/build -maxdepth 1 \
             \( -name '*strata*' -o -name 'sfe-*' \) -exec rm -rf {} +
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: ${{ steps.cache.outputs.cache-hit != 'true' && !inputs.tests }}
         with:
           path: |
             target/cargo/registry
@@ -99,7 +115,7 @@ jobs:
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
   package:
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && !inputs.tests
     name: Debian package
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -146,7 +162,7 @@ jobs:
       - run: scripts/test-deb-install.sh "${{ matrix.base }}" package/sfe_*.deb
 
   rpm:
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && !inputs.tests
     name: Fedora
     uses: ./.github/workflows/rpm.yml
 
@@ -194,5 +210,39 @@ jobs:
         with:
           name: sfe-appimage
           path: target/package/sfe-*.AppImage
+          if-no-files-found: error
+          compression-level: 0
+
+  flatpak:
+    name: Flatpak
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sfe-deb
+          path: package
+      - name: Let the builder and the preview sandbox create namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Install the builder and the GNOME runtime
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive flathub org.gnome.Platform//51 org.gnome.Sdk//51
+      - name: Build from the Debian package
+        run: scripts/package-flatpak.sh package/sfe_*.deb
+      - name: Start it
+        run: |
+          version=$(dpkg-deb --field package/sfe_*.deb Version)
+          scripts/test-flatpak.sh target/package/sfe-*.flatpak "$version"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sfe-flatpak
+          path: target/package/sfe-*.flatpak
           if-no-files-found: error
           compression-level: 0

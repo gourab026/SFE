@@ -8,10 +8,10 @@ use std::{
     path::PathBuf,
 };
 
+use super::GitAutomations;
 use crate::services::git;
 
-/// Work younger than this is still going on, and needs no reminder.
-const SETTLED: i64 = 2 * 24 * 60 * 60;
+const DAY: i64 = 24 * 60 * 60;
 
 /// A repository a project reaches into.
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -40,6 +40,7 @@ pub struct Facts {
     /// Files waiting for the project's folder rules.
     pub waiting: BTreeSet<PathBuf>,
     pub repositories: Vec<Repository>,
+    pub git: GitAutomations,
 }
 
 /// In order of urgency.
@@ -121,12 +122,17 @@ pub fn advice(facts: &Facts, dismissed: &BTreeMap<String, String>, now: i64) -> 
     let problems = facts.problems.clone().map(Advice::Problems);
     let missing = (!facts.missing.is_empty()).then(|| Advice::Missing(facts.missing.clone()));
     let waiting = (!facts.waiting.is_empty()).then(|| Advice::Waiting(facts.waiting.clone()));
-    let left_behind = |repository: &&Repository| {
-        let last = repository.commits.first();
-        last.is_some_and(|last| now - last.time >= SETTLED)
+    // Younger work is still going on, and needs no reminder.
+    let left_behind = |wanted: bool, days: u16| {
+        let repositories = facts.repositories.iter().filter(move |_| wanted);
+        repositories.filter(move |repository| {
+            let last = repository.commits.first();
+            last.is_some_and(|last| now - last.time >= i64::from(days) * DAY)
+        })
     };
-    let repositories = || facts.repositories.iter().filter(left_behind);
-    let not_committed = repositories().filter_map(|repository| {
+    let habits = &facts.git;
+    let uncommitted = left_behind(habits.remind_uncommitted, habits.uncommitted_days);
+    let not_committed = uncommitted.filter_map(|repository| {
         let changes = repository.status.changes + repository.status.conflicts;
         (changes > 0).then(|| Advice::NotCommitted {
             top: repository.top.clone(),
@@ -134,7 +140,8 @@ pub fn advice(facts: &Facts, dismissed: &BTreeMap<String, String>, now: i64) -> 
             last_commit: repository.commits[0].time,
         })
     });
-    let not_pushed = repositories().filter_map(|repository| {
+    let unpushed = left_behind(habits.remind_unpushed, habits.unpushed_days);
+    let not_pushed = unpushed.filter_map(|repository| {
         let commits = repository.status.tracking.unwrap_or_default().ahead;
         (commits > 0).then(|| Advice::NotPushed {
             top: repository.top.clone(),

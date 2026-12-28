@@ -58,12 +58,13 @@ pub fn email_command(files: &[PathBuf]) -> Result<Command, String> {
 
 fn quiet<'a>(program: PathBuf, arguments: impl Iterator<Item = &'a Path>) -> Command {
     let mut command = Command::new(program);
+    command.args(arguments);
+    child_environment::restore_command(&mut command);
+    let mut command = crate::host::detached(command);
     command
-        .args(arguments)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
-    child_environment::restore_command(&mut command);
     command
 }
 

@@ -14,6 +14,7 @@ pub(in crate::adapters::local_operations) struct Copying {
     pub(in crate::adapters::local_operations) verify: bool,
     /// Go on without the items of a folder that cannot be copied.
     pub(in crate::adapters::local_operations) leave_out: bool,
+    pub(in crate::adapters::local_operations) record: Option<copy_engine::ItemRecord>,
 }
 
 impl Default for Copying {
@@ -24,6 +25,7 @@ impl Default for Copying {
             placed_entries: copy_engine::placed_budget(),
             verify: false,
             leave_out: false,
+            record: None,
         }
     }
 }
@@ -122,6 +124,7 @@ pub(in crate::adapters::local_operations) async fn replace_through_stage(
         manifest: moving,
         durable: durability.durable,
         verify: copying.verify,
+        record: copying.record,
         ..copy_engine::Options::default()
     };
     let (staged, mut sources, report) = copy_engine::copy_to_stage(

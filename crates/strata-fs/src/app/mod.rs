@@ -12,7 +12,7 @@ pub use browser::{
     Browser, BrowserColumnSnapshot, BrowserEvent, CursorToggle, FreshnessInput, LeftoverCard,
     PhotoListing, Presence, SUBFOLDER_PHOTOS_LIMIT, SelectionUpdate, VisibleDepths, VisualKind,
 };
-pub use browser::{RotationReplay, UndoAction, UndoStep, undo_steps};
+pub use browser::{RememberedPress, RotationReplay, UndoAction, UndoStep, undo_steps};
 pub use browser::{folder_destination_texts, trash_destination_texts, typed_location_uri};
 pub use navigation::{
     EntryInsertion, EntrySplice, FolderSortResolver, TreeRow, compare_display_names,

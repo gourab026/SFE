@@ -6,7 +6,7 @@ use std::time::SystemTime;
 
 use gtk::prelude::*;
 
-use super::look_up::unix_seconds;
+use super::{file_history, look_up::unix_seconds};
 use crate::{
     assets::icons,
     i18n::{self, tr},
@@ -18,6 +18,7 @@ use crate::{
         controls::pane_header_action,
         days::{day_name, local_day},
         page_parts::{label, link},
+        preferences::PreferenceManager,
     },
 };
 
@@ -31,13 +32,13 @@ pub(super) fn now() -> i64 {
     unix_seconds(SystemTime::now()).unwrap_or_default()
 }
 
-/// `project` is named where the advice of several stands together.
-pub(super) fn row(advice: &Advice, project: Option<&str>) -> Row {
+/// `of` names the project or the repository where the advice of several stands together.
+pub(super) fn row(advice: &Advice, of: Option<&str>) -> Row {
     let (icon, title, reason, action) = text(advice);
     let image = crate::assets::primary_icon(icon, 18);
     image.set_valign(gtk::Align::Start);
     let what = label(&title, "project-row-name");
-    let reason = match project {
+    let reason = match of {
         Some(name) => {
             rust_i18n::t!("%{label}: %{value}", label = name, value = reason).into_owned()
         }
@@ -72,6 +73,15 @@ pub(super) fn row(advice: &Advice, project: Option<&str>) -> Row {
     }
 }
 
+pub(super) fn repository_name(advice: &Advice) -> Option<String> {
+    match advice {
+        Advice::NotCommitted { top, .. } | Advice::NotPushed { top, .. } => {
+            Some(top.file_name()?.to_string_lossy().into_owned())
+        }
+        _ => None,
+    }
+}
+
 fn text(advice: &Advice) -> (&'static str, String, String, &'static str) {
     match advice {
         Advice::Problems(problems) => (
@@ -100,7 +110,7 @@ fn text(advice: &Advice) -> (&'static str, String, String, &'static str) {
             icons::GIT_BRANCH,
             i18n::count("changes_not_committed", *changes),
             last_commit_text(*last_commit),
-            "Open folder",
+            repository_action(),
         ),
         Advice::NotPushed {
             commits,
@@ -110,8 +120,16 @@ fn text(advice: &Advice) -> (&'static str, String, String, &'static str) {
             icons::GIT_BRANCH,
             i18n::count("commits_to_push", *commits),
             last_commit_text(*last_commit),
-            "Open folder",
+            repository_action(),
         ),
+    }
+}
+
+fn repository_action() -> &'static str {
+    if PreferenceManager::shared().git_in_projects() {
+        "Show"
+    } else {
+        "Open folder"
     }
 }
 
@@ -126,7 +144,11 @@ pub(super) fn follow(view: &BrowserView, id: &str, advice: &Advice) {
         Advice::Problems(_) => Location::for_scan_page(ScanPage::Results(id)),
         Advice::Missing(_) | Advice::Waiting(_) => Location::project(id),
         Advice::NotCommitted { top, .. } | Advice::NotPushed { top, .. } => {
-            Some(Location::local(top))
+            if PreferenceManager::shared().git_in_projects() {
+                file_history::ask_for_changes(id, top)
+            } else {
+                Some(Location::local(top))
+            }
         }
     };
     if let Some(location) = location {

@@ -639,7 +639,7 @@
   "Nothing inside": "비어 있음",
   "No integrations are bundled with this build.": "이 빌드에는 포함된 통합이 없습니다.",
   "Optional integrations bundled with Strata connect the context menu to other apps and services, such as sending files to a phone. They run with your permissions, like any program you install.": "SFE에 포함된 선택형 통합은 컨텍스트 메뉴를 다른 앱과 서비스에 연결합니다(예: 휴대전화로 파일 보내기). 설치한 다른 프로그램처럼 사용자의 권한으로 실행됩니다.",
-  "Raise the limits in Settings → General → Search & filtering.": "설정 → 일반 → 검색 및 필터링에서 제한을 높일 수 있습니다.",
+  "Raise the limits in Settings → Search → Search & filtering.": "설정 → 검색 → 검색 및 필터링에서 제한을 높일 수 있습니다.",
   "Reading what each item holds…": "각 항목의 내용을 읽는 중…",
   "Recovered item": "복구된 항목",
   "Review": "검토",
@@ -1723,7 +1723,7 @@
   "Recognized text": "인식된 텍스트",
   "No text was found in this picture.": "이 그림에서 텍스트를 찾지 못했습니다.",
   "Check the text before you rely on it: recognition can misread characters. You can correct it here before copying.": "인식이 글자를 잘못 읽을 수 있으니 사용하기 전에 확인하세요. 복사하기 전에 여기서 고칠 수 있습니다.",
-  "The text recognition models are not downloaded. Download them in Settings → General → Optional features.": "텍스트 인식 모델을 다운로드하지 않았습니다. 설정 → 일반 → 선택 기능에서 다운로드하세요.",
+  "The text recognition models are not downloaded. Download them in Settings → Search → Optional features.": "텍스트 인식 모델을 다운로드하지 않았습니다. 설정 → 검색 → 선택 기능에서 다운로드하세요.",
   "SFE will read the text in pictures in the chosen folders and keep it in a file on this computer. Pictures of ID cards, bank cards or other personal documents can end up in that file, and anyone who can read your files can read it. Turning this off deletes the file.": "SFE가 선택한 폴더의 그림에서 텍스트를 읽어 이 컴퓨터의 파일에 보관합니다. 신분증, 은행 카드 또는 기타 개인 문서를 찍은 그림의 내용도 이 파일에 들어갈 수 있으며, 사용자의 파일을 읽을 수 있는 사람은 누구나 이 파일을 읽을 수 있습니다. 끄면 파일이 삭제됩니다.",
   "Turn on": "켜기",
   "Add folder…": "폴더 추가…",
@@ -2249,6 +2249,9 @@
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "이런 파일을 자주 옮기는 폴더와, 여러 번 옮긴 뒤에는 폴더 규칙을 제안합니다. SFE는 파일 형식, 폴더, 횟수만 이 컴퓨터에 보관합니다. 끄면 지워집니다.",
   "settings_keywords.watch-folder-rules": "정리 프로젝트 자동 다운로드 이동 감시",
   "settings_keywords.learn-from-moves": "습관 학습 기록 제안 이동 개인정보 지우기",
+  "settings_keywords.new-file-dots": "새 파일 점 표시 다운로드 최근 마지막 방문",
+  "settings_keywords.right-click-menu": "컨텍스트 메뉴 항목 숨기기 표시 선택 오른쪽 클릭",
+  "settings_keywords.git-in-projects": "git 저장소 커밋 푸시 풀 브랜치 버전 관리 기록",
   "Copy Here": "여기에 복사",
   "Move Here": "여기로 이동",
   "Add to Shelf": "선반에 추가",
@@ -2598,5 +2601,6 @@
   "Samba could not be started": "Samba를 시작할 수 없습니다",
   "Set up sharing in Settings first": "먼저 설정에서 공유를 준비하세요",
   "Log out and in again to finish setting up sharing": "공유 설정을 마치려면 로그아웃했다가 다시 로그인하세요",
-  "Samba did not accept the change": "Samba가 변경을 받아들이지 않았습니다"
+  "Samba did not accept the change": "Samba가 변경을 받아들이지 않았습니다",
+  "projects.tab.home": "홈"
 }

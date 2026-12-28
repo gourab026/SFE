@@ -19,6 +19,7 @@ use super::{
     delete_moved_sources,
     deletion::{permanently_delete_keeping, permanently_delete_maybe_local},
     device_flush_failure, io_error,
+    journal::Journal,
     merge_aside::MergeAside,
     progress::TransferProgressTracker,
     removable_roots_for_paths,
@@ -381,6 +382,8 @@ pub(super) struct Settling {
     completed: Vec<usize>,
     failed: Vec<usize>,
     failures: Vec<String>,
+    /// On the disk before any original is deleted.
+    pub(super) record: Option<Arc<Journal>>,
 }
 
 impl Settling {
@@ -401,6 +404,7 @@ impl Settling {
             completed: Vec::new(),
             failed: Vec::new(),
             failures: Vec::new(),
+            record: None,
         }
     }
 
@@ -479,6 +483,9 @@ impl Settling {
     async fn close(&mut self, batches: Vec<Batch<Done>>) {
         // What complete copies owe is finished whatever stops the paste.
         let cancellable = gio::Cancellable::new();
+        if let Some(record) = self.record.clone().filter(|_| !batches.is_empty()) {
+            let _ = gio::spawn_blocking(move || record.sync()).await;
+        }
         for batch in batches {
             let closed = batch
                 .close(Some(&self.progress), &self.unlinks, &cancellable)

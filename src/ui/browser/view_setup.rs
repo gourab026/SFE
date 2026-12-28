@@ -441,6 +441,7 @@ fn new_view_state(parts: StateParts) -> Rc<ViewState> {
         extract_destination: RefCell::new(None),
         pending_archive_destination: RefCell::new(None),
         pending_delete_entries: RefCell::new(Vec::new()),
+        kept_leaving: RefCell::default(),
         pending_file_operation_animation: RefCell::new(None),
         pending_delete_dissolve: RefCell::new(None),
         delete_dissolve_request: Cell::new(None),

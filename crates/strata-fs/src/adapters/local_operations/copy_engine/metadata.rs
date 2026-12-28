@@ -53,7 +53,7 @@ fn skipped(name: &OsStr) -> bool {
 }
 
 /// Within two seconds, the coarsest granularity a mount stores.
-fn same_time(left: (i64, u32), right: (i64, u32)) -> bool {
+pub(super) fn same_time(left: (i64, u32), right: (i64, u32)) -> bool {
     let nanoseconds = |(seconds, nanoseconds): (i64, u32)| {
         i128::from(seconds) * 1_000_000_000 + i128::from(nanoseconds)
     };

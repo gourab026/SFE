@@ -19,7 +19,16 @@ pub(in crate::ui) const NEARLY_FULL: f64 = 0.9;
 /// Total and available bytes for a mounted path, or `None` when the
 /// filesystem does not report capacity.
 pub(in crate::ui) fn usage_for_path(path: &Path) -> Option<(u64, u64)> {
-    usage(&rustix::fs::statvfs(path).ok()?)
+    usage(&rustix::fs::statvfs(measured(path)).ok()?)
+}
+
+/// Where to look at the drive that `path` is on.
+pub(in crate::ui) fn measured(path: &Path) -> &Path {
+    if path == Path::new("/") {
+        crate::host::system_drive()
+    } else {
+        path
+    }
 }
 
 fn usage(stat: &StatVfs) -> Option<(u64, u64)> {

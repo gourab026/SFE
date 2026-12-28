@@ -175,6 +175,7 @@ fn text_command(bwrap: &Path, executable: &Path, job: &TextJob<'_>) -> Command {
         command.arg(SANDBOX_MODELS);
     }
     command.arg(&input);
+    let mut command = super::flatpak::boxed(command);
     command.stdin(Stdio::null());
     command.stdout(Stdio::piped());
     command.stderr(Stdio::null());

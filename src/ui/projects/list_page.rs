@@ -224,6 +224,16 @@ impl Page {
         let buttons = rows.iter().map(|row| row.button.clone().upcast());
         self.table.show(&buttons.collect::<Vec<gtk::Widget>>());
         self.rows.replace(rows);
+        self.show_unsent();
+    }
+
+    fn show_unsent(&self) {
+        let found = self.found.borrow();
+        for row in self.rows.borrow().iter() {
+            if let Some(found) = found.get(&row.id) {
+                row.show_unsent(&found.repositories);
+            }
+        }
     }
 
     fn show_activity(&self) {
@@ -277,6 +287,7 @@ impl Page {
                 missing,
                 waiting: files_waiting_in(&project.id),
                 repositories,
+                git: project.git.clone(),
             };
             let advice = advice_for(&facts, &project.dismissed, now);
             all.extend(
@@ -300,7 +311,9 @@ impl Page {
         }
         for (id, advice) in &advised {
             let name = super::find(id).map(|project| project.name);
-            let row = advice::row(advice, name.as_deref());
+            let repository = advice::repository_name(advice).filter(|of| Some(of) != name.as_ref());
+            let of: Vec<_> = name.into_iter().chain(repository).collect();
+            let row = advice::row(advice, Some(&of.join(" / ")));
             let (followed, of) = (advice.clone(), id.clone());
             self.on_click(&row.act, move |view, _| {
                 advice::follow(view, &of, &followed);
@@ -337,6 +350,7 @@ impl Page {
                     repositories,
                 };
                 page.found.borrow_mut().insert(project.id.clone(), found);
+                page.show_unsent();
                 page.show_advice();
                 if let Some(summary) = summary {
                     activity::note(&project.id, roots, summary);

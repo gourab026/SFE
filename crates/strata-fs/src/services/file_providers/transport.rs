@@ -346,14 +346,14 @@ fn run(
         stream.set_read_timeout(Some(Duration::from_millis(25)))?;
         stream.set_write_timeout(Some(Duration::from_millis(250)))?;
         let mut command = Command::new(&manifest.command[0]);
+        command.args(&manifest.command[1..]).current_dir("/");
+        crate::child_environment::restore_command(&mut command);
+        let mut command = crate::host::attached(command);
         command
-            .args(&manifest.command[1..])
-            .current_dir("/")
             .process_group(0)
             .stdin(Stdio::from(std::os::fd::OwnedFd::from(peer.try_clone()?)))
             .stdout(Stdio::from(std::os::fd::OwnedFd::from(peer)))
             .stderr(Stdio::null());
-        crate::child_environment::restore_command(&mut command);
         Ok((stream, command.spawn()?))
     };
     let (mut stream, mut child) = spawn().map_err(|_| Failure {

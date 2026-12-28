@@ -4,6 +4,7 @@ use super::*;
 use crate::services::git::Tracking;
 
 const NOW: i64 = 1_800_000_000;
+const SETTLED: i64 = 2 * DAY;
 
 fn repository(changes: usize, ahead: usize, last_commit: Option<i64>) -> Repository {
     Repository {
@@ -82,6 +83,7 @@ fn the_most_urgent_comes_first() {
         missing: missing(&["file:///a"]),
         waiting: waiting(&["/in/a.pdf"]),
         repositories: vec![repository(1, 0, Some(0))],
+        ..Facts::default()
     };
     let keys: Vec<_> = advice(&facts, &BTreeMap::new(), NOW)
         .iter()
@@ -143,4 +145,18 @@ fn dismissed_advice_returns_for_other_things_in_the_same_number() {
         assert!(advice(&before, &dismissed, NOW).is_empty(), "{shown:?}");
         assert_eq!(advice(&after, &dismissed, NOW).len(), 1, "{shown:?}");
     }
+}
+
+#[test]
+fn reminders_follow_the_project_s_own_choice() {
+    let mut facts = Facts {
+        repositories: vec![repository(1, 1, Some(NOW - 3 * DAY))],
+        ..Facts::default()
+    };
+    let count = |facts: &Facts| advice(facts, &BTreeMap::new(), NOW).len();
+    assert_eq!(count(&facts), 2);
+    facts.git.uncommitted_days = 7;
+    assert_eq!(count(&facts), 1);
+    facts.git.remind_unpushed = false;
+    assert_eq!(count(&facts), 0);
 }

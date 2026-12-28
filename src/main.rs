@@ -20,7 +20,7 @@ mod test_support;
 mod ui;
 mod util;
 
-use strata_core::{i18n, logging, metrics, model, storage, trusted_command};
+use strata_core::{host, i18n, logging, metrics, model, storage, trusted_command};
 use strata_desktop::{build_info, portal_setup};
 use strata_fs::{adapters, app, child_environment};
 use strata_preview::{media, sandbox, sandbox_helper};

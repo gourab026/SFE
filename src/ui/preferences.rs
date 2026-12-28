@@ -124,6 +124,16 @@ pub(crate) enum FileIconColors {
     Theme,
 }
 
+/// Where files that came since the last visit get a dot.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum NewFileDots {
+    Off,
+    #[default]
+    Downloads,
+    Everywhere,
+}
+
 /// What typing does while a file list has focus.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Typing {
@@ -261,13 +271,13 @@ pub(in crate::ui) struct Preferences {
     start_in_overview: bool,
     #[serde(default = "default_enabled")]
     sidebar_expanded: bool,
-    #[serde(default)]
+    #[serde(default = "default_enabled")]
     sidebar_pinned_collapsed: bool,
-    #[serde(default)]
+    #[serde(default = "default_enabled")]
     sidebar_devices_collapsed: bool,
-    #[serde(default)]
+    #[serde(default = "default_enabled")]
     sidebar_tags_collapsed: bool,
-    #[serde(default)]
+    #[serde(default = "default_enabled")]
     sidebar_projects_collapsed: bool,
     #[serde(default)]
     sidebar_sections: own_sections::OwnSections,
@@ -338,6 +348,11 @@ pub(in crate::ui) struct Preferences {
     #[serde(default = "default_enabled")]
     learn_from_moves: bool,
     #[serde(default)]
+    new_file_dots: NewFileDots,
+    /// The names in `menu_rows::CHOOSABLE` the user left out.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    hidden_menu_rows: Vec<String>,
+    #[serde(default)]
     welcomed: bool,
     #[serde(default = "default_enabled")]
     swipe_navigation: bool,
@@ -345,6 +360,8 @@ pub(in crate::ui) struct Preferences {
     expand_folders: bool,
     #[serde(default = "default_enabled")]
     watch_folder_rules: bool,
+    #[serde(default = "default_enabled")]
+    git_in_projects: bool,
     #[serde(default)]
     folder_sizes: bool,
     #[serde(default)]

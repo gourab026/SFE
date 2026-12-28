@@ -481,7 +481,6 @@ impl MountTable {
         }
     }
 
-    #[cfg(test)]
     pub(crate) fn fs_type_for(&self, path: &Path) -> Option<&str> {
         self.innermost(path)
             .map(|entry| entry.mount_type.fs_type.as_str())

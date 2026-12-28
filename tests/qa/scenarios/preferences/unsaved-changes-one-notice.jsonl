@@ -9,7 +9,7 @@
 {"keys_until":{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false},"focused":true}},"keys":["Tab"],"times":60,"check_first":true,"await_focus_change":{"timeout_ms":5000,"message":"Tab to move focus"},"exhausted":"Tab never reached the Folder peeking switch"}
 {"key":"space"}
 {"wait":{"present":{"role":"dialog","name":"Settings can't be saved"}},"message":"the save notice"}
-{"expect":{"subtree_text":{"target":{"role":"dialog","name":"Settings can't be saved"},"contains":"Changes last only until Strata closes"}}}
+{"expect":{"subtree_text":{"target":{"role":"dialog","name":"Settings can't be saved"},"contains":"Changes last only until SFE closes"}}}
 {"expect":{"subtree_text":{"target":{"role":"dialog","name":"Settings can't be saved"},"contains":"$config/sfe/settings.toml","strip_newlines":true}}}
 {"expect":{"state":{"target":{"role":["check box","toggle button","switch"],"name":"Folder peeking","rendered":false},"checked":true}}}
 {"key":"Escape"}

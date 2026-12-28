@@ -12,7 +12,7 @@ use crate::{
     ui::{
         browser_modes::{BrowserMode, ClickActivation, ClickCount},
         controls::{menu_option, number_stepper, segmented_control},
-        preferences::{PreferenceManager, Typing},
+        preferences::{NewFileDots, PreferenceManager, Typing},
     },
 };
 
@@ -163,12 +163,27 @@ pub(super) fn files_page(manager: &Rc<PreferenceManager>) -> (gtk::Widget, Vec<g
         },
     );
 
+    let projects = super::settings_group(&preferences, "PROJECTS");
+    append_preference_switch(
+        &projects,
+        &manager,
+        PreferenceSwitch {
+            title: "Git in projects",
+            description: "Show a Git tab on the page of a project with a repository, to commit, push and pull. A server is contacted only when you ask for it.",
+            read: PreferenceManager::git_in_projects,
+            write: PreferenceManager::set_git_in_projects,
+        },
+    );
+
     let clean_up = super::settings_group(&preferences, "CLEAN UP");
     append_preference_switch(&clean_up, &manager, FREE_UP_SPACE);
     append_preference_switch(&clean_up, &manager, RECOVER_DELETED_FILES);
     let sharing = super::settings_group(&preferences, "SHARING");
     append_preference_switch(&sharing, &manager, SEND_TO_PHONE);
-    super::network_sharing::append_network_sharing(&sharing, &manager);
+    // A Flatpak can't set up Samba on the computer.
+    if !crate::host::is_flatpak() {
+        super::network_sharing::append_network_sharing(&sharing, &manager);
+    }
 
     let performance = super::settings_group(&preferences, "PERFORMANCE");
     append_preference_switch(
@@ -511,6 +526,8 @@ fn append_browsing_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) 
         append_preference_switch(&browsing, manager, switch);
     }
     append_folder_view_options(&browsing, manager);
+    append_new_file_dots_option(&browsing, manager);
+    super::menu_rows::append(&browsing, manager);
 }
 
 fn append_search_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
@@ -540,6 +557,30 @@ fn append_search_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
     }
     append_search_limit_options(&search, manager);
     append_search_exclusions_option(&search, manager);
+}
+
+fn append_new_file_dots_option(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
+    let control = super::bindings::choice_menu(
+        manager,
+        "Dot on new files",
+        &[
+            ("In Downloads", NewFileDots::Downloads),
+            ("In every folder", NewFileDots::Everywhere),
+            ("Off", NewFileDots::Off),
+        ],
+        PreferenceManager::new_file_dots,
+        |manager, dots| {
+            manager.set_new_file_dots(dots);
+            if dots == NewFileDots::Off {
+                crate::ui::new_files::forget();
+            }
+        },
+    );
+    content.append(&super::control_row(
+        "Dot on new files",
+        "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.",
+        &control,
+    ));
 }
 
 fn append_typing_option(content: &gtk::Box, manager: &Rc<PreferenceManager>) {

@@ -46,6 +46,7 @@
 {"wait":{"selected":["readme.md","todo.txt"],"dir":"$root"},"message":"the selection to become ['readme.md', 'todo.txt']"}
 {"key":"Down"}
 {"key":"Down"}
+{"key":"Down"}
 {"wait":{"state":{"target":{"menu_item":"Copy"},"focused":true}},"message":"Copy focus after submenu return"}
 {"key":"Return"}
 {"wait":{"menu_items":null},"message":"the menu to close"}

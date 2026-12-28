@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! The page's three parts, one shown at a time.
+//! The page's parts, one shown at a time.
 
 use std::rc::Weak;
 
@@ -15,8 +15,11 @@ use crate::{
 pub(super) struct Tabs {
     pub(super) home: gtk::Box,
     pub(super) files: gtk::Box,
+    pub(super) git: gtk::Box,
     pub(super) automations: gtk::Box,
+    home_tab: gtk::ToggleButton,
     files_tab: gtk::ToggleButton,
+    git_tab: gtk::ToggleButton,
 }
 
 impl Tabs {
@@ -27,8 +30,9 @@ impl Tabs {
             .hhomogeneous(false)
             .vhomogeneous(false)
             .build();
-        let [home, files, automations] = [column(), column(), column()];
-        let [first, files_tab, last] = ["Home", "Files", "Automations"].map(|name| {
+        let [home, files, git, automations] = std::array::from_fn(|_| column());
+        let names = ["projects.tab.home", "Files", "Git", "Automations"];
+        let [first, files_tab, git_tab, last] = names.map(|name| {
             let tab = gtk::ToggleButton::builder()
                 .label(tr(name))
                 .has_frame(false)
@@ -37,10 +41,16 @@ impl Tabs {
             row.append(&tab);
             tab
         });
-        for tab in [&files_tab, &last] {
+        for tab in [&files_tab, &git_tab, &last] {
             tab.set_group(Some(&first));
         }
-        for (tab, content) in [(&first, &home), (&files_tab, &files), (&last, &automations)] {
+        git_tab.set_visible(false);
+        for (tab, content) in [
+            (&first, &home),
+            (&files_tab, &files),
+            (&git_tab, &git),
+            (&last, &automations),
+        ] {
             stack.add_child(content);
             let (stack, content) = (stack.downgrade(), content.downgrade());
             tab.connect_toggled(move |tab| {
@@ -64,9 +74,24 @@ impl Tabs {
         Self {
             home,
             files,
+            git,
             automations,
+            home_tab: first,
             files_tab,
+            git_tab,
         }
+    }
+
+    /// Whether there is a Git part at all.
+    pub(super) fn offer_git(&self, offered: bool) {
+        if !offered && self.git_tab.is_active() {
+            self.home_tab.set_active(true);
+        }
+        self.git_tab.set_visible(offered);
+    }
+
+    pub(super) fn show_git(&self) {
+        self.git_tab.set_active(true);
     }
 
     pub(super) fn show_files(&self) {

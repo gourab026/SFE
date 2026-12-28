@@ -37,6 +37,10 @@ impl Copy {
         }
     }
 
+    pub fn modified_seconds(&self) -> i64 {
+        self.modified.0
+    }
+
     /// The same regular file, unchanged since the scan.
     pub fn unchanged(&self) -> bool {
         fs::symlink_metadata(&self.path).is_ok_and(|metadata| {
@@ -145,7 +149,7 @@ fn is_hidden(path: &Path) -> bool {
         .is_some_and(|name| name.as_encoded_bytes().starts_with(b"."))
 }
 
-fn list(
+pub(super) fn list(
     root: &Path,
     cancel: &AtomicBool,
     unreadable: &mut usize,

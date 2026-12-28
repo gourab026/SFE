@@ -160,11 +160,13 @@ fn spawn_helper(
     let executable = resolve_renderer_executable(&current, &running, output.path())?;
     let bwrap = crate::trusted_command::resolve_unprivileged("bwrap")
         .map_err(|error| super::sandbox_unavailable(&error))?;
-    let backend = if matches!(operation, ParseOperation::PreviewMedia(_)) {
-        source.backend
-    } else {
-        MediaPreviewBackend::Software
-    };
+    // Graphics drivers are a separate part of a Flatpak that the box doesn't hold.
+    let backend =
+        if matches!(operation, ParseOperation::PreviewMedia(_)) && !crate::host::is_flatpak() {
+            source.backend
+        } else {
+            MediaPreviewBackend::Software
+        };
     let devices = gpu_devices(Path::new("/dev"), backend);
     let mut command = sandbox_command(
         &bwrap,

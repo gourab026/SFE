@@ -44,7 +44,6 @@ pub(super) struct DuplicatesView {
 impl DuplicatesView {
     pub(super) fn new(root: PathBuf, trash: gtk::Button) -> Rc<Self> {
         let widget = gtk::Box::new(gtk::Orientation::Vertical, 10);
-        widget.add_css_class("duplicates-body");
         let status = wrapping_label("duplicates-status");
         let note = wrapping_label("duplicates-note");
         note.set_text(&crate::i18n::tr(
@@ -227,7 +226,7 @@ fn still_safe(groups: &[Group], chosen: &HashSet<PathBuf>) -> (Vec<PathBuf>, boo
     (safe, dropped)
 }
 
-fn wrapping_label(class: &str) -> gtk::Label {
+pub(super) fn wrapping_label(class: &str) -> gtk::Label {
     let label = gtk::Label::new(None);
     label.add_css_class(class);
     label.set_xalign(0.0);
@@ -236,7 +235,7 @@ fn wrapping_label(class: &str) -> gtk::Label {
     label
 }
 
-fn progress_text(step: Progress) -> String {
+pub(super) fn progress_text(step: Progress) -> String {
     match step {
         Progress::Listing { files } => strata_core::i18n::count("files_found", files),
         Progress::Comparing { done, total } => rust_i18n::t!(

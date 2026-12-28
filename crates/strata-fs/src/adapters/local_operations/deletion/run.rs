@@ -22,6 +22,7 @@ use crate::{
     adapters::{
         bookmarks::DeletedPins,
         gio_file_for_location,
+        trash::TrashFolders,
         trash_support::{
             self, LeftoverWatch, SystemTrash, TrashEnvironment, TrashError, TrashFailure,
         },
@@ -253,20 +254,20 @@ impl Deleter {
             )
             .await;
         }
+        let workers = DeleteWorkers {
+            count: self.local_tree_worker_count,
+            deadline: self.deadline,
+        };
         if is_trash_item(&target.location) {
-            return delete_trash_item(&file, &self.cancellable)
+            return delete_trash_item(&file, &self.cancellable, workers)
                 .await
-                .map(|()| None)
-                .map_err(TrashError::permanent);
+                .map(|()| None);
         }
         permanently_delete_maybe_local_with_workers(
             file,
             target.is_directory,
             self.cancellable,
-            DeleteWorkers {
-                count: self.local_tree_worker_count,
-                deadline: self.deadline,
-            },
+            workers,
         )
         .await
         .map(|()| None)
@@ -282,13 +283,31 @@ fn is_trash_item(location: &Location) -> bool {
 async fn delete_trash_item(
     file: &gio::File,
     cancellable: &gio::Cancellable,
-) -> Result<(), glib::Error> {
+    workers: DeleteWorkers,
+) -> Result<(), TrashError> {
+    let target = await_cancellable(file, cancellable, |file, cancellable, result| {
+        file.query_info_async(
+            gio::FILE_ATTRIBUTE_STANDARD_TARGET_URI,
+            gio::FileQueryInfoFlags::NOFOLLOW_SYMLINKS,
+            glib::Priority::DEFAULT,
+            Some(cancellable),
+            move |output| result.resolve(output),
+        );
+    });
+    if let Ok(info) = target.await {
+        let folders = TrashFolders::current();
+        let direct = folders.delete(&info, cancellable, workers.count, workers.deadline);
+        if let Some(result) = direct.await {
+            return result;
+        }
+    }
     await_cancellable(file, cancellable, |file, cancellable, result| {
         file.delete_async(glib::Priority::DEFAULT, Some(cancellable), move |output| {
             result.resolve(output)
         });
     })
     .await
+    .map_err(TrashError::permanent)
 }
 
 struct Progress {

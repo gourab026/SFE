@@ -575,14 +575,7 @@ fn free_up_space_shows_in_the_trash_menu_only_when_turned_on() {
             overlay.set_child(Some(&content));
             let window = gtk::Window::builder().child(&overlay).build();
             window.present();
-            let trash = sidebar
-                .state
-                .place_rows
-                .borrow()
-                .iter()
-                .find(|(location, _)| *location == Location::uri("trash:///"))
-                .map(|(_, row)| row.clone())
-                .expect("Trash row");
+            let trash = place_row(&sidebar.state, "trash:///");
             let popover = find::<gtk::Popover>(&trash, |popover| {
                 popover.has_css_class("folder-context-popover")
             });
@@ -604,6 +597,73 @@ fn free_up_space_shows_in_the_trash_menu_only_when_turned_on() {
             window.destroy();
         },
     );
+}
+
+#[test]
+fn closing_a_row_menu_returns_focus_to_where_it_was() {
+    crate::test_support::gtk_test(
+        "ui::window::tests::sidebar::closing_a_row_menu_returns_focus_to_where_it_was",
+        || {
+            PreferenceManager::seed_saved_preferences_for_test();
+            let preferences = PreferenceManager::shared();
+            preferences.set_sidebar_show_trash(true);
+            let view = browser_for_window();
+            let sidebar = build_sidebar(view.clone(), preferences, false);
+            let files = gtk::Button::with_label("files");
+            let content = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+            content.append(&sidebar.widget);
+            content.append(&files);
+            let window = gtk::Window::builder().child(&content).build();
+            window.present();
+            wait_until(|| files.is_mapped(), "the window");
+            let trash = place_row(&sidebar.state, "trash:///");
+            let popover = find::<gtk::Popover>(&trash, |popover| {
+                popover.has_css_class("folder-context-popover")
+            });
+            let focused = || gtk::prelude::RootExt::focus(&window);
+
+            for before in [files.upcast_ref::<gtk::Widget>(), trash.upcast_ref()] {
+                gtk::prelude::RootExt::set_focus(&window, Some(before));
+                press_secondary(&trash);
+                wait_until(
+                    || focused().is_some_and(|widget| widget.is_ancestor(&popover)),
+                    "the menu to take focus",
+                );
+                popover.popdown();
+                wait_until(|| !popover.is_mapped(), "the menu to close");
+                // GTK may still move focus during the next frames.
+                let settled = Instant::now() + Duration::from_millis(200);
+                while Instant::now() < settled {
+                    gtk::glib::MainContext::default().iteration(false);
+                    std::thread::sleep(Duration::from_millis(2));
+                }
+                assert_eq!(focused().as_ref(), Some(before));
+            }
+            view.browser().clear_observer();
+            sidebar.disconnect();
+            window.destroy();
+        },
+    );
+}
+
+fn place_row(state: &super::super::SidebarState, uri: &str) -> gtk::Button {
+    state
+        .place_rows
+        .borrow()
+        .iter()
+        .find(|(location, _)| *location == Location::uri(uri))
+        .map(|(_, row)| row.clone())
+        .expect("sidebar row")
+}
+
+fn press_secondary(row: &gtk::Button) {
+    let controllers = row.observe_controllers();
+    let click = (0..controllers.n_items())
+        .filter_map(|index| controllers.item(index))
+        .filter_map(|controller| controller.downcast::<gtk::GestureClick>().ok())
+        .find(|click| click.button() == 3)
+        .expect("a secondary click");
+    click.emit_by_name::<()>("pressed", &[&1i32, &8.0f64, &8.0f64]);
 }
 
 #[test]

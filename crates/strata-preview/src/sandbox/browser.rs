@@ -874,7 +874,7 @@ impl ProcessWorker {
             .map_err(|error| io::Error::other(super::sandbox_unavailable(&error)))?;
         let mut command = super::runtime_command(&bwrap, true);
         command
-            .args(["--ro-bind"])
+            .arg("--ro-bind")
             .arg(executable)
             .arg("/app/strata")
             .args([
@@ -896,7 +896,9 @@ impl ProcessWorker {
                 "--",
                 "/app/strata",
                 "--browser-worker",
-            ])
+            ]);
+        let mut command = super::flatpak::boxed(command);
+        command
             .stdin(Stdio::from(std::os::fd::OwnedFd::from(child_socket)))
             .stdout(Stdio::null())
             .stderr(Stdio::null());

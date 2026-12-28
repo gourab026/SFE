@@ -86,8 +86,7 @@ pub(super) fn run_in_terminal(command: &str, finished: &str, status: &gtk::Label
     glib::MainContext::default().spawn_local(async move {
         let launched = terminal::spawn_reaped(move || {
             let terminal = Terminal::resolve().ok_or_else(terminal::no_terminal_message)?;
-            terminal
-                .exec_command(&arguments)
+            crate::host::detached(terminal.exec_command(&arguments))
                 .spawn()
                 .map_err(|error| terminal.launch_failure(&error))
         })

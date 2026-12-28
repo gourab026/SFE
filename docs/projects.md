@@ -17,6 +17,9 @@ Projects are listed on the Overview and in the sidebar, which starts with **All 
 shows the eight newest below it. Ctrl+K finds them by name. No list on these pages is longer than
 eight rows; the arrows below it turn to the next ones.
 
+**All projects** also shows, below a project's name, how many changes are not committed and how many
+commits are not pushed. This is read on this computer; no server is asked.
+
 ## Keyboard shortcuts
 
 | Shortcut | Action |
@@ -54,7 +57,7 @@ and measures one again after five minutes at the earliest.
 
 ## The page
 
-A project's page has three tabs.
+A project's page has three tabs, and a **Git** tab when one of its folders is in a repository.
 
 ### Home
 
@@ -65,7 +68,7 @@ A project's page has three tabs.
   **Open project**. There is no picture while thumbnails are turned off.
 - **Worth a look** names at most three things: problems a security scan found, missing items,
   files waiting for a folder rule, and work in Git that was left uncommitted or unpushed for two
-  days or more. The rules are fixed and run on this computer, without AI. Dismissed advice
+  days or more, which **Show** opens on the Git page. The rules are fixed and run on this computer, without AI. Dismissed advice
   comes back for a new scan, other items or files, or the next commit.
 - **Numbers**: files changed this week and today, tasks done, the Git branch, and the size. One
   without anything to count is not shown.
@@ -101,9 +104,48 @@ A project's page has three tabs.
 **Search in project…** at the top searches only the project's folders, and **Add** adds folders,
 files, apps and links. **More** has **Edit…**, **Set stages…** and **Delete…**.
 
+### Git
+
+Commits, pushes and pulls in the project's repositories. It uses the system's `git`, 2.31 or
+newer, and shows the repository as it is at that moment, whatever a terminal did before.
+Nothing is changed or sent without a click. Turn the tab off with **Settings → Files → Git in
+projects**.
+
+- **Changes** lists what is not committed. Tick files, blocks or single lines for the next
+  commit, then write a summary. **Amend last commit** and **Undo** are offered only while no
+  server has that commit. A tick is Git's own staging area, so `git status` shows the same.
+- **Discard** moves the edited file to the Trash before the old version takes its place.
+- **History** lists the commits with their branches, eight at a time. A commit shows its files
+  and lines. **Restore this version…** brings one file back, also with the present one in the
+  Trash. **Revert commit** adds a commit that undoes an older one. **File history** lists only
+  the commits that changed a file; **More → History…** in the menu of a file in the project
+  opens the same list.
+- **The branch button** lists the branches here and on the server, to switch, create, rename or
+  delete them. SFE asks first when commits would be on no other branch and no server. Files
+  with changes that a switch would overwrite stop it.
+- **Fetch**, **Pull** and **Push** are the only actions that contact a server, unless you turn
+  on **Fetch when the project opens** under **Automations**. SFE never asks for
+  a password; it uses the sign-in Git already has. Pull only moves forward: when both sides have
+  new commits it says so and offers to merge. SFE never pushes with force.
+- **A repository that brings its own commands or settings**, such as hooks, filters or a proxy,
+  cannot use them until they are allowed. The question lists them, those of its submodules
+  included, and comes again when one changes.
+
 ## Automations
 
 The **Automations** tab also has **When it opens**, for the saved tabs and the terminal.
+
+**Git** appears there as soon as the project has a repository. It reminds, asks and suggests; it
+never commits, pushes, deletes or changes a file by itself.
+
+- On from the start: reminders on **Home** about uncommitted work and commits not pushed, after
+  two days; a question before a commit that holds passwords, keys or files over 50 MB; and
+  suggesting build output such as `node_modules` for `.gitignore`.
+- Off from the start: suggesting merged branches to delete, and **Fetch when the project opens**,
+  the only one that contacts a server.
+
+The search for keys knows common file names, private keys and the keys of well-known services.
+It cannot find every secret.
 
 **Actions** are ordinary [custom actions](custom-actions.md). One that belongs to
 a project is offered only inside that project's folders. **New command…** makes

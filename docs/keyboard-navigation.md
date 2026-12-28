@@ -257,7 +257,7 @@ part of the name while one is being typed, and the quick preview otherwise. When
 starts with the text, the pane filter opens with it, so nothing typed is lost. **/**
 always opens the filter.
 
-**Settings → General → Typing in a file list** chooses between **Goes to the file**,
+**Settings → Search → Typing in a file list** chooses between **Goes to the file**,
 **Filters the list** (the first letter opens the filter) and **Does nothing**. The portal
 file chooser follows the same choice.
 

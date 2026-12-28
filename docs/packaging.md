@@ -1,7 +1,7 @@
 # Distribution packaging
 
 SFE ships a Debian package, which updates itself from Settings, a Fedora package and a Nix
-package, which their package managers update, and an AppImage, which the user replaces by
+package, which their package managers update, a [Flatpak](#flatpak) for trying, and an AppImage, which the user replaces by
 hand. The upstream Strata packaging (AUR, COPR and
 the release-archive installer) is not part of SFE.
 
@@ -104,9 +104,13 @@ sudo apt install ./target/package/sfe_*.deb
 
 `.github/workflows/build.yml` runs on every push to `main`: formatting, Clippy, and the
 whole test suite on Debian testing, then the package on Debian 13, which it installs and
-opens on Debian 13, Debian testing, Ubuntu 26.04 and Kali, and an [AppImage](#appimage) from
-that package. It has no secrets and cannot publish. `scripts/build-container.sh` and `scripts/test-deb-install.sh` run the same steps
+opens on Debian 13, Debian testing, Ubuntu 26.04 and Kali, and an [AppImage](#appimage) and
+a [Flatpak](#flatpak) from that package. It has no secrets and cannot publish. `scripts/build-container.sh` and `scripts/test-deb-install.sh` run the same steps
 locally with Docker.
+
+To run only some tests on a branch, start it by hand with words from their names:
+`gh workflow run build.yml --ref <branch> -f tests="continued backup"`. Nothing else is built
+then, so a green result covers those tests only.
 
 To release, set the version in `Cargo.toml` and `Cargo.lock`, push `main`, and wait for
 the workflow to pass. Then take the packages and the AppImage it built for that commit, sign
@@ -116,6 +120,7 @@ the `.deb` on the machine that holds the key, and upload everything:
 gh run download <run id> --name sfe-deb --dir release
 gh run download <run id> --name sfe-rpm --dir release
 gh run download <run id> --name sfe-appimage --dir release
+gh run download <run id> --name sfe-flatpak --dir release
 scripts/sign_deb_update.py --key <private key> release/sfe_*.deb
 gh release create v<version> --target <commit> release/*
 ```
@@ -205,9 +210,42 @@ out, because they must name a program in a fixed place. **Settings â†’ General â
 manager** stays off until an SFE launcher is installed, and then uses the program that
 launcher starts, never the folder the AppImage is opened in.
 
+## Flatpak
+
+`scripts/package-flatpak.sh` builds `target/package/sfe-<version>-<arch>.flatpak` from the
+files of the Debian package, so both hold the same program. It needs `flatpak-builder`, and
+`org.gnome.Platform//51` and `org.gnome.Sdk//51` from Flathub. The manifest in
+`packaging/flatpak/` adds Poppler, which the GNOME runtime lacks. The file is a test
+version: it has no update source, so a new one is installed by hand.
+
+```bash
+flatpak install --user ./sfe-<version>-x86_64.flatpak
+flatpak run app.sfe.Sfe
+```
+
+A file manager needs the whole computer, so this Flatpak protects SFE's previews, not the
+computer from SFE. It may read and change all files the user can, and start programs outside.
+
+| Part | How it works in the Flatpak |
+|---|---|
+| Settings, Trash, thumbnails | The user's own folders. `packaging/flatpak/sfe` sets them before SFE starts |
+| Previews | The computer's bubblewrap opens the same box as everywhere else, filled with the Flatpak's runtime. Without bubblewrap there are no previews |
+| Git, terminal, actions, wallpaper, drive tools | Started on the computer with `flatpak-spawn --host`, with the user's own search path |
+| Opening files | Through the desktop portal, which shows the computer's apps |
+| `/usr` and `/etc` | Show the Flatpak's runtime. The computer's are under `/run/host` |
+
+Left out: SFE's own updates, Share on Network, What's using this?, and hardware video
+decoding. Camera photos without a picture inside and icons of AppImages have no thumbnail,
+because their decoders aren't in the runtime.
+
+All of this goes through `strata_core::host`. Code that starts an outside program wraps the
+finished command in `host::attached`, or `host::detached` when the program may outlive SFE,
+and sets the streams after that. Only environment variables that the command names itself
+reach the computer.
+
 ## Other distributions
 
-Flatpak has its own dependency, sandboxing, update, and review requirements and is tracked as a separate issue. The install-source marker must not be reused for it until those provider-specific semantics are designed; the Nix and Fedora packages rely on the updater being compiled out, not on such a design.
+A distribution's own Flatpak or Flathub build has its own dependency, sandboxing, update, and review requirements. The install-source marker in `packaging/flatpak/` belongs to the test version described under [Flatpak](#flatpak) and must not be reused for other packages; the Nix and Fedora packages rely on the updater being compiled out.
 
 ### Building without the in-app updater
 

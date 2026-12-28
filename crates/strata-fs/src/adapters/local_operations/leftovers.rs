@@ -25,7 +25,7 @@ use super::{
     copy_engine::now,
     deferred_close::{self, Pause, Wait},
     fs_ops::{Entry, EntryStat, FsOps, fs},
-    holders, item_error,
+    holders, item_error, journal,
     mount_profile::{known_mount, name_limit},
     names::numbered_names,
     native_fs::{open_local_parent_directory, os_error_detail},
@@ -74,7 +74,7 @@ impl Deadline {
         self.removed.fetch_add(1, Ordering::Relaxed);
     }
 
-    pub(super) fn removed(&self) -> usize {
+    pub(crate) fn removed(&self) -> usize {
         self.removed.load(Ordering::Relaxed)
     }
 }
@@ -683,7 +683,15 @@ pub(super) fn start_review(
     };
     let lane = folder.clone();
     let reviewed = mount_lanes::run(&lane, Class::Interactive, move |progress| {
-        review(fs(), &folder, &names, progress)
+        let mut reviewed = review(fs(), &folder, &names, progress);
+        // A copy that can go on has a question of its own.
+        let claimed = journal::claimed_stages(&folder);
+        for leftover in &mut reviewed {
+            if claimed.contains(&leftover.name) {
+                leftover.size = None;
+            }
+        }
+        reviewed
     });
     let task = glib::MainContext::default().spawn_local(async move {
         done(reviewed.await.unwrap_or_default());

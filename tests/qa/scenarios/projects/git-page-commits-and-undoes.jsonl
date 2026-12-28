@@ -1,0 +1,38 @@
+{"scenario":"git-page-commits-and-undoes","modes":["columns"],"tree":{"website":{"readme.md":"# Website\n",".git":{"HEAD":"ref: refs/heads/main\n","config":"[core]\n\trepositoryformatversion = 0\n\tbare = false\n[user]\n\tname = Test\n\temail = test@example.invalid\n","objects":{},"refs":{"heads":{}}}}},"setup":[{"fs":{"path":"$data/sfe","mkdir":true,"parents":true}},{"fs":{"path":"$data/sfe/projects.json","write":"{\"version\": 1, \"projects\": [{\"id\": \"website\", \"name\": \"Launch\", \"items\": [{\"kind\": \"folder\", \"target\": \"file://$fixture/website\"}]}]}"}}],"quality":{"impact":5,"coverage":5,"criticality":5,"diagnostic":3,"score":88,"note":"Only check of the Git page against a real git: a new repository, two commits and Undo, with the files and the message kept"}}
+{"wait":{"present":{"role":"button","name":"Projects"}},"message":"the Projects heading in the sidebar"}
+{"settle":{"role":"button","name":"Projects"}}
+{"open_menu":{"role":"button","name":"Projects"},"until":{"present":{"sidebar":"Launch"}},"message":"the heading to open and list the project"}
+{"settle":{"sidebar":"Launch"}}
+{"click":{"sidebar":"Launch"}}
+{"wait":{"present":{"role":"toggle button","name":"Git"}},"message":"the Git tab of a project with a repository"}
+{"settle":{"role":"toggle button","name":"Git"}}
+{"click":{"role":"toggle button","name":"Git"}}
+{"wait":{"present":{"role":"check box","name":"Added: readme.md"}},"message":"the new file in the list of changes"}
+{"settle":{"role":"check box","name":"Added: readme.md"}}
+{"click":{"role":"check box","name":"Added: readme.md"}}
+{"wait":{"present":{"role":"button","name":"Commit 1 file to main"}},"message":"the button to name one file and the branch"}
+{"settle":{"role":"text","name":"Summary"}}
+{"click":{"role":"text","name":"Summary"}}
+{"type":"first"}
+{"key":"Return"}
+{"wait":{"absent":{"role":"check box","name":"Added: readme.md"}},"message":"the committed file to leave the list","timeout_ms":20000}
+{"fs":{"path":"website/.git/refs/heads/main","exists":true},"message":"the first commit on the branch"}
+{"fs":{"path":"website/readme.md","write":"# Website\n\nNew text\n"}}
+{"wait":{"present":{"role":"check box","name":"Modified: readme.md"}},"message":"the page to notice the changed file by itself","timeout_ms":20000}
+{"settle":{"role":"check box","name":"Modified: readme.md"}}
+{"click":{"role":"check box","name":"Modified: readme.md"}}
+{"wait":{"present":{"role":"button","name":"Commit 1 file to main"}},"message":"the changed file to be ticked"}
+{"settle":{"role":"text","name":"Summary"}}
+{"click":{"role":"text","name":"Summary"}}
+{"type":"second"}
+{"key":"Return"}
+{"wait":{"absent":{"role":"check box","name":"Modified: readme.md"}},"message":"the second commit to finish","timeout_ms":20000}
+{"wait":{"present":{"role":"button","name":"Undo commit"}},"message":"the last commit with its Undo"}
+{"settle":{"role":"button","name":"Undo commit"}}
+{"click":{"role":"button","name":"Undo commit"}}
+{"wait":{"present":{"role":"check box","name":"Modified: readme.md"}},"message":"the change to come back as not committed","timeout_ms":20000}
+{"fs":{"path":"website/readme.md","text":"# Website\n\nNew text\n"},"message":"the file to keep its text"}
+{"wait":{"present":{"role":"text","name":"Summary"}},"message":"the message fields"}
+{"settle":{"role":"text","name":"Summary"}}
+{"click":{"role":"text","name":"Summary"}}
+{"wait":{"field":{"name":"Summary","text":"second"}},"message":"the message of the undone commit to be back"}

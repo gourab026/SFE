@@ -93,3 +93,27 @@ fn links_and_special_files_are_refused_and_limits_hold() {
         Err(TagError::Io(_))
     ));
 }
+
+#[test]
+fn a_note_is_kept_until_it_is_emptied() {
+    let folder = tempfile::tempdir().expect("folder");
+    let path = folder.path().join("scan.pdf");
+    std::fs::write(&path, "x").expect("file");
+    if matches!(note::write(&path, "a"), Err(TagError::Unsupported)) {
+        return;
+    }
+    let text = "Signed copy.\nThe original is with Ana, 2nd drawer.";
+    note::write(&path, text).expect("note");
+    assert_eq!(note::read(&path).expect("note"), text);
+    let long = "x".repeat(note::MAX_NOTE_CHARS + 1);
+    assert!(matches!(note::write(&path, &long), Err(TagError::TooMany)));
+    assert_eq!(note::read(&path).expect("note"), text);
+    note::write(&path, " \n").expect("note");
+    assert_eq!(note::read(&path).expect("note"), "");
+    let link = folder.path().join("link");
+    std::os::unix::fs::symlink(&path, &link).expect("link");
+    assert!(matches!(
+        note::write(&link, "a"),
+        Err(TagError::NotAFileOrFolder)
+    ));
+}

@@ -23,10 +23,10 @@ use rustix::{
 };
 
 use super::{
-    Barrier, Copy, Created, Failure, Mount, Opened, Placing, Source, Written, best_effort,
-    creation_failure,
+    Barrier, Compared, Copy, Created, Failure, Found, Mount, Opened, Placing, Source, Written,
+    best_effort, creation_failure,
     data::Data,
-    direct_folder, from_stage, is_fatal, is_unsupported,
+    different_item, direct_folder, from_stage, is_fatal, is_unsupported,
     links::{self, Links, Role, Torn},
     lock,
     manifest::{self, Pending},

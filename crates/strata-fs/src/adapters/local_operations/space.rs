@@ -25,6 +25,8 @@ pub(super) struct Room<'a> {
     pub profile: &'a MountProfile,
     pub sizes: &'a TransferSizes,
     pub crossing: &'a [bool],
+    /// Bytes an earlier run of the paste already wrote.
+    pub already: u64,
 }
 
 /// Fails as cancelled when the user does not want a paste that will not fit.
@@ -79,6 +81,7 @@ impl Room<'_> {
             .filter(|(_, crossing)| **crossing || !free_of_charge)
             .filter_map(|(size, _)| *size)
             .fold(0, u64::saturating_add)
+            .saturating_sub(self.already)
     }
 }
 

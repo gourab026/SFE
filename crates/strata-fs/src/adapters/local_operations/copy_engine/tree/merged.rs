@@ -156,12 +156,44 @@ impl Live {
                     let child = (name, planned, existing.identity);
                     self.merge_folder((tree, queue), child, names);
                 }
+                Some(existing) if tree.copy.fills_in => {
+                    if self.settle_existing(tree, (&name, &planned.target), &existing)? {
+                        new.push((name, kind, planned));
+                    }
+                }
                 // A name taken since the merge was planned gets a number
                 // when the child is placed.
                 _ => new.push((name, kind, planned)),
             }
         }
         Ok(new)
+    }
+
+    /// For a copy that goes on: what is there already is a copy of its source, or is left
+    /// alone. Returns whether the item is still to be copied.
+    fn settle_existing(
+        &self,
+        tree: &Tree,
+        (name, target_name): (&OsStr, &OsStr),
+        existing: &EntryStat,
+    ) -> Result<bool, Failure> {
+        let copy = &tree.copy;
+        let found = Found {
+            dir: &self.dir,
+            name: target_name,
+            stat: existing,
+        };
+        let source = Entry::new(&*self.source, name);
+        match copy.copy_found(source, self.recorded.as_deref(), &found) {
+            Ok(Compared::Copy(published)) => {
+                lock(&tree.copies).push(published);
+                return Ok(false);
+            }
+            Ok(Compared::CutOff) => return Ok(true),
+            Ok(Compared::Different) => self.leave_out(copy, name, different_item(target_name)),
+            Err(failure) => self.leave_out(copy, name, failure),
+        }
+        .map(|()| false)
     }
 
     fn merge_folder(

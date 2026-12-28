@@ -20,4 +20,4 @@
 {"wait":{"pref":{"key":"interface_text_size","value":23}},"message":"wheel outside the PDF to resize interface text despite PDF keyboard focus"}
 {"click":{"entry":"page.pdf"}}
 {"key":"ctrl+0"}
-{"wait":{"pref":{"key":"interface_text_size","value":13}},"message":"reset outside the PDF to restore interface text size"}
+{"wait":{"pref":{"key":"interface_text_size","value":null}},"message":"reset outside the PDF to restore interface text size"}

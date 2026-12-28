@@ -68,16 +68,17 @@ impl MainContextLock {
 
 impl Drop for MainContextGuard<'_> {
     fn drop(&mut self) {
-        if !std::thread::panicking() {
-            return;
-        }
         let context = glib::MainContext::default();
+        let mut left_behind = false;
         for id in self.first_source..next_source_id() {
             if let Some(task) = task_at(&context, id) {
                 task.destroy();
+                left_behind = true;
             }
         }
-        settle(&context);
+        if left_behind || std::thread::panicking() {
+            settle(&context);
+        }
     }
 }
 

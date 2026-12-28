@@ -367,14 +367,29 @@ fn append_line(space: &gtk::Box, points: Vec<(Day, u64)>) {
         return;
     }
     let summary = since(first, last.1);
-    let caption = note(&summary);
-    let resting = summary.clone();
-    let shown = caption.clone();
+    let (captions, resting, by_point) = line_captions(&summary, &points);
+    let shown = captions.clone();
     let line = free_line(points, &summary, move |point| {
-        shown.set_text(&point.map_or_else(|| resting.clone(), free_on));
+        shown.set_visible_child(point.map_or(&resting, |index| &by_point[index]));
     });
     space.append(&line);
-    space.append(&caption);
+    space.append(&captions);
+}
+
+/// The summary and a text for each point, in the room of the largest one: the line above
+/// must keep its width while the pointer moves over it.
+fn line_captions(
+    summary: &str,
+    points: &[(Day, u64)],
+) -> (gtk::Stack, gtk::Label, Vec<gtk::Label>) {
+    let captions = gtk::Stack::new();
+    let resting = note(summary);
+    captions.add_child(&resting);
+    let by_point: Vec<_> = points.iter().map(|point| note(&free_on(*point))).collect();
+    for caption in &by_point {
+        captions.add_child(caption);
+    }
+    (captions, resting, by_point)
 }
 
 fn free_on((day, free): (Day, u64)) -> String {

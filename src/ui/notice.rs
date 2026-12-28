@@ -59,6 +59,68 @@ pub(super) fn show_offer(
     remove_after(OFFER_TIME, (overlay, &dock, &list, &row));
 }
 
+type Answer<'a> = (&'a str, Box<dyn Fn()>);
+
+pub(super) struct Answers<'a> {
+    pub(super) first: Answer<'a>,
+    pub(super) main: Answer<'a>,
+    /// For the button that closes the question.
+    pub(super) later: Box<dyn Fn()>,
+}
+
+/// A question that stays until it is answered or closed.
+pub(super) fn show_question(overlay: &gtk::Overlay, text: &str, answers: Answers<'_>) {
+    let overlay = &super::modal::window_overlay(overlay).unwrap_or_else(|| overlay.clone());
+    let (_, list) = super::progress_dock::dock(overlay);
+    let row = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    row.add_css_class("overlay-offer");
+    let top = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    let label = notice_label(text);
+    label.set_hexpand(true);
+    top.append(&label);
+    let close = gtk::Button::builder()
+        .child(&crate::assets::primary_icon(crate::assets::icons::X, 14))
+        .has_frame(false)
+        .build();
+    close.add_css_class("shelf-remove");
+    super::accessibility::set_tooltip_and_label(&close, &crate::i18n::tr("Not now"));
+    close.set_valign(gtk::Align::Start);
+    top.append(&close);
+    row.append(&top);
+    let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+    buttons.set_halign(gtk::Align::End);
+    let first = gtk::Button::with_label(answers.first.0);
+    first.add_css_class("action-dialog-cancel");
+    let main = gtk::Button::with_label(answers.main.0);
+    main.add_css_class("action-dialog-confirm");
+    buttons.append(&first);
+    buttons.append(&main);
+    row.append(&buttons);
+    list.append(&row);
+    let answer = |button: &gtk::Button, answer: Box<dyn Fn()>| {
+        let (row, overlay) = (row.downgrade(), overlay.downgrade());
+        button.connect_clicked(move |_| {
+            if let (Some(row), Some(overlay)) = (row.upgrade(), overlay.upgrade()) {
+                close_question(&overlay, &row);
+                answer();
+            }
+        });
+    };
+    answer(&first, answers.first.1);
+    answer(&main, answers.main.1);
+    answer(&close, answers.later);
+}
+
+fn close_question(overlay: &gtk::Overlay, row: &gtk::Box) {
+    let (dock, list) = super::progress_dock::dock(overlay);
+    if row.parent().as_ref() == Some(list.upcast_ref()) {
+        list.remove(row);
+    }
+    if list.first_child().is_none() && dock.parent().is_some() {
+        overlay.remove_overlay(&dock);
+    }
+}
+
 fn notice_label(text: &str) -> gtk::Label {
     let label = gtk::Label::new(Some(text));
     label.set_xalign(0.0);

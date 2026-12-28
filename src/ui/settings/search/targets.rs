@@ -279,6 +279,24 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "tidying habits learn history suggestions move to privacy forget clear",
     },
     Target {
+        id: "right-click-menu",
+        page: "browsing",
+        title: "Right-click menu",
+        aliases: "context menu rows items hide show choose more right click",
+    },
+    Target {
+        id: "new-file-dots",
+        page: "browsing",
+        title: "Dot on new files",
+        aliases: "new files dot badge downloads recent unseen since last visit mark",
+    },
+    Target {
+        id: "git-in-projects",
+        page: "files",
+        title: "Git in projects",
+        aliases: "git repository commit push pull branch version control history",
+    },
+    Target {
         id: "send-to-phone",
         page: "files",
         title: "Send to phone",

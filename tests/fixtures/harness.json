@@ -50,6 +50,10 @@
     "video_preview_backend": "automatic",
     "preview_muted": true,
     "preview_volume": 1.0,
+    "sidebar_pinned_collapsed": false,
+    "sidebar_devices_collapsed": false,
+    "sidebar_projects_collapsed": false,
+    "sidebar_tags_collapsed": false,
     "sidebar_order": [
       "desktop",
       "documents",

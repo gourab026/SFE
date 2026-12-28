@@ -605,7 +605,7 @@ fn global_search_combines_home_and_drives_and_refreshes_mounts() {
             assert!(
                 tooltip
                     .as_deref()
-                    .is_some_and(|text| text.contains("Settings → General → Search & filtering")),
+                    .is_some_and(|text| text.contains("Settings → Search → Search & filtering")),
                 "a limit stop points to the search limit settings"
             );
             render_results(&dialog.state, Vec::new(), false, SearchCoverage::default());

@@ -133,7 +133,7 @@ impl Tools {
             TOOL_FOLDERS
                 .iter()
                 .map(|folder| Path::new(folder).join(name))
-                .find(|path| path.is_file())
+                .find(|path| crate::host::metadata(path).is_ok_and(|file| file.is_file()))
         };
         Some(Self {
             pkexec: tool("pkexec")?,
@@ -256,7 +256,9 @@ fn command(tools: &Tools, device: &Device, folder: &Path, request: &Request) -> 
         .arg("/cmd")
         .arg(&device.path)
         .arg(photorec_steps(request.kinds, request.scan))
-        .env("TERM", "dumb")
+        .env("TERM", "dumb");
+    let mut command = crate::host::attached(command);
+    command
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());

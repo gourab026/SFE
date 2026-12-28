@@ -22,19 +22,58 @@ use std::{
 
 use rustix::process::{Pid, Signal, kill_process_group};
 
-use strata_core::trusted_command;
+use strata_core::{storage, trusted_command};
 
+mod action;
+mod approvals;
+mod branches;
+mod change;
+mod changes;
+mod commits;
+mod conflicts;
+mod details;
+mod discard;
+mod graph;
+mod history;
+mod ignore;
+mod look;
+mod patch;
+mod picks;
+mod progress;
 mod published;
+mod risks;
+mod run;
+mod sync;
+mod trust;
 
+pub use action::{Action, Effect, Preview};
+pub use approvals::Approvals;
+pub use branches::{Branch, Upstreamed};
+pub use change::{Changer, Denied};
+pub use changes::{Change, ChangedFile, Side};
+pub use conflicts::{Choice, ConflictFile, Conflicted, Merging, Piece, Unfinished, Version};
+pub use details::CommittedFile;
+pub use graph::{GraphRow, graph};
+pub use history::HistoryEntry;
+pub use look::Look;
+pub use patch::{Diff, DiffLine, Hunk, LineKind};
+pub use picks::{Count, Picks};
+pub use progress::Progress;
 pub use published::{
     Commit, GitHubRepository, Published, Upstream, published, remote_branches, remote_commits,
 };
+pub use risks::{Checks, Risk};
+pub use run::{Failure, Reach, Refusal};
+pub use sync::{Merged, Online, Pulled, Trouble};
+pub use trust::{Brought, Programs, brought_programs};
 
 const TIME_LIMIT: Duration = Duration::from_secs(5);
 const POLL: Duration = Duration::from_millis(20);
 const MAX_OUTPUT: u64 = 32 * 1024 * 1024;
 /// `GIT_CONFIG_COUNT`, which carries the overrides safely, arrived in Git 2.31.
 const MINIMUM_VERSION: (u32, u32) = (2, 31);
+/// A pointer to Git's folder is one path.
+const MAX_POINTER: u64 = 8 * 1024;
 const COMMAND_SETTINGS: &str = r"^(filter\..*|core\.worktree)$";
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -67,6 +106,18 @@ pub fn repository_of(path: &Path) -> Option<PathBuf> {
     path.ancestors()
         .find(|folder| folder.join(".git").symlink_metadata().is_ok())
         .map(Path::to_path_buf)
+}
+
+/// Where Git keeps what belongs to the checkout at `top`. A linked checkout names it
+/// in a file.
+pub fn git_folder(top: &Path) -> Option<PathBuf> {
+    let place = top.join(".git");
+    if place.is_dir() {
+        return Some(place);
+    }
+    let text = storage::read_untrusted(&place, MAX_POINTER).ok()?;
+    let folder = text.strip_prefix(b"gitdir: ")?.trim_ascii_end();
+    Some(top.join(OsStr::from_bytes(folder)))
 }
 
 /// The state of the repository at `top`, or `None` when Git is missing or too old,
@@ -232,7 +283,7 @@ impl<'a> Git<'a> {
     fn command(&self, arguments: &[impl AsRef<OsStr>]) -> Command {
         let mut command = Command::new(self.program);
         crate::child_environment::restore_command(&mut command);
-        for (name, _) in std::env::vars_os() {
+        for (name, _) in crate::host::variables() {
             if name.as_bytes().starts_with(b"GIT_") {
                 command.env_remove(name);
             }
@@ -254,8 +305,9 @@ impl<'a> Git<'a> {
                 .env(format!("GIT_CONFIG_KEY_{index}"), key)
                 .env(format!("GIT_CONFIG_VALUE_{index}"), value);
         }
+        command.current_dir("/");
+        let mut command = crate::host::attached(command);
         command
-            .current_dir("/")
             .process_group(0)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())

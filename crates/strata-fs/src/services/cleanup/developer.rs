@@ -196,15 +196,26 @@ pub(super) fn is_rebuildable(folder: &Path, cancel: &AtomicBool) -> bool {
     let (Some(parent), Some(name)) = (folder.parent(), folder.file_name()) else {
         return false;
     };
-    let files = fs::read_dir(parent)
+    proof(name, folder, &files_in(parent))
+        .is_some_and(|proof| git_allows(parent, folder, proof == Proof::IfIgnored, cancel))
+}
+
+/// Whether a tool made `folder`, by its name and the files beside it alone.
+pub(super) fn is_certain(folder: &Path) -> bool {
+    let (Some(parent), Some(name)) = (folder.parent(), folder.file_name()) else {
+        return false;
+    };
+    proof(name, folder, &files_in(parent)) == Some(Proof::Certain)
+}
+
+fn files_in(folder: &Path) -> HashSet<OsString> {
+    fs::read_dir(folder)
         .into_iter()
         .flatten()
         .flatten()
         .filter(|entry| entry.file_type().is_ok_and(|kind| kind.is_file()))
         .map(|entry| entry.file_name())
-        .collect();
-    proof(name, folder, &files)
-        .is_some_and(|proof| git_allows(parent, folder, proof == Proof::IfIgnored, cancel))
+        .collect()
 }
 
 fn git_allows(parent: &Path, folder: &Path, must_be_ignored: bool, cancel: &AtomicBool) -> bool {

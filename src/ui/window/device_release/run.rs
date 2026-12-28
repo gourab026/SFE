@@ -340,13 +340,40 @@ impl ReleaseRun {
         }
         enter_releasing(key);
         let result = run_gio(mount_operation(&self.parent, key)).await;
+        // Asked while SFE itself is still off the drive.
+        let programs = match &result {
+            Err(error) if !release_error_is_quiet(error) => self.programs_on_it().await,
+            _ => None,
+        };
         if result.is_err() {
             self.restore_if_mounted(way_back).await;
         }
         let (progress, unplug) =
             inspect_release(key, |entry| (entry.progress_message.clone(), entry.unplug))
                 .unwrap_or((None, false));
-        decide_gio(kind, progress.as_deref(), result, unplug)
+        let mut decision = decide_gio(kind, progress.as_deref(), result, unplug);
+        if decision.dialog_message.is_some() && programs.is_some() {
+            decision.dialog_message = programs;
+        }
+        decision
+    }
+
+    async fn programs_on_it(&self) -> Option<String> {
+        let root = self.target.sync_root.clone()?;
+        let used = gtk::gio::spawn_blocking(move || crate::adapters::programs_using(&root));
+        let names: Vec<String> = used
+            .await
+            .ok()?
+            .into_iter()
+            .map(|program| program.name)
+            .collect();
+        (!names.is_empty()).then(|| {
+            rust_i18n::t!(
+                "Still open in %{programs}. Close it there and try again.",
+                programs = names.join(", ")
+            )
+            .into_owned()
+        })
     }
 
     /// A failed release that left the device mounted returns each browser to

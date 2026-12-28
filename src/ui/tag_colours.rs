@@ -76,6 +76,8 @@ pub(crate) fn hex(colour: TagColour) -> &'static str {
     (if light { LIGHT } else { DARK })[colour as usize]
 }
 
+const NEW: &str = "has-new-file";
+
 /// An empty strip for a row; `bind` fills it.
 pub(crate) fn dots() -> gtk::Box {
     let dots = gtk::Box::new(gtk::Orientation::Horizontal, 0);
@@ -90,9 +92,11 @@ pub(crate) fn bind(dots: &gtk::Box, path: Option<&Path>) {
     let key = dots.as_ptr() as usize;
     let Some(path) = path else {
         HUB.with(|hub| hub.bound.borrow_mut().remove(&key));
+        mark_new(dots, false);
         show(dots, ColourSet::default());
         return;
     };
+    mark_new(dots, crate::ui::new_files::is_new(path));
     let weak = glib::WeakRef::new();
     weak.set(Some(dots));
     let cached = HUB.with(|hub| {
@@ -107,6 +111,14 @@ pub(crate) fn bind(dots: &gtk::Box, path: Option<&Path>) {
     }
 }
 
+fn mark_new(dots: &gtk::Box, new: bool) {
+    if new {
+        dots.add_css_class(NEW);
+    } else {
+        dots.remove_css_class(NEW);
+    }
+}
+
 /// The last colours read for `path`, if any.
 pub(crate) fn cached(path: &Path) -> Option<ColourSet> {
     HUB.with(|hub| hub.cache.borrow().get(path).map(|(colours, _)| *colours))
@@ -116,6 +128,14 @@ fn show(dots: &gtk::Box, colours: ColourSet) {
     while let Some(child) = dots.first_child() {
         dots.remove(&child);
     }
+    let new = dots.has_css_class(NEW);
+    if new {
+        let dot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
+        dot.add_css_class("tag-dot");
+        dot.add_css_class("new-file");
+        dot.set_valign(gtk::Align::Center);
+        dots.append(&dot);
+    }
     for colour in colours.iter() {
         let dot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         dot.add_css_class("tag-dot");
@@ -123,10 +143,12 @@ fn show(dots: &gtk::Box, colours: ColourSet) {
         dot.set_valign(gtk::Align::Center);
         dots.append(&dot);
     }
-    dots.set_visible(!colours.is_empty());
-    let names: Vec<String> = colours
-        .iter()
-        .map(|colour| crate::i18n::tr(colour.name()))
+    dots.set_visible(new || !colours.is_empty());
+    let names: Vec<String> = new
+        .then_some("New since your last visit")
+        .into_iter()
+        .chain(colours.iter().map(TagColour::name))
+        .map(crate::i18n::tr)
         .collect();
     crate::ui::accessibility::set_label(dots, &names.join(", "));
 }

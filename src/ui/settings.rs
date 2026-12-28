@@ -28,6 +28,7 @@ mod integrations;
 mod keyboard;
 pub(in crate::ui) use keyboard::command_name;
 mod meaning_search;
+mod menu_rows;
 mod model_row;
 mod navigation;
 mod network_sharing;

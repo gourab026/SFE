@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 
 use super::*;
+use crate::adapters::MountTable;
 use crate::test_support::PrivateContext;
-use std::{cell::Cell, rc::Rc};
+use std::{cell::Cell, path::PathBuf, rc::Rc};
 
 fn unique_fixture_root(label: &str) -> std::path::PathBuf {
     let unique = std::time::SystemTime::now()
@@ -147,6 +148,17 @@ fn aborting_empty_trash_stops_deletion_mid_flight() {
 }
 
 #[test]
+fn dropping_an_unfinished_run_stops_its_threads() {
+    for (ended, stops) in [(None, true), (Some(true), false), (Some(false), false)] {
+        let mut run = EmptyRun::start();
+        let cancellable = run.cancellable.clone();
+        run.ended = ended;
+        drop(run);
+        assert_eq!(cancellable.is_cancelled(), stops, "{ended:?}");
+    }
+}
+
+#[test]
 fn deletion_caps_errors_and_still_processes_successful_siblings() {
     let root = tempfile::tempdir().expect("fixture");
     for index in 0..12 {
@@ -188,7 +200,7 @@ fn emptying_the_trash_releases_a_preview_of_a_trashed_file() {
     );
     let home_trash = Path::new("/home/me/.local/share/Trash");
     assert_eq!(
-        trash_file_roots(home_trash, &mounts, 1000),
+        TrashFolders::list(home_trash, &mounts, 1000),
         [
             "/home/me/.local/share/Trash/files",
             "/.Trash-1000/files",
@@ -225,7 +237,11 @@ fn emptying_the_trash_releases_a_preview_of_a_trashed_file() {
     let outcome = PrivateContext::new()
         .block_on(empty_releasing(
             &gio::File::for_path(&root),
-            vec![root.clone()],
+            TrashFolders {
+                files: vec![root.clone()],
+                uid: 1000,
+            },
+            &mut EmptyRun::start(),
             |_| {},
         ))
         .expect("a plain directory tree should empty without error");

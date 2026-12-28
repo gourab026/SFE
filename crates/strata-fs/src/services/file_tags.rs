@@ -17,6 +17,7 @@ const VALUE_LIMIT: usize = 4096;
 
 pub mod colours;
 pub mod index;
+pub mod note;
 pub use colours::{ColourSet, TagColour};
 
 /// Why typed text cannot become a tag.

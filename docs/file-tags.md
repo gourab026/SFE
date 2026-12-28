@@ -42,3 +42,11 @@ UTF-8 list. Tags set in either file manager show in both, and copying or moving 
 
 The service is `strata_fs::services::file_tags`; its tests and the Properties section's test in
 `src/ui/browser/properties/tags/tests.rs` cover reading, writing, refusals and the limits.
+
+## Notes
+
+Under the tags, **Note** holds up to 2,000 characters about the item. It is saved when you leave the
+field or close the dialog, in the `user.xdg.comment` attribute, where Dolphin keeps its comments, so
+both show the same note. The rules for drives and links above apply to notes too. Some file systems
+have only a few kilobytes for all attributes of a file; a note that doesn't fit is refused, and the
+earlier one stays.

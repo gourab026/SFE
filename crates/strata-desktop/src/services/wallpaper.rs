@@ -79,6 +79,9 @@ pub fn set(picture: &Path, monitors: &[String]) -> Result<(), String> {
 }
 
 fn set_settings(schema: &str, keys: &[&str], value: &str) -> Result<(), String> {
+    if crate::host::is_flatpak() {
+        return set_settings_outside(schema, keys, value);
+    }
     // `Settings::new` ends the program when the schema isn't installed.
     let known = gio::SettingsSchemaSource::default()
         .and_then(|source| source.lookup(schema, true))
@@ -93,6 +96,24 @@ fn set_settings(schema: &str, keys: &[&str], value: &str) -> Result<(), String> 
         let _ = settings.set_string("picture-options", "zoom");
     }
     gio::Settings::sync();
+    Ok(())
+}
+
+/// A Flatpak has settings of its own, which the desktop never reads.
+fn set_settings_outside(schema: &str, keys: &[&str], value: &str) -> Result<(), String> {
+    let set = |key: &str, value: &str| {
+        run(command("gsettings")?.args(["set", schema, key, value])).map(|_| ())
+    };
+    let (first, others) = keys.split_first().ok_or(FAILED)?;
+    set(first, value)?;
+    // Older desktops have no picture for the dark style.
+    for key in others {
+        let _ = set(key, value);
+    }
+    let style = run(command("gsettings")?.args(["get", schema, "picture-options"]));
+    if style.is_ok_and(|style| style.trim() == "'none'") {
+        let _ = set("picture-options", "zoom");
+    }
     Ok(())
 }
 
@@ -146,7 +167,7 @@ fn xfconf() -> Result<Command, String> {
 fn command(name: &str) -> Result<Command, String> {
     let mut command = Command::new(trusted_command::resolve(name)?);
     child_environment::restore_command(&mut command);
-    Ok(command)
+    Ok(crate::host::attached(command))
 }
 
 fn run(command: &mut Command) -> Result<String, String> {

@@ -13,11 +13,14 @@ mod batch;
 mod group;
 mod merge;
 mod moves;
+mod rotating;
 mod steps;
 
 pub(super) use batch::{in_replay_batch, new_undo_batch, next_batched_rename, replay_batch_of};
 
 pub(super) use merge::{MergeUndoState, retain_merge_records};
+pub use rotating::RememberedPress;
+pub(super) use rotating::{remember_press, rotation_ended, rotation_started};
 pub use steps::{UndoAction, UndoStep, undo_steps};
 
 pub(super) use moves::{move_records, moved_target, record_replaced_originals, undo_move_parents};
@@ -244,6 +247,7 @@ pub(super) struct UndoState {
     pub(super) next_batch: u64,
     /// The batch a finishing replay's counterpart joins.
     pub(super) replay_batch: Option<u64>,
+    rotating: Option<rotating::Rotating>,
 }
 
 impl UndoState {

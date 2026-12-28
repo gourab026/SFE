@@ -4,7 +4,25 @@ use std::{fs, io::Write, os::unix::fs::PermissionsExt};
 
 use super::*;
 
+mod action;
+mod approvals;
+mod branches;
+mod change;
+mod changes;
+mod commits;
+mod conflicts;
+mod details;
+mod discard;
+mod graph;
+mod history;
+mod ignore;
+mod look;
+mod picks;
 mod published;
+mod risks;
+mod run;
+mod sync;
+mod trust;
 
 struct Repository {
     directory: tempfile::TempDir,
@@ -206,6 +224,22 @@ fn the_nearest_repository_above_a_folder_is_found() {
     fs::create_dir_all(&inside).expect("folder");
     assert_eq!(repository_of(&inside), Some(repository.top.clone()));
     assert_eq!(repository_of(repository.directory.path()), None);
+}
+
+#[test]
+fn git_s_own_folder_is_found_in_a_linked_checkout_too() {
+    let repository = Repository::with_a_commit();
+    let own = repository.top.join(".git");
+    assert_eq!(git_folder(&repository.top), Some(own.clone()));
+    let linked = repository.directory.path().join("linked");
+    let place = linked.to_str().expect("text");
+    repository.git(&["worktree", "add", "-q", "-b", "side", place]);
+    let folder = git_folder(&linked).expect("folder");
+    assert_eq!(
+        fs::canonicalize(folder).expect("folder"),
+        fs::canonicalize(own.join("worktrees/linked")).expect("folder")
+    );
+    assert_eq!(git_folder(repository.directory.path()), None);
 }
 
 #[test]

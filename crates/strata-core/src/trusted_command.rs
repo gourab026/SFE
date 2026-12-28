@@ -7,6 +7,8 @@ use std::{
     process::Command,
 };
 
+use crate::host;
+
 // NixOS setuid wrappers must take precedence over store symlinks.
 pub const SEARCH_ROOTS: &[&str] = &[
     "/run/wrappers/bin",
@@ -79,7 +81,8 @@ fn resolve_owned_in(
     top: &Path,
     trusted_owner: impl Fn(&Metadata) -> bool,
 ) -> Option<PathBuf> {
-    if !is_single_basename(name) {
+    // A Flatpak can't tell who owns the computer's files.
+    if !is_single_basename(name) || host::is_flatpak() {
         return None;
     }
     search_roots
@@ -123,8 +126,10 @@ fn search_roots(fixed: &[&str], configured: &str, trust_roots: &[&Path]) -> Vec<
         .collect()
 }
 
+/// Set environment variables on a command of your own instead: in a Flatpak this one is
+/// already on its way to the computer.
 pub fn command(name: &str) -> Result<Command, String> {
-    Ok(Command::new(resolve(name)?))
+    Ok(host::attached(Command::new(resolve(name)?)))
 }
 
 pub fn resolve_in(
@@ -147,15 +152,11 @@ fn resolve_matching(
 
     for dir in search_roots {
         let candidate = dir.join(name);
-        if !candidate.is_file() {
-            continue;
-        }
-        let Ok(canonical) = candidate.canonicalize() else {
+        let Some(target) = host::real_file(&candidate) else {
             continue;
         };
-        let mode_allowed = !unprivileged
-            || fs::metadata(&canonical).is_ok_and(|metadata| metadata.mode() & 0o6000 == 0);
-        if mode_allowed && sits_under(&canonical, trust_roots) {
+        let mode_allowed = !unprivileged || target.metadata.mode() & 0o6000 == 0;
+        if mode_allowed && sits_under(&target.path, trust_roots) {
             // Preserve argv0 for multicall binaries and profile wrappers.
             return Ok(found_path(candidate));
         }

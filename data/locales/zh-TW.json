@@ -623,7 +623,7 @@
   "No fonts match": "沒有符合的字型",
   "No longer here": "已不在此處",
   "Nothing inside": "內容為空",
-  "Raise the limits in Settings → General → Search & filtering.": "請在“設定 → 一般 → 搜尋與篩選”提高限制。",
+  "Raise the limits in Settings → Search → Search & filtering.": "請在“設定 → 搜尋 → 搜尋與篩選”提高限制。",
   "Reading what each item holds…": "正在讀取各項目的內容…",
   "Recovered item": "還原的項目",
   "Review": "檢閱",
@@ -1723,7 +1723,7 @@
   "Recognized text": "辨識出的文字",
   "No text was found in this picture.": "這張圖片中沒有找到文字。",
   "Check the text before you rely on it: recognition can misread characters. You can correct it here before copying.": "使用前請檢查文字：辨識可能會認錯字元。複製前可以在這裡修改。",
-  "The text recognition models are not downloaded. Download them in Settings → General → Optional features.": "尚未下載文字辨識模型。請在「設定 → 一般 → 選用功能」中下載。",
+  "The text recognition models are not downloaded. Download them in Settings → Search → Optional features.": "尚未下載文字辨識模型。請在「設定 → 搜尋 → 選用功能」中下載。",
   "SFE will read the text in pictures in the chosen folders and keep it in a file on this computer. Pictures of ID cards, bank cards or other personal documents can end up in that file, and anyone who can read your files can read it. Turning this off deletes the file.": "SFE 會讀取所選資料夾中圖片裡的文字，並儲存在本機的一個檔案中。身分證、金融卡或其他個人證件的照片內容也可能進入該檔案，任何能讀取你檔案的人都能讀取它。關閉此功能會刪除該檔案。",
   "Turn on": "開啟",
   "Add folder…": "新增資料夾…",
@@ -2249,6 +2249,9 @@
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "提供您常把這類檔案移到的資料夾，並在多次移動後建議資料夾規則。SFE 只在這部電腦保存檔案類型、資料夾和次數。關閉後會清除這些紀錄。",
   "settings_keywords.watch-folder-rules": "整理 專案 自動 下載 移動 監看",
   "settings_keywords.learn-from-moves": "習慣 學習 歷史 建議 移動 隱私 清除",
+  "settings_keywords.new-file-dots": "新檔案 圓點 標記 下載 最近 上次造訪",
+  "settings_keywords.right-click-menu": "右鍵選單 內容選單 項目 隱藏 顯示 選擇",
+  "settings_keywords.git-in-projects": "git 儲存庫 提交 推送 拉取 分支 版本控制 歷史",
   "Copy Here": "複製到此處",
   "Move Here": "移動到此處",
   "Add to Shelf": "加入暫存架",
@@ -2598,5 +2601,6 @@
   "Samba could not be started": "無法啟動 Samba",
   "Set up sharing in Settings first": "請先在設定中設定分享",
   "Log out and in again to finish setting up sharing": "請登出再重新登入以完成分享設定",
-  "Samba did not accept the change": "Samba 未接受變更"
+  "Samba did not accept the change": "Samba 未接受變更",
+  "projects.tab.home": "首頁"
 }

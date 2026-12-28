@@ -5,6 +5,7 @@
 //! where the destination cannot place a stage, or may place a folder's in steps.
 
 mod barrier;
+mod continued;
 mod copy;
 mod data;
 mod entry_points;
@@ -23,6 +24,7 @@ mod placing;
 mod restrictive;
 pub(super) mod stage;
 mod tree;
+mod unplugged;
 mod verify;
 
 use std::{
@@ -68,7 +70,7 @@ use super::{
     placement_error_kind, placement_reason,
     progress::{Reported, TransferProgressTracker},
     replacement::{StageContent, StagedSibling, placement_error},
-    run_blocking, run_cancellable, translated_io_error,
+    run_blocking, run_cancellable, translated_io_error, was_cancelled,
 };
 use crate::{
     adapters::volume::{
@@ -159,6 +161,8 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|poison| poison.into_inner())
 }
 
+use continued::{Compared, Found, different_item, fill_in};
+pub(super) use continued::{ItemRecord, clear_stage};
 use copy::*;
 pub(super) use entry_points::*;
 pub(super) use failure::*;

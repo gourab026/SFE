@@ -5,6 +5,8 @@ use super::*;
 pub(in crate::adapters::local_operations) enum Destination {
     New(PathBuf, Taken),
     Merge(PathBuf, Option<Arc<Placing>>),
+    /// What an earlier run already gave its name, to go on with.
+    Fill(PathBuf),
 }
 
 pub(in crate::adapters::local_operations) struct Placing {

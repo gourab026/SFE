@@ -27,6 +27,7 @@ pub mod taken_date;
 
 mod command;
 pub(crate) mod decoders;
+mod flatpak;
 mod operation;
 mod output;
 mod pipe;

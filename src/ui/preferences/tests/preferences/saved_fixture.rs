@@ -262,6 +262,8 @@ fn assert_saved_previews(manager: &PreferenceManager) {
         (true, 0.35, false, UnitSystem::Imperial, true, 20),
         "(muted, volume, text wrap, units, autoplay, video start)"
     );
+    assert_eq!(manager.new_file_dots(), NewFileDots::Everywhere);
+    assert_eq!(manager.hidden_menu_rows(), ["Print…"]);
     assert_eq!(
         (
             manager.watch_network_folders(),
@@ -290,9 +292,10 @@ fn assert_saved_list_and_drops(manager: &PreferenceManager) {
             manager.swipe_navigation(),
             manager.expand_folders(),
             manager.folder_sizes(),
-            manager.welcomed()
+            manager.welcomed(),
+            manager.git_in_projects()
         ),
-        (false, false, true, true)
+        (false, false, true, true, false)
     );
     assert_eq!(
         manager.list_column_order(),

@@ -9,7 +9,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use crate::{assets::icons, i18n::tr};
+use crate::{assets::icons, i18n::tr, ui::disk_space::measured};
 
 #[derive(PartialEq)]
 pub(super) struct SystemDrive {
@@ -37,7 +37,8 @@ pub(super) fn system_drives(home: &Path) -> Vec<SystemDrive> {
 }
 
 fn device_of(path: &Path) -> Option<u64> {
-    std::fs::metadata(path).ok().map(|metadata| metadata.dev())
+    let metadata = std::fs::metadata(measured(path)).ok()?;
+    Some(metadata.dev())
 }
 
 /// The mount point of the filesystem holding `path`, when that is not the

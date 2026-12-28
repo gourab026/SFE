@@ -122,8 +122,8 @@ pub(super) struct Terminal {
 impl Terminal {
     pub(super) fn resolve() -> Option<Terminal> {
         Self::resolve_with(
-            std::env::var_os("PATH").as_deref(),
-            std::env::var_os("TERMINAL").as_deref(),
+            crate::host::variable("PATH").as_deref(),
+            crate::host::variable("TERMINAL").as_deref(),
         )
     }
 
@@ -295,8 +295,9 @@ fn ghostty_has_new_window(program: &OsStr) -> bool {
     if let Some((_, supported)) = probed.iter().find(|(probed, _)| probed == program) {
         return *supported;
     }
-    let supported = Command::new(program)
-        .arg("--version")
+    let mut command = Command::new(program);
+    command.arg("--version");
+    let supported = crate::host::attached(command)
         .stdin(Stdio::null())
         .stderr(Stdio::null())
         .output()
@@ -347,7 +348,7 @@ fn find_on_path(path_var: Option<&OsStr>, program: &str) -> Option<OsString> {
 
 fn is_executable(path: &Path) -> bool {
     crate::util::ui_thread::assert_off();
-    let Ok(metadata) = std::fs::metadata(path) else {
+    let Ok(metadata) = crate::host::metadata(path) else {
         return false;
     };
     if !metadata.is_file() {

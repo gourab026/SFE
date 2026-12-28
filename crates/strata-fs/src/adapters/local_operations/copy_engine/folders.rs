@@ -11,6 +11,8 @@ pub(super) fn stage_folder(
 ) -> Result<StagedSibling, Failure> {
     copy.check_cancelled()?;
     let mut staged = StagedSibling::create(parent.clone(), StageContent::Directory)?;
+    copy.note_stage(&staged.name);
+    copy.open_earlier_stages(parent);
     let root = Root {
         parent: parent.clone(),
         name: staged.name.clone(),
@@ -24,7 +26,7 @@ pub(super) fn stage_folder(
             staged.restrictive = restrictive;
             Ok(staged)
         }
-        Err(failure) => Err(copy.discarding(staged, failure)),
+        Err(failure) => Err(copy.discarding_new(staged, failure)),
     }
 }
 
@@ -40,7 +42,7 @@ pub(super) fn publish_folder(
         .clone()
         .unwrap_or_else(|| Ownership::new(staged.identity));
     if let Err(failure) = copy.check_cancelled() {
-        return Err(copy.discarding(staged, failure));
+        return Err(copy.discarding_new(staged, failure));
     }
     let source = Source {
         parent: staged.parent.clone(),
@@ -83,7 +85,7 @@ pub(super) fn publish_folder(
         Err(Failure::Place(PlaceError::Unconfirmed)) if copied_from.is_none() => {
             Err(Failure::Place(PlaceError::Unconfirmed))
         }
-        Err(failure) => Err(copy.discarding(staged, failure)),
+        Err(failure) => Err(copy.discarding_new(staged, failure)),
     }
 }
 
@@ -302,6 +304,7 @@ pub(super) fn merge(
     placing: Option<Arc<Placing>>,
 ) -> Result<(Vec<Barrier>, Option<Published>), Failure> {
     let (parent, name) = split(folder).map_err(Failure::Error)?;
+    copy.needs(&parent);
     let workers = workers.unwrap_or_else(|| worker_count(source, &parent));
     let merged = tree::Merged {
         source: (source.parent.clone(), source.name.clone()),

@@ -264,7 +264,7 @@ impl Found {
     }
 }
 
-fn same_bytes(left: File, right: File, cancel: &AtomicBool) -> io::Result<Option<bool>> {
+pub(crate) fn same_bytes(left: File, right: File, cancel: &AtomicBool) -> io::Result<Option<bool>> {
     let (mut left_chunk, mut right_chunk) = (Vec::new(), Vec::new());
     let limit = CHUNK_BYTES as u64;
     let (mut left, mut right) = (left, right);

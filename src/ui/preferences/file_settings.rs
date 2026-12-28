@@ -57,6 +57,33 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn git_in_projects(&self) -> bool {
+        self.preferences.borrow().git_in_projects
+    }
+
+    pub fn set_git_in_projects(&self, enabled: bool) {
+        self.preferences.borrow_mut().git_in_projects = enabled;
+        self.save_preferences();
+    }
+
+    pub(crate) fn new_file_dots(&self) -> NewFileDots {
+        self.preferences.borrow().new_file_dots
+    }
+
+    pub(crate) fn set_new_file_dots(&self, dots: NewFileDots) {
+        self.preferences.borrow_mut().new_file_dots = dots;
+        self.save_preferences();
+    }
+
+    pub(crate) fn hidden_menu_rows(&self) -> Vec<String> {
+        self.preferences.borrow().hidden_menu_rows.clone()
+    }
+
+    pub(crate) fn set_hidden_menu_rows(&self, rows: Vec<String>) {
+        self.preferences.borrow_mut().hidden_menu_rows = rows;
+        self.save_preferences();
+    }
+
     pub fn learn_from_moves(&self) -> bool {
         self.preferences.borrow().learn_from_moves
     }

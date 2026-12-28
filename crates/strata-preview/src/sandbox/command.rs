@@ -10,7 +10,7 @@ use std::{
 
 use super::{
     ADDRESS_SPACE_LIMIT_BYTES, FILE_SIZE_LIMIT_BYTES, MAX_OUTPUT_BYTES, MediaPreviewBackend,
-    ParseOperation, PdfRenderSize, TEMPORARY_STORAGE_LIMIT_BYTES, runtime,
+    ParseOperation, PdfRenderSize, TEMPORARY_STORAGE_LIMIT_BYTES, flatpak, runtime,
 };
 use crate::services::{MediaPreviewSize, ModelRender, ModelRenderPurpose};
 
@@ -300,7 +300,7 @@ impl SandboxCommand<'_> {
         ]);
         self.push_destination(&mut command);
         command.arg(self.media_backend.argument());
-        command
+        flatpak::boxed(command)
     }
 }
 

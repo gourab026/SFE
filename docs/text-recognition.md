@@ -31,6 +31,13 @@ choose **Copy Text**.
 
 The models read Latin-script text. Other scripts come out as nonsense or not at all.
 
+## Names from the text in pictures
+
+Select pictures, press F2 and tick **Name pictures by the text in them**. It needs the
+models. Check the names in the preview, because recognition can misread characters. Nothing
+is renamed before you press Rename, and Undo takes it back. Pictures without readable text
+keep their name.
+
 ## Tests
 
 `./scripts/test-headless.py text_recognition` covers the pins, the installed check,

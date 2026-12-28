@@ -21,6 +21,11 @@ fn measured(path: &Path) -> u64 {
     answer.get().expect("a total")
 }
 
+/// A worker that outlives its test would answer on the thread of the next one.
+fn wait_for_workers() {
+    pump_until(|| SIZES.with_borrow(|sizes| sizes.running == 0));
+}
+
 fn write(path: &Path, bytes: usize) {
     // Not one repeated byte, which some filesystems compress to almost nothing.
     let noise: Vec<u8> = (0..bytes)
@@ -60,6 +65,7 @@ fn a_total_is_kept_until_its_folder_or_an_operation_inside_it_changes() {
 
     write(&root.path().join("three"), 300_000);
     assert!(measured(root.path()) >= second + 300_000);
+    wait_for_workers();
 }
 
 #[test]
@@ -75,6 +81,7 @@ fn a_dropped_measurement_never_answers_and_lets_the_next_one_run() {
     }
 
     measured(root.path());
+    wait_for_workers();
 
     assert!(!answered.get());
 }

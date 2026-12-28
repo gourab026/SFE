@@ -639,7 +639,7 @@
   "Nothing inside": "空",
   "No integrations are bundled with this build.": "此构建未附带任何集成。",
   "Optional integrations bundled with Strata connect the context menu to other apps and services, such as sending files to a phone. They run with your permissions, like any program you install.": "SFE 附带的可选集成将右键菜单连接到其他应用和服务，例如将文件发送到手机。它们以您的权限运行，与您安装的任何程序一样。",
-  "Raise the limits in Settings → General → Search & filtering.": "可在设置 → 常规 → 搜索和筛选中提高限制。",
+  "Raise the limits in Settings → Search → Search & filtering.": "可在设置 → 搜索 → 搜索和筛选中提高限制。",
   "Reading what each item holds…": "正在读取各项目的内容…",
   "Recovered item": "还原的项目",
   "Review": "查看",
@@ -1723,7 +1723,7 @@
   "Recognized text": "识别出的文字",
   "No text was found in this picture.": "这张图片中没有找到文字。",
   "Check the text before you rely on it: recognition can misread characters. You can correct it here before copying.": "使用前请检查文字：识别可能会认错字符。复制前可以在这里修改。",
-  "The text recognition models are not downloaded. Download them in Settings → General → Optional features.": "尚未下载文字识别模型。请在“设置 → 常规 → 可选功能”中下载。",
+  "The text recognition models are not downloaded. Download them in Settings → Search → Optional features.": "尚未下载文字识别模型。请在“设置 → 搜索 → 可选功能”中下载。",
   "SFE will read the text in pictures in the chosen folders and keep it in a file on this computer. Pictures of ID cards, bank cards or other personal documents can end up in that file, and anyone who can read your files can read it. Turning this off deletes the file.": "SFE 将读取所选文件夹中图片里的文字，并保存在本机的一个文件中。身份证、银行卡或其他个人证件的照片内容也可能进入该文件，任何能读取你文件的人都能读取它。关闭此功能会删除该文件。",
   "Turn on": "开启",
   "Add folder…": "添加文件夹…",
@@ -2249,6 +2249,9 @@
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "提供您常把此类文件移到的文件夹，并在多次移动后建议文件夹规则。SFE 只在本机保存文件类型、文件夹和次数。关闭后会清除这些记录。",
   "settings_keywords.watch-folder-rules": "整理 项目 自动 下载 移动 监视",
   "settings_keywords.learn-from-moves": "习惯 学习 历史 建议 移动 隐私 清除",
+  "settings_keywords.new-file-dots": "新文件 圆点 标记 下载 最近 上次访问",
+  "settings_keywords.right-click-menu": "右键菜单 上下文菜单 项目 隐藏 显示 选择",
+  "settings_keywords.git-in-projects": "git 仓库 提交 推送 拉取 分支 版本控制 历史",
   "Copy Here": "复制到此处",
   "Move Here": "移动到此处",
   "Add to Shelf": "添加到暂存架",
@@ -2598,5 +2601,6 @@
   "Samba could not be started": "无法启动 Samba",
   "Set up sharing in Settings first": "请先在设置中配置共享",
   "Log out and in again to finish setting up sharing": "请注销并重新登录以完成共享设置",
-  "Samba did not accept the change": "Samba 未接受更改"
+  "Samba did not accept the change": "Samba 未接受更改",
+  "projects.tab.home": "主页"
 }

@@ -28,6 +28,7 @@ const SETTING: &str = "share-on-network";
 /// Whether the menu of `entry` has the row. Nothing is looked up, so the menu opens at once.
 pub(super) fn is_offered(entry: &FileEntry) -> bool {
     entry.is_directory()
+        && !crate::host::is_flatpak()
         && entry.location.native_path().is_some()
         && PreferenceManager::shared().share_on_network()
 }

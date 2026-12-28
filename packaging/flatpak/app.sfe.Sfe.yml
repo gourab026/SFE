@@ -1,0 +1,81 @@
+# SPDX-License-Identifier: MIT
+# Built by scripts/package-flatpak.sh, which puts the files of the Debian package into
+# target/package/flatpak/files first. See docs/packaging.md.
+id: app.sfe.Sfe
+branch: test
+runtime: org.gnome.Platform
+runtime-version: "51"
+sdk: org.gnome.Sdk
+command: sfe
+separate-locales: false
+finish-args:
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --share=ipc
+  # Send to phone, downloads of dropped links, and servers opened through GVfs.
+  - --share=network
+  # Graphics, and the names of drives under /dev/disk.
+  - --device=all
+  - --filesystem=host
+  # Preview files pass through here to the box, which the computer opens.
+  - --filesystem=/tmp
+  - --filesystem=xdg-run/gvfs
+  - --filesystem=xdg-run/gvfsd
+  - --talk-name=org.gtk.vfs.*
+  - --talk-name=org.gtk.Private.*
+  - --talk-name=org.freedesktop.secrets
+  - --own-name=org.freedesktop.FileManager1
+  - --system-talk-name=org.freedesktop.UDisks2
+  # Starts the preview box, Git, the terminal and other programs on the computer.
+  - --talk-name=org.freedesktop.Flatpak
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/pkgconfig
+modules:
+  - name: poppler-data
+    buildsystem: cmake-ninja
+    sources:
+      - type: archive
+        url: https://poppler.freedesktop.org/poppler-data-0.4.12.tar.gz
+        sha256: c835b640a40ce357e1b83666aabd95edffa24ddddd49b8daff63adb851cdab74
+  - name: poppler
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_INSTALL_LIBDIR=lib
+      - -DBUILD_MANUAL_TESTS=OFF
+      - -DBUILD_CPP_TESTS=OFF
+      - -DBUILD_GTK_TESTS=OFF
+      - -DENABLE_BOOST=OFF
+      - -DENABLE_CPP=OFF
+      - -DENABLE_GOBJECT_INTROSPECTION=OFF
+      - -DENABLE_GPGME=OFF
+      - -DENABLE_LIBCURL=OFF
+      - -DENABLE_NSS3=OFF
+      - -DENABLE_QT5=OFF
+      - -DENABLE_QT6=OFF
+      - -DENABLE_UTILS=OFF
+    sources:
+      - type: archive
+        url: https://poppler.freedesktop.org/poppler-26.12.0.tar.xz
+        sha256: 1c15f3b4ce790e30bc3c4d32d98efb068a4d48701820ea377d257ced083be024
+  - name: sfe
+    buildsystem: simple
+    build-commands:
+      - install -D --mode=755 usr/bin/sfe /app/libexec/sfe
+      - install -D --mode=755 sfe /app/bin/sfe
+      - install -D --mode=644 install-source.toml /app/share/strata/install-source.toml
+      - install -D --mode=644 usr/share/applications/app.sfe.Sfe.desktop
+        /app/share/applications/app.sfe.Sfe.desktop
+      - install -D --mode=644 usr/share/icons/hicolor/scalable/apps/app.sfe.Sfe.svg
+        /app/share/icons/hicolor/scalable/apps/app.sfe.Sfe.svg
+      - install -d /app/share/doc/sfe
+      - cp -r usr/share/doc/sfe/copyright usr/share/doc/sfe/licenses /app/share/doc/sfe/
+    sources:
+      - type: dir
+        path: ../../target/package/flatpak/files
+      - type: file
+        path: sfe
+      - type: file
+        path: install-source.toml

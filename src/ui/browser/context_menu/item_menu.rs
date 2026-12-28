@@ -304,6 +304,30 @@ impl ItemMenu {
         self.on_entry(&single.more.share, |state, _, entry| {
             state.show_share_on_network(&entry);
         });
+        self.on_entry(&single.more.file_types, |state, _, entry| {
+            if let Some(path) = entry.location.native_path() {
+                state.show_file_types(path.to_path_buf());
+            }
+        });
+        self.on_entry(&single.more.keep_some_days, |state, _, entry| {
+            state.keep_for_some_days(&entry);
+        });
+        self.on_entry(&single.more.keep_for_good, |state, _, entry| {
+            state.keep_for_good(&entry);
+        });
+        self.on_entry(&single.more.versions, |state, _, entry| {
+            state.show_previous_versions(entry);
+        });
+        self.on_entry(&single.more.in_use, |state, _, entry| {
+            if let Some(path) = entry.location.native_path() {
+                state.show_programs_using(path.to_path_buf());
+            }
+        });
+        self.on_entry(&single.more.history, |state, _, entry| {
+            if let Some(page) = crate::ui::projects::file_history::ask_for(&entry) {
+                state.browser.navigate_location(page, true);
+            }
+        });
     }
 
     fn connect_picture_rows(&self, rows: &PictureRows) {
@@ -734,6 +758,36 @@ impl ItemMenuOptions {
             !self.in_trash && crate::ui::browser::share_on_network::is_offered(target.entry),
         );
         self.multiple.more.share.set_visible(false);
+        self.single.more.history.set_visible(
+            !self.in_trash
+                && target.entries.len() == 1
+                && crate::ui::projects::file_history::is_offered(target.entry),
+        );
+        self.multiple.more.history.set_visible(false);
+        self.single.more.file_types.set_visible(
+            !self.in_trash && entry.is_directory() && entry.location.native_path().is_some(),
+        );
+        self.multiple.more.file_types.set_visible(false);
+        // A Flatpak doesn't see the other programs.
+        self.single.more.in_use.set_visible(
+            !self.in_trash && !crate::host::is_flatpak() && entry.location.native_path().is_some(),
+        );
+        self.multiple.more.in_use.set_visible(false);
+        self.single.more.versions.set_visible(
+            !self.in_trash && crate::ui::browser::previous_versions::is_offered(entry),
+        );
+        self.multiple.more.versions.set_visible(false);
+        let marked = crate::ui::keep_until::is_marked(entry).filter(|_| !self.in_trash);
+        self.single
+            .more
+            .keep_some_days
+            .set_visible(marked == Some(false));
+        self.single
+            .more
+            .keep_for_good
+            .set_visible(marked == Some(true));
+        self.multiple.more.keep_some_days.set_visible(false);
+        self.multiple.more.keep_for_good.set_visible(false);
         for button in [&self.single.more.shelf, &self.multiple.more.shelf] {
             button.set_visible(target.entries.iter().any(crate::ui::shelf::takes));
         }
@@ -778,6 +832,7 @@ impl ItemMenuOptions {
     }
 
     fn refresh(&self, target: &MenuTarget, lookup: &OpenWithLookup) {
+        self.left_out.restore();
         self.single_open.run.set_visible(
             !self.in_trash
                 && target.entries.len() == 1
@@ -796,6 +851,7 @@ impl ItemMenuOptions {
         self.refresh_delete_rows(target, removable);
         self.refresh_item_rows(target);
         self.refresh_header(target);
+        self.leave_out();
     }
 }
 

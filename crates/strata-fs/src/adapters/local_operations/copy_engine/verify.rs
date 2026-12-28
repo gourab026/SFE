@@ -31,15 +31,8 @@ impl Copy {
         if !self.verify {
             return Ok(());
         }
-        // Targets are written through write-only descriptors, owner-readable until
-        // their metadata is applied.
-        let readable = self.fs.open_path(
-            OsStr::new(&format!("/proc/self/fd/{}", target.as_raw_fd())),
-            OFlags::RDONLY | OFlags::CLOEXEC,
-            Mode::empty(),
-        )?;
         let size = copied_from.map_or(0, |stat| stat.size);
-        if self.same_bytes((source, readable.as_fd()), size)? {
+        if self.same_bytes((source, target), size, &mut |_| {})? {
             return Ok(());
         }
         match copied_from {
@@ -50,11 +43,20 @@ impl Copy {
         }
     }
 
-    fn same_bytes(
+    /// `each` gets the bytes both hold, in order.
+    pub(super) fn same_bytes(
         &self,
         (source, target): (BorrowedFd<'_>, BorrowedFd<'_>),
         size: u64,
+        each: &mut dyn FnMut(&[u8]),
     ) -> Result<bool, Failure> {
+        // Targets are written through write-only descriptors, owner-readable until
+        // their metadata is applied.
+        let target = self.fs.open_path(
+            OsStr::new(&format!("/proc/self/fd/{}", target.as_raw_fd())),
+            OFlags::RDONLY | OFlags::CLOEXEC,
+            Mode::empty(),
+        )?;
         let chunk = usize::try_from(size).map_or(LARGEST_CHUNK, |size| {
             size.clamp(SMALLEST_CHUNK, LARGEST_CHUNK)
         });
@@ -70,10 +72,11 @@ impl Copy {
                 self.progress.show_check(shown);
             }
             let read = fill(self.fs, source, &mut expected, offset)?;
-            let written = fill(self.fs, target, &mut found, offset)?;
+            let written = fill(self.fs, target.as_fd(), &mut found, offset)?;
             if expected[..read] != found[..written] {
                 return Ok(false);
             }
+            each(&expected[..read]);
             if read < chunk {
                 return Ok(true);
             }
@@ -119,7 +122,7 @@ impl Check {
 }
 
 /// Reads until `buffer` is full or the file ends.
-fn fill(
+pub(super) fn fill(
     fs: &dyn FsOps,
     fd: BorrowedFd<'_>,
     buffer: &mut [u8],

@@ -36,7 +36,7 @@ check {
 /* Strata draws its own chrome; GTK's client-side decoration only supplies the
    invisible resize edges plus a hairline where the desktop draws no border. */
 window.csd {
-  border-radius: 0;
+  border-radius: 16px;
   box-shadow: 0 0 0 1px alpha(@strata_border, 0.6);
 }
 
@@ -47,6 +47,7 @@ window.csd.tiled-top,
 window.csd.tiled-right,
 window.csd.tiled-bottom,
 window.csd.tiled-left {
+  border-radius: 0;
   box-shadow: none;
 }
 
@@ -225,8 +226,13 @@ headerbar.toolbar-row .path-field button.header-action {
   margin-left: 6px;
 }
 
-.path-field .location-entry:not(:focus-within) {
-  border-color: transparent;
+.path-field.editing {
+  background: @strata_bg;
+}
+
+.path-field.editing:focus-within {
+  border-color: @strata_accent;
+  box-shadow: 0 0 0 1px @strata_accent;
 }
 
 headerbar image,
@@ -638,6 +644,17 @@ button.appearance-density-snap:focus-visible {
   box-shadow: 0 0 0 1px alpha(@strata_accent, 0.38);
   outline: 2px solid @strata_accent;
   outline-offset: -2px;
+}
+
+/* The field around it is the box; see .path-field.editing. */
+.path-field .location-entry,
+.path-field .location-entry:focus,
+.path-field .location-entry:focus-visible,
+.path-field .location-entry:focus-within {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  outline: none;
 }
 
 .location-entry placeholder {
@@ -1529,7 +1546,8 @@ colorchooser button.circular:disabled {
   border-color: @strata_accent;
 }
 
-.form-check:checked check {
+.form-check:checked check,
+.form-check:indeterminate check {
   background: @strata_accent;
   border-color: @strata_accent;
   color: @strata_bg;
@@ -4705,6 +4723,11 @@ button.disk-usage-row:focus-visible {
   font-size: 0.9em;
 }
 
+/* Under the words beside the tick. */
+.file-type-detail {
+  margin-left: 26px;
+}
+
 .duplicates-group {
   border-top: 1px solid alpha(@strata_border, 0.18);
   padding-top: 8px;
@@ -5043,6 +5066,10 @@ textview > popover.menu separator {
 
 .customize-dialog .action-dialog-body {
   padding: 16px 20px;
+}
+
+.customize-dialog .customize-page .segmented-control-option {
+  padding: 2px 6px;
 }
 
 .customize-preview {
@@ -8283,7 +8310,8 @@ menubutton.column-header-action > button:not(:focus-visible),
 .tag-dot.tag-blue { background: @strata_tag_blue; }
 .tag-dot.tag-purple { background: @strata_tag_purple; }
 .tag-dot.tag-grey { background: @strata_tag_grey; }
-.tag-dot.tag-theme { background: @strata_accent; }
+.tag-dot.tag-theme,
+.tag-dot.new-file { background: @strata_accent; }
 
 /* Drive usage under a sidebar drive's name. */
 levelbar.sidebar-usage trough {
@@ -8453,6 +8481,11 @@ button.overview-link {
   border: none;
   background: transparent;
   color: @strata_accent;
+}
+
+/* In line with the words above it. */
+.project-advice button.overview-link {
+  margin-left: -2px;
 }
 
 button.overview-link:hover {
@@ -8742,6 +8775,270 @@ textview.project-text,
 textview.project-text text {
   background: transparent;
   color: @strata_text;
+}
+
+/* The Git page of a project. */
+.git-surface {
+  border: 1px solid @strata_border;
+  border-radius: 8px;
+  background: @strata_surface;
+}
+
+.git-left {
+  border-right: 1px solid alpha(@strata_border, 0.7);
+}
+
+.git-automation {
+  min-height: 46px;
+  padding: 0;
+  border-top: 1px solid alpha(@strata_border, 0.7);
+}
+
+.git-automation:first-child {
+  border-top: none;
+}
+
+.git-strip {
+  min-height: 36px;
+  padding: 2px 12px;
+}
+
+.git-strip.head {
+  border-bottom: 1px solid alpha(@strata_border, 0.7);
+}
+
+.git-strip.foot,
+.git-form {
+  border-top: 1px solid alpha(@strata_border, 0.7);
+  background: alpha(@strata_text, 0.03);
+}
+
+.git-form {
+  padding: 10px 12px 12px;
+}
+
+.git-pager {
+  padding: 4px 12px;
+}
+
+.git-row {
+  min-height: 30px;
+  padding: 0 12px;
+}
+
+.git-row:hover {
+  background: alpha(@strata_text, 0.05);
+}
+
+.git-row.selected {
+  background: @strata_highlight;
+}
+
+button.git-row-main {
+  min-height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: @strata_text;
+  font-weight: normal;
+}
+
+button.git-action {
+  min-height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: @strata_accent;
+  font-weight: normal;
+}
+
+button.git-action:hover {
+  color: mix(@strata_accent, @strata_text, 0.35);
+}
+
+button.git-row-main:focus-visible,
+button.git-action:focus-visible,
+.git-lines > row:focus-visible {
+  outline: 2px solid @strata_accent;
+  outline-offset: -2px;
+}
+
+.git-quiet,
+.git-small {
+  font-size: 0.92em;
+}
+
+.git-quiet {
+  color: @strata_dim_text;
+}
+
+.git-strong,
+.git-number {
+  font-weight: 600;
+}
+
+.git-letter {
+  min-width: 12px;
+  font-weight: 700;
+}
+
+.git-added { color: @strata_tag_green; }
+.git-changed { color: @strata_tag_yellow; }
+.git-removed { color: @strata_tag_red; }
+.git-moved { color: @strata_tag_blue; }
+.git-conflict,
+.git-warned { color: @strata_tag_orange; }
+
+.git-notice {
+  min-height: 36px;
+  padding: 3px 12px;
+  border: 1px solid @strata_border;
+  border-radius: 8px;
+  background: @strata_surface;
+}
+
+.git-notice.working { border-color: @strata_accent; }
+.git-notice.done { border-color: @strata_tag_green; }
+.git-notice.warning { border-color: @strata_tag_yellow; }
+.git-notice.conflict { border-color: @strata_tag_orange; }
+.git-notice.error { border-color: @strata_tag_red; }
+
+.git-notice.working .git-mark { color: @strata_accent; }
+.git-notice.done .git-mark { color: @strata_tag_green; }
+.git-notice.warning .git-mark { color: @strata_tag_yellow; }
+.git-notice.conflict .git-mark { color: @strata_tag_orange; }
+.git-notice.error .git-mark { color: @strata_tag_red; }
+
+.git-note {
+  padding: 10px 12px;
+}
+
+.git-lines,
+.git-lines > row {
+  padding: 0;
+  background: transparent;
+}
+
+.git-line {
+  min-height: 21px;
+  padding: 0 12px;
+  color: @strata_text;
+}
+
+.git-line.block {
+  min-height: 28px;
+  border-top: 1px solid alpha(@strata_border, 0.7);
+  border-bottom: 1px solid alpha(@strata_border, 0.7);
+  background: alpha(@strata_text, 0.03);
+}
+
+.git-line.block .git-line-text {
+  color: @strata_dim_text;
+}
+
+.git-line.added { background: alpha(@strata_tag_green, 0.14); }
+.git-line.removed { background: alpha(@strata_tag_red, 0.14); }
+.git-line.added .git-sign { color: @strata_tag_green; }
+.git-line.removed .git-sign { color: @strata_tag_red; }
+
+.git-line.mine { background: alpha(@strata_tag_blue, 0.16); }
+.git-line.theirs { background: alpha(@strata_tag_purple, 0.16); }
+.git-line.result { background: alpha(@strata_tag_green, 0.16); }
+
+.git-side {
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 2px;
+  background: @strata_tag_blue;
+}
+
+.git-strip.theirs .git-side { background: @strata_tag_purple; }
+.git-strip.result .git-side { background: @strata_tag_green; }
+
+.git-strip.result {
+  border-top: 1px solid alpha(@strata_border, 0.7);
+  background: alpha(@strata_text, 0.03);
+}
+
+.git-line-number {
+  font-size: 0.92em;
+  color: @strata_dim_text;
+}
+
+.git-strip.title {
+  min-height: 30px;
+}
+
+.git-strip.about {
+  min-height: 24px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid alpha(@strata_border, 0.7);
+}
+
+.git-heading {
+  min-height: 28px;
+  padding: 0 12px 0 6px;
+  border-bottom: 1px solid alpha(@strata_border, 0.7);
+  background: alpha(@strata_text, 0.03);
+}
+
+button.git-commit {
+  padding: 0 12px;
+  border-radius: 0;
+}
+
+button.git-commit.beside-graph {
+  padding-left: 6px;
+}
+
+button.git-commit:hover {
+  background: alpha(@strata_text, 0.05);
+}
+
+button.git-commit.selected {
+  background: @strata_highlight;
+}
+
+.git-chip {
+  padding: 0 6px;
+  border: 1px solid @strata_tag_purple;
+  border-radius: 4px;
+  font-size: 0.88em;
+  color: @strata_tag_purple;
+}
+
+.git-chip.current {
+  border-color: @strata_accent;
+  color: @strata_accent;
+}
+
+.git-chip.tag {
+  border-color: @strata_tag_yellow;
+  color: @strata_tag_yellow;
+}
+
+.git-section {
+  padding: 6px 12px 4px;
+}
+
+popover.git-popover > contents {
+  padding: 0;
+  border: 1px solid @strata_border;
+  border-radius: 8px;
+  background: @strata_surface;
+  color: @strata_text;
+}
+
+entry.git-find {
+  margin: 10px 12px 4px;
+}
+
+.git-dialog-row {
+  min-height: 32px;
+  padding: 0 4px;
+  border-top: 1px solid alpha(@strata_border, 0.7);
 }
 
 button.project-choice,

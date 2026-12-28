@@ -10,7 +10,7 @@ use super::ViewState;
 use crate::{
     model::Location,
     ui::{
-        controls::{ModalTone, modal_layout_with_tone},
+        controls::{ModalLayout, ModalTone, modal_layout_with_tone, segmented_control},
         modal::{
             ModalHost, close_on_escape, dismiss_modal_layer, focus_modal_layer, modal_layer,
             remember_modal_focus, show_error_dialog,
@@ -18,8 +18,10 @@ use crate::{
     },
 };
 
+mod similar;
 mod view;
 
+use similar::SimilarView;
 use view::DuplicatesView;
 
 impl ViewState {
@@ -51,16 +53,18 @@ impl ViewState {
         layout
             .subtitle
             .set_ellipsize(gtk::pango::EllipsizeMode::Middle);
-        let view = DuplicatesView::new(root, layout.confirm.clone());
-        layout.body.append(&view.widget);
+        layout.body.add_css_class("duplicates-body");
+        let (view, similar) = tabs(&layout, root);
 
         let layer = modal_layer(&layout.content, &overlay, blurred_root.clone(), None);
         remember_modal_focus(&layer, &overlay);
         overlay.add_overlay(&layer);
         let close: Rc<dyn Fn()> = {
-            let (layer, overlay, view) = (layer.clone(), overlay.clone(), view.clone());
+            let (layer, overlay) = (layer.clone(), overlay.clone());
+            let (view, similar) = (view.clone(), similar.0.clone());
             Rc::new(move || {
                 view.stop();
+                similar.stop();
                 dismiss_modal_layer(&layer, &overlay, blurred_root.as_ref());
             })
         };
@@ -70,22 +74,65 @@ impl ViewState {
         }
         let escaped = close.clone();
         close_on_escape(&layer, move || escaped());
-        let weak = Rc::downgrade(self);
         let confirmed = view.clone();
-        layout.confirm.connect_clicked(move |_| {
-            let (weak, close) = (weak.clone(), close.clone());
-            confirmed.confirm(move |paths| {
-                let Some(state) = weak.upgrade() else {
-                    return;
-                };
-                if paths.is_empty() {
-                    return;
-                }
-                close();
-                state.trash_dropped_locations(paths.into_iter().map(Location::local).collect());
-            });
-        });
+        let trash = self.trash_and_close(&close);
+        layout
+            .confirm
+            .connect_clicked(move |_| confirmed.confirm(trash.clone()));
+        let (similar, trash_photos) = similar;
+        let trash = self.trash_and_close(&close);
+        trash_photos.connect_clicked(move |_| similar.confirm(trash.clone()));
         focus_modal_layer(&layer);
         view.start();
     }
+
+    fn trash_and_close(
+        self: &Rc<Self>,
+        close: &Rc<dyn Fn()>,
+    ) -> impl Fn(Vec<PathBuf>) + Clone + 'static {
+        let (weak, close) = (Rc::downgrade(self), close.clone());
+        move |paths| {
+            let Some(state) = weak.upgrade().filter(|_| !paths.is_empty()) else {
+                return;
+            };
+            close();
+            state.trash_dropped_locations(paths.into_iter().map(Location::local).collect());
+        }
+    }
+}
+
+/// Fills the dialog with the two searches. Each has its own button to the Trash.
+fn tabs(
+    layout: &ModalLayout,
+    root: PathBuf,
+) -> (Rc<DuplicatesView>, (Rc<SimilarView>, gtk::Button)) {
+    let trash_photos = gtk::Button::with_label(&crate::i18n::tr("Move to Trash"));
+    trash_photos.add_css_class("action-dialog-confirm");
+    trash_photos.add_css_class("danger");
+    layout.actions.append(&trash_photos);
+    let view = DuplicatesView::new(root.clone(), layout.confirm.clone());
+    let similar = SimilarView::new(root, trash_photos.clone());
+
+    let (control, choices) = segmented_control(&["Identical files", "Similar photos"], 0);
+    control.set_halign(gtk::Align::Start);
+    layout.body.append(&control);
+    for (choice, widget, button) in [
+        (&choices[0], &view.widget, &layout.confirm),
+        (&choices[1], &similar.widget, &trash_photos),
+    ] {
+        layout.body.append(widget);
+        for shown in [widget.upcast_ref::<gtk::Widget>(), button.upcast_ref()] {
+            choice
+                .bind_property("active", shown, "visible")
+                .sync_create()
+                .build();
+        }
+    }
+    let opened = similar.clone();
+    choices[1].connect_toggled(move |choice| {
+        if choice.is_active() {
+            opened.start();
+        }
+    });
+    (view, (similar, trash_photos))
 }

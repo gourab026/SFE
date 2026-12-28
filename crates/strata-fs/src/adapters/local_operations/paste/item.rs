@@ -2,7 +2,7 @@
 
 use std::ops::ControlFlow;
 
-use super::*;
+use super::{recorded::Fill, *};
 use crate::services::PlacedSnapshot;
 use replacement::MergePlan;
 
@@ -165,6 +165,13 @@ impl<'a> Sequential<'a> {
         if item.is_duplicate {
             return plan.copy_new(item, transfer).await;
         }
+        let fill = plan
+            .record
+            .as_ref()
+            .and_then(|record| record.fill(item.index));
+        if let Some(fill) = fill {
+            return self.fill(item, transfer, fill).await;
+        }
         match item.entry.conflict {
             TransferConflict::Merge => self.merge(item).await,
             TransferConflict::ReplaceExisting => {
@@ -174,8 +181,35 @@ impl<'a> Sequential<'a> {
         }
     }
 
+    async fn fill(&mut self, item: &Item<'_>, transfer: &mut Transfer, fill: Fill) -> Transferred {
+        let plan = self.plan;
+        let filled = fill_owing(
+            (item.source.clone(), item.target.clone()),
+            plan.request.move_sources,
+            plan.copying_of(item.index),
+            &plan.cancellable,
+        )
+        .await;
+        match filled {
+            Err(error)
+                if fill == Fill::OrNumber
+                    && !was_cancelled(&error)
+                    && !ends_transfer(&error)
+                    && plan.progress.stopped().is_none() =>
+            {
+                transfer.taken = Taken::Number;
+                transfer.aliased = true;
+                self.place_new(item, transfer).await
+            }
+            filled => filled,
+        }
+    }
+
     async fn merge(&mut self, item: &Item<'_>) -> Transferred {
         let plan = self.plan;
+        if let Some(record) = &plan.record {
+            record.note_started(item.index).await;
+        }
         let on_merged = |merged| plan.report_merged(item.entry, merged);
         let merging = Merging {
             move_source: plan.request.move_sources,
@@ -212,7 +246,7 @@ impl<'a> Sequential<'a> {
             move_source: plan.request.move_sources,
             cancellable: &plan.cancellable,
             affected_locations: Some(&mut self.state.affected_locations),
-            copying: plan.copying.clone(),
+            copying: plan.copying_of(item.index),
             on_replaced: &move |original, placed| replaced.report(original, placed),
         };
         replace_owing(item.source.clone(), item.target.clone(), replacing)
@@ -237,7 +271,7 @@ impl<'a> Sequential<'a> {
             Moving::new(
                 transfer.taken,
                 plan.cancellable.clone(),
-                plan.copying.clone(),
+                plan.copying_of(item.index),
             ),
         )
         .await
@@ -257,6 +291,10 @@ impl<'a> Sequential<'a> {
             self.state.affected_locations.insert(target);
         }
         self.state.variants.saved(item.index, &target).await;
+        if let Some(record) = &plan.record {
+            let whole = plan.progress.stopped().is_none();
+            record.note_published(item.index, &target, whole).await;
+        }
         plan.report_rename(item, &transfer, &target);
         // A merge reports its written paths through Merged instead:
         // copy undo trashes recorded locations, and the merged folder
@@ -340,6 +378,7 @@ impl<'a> Sequential<'a> {
 
     async fn stop_failed(&mut self, item: &Item<'_>, undone: bool, error: &glib::Error) {
         let plan = self.plan;
+        plan.note_failure(error);
         let settling = &mut self.state.settling;
         settling.finish().await;
         let (failure, skip_flush) =
@@ -474,6 +513,7 @@ impl Plan {
                 left: None,
                 leave_out: self.copying.leave_out,
                 verify: self.copying.verify,
+                record: self.copying_of(item.index).record,
             },
         )
         .await

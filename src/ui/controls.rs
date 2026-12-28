@@ -363,6 +363,13 @@ pub(super) fn wrap_button_label(button: &gtk::Button) {
     }
 }
 
+/// Lets the choices of a segmented control wrap, so its longest one cannot widen a dialog.
+pub(super) fn wrap_segmented_labels(buttons: &[gtk::ToggleButton]) {
+    for button in buttons {
+        wrap_button_label(button.upcast_ref());
+    }
+}
+
 pub(super) fn form_check_button(label: &str) -> gtk::CheckButton {
     let button = gtk::CheckButton::with_label(label);
     button.add_css_class("form-check");

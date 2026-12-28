@@ -160,6 +160,7 @@ fn extraction_command(
         .args(["/app/strata", "--preview-helper", "extract-archive"])
         .arg(format.extension())
         .arg(&sandbox_input);
+    let mut command = super::flatpak::boxed(command);
     command.stdin(Stdio::null());
     command.stdout(Stdio::piped());
     command.stderr(Stdio::null());

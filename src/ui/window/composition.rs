@@ -11,6 +11,7 @@ use crate::ui::{
 
 use super::{SidebarView, TypeToSearch, keyboard};
 
+mod drag_gap;
 mod input;
 mod layout;
 mod quick_menu;

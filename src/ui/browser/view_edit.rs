@@ -380,6 +380,9 @@ impl BrowserView {
     }
 
     pub fn undo_last_operation(&self) -> bool {
+        if self.state.browser.remember_replay(false) {
+            return true;
+        }
         if let Some(undone) = self.undo_pending_operation() {
             return undone;
         }
@@ -403,6 +406,9 @@ impl BrowserView {
     }
 
     pub fn redo_last_operation(&self) -> bool {
+        if self.state.browser.remember_replay(true) {
+            return true;
+        }
         if let Some((generation, _, _)) = self.state.browser.pending_redo_rename() {
             return self.state.browser.redo_rename(generation);
         }

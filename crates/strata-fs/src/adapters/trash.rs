@@ -1,12 +1,30 @@
 // SPDX-License-Identifier: MIT
 
-//! Bounded GIO Trash deletion, independent of browser widgets.
+//! Empties the Trash, independent of browser widgets.
 
-use std::path::{Path, PathBuf};
+use std::{
+    future::Future,
+    path::Path,
+    pin::pin,
+    time::{Duration, Instant},
+};
 
 use gio::prelude::*;
 
-use super::{ActiveOperation, MountTable, mount_watch};
+use super::{
+    ActiveOperation,
+    directory_summary::{DirectorySummary, summarize_directory},
+    local_files::info_is_symlink,
+    local_operations::Deadline,
+    trash_support::TrashError,
+};
+
+mod direct;
+
+pub(super) use direct::TrashFolders;
+
+/// How often a long deletion says how far it is.
+const REPORTED_EVERY: Duration = Duration::from_millis(150);
 
 pub struct EmptyTrashOutcome {
     pub(crate) deleted: usize,
@@ -30,10 +48,26 @@ impl EmptyTrashOutcome {
             self.deleted += 1;
             return;
         }
+        self.record_failure(&info.display_name(), &error);
+    }
+
+    fn record_direct(&mut self, info: &gio::FileInfo, result: Result<(), TrashError>) {
+        let Err(error) = result else {
+            self.deleted += 1;
+            return;
+        };
+        let name = info.display_name();
+        let label = match &error.child {
+            Some(child) => Path::new(name.as_str()).join(child).display().to_string(),
+            None => name.into(),
+        };
+        self.record_failure(&label, &error.error);
+    }
+
+    fn record_failure(&mut self, label: &str, error: &glib::Error) {
         self.failed += 1;
         if self.errors.len() < 8 {
-            self.errors
-                .push(format!("{}: {error}", info.display_name()));
+            self.errors.push(format!("{label}: {error}"));
         }
     }
 }
@@ -55,40 +89,143 @@ async fn already_removed(file: &gio::File, error: &glib::Error) -> bool {
     .is_err_and(|probe| probe.matches(gio::IOErrorEnum::NotFound))
 }
 
-/// Deletes one batch at a time, independently of any prior measurement's budget or truncation.
+/// Counts what [`empty_trash`] would delete.
+pub async fn measure_trash(root: &gio::File) -> Result<DirectorySummary, glib::Error> {
+    measure_with(root, TrashFolders::current()).await
+}
+
+async fn measure_with(
+    root: &gio::File,
+    folders: TrashFolders,
+) -> Result<DirectorySummary, glib::Error> {
+    let stop = StopWhenDropped::default();
+    let enumerator = root
+        .enumerate_children_future(
+            "standard::name,standard::type,standard::size,standard::is-symlink,standard::target-uri",
+            gio::FileQueryInfoFlags::NOFOLLOW_SYMLINKS,
+            glib::Priority::DEFAULT,
+        )
+        .await?;
+    let mut summary = DirectorySummary::default();
+    loop {
+        let children = enumerator
+            .next_files_future(64, glib::Priority::DEFAULT)
+            .await?;
+        if children.is_empty() {
+            return Ok(summary);
+        }
+        for info in children {
+            summary.item_count += 1;
+            if info.file_type() != gio::FileType::Directory || info_is_symlink(&info) {
+                summary.total_size += u64::try_from(info.size()).unwrap_or_default();
+                continue;
+            }
+            let inside = match folders.measure(&info, &stop.0).await {
+                Some(inside) => Ok(inside),
+                None => summarize_directory(&root.child(info.name())).await,
+            };
+            match inside {
+                Ok(inside) => summary.include(inside),
+                Err(_) => summary.issues.unreadable = true,
+            }
+        }
+    }
+}
+
+/// Stops the thread a dropped future was waiting for.
+#[derive(Default)]
+struct StopWhenDropped(gio::Cancellable);
+
+impl Drop for StopWhenDropped {
+    fn drop(&mut self) {
+        self.0.cancel();
+    }
+}
+
+/// Waits for `work` and calls `tick` now and then until it is done.
+async fn ticking<T>(work: impl Future<Output = T>, mut tick: impl FnMut()) -> T {
+    let mut work = pin!(work);
+    loop {
+        if let Ok(done) = glib::future_with_timeout(REPORTED_EVERY, work.as_mut()).await {
+            return done;
+        }
+        tick();
+    }
+}
+
+/// `on_progress` gets the number of files and folders that are gone, those inside others
+/// included. Deletes one batch at a time, independently of any prior measurement's budget or truncation.
 pub async fn empty_trash(
     root: &gio::File,
     on_progress: impl FnMut(usize),
 ) -> Result<EmptyTrashOutcome, glib::Error> {
-    let roots = trash_file_roots(
-        &glib::user_data_dir().join("Trash"),
-        &mount_watch::latest(),
-        rustix::process::getuid().as_raw(),
-    );
-    empty_releasing(root, roots, on_progress).await
+    let mut run = EmptyRun::start();
+    let result = empty_releasing(root, TrashFolders::current(), &mut run, on_progress).await;
+    run.ended = Some(result.is_ok());
+    result
 }
 
-fn trash_file_roots(home_trash: &Path, mounts: &MountTable, uid: u32) -> Vec<PathBuf> {
-    let mut roots = vec![home_trash.join("files")];
-    for mount in mounts.non_virtual_mounts() {
-        roots.push(mount.join(format!(".Trash-{uid}")).join("files"));
-        roots.push(mount.join(".Trash").join(uid.to_string()).join("files"));
+/// Records how emptying went, also when it is dropped halfway. Counts only: names in
+/// the Trash are private.
+struct EmptyRun {
+    started: Instant,
+    deleted: usize,
+    failed: usize,
+    /// With everything inside the deleted items.
+    gone: usize,
+    ended: Option<bool>,
+    /// Stops the deleting threads too, which outlive a dropped future.
+    cancellable: gio::Cancellable,
+}
+
+impl EmptyRun {
+    fn start() -> Self {
+        tracing::info!("emptying the trash");
+        Self {
+            started: Instant::now(),
+            deleted: 0,
+            failed: 0,
+            gone: 0,
+            ended: None,
+            cancellable: gio::Cancellable::new(),
+        }
     }
-    roots
+}
+
+impl Drop for EmptyRun {
+    fn drop(&mut self) {
+        let result = match self.ended {
+            Some(true) => "finished",
+            Some(false) => "stopped by an error",
+            None => {
+                self.cancellable.cancel();
+                "cancelled"
+            }
+        };
+        tracing::info!(
+            result,
+            deleted = self.deleted,
+            failed = self.failed,
+            gone = self.gone,
+            elapsed_ms = self.started.elapsed().as_millis() as u64,
+            "emptying the trash ended"
+        );
+    }
 }
 
 async fn empty_releasing(
     root: &gio::File,
-    roots: Vec<PathBuf>,
+    folders: TrashFolders,
+    run: &mut EmptyRun,
     mut on_progress: impl FnMut(usize),
 ) -> Result<EmptyTrashOutcome, glib::Error> {
     let operation = ActiveOperation::begin([]);
     operation
-        .release_lexically(roots, &gio::Cancellable::new())
+        .release_lexically(folders.files.clone(), &gio::Cancellable::new())
         .await;
     let enumerator = root
         .enumerate_children_future(
-            "standard::name,standard::display-name",
+            "standard::name,standard::display-name,standard::target-uri",
             gio::FileQueryInfoFlags::NOFOLLOW_SYMLINKS,
             glib::Priority::DEFAULT,
         )
@@ -107,10 +244,20 @@ async fn empty_releasing(
         }
         for info in children {
             let file = root.child(info.name());
-            let result = file.delete_future(glib::Priority::DEFAULT).await;
-            outcome.record_deletion(&file, &info, result).await;
+            let counted = Deadline::default();
+            let direct = folders.delete(&info, &run.cancellable, None, counted.clone());
+            let gone = run.gone;
+            let direct = ticking(direct, || on_progress(gone + counted.removed())).await;
+            run.gone += counted.removed().max(1);
+            if let Some(result) = direct {
+                outcome.record_direct(&info, result);
+            } else {
+                let result = file.delete_future(glib::Priority::DEFAULT).await;
+                outcome.record_deletion(&file, &info, result).await;
+            }
+            (run.deleted, run.failed) = (outcome.deleted, outcome.failed);
         }
-        on_progress(outcome.deleted + outcome.failed);
+        on_progress(run.gone);
     }
     Ok(outcome)
 }

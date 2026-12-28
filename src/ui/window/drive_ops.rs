@@ -206,7 +206,7 @@ fn tool_path(cmd: &str) -> Option<PathBuf> {
         let path = PathBuf::from(cmd);
         return is_executable(&path).then_some(path);
     }
-    if let Some(dirs) = std::env::var_os("PATH") {
+    if let Some(dirs) = crate::host::variable("PATH") {
         for dir in std::env::split_paths(&dirs) {
             let candidate = dir.join(cmd);
             if is_executable(&candidate) {
@@ -225,11 +225,8 @@ fn tool_path(cmd: &str) -> Option<PathBuf> {
 
 fn is_executable(path: &Path) -> bool {
     use std::os::unix::fs::PermissionsExt;
-    path.is_file()
-        && path
-            .metadata()
-            .map(|metadata| metadata.permissions().mode() & 0o111 != 0)
-            .unwrap_or(false)
+    crate::host::metadata(path)
+        .is_ok_and(|metadata| metadata.is_file() && metadata.permissions().mode() & 0o111 != 0)
 }
 
 pub(super) fn block_device_for_volume(volume: &gio::Volume) -> Option<PathBuf> {
@@ -252,8 +249,9 @@ pub(super) fn mounted_path_for_device(device: &Path) -> Option<PathBuf> {
 /// Human-readable filesystem name for a block device.
 pub(super) fn filesystem_label_for_device(device: &Path) -> Option<String> {
     let fstype = tool_path("lsblk").and_then(|exe| {
-        Command::new(exe)
-            .args(["-n", "-o", "FSTYPE", &device.to_string_lossy()])
+        let mut command = Command::new(exe);
+        command.args(["-n", "-o", "FSTYPE", &device.to_string_lossy()]);
+        crate::host::attached(command)
             .output()
             .ok()
             .filter(|output| output.status.success())
@@ -295,10 +293,9 @@ fn filesystem_display_name(fstype: &str) -> Option<String> {
 /// not the volume is mounted.
 pub(super) fn device_size_bytes(device: &Path) -> Option<u64> {
     let exe = tool_path("lsblk")?;
-    let output = Command::new(exe)
-        .args(["-b", "-n", "-o", "SIZE", &device.to_string_lossy()])
-        .output()
-        .ok()?;
+    let mut command = Command::new(exe);
+    command.args(["-b", "-n", "-o", "SIZE", &device.to_string_lossy()]);
+    let output = crate::host::attached(command).output().ok()?;
     if !output.status.success() {
         return None;
     }

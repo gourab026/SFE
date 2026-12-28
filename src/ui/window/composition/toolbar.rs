@@ -135,13 +135,31 @@ pub(in crate::ui::window) fn history_buttons(browser: &Rc<Browser>) -> gtk::Box 
     navigation(browser).0
 }
 
+/// While the path is edited, its entry fills the field and the field looks like the entry.
+fn show_editing(field: &gtk::Box, location: &gtk::Widget, space: &gtk::Box) {
+    let (field, space) = (field.downgrade(), space.downgrade());
+    // The location only expands while its entry is open.
+    location.connect_hexpand_notify(move |location| {
+        let editing = location.hexpands();
+        if let (Some(field), Some(space)) = (field.upgrade(), space.upgrade()) {
+            space.set_visible(!editing);
+            if editing {
+                field.add_css_class("editing");
+            } else {
+                field.remove_css_class("editing");
+            }
+        }
+    });
+}
+
 /// The path, the empty space after it and Search. A click on the space edits the
 /// path; dragging it still moves the window.
 fn path_field(view: &BrowserView, search: &gtk::Button) -> (gtk::Box, gtk::Spinner) {
     let field = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     field.add_css_class("path-field");
     field.set_hexpand(true);
-    field.append(&view.location_widget());
+    let location = view.location_widget();
+    field.append(&location);
     let space = crate::ui::decoration::drag_space();
     space.set_cursor_from_name(Some("text"));
     let edit = gtk::GestureClick::new();
@@ -153,6 +171,7 @@ fn path_field(view: &BrowserView, search: &gtk::Button) -> (gtk::Box, gtk::Spinn
     });
     space.add_controller(edit);
     field.append(&space);
+    show_editing(&field, &location, &space);
     let spinner = gtk::Spinner::new();
     spinner.add_css_class("global-activity-spinner");
     spinner.set_visible(false);

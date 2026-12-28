@@ -113,7 +113,7 @@ impl System {
 }
 
 fn is_command(name: &str) -> bool {
-    glib::find_program_in_path(name).is_some()
+    crate::host::find_program(name).is_some()
 }
 
 fn has_libfuse2() -> bool {
@@ -122,7 +122,7 @@ fn has_libfuse2() -> bool {
         let folder = Path::new(folder);
         [folder.to_path_buf(), folder.join(&multiarch)]
             .iter()
-            .any(|folder| folder.join("libfuse.so.2").exists())
+            .any(|folder| crate::host::metadata(&folder.join("libfuse.so.2")).is_ok())
     })
 }
 

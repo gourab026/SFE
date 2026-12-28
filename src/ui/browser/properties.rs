@@ -21,6 +21,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 mod media;
+mod note;
 mod tags;
 
 const SIZE_PROGRESS_INTERVAL: Duration = Duration::from_millis(150);
@@ -624,6 +625,7 @@ impl ViewState {
             .filter(|_| !trash_root && !super::paths::is_trash_location(&location))
         {
             layout.body.append(&tags::section(path.to_path_buf()));
+            layout.body.append(&note::section(path.to_path_buf()));
         }
 
         layout.actions.add_css_class("properties-actions");
@@ -881,6 +883,9 @@ impl ViewState {
                 let content_type =
                     crate::services::refine_reported_content_type(&reported, Path::new(&name));
                 kind.set_text(&gio::content_type_get_description(&content_type));
+                if let Some(real) = super::file_types::real_type(&location).await {
+                    kind.set_text(&real);
+                }
                 if let Some(app) = gio::AppInfo::default_for_type(&content_type, false) {
                     opens_with.set_text(&app.display_name());
                 }

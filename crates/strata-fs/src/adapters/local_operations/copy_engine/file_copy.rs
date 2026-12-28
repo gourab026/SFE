@@ -303,6 +303,7 @@ impl<'a> FileCopy<'a> {
 
     pub(super) fn create_stage(&self) -> Result<(OwnedFd, Stage), Failure> {
         let (name, (fd, created)) = stage::create_file(self.copy.fs, self.dir)?;
+        self.copy.note_stage(&name);
         Ok((fd, Stage { name, created }))
     }
 

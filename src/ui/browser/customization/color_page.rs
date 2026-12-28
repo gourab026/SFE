@@ -6,7 +6,7 @@ use super::editor::Editor;
 use super::tiles::{Tile, tile_grid};
 use crate::assets::folder_art::color::Rgb;
 use crate::model::{BlendDirection, FolderColorValue, FolderFinish, FolderLook, FolderTexture};
-use crate::ui::controls::segmented_control;
+use crate::ui::controls::{segmented_control, wrap_segmented_labels};
 use crate::ui::preferences::StyleEdit;
 use gtk::prelude::*;
 use std::rc::Rc;
@@ -54,6 +54,7 @@ fn second_color(editor: &Rc<Editor>) -> gtk::Box {
         .map(|direction| direction.label())
         .collect();
     let (control, buttons) = segmented_control(&labels, 0);
+    wrap_segmented_labels(&buttons);
     for (button, &direction) in buttons.iter().zip(BlendDirection::ALL) {
         let weak = Rc::downgrade(editor);
         button.connect_toggled(move |button| {

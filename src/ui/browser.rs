@@ -59,6 +59,7 @@ pub(in crate::ui) mod drop_panels;
 mod duplicates;
 mod entry;
 mod entry_animation;
+mod file_types;
 pub(in crate::ui) use entry_animation::is_entry_row;
 mod events;
 mod file_commands;
@@ -66,7 +67,9 @@ pub(in crate::ui) mod find;
 pub(super) mod fly_to_trash;
 mod free_up_space;
 mod hand_over;
+mod in_use;
 mod inline_edit;
+mod kept;
 mod leftovers;
 mod listing_filter;
 mod listing_search;
@@ -79,6 +82,7 @@ mod peek;
 mod preferences;
 mod presentation;
 mod preview;
+mod previous_versions;
 mod print_file;
 pub(in crate::ui) mod progress;
 mod properties;
@@ -334,6 +338,8 @@ pub(super) struct ViewState {
     /// failed only because the location doesn't support Trash can offer a
     /// permanent-delete retry for exactly those entries.
     pending_delete_entries: RefCell<Vec<FileEntry>>,
+    /// Files whose seven days are over, while they move to the Trash.
+    kept_leaving: RefCell<Vec<Location>>,
     pending_file_operation_animation: RefCell<Option<fly_to_trash::PreparedFlight>>,
     /// Visible permanent-delete rows captured before the operation mutates the model.
     pending_delete_dissolve: RefCell<Option<(usize, dissolve_delete::PreparedDissolve)>>,

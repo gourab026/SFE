@@ -36,3 +36,7 @@ __pycache__/
 /docs/screenshots/
 /docs/images/
 /dist
+
+# Local working plans
+/docs/superpowers/
+/.superpowers/

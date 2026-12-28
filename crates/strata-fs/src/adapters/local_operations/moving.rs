@@ -111,6 +111,45 @@ pub(super) async fn move_owing(
     })
 }
 
+/// Goes on with an item that already has its name, as [`copy_engine::Destination::Fill`] does.
+pub(super) async fn fill_owing(
+    (source, target): (gio::File, gio::File),
+    moving: bool,
+    copying: Copying,
+    cancellable: &gio::Cancellable,
+) -> Result<(gio::File, Owed), glib::Error> {
+    let (Some(source_path), Some(target_path)) = (native_path(&source), native_path(&target))
+    else {
+        return Err(translated_io_error("Invalid local filesystem target"));
+    };
+    let mut owed = Owed::default();
+    if moving {
+        owed.barrier = Some(copy_engine::barrier(split_local_path(&target_path)?.0).await?);
+    }
+    let options = copy_engine::Options {
+        names: copying.names,
+        manifest: moving,
+        durable: moving,
+        verify: copying.verify,
+        leave_out: copying.leave_out,
+        fills_in: true,
+        ..copy_engine::Options::default()
+    };
+    let copied = copy_engine::copy_local(
+        source_path,
+        copy_engine::Destination::Fill(target_path),
+        options,
+        copying.progress,
+        cancellable,
+    )
+    .await?;
+    if let (Some(sources), false) = (copied.manifest, copied.stopped) {
+        owed.nested = copied.nested;
+        owed.owe(Deletion::Sources(source, sources));
+    }
+    Ok((target, owed))
+}
+
 /// The copy a move falls back to, and what deleting its source then owes.
 struct MoveCopy {
     taken: Taken,
@@ -135,6 +174,7 @@ impl MoveCopy {
             durable: true,
             verify: self.copying.verify,
             leave_out: self.copying.leave_out,
+            record: self.copying.record,
             ..copy_engine::Options::default()
         };
         let copied = copy_engine::copy_local(

@@ -14,5 +14,19 @@ that have identical content.
   where any copy changed or vanished since the search is left alone, and the dialog says so.
 - Chosen copies go through the usual Move to Trash, so they can be undone or restored.
 
+## Similar photos
+
+The second tab, **Similar photos**, lists photos that look nearly the same: several shots of one
+moment, a smaller copy, a lightly edited one. It starts when you open the tab. SFE compares the
+photos' thumbnails, made by the sandboxed decoder or taken from the thumbnail cache, never the
+originals in its own process, so a folder seen before is quick. Plain pictures, such as an empty
+page, are left out, because they all look alike.
+
+These photos are not identical. Nothing is ticked for you, and you can tick every photo of a group.
+A photo that changed since the search is left alone. One search covers 20,000 photos and shows 500
+groups. `strata_fs::services::similar_photos` holds the search.
+
+## Tests
+
 The scanner is `strata_fs::services::duplicates`; its tests and
 `src/ui/browser/duplicates/view/tests.rs` cover grouping, cancelling and the safety checks.

@@ -22,7 +22,7 @@ pub(in crate::ui) fn uses_portal() -> bool {
     *FLATPAK.get_or_init(|| {
         #[cfg(not(test))]
         crate::util::ui_thread::assert_off();
-        std::path::Path::new("/.flatpak-info").exists()
+        crate::host::is_flatpak()
     })
 }
 
