@@ -41,6 +41,8 @@ pub enum Denied {
     Unfinished(Unfinished),
     /// A commit is checked out rather than a branch.
     NoBranch,
+    /// This is not done for a commit that joined two branches.
+    MergeCommit,
     /// The commit is already on a server.
     Sent,
     /// The branch follows none on a server.

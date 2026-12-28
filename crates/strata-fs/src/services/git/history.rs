@@ -44,6 +44,7 @@ impl Changer {
             "--no-color",
             "--no-show-signature",
             "--no-ext-diff",
+            "--date-order",
             "--decorate=short",
             FIELDS,
         ]

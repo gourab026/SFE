@@ -94,7 +94,7 @@ impl Changer {
         Ok(())
     }
 
-    fn refuse_name(&self, name: &str) -> Result<(), Denied> {
+    pub(super) fn refuse_name(&self, name: &str) -> Result<(), Denied> {
         // Git reads these as options or as other names for a commit.
         if name.starts_with('-') || ["@", "HEAD"].contains(&name) {
             return Err(Denied::BadName);

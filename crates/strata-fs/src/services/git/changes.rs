@@ -12,7 +12,7 @@ use std::{
 
 use super::{Changer, Denied, Diff, Failure};
 
-const DIFF: [&str; 9] = [
+pub(super) const DIFF: [&str; 9] = [
     "diff",
     "--no-ext-diff",
     "--no-textconv",
@@ -51,9 +51,9 @@ pub enum Side {
     Unticked,
 }
 
-struct Stored {
-    mode: String,
-    content: Vec<u8>,
+pub(super) struct Stored {
+    pub(super) mode: String,
+    pub(super) content: Vec<u8>,
 }
 
 impl Changer {
@@ -161,21 +161,26 @@ impl Changer {
         ticked: impl Fn(usize) -> bool,
     ) -> Result<(), Denied> {
         let start = self.stored(path, side)?;
-        let mode = match self.stored(path, Side::Unticked)? {
-            Some(now) => now.mode,
-            None => start.as_ref().ok_or(Denied::Moved)?.mode.clone(),
+        let old = start.map(|start| start.content).unwrap_or_default();
+        self.store_text(path, diff.build(&old, ticked).ok_or(Denied::Moved)?)
+    }
+
+    /// Makes `content` what the next commit takes for `path`.
+    pub(super) fn store_text(&self, path: &Path, content: Vec<u8>) -> Result<(), Denied> {
+        let known = match self.stored(path, Side::Unticked)? {
+            Some(known) => Some(known),
+            None => self.stored(path, Side::Ticked)?,
         };
+        let mode = known.ok_or(Denied::Moved)?.mode;
         if !mode.starts_with("100") {
             return Err(Denied::WholeFileOnly);
         }
-        let old = start.map(|start| start.content).unwrap_or_default();
-        let content = diff.build(&old, ticked).ok_or(Denied::Moved)?;
         self.store(path, &mode, content)
     }
 
     /// The content a side's diff starts from: the next commit's for unticked changes,
     /// the newest commit's for ticked ones.
-    fn stored(&self, path: &Path, side: Side) -> Result<Option<Stored>, Denied> {
+    pub(super) fn stored(&self, path: &Path, side: Side) -> Result<Option<Stored>, Denied> {
         let listed = match side {
             Side::Unticked => self.locally(&with_path(&["ls-files", "--stage", "-z"], path), "")?,
             Side::Ticked if self.head()?.is_none() => return Ok(None),
@@ -289,11 +294,11 @@ fn read_status(output: &[u8]) -> Vec<ChangedFile> {
     files
 }
 
-fn path_of(name: &[u8]) -> PathBuf {
+pub(super) fn path_of(name: &[u8]) -> PathBuf {
     PathBuf::from(OsStr::from_bytes(name))
 }
 
-fn change_of(letter: u8) -> Option<Change> {
+pub(super) fn change_of(letter: u8) -> Option<Change> {
     match letter {
         b'M' | b'T' => Some(Change::Modified),
         b'A' => Some(Change::New),

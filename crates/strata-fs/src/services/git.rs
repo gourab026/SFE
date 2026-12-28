@@ -30,9 +30,12 @@ mod change;
 mod changes;
 mod commits;
 mod conflicts;
+mod details;
 mod discard;
+mod graph;
 mod history;
 mod patch;
+mod picks;
 mod progress;
 mod published;
 mod run;
@@ -44,8 +47,11 @@ pub use branches::{Branch, Upstreamed};
 pub use change::{Changer, Denied};
 pub use changes::{Change, ChangedFile, Side};
 pub use conflicts::{Choice, ConflictFile, Conflicted, Piece, Unfinished, Version};
+pub use details::CommittedFile;
+pub use graph::{GraphRow, graph};
 pub use history::HistoryEntry;
 pub use patch::{Diff, DiffLine, Hunk, LineKind};
+pub use picks::{Count, Picks};
 pub use progress::Progress;
 pub use published::{
     Commit, GitHubRepository, Published, Upstream, published, remote_branches, remote_commits,
