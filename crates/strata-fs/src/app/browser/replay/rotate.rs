@@ -4,8 +4,9 @@ use crate::{model::Location, services::image_rotation::Turn};
 
 use super::super::Browser;
 use super::super::undo::{
-    UndoEntry, claim_replay, finish_replay, push_pending_redo, push_pending_undo,
-    push_regenerated_undo, retain_replay_locations,
+    RememberedPress, UndoEntry, claim_replay, finish_replay, push_pending_redo, push_pending_undo,
+    push_regenerated_undo, remember_press, retain_replay_locations, rotation_ended,
+    rotation_started,
 };
 
 /// A rotation taken back or done again: turn `pictures` by `turn`, then finish it.
@@ -20,13 +21,25 @@ impl Browser {
     /// Notes a rotation before it runs, so Undo waits for it instead of taking back an
     /// older change.
     pub fn begin_rotation(&self, pictures: Vec<Location>, turn: Turn) -> Option<u64> {
+        let count = pictures.len();
         push_pending_undo(UndoEntry::Rotate { pictures, turn });
-        claim_replay(false, None).map(|(generation, _)| generation)
+        let (generation, _) = claim_replay(false, None)?;
+        rotation_started(false, generation, false, count);
+        Some(generation)
     }
 
-    pub fn finish_rotation(&self, generation: u64, turned: &[Location]) {
+    /// Returns the Undo pressed meanwhile, for the caller to run now.
+    #[must_use]
+    pub fn finish_rotation(&self, generation: u64, turned: &[Location]) -> Option<RememberedPress> {
         retain_replay_locations(false, generation, turned);
         finish_replay(false, generation, false);
+        rotation_ended(generation, turned.len())
+    }
+
+    /// Remembers an Undo or Redo pressed while a rotation runs. False when none runs or
+    /// there is nothing to do after it.
+    pub fn remember_replay(&self, redo: bool) -> bool {
+        remember_press(redo)
     }
 
     pub fn replay_rotation(&self, redo: bool) -> Option<RotationReplay> {
@@ -35,6 +48,7 @@ impl Browser {
             return None;
         };
         claim_replay(redo, Some(generation))?;
+        rotation_started(redo, generation, true, pictures.len());
         Some(RotationReplay {
             redo,
             generation,
@@ -43,7 +57,14 @@ impl Browser {
         })
     }
 
-    pub fn finish_rotation_replay(&self, replay: &RotationReplay, turned: Vec<Location>) {
+    /// Returns the Undo or Redo pressed meanwhile, for the caller to run now.
+    #[must_use]
+    pub fn finish_rotation_replay(
+        &self,
+        replay: &RotationReplay,
+        turned: Vec<Location>,
+    ) -> Option<RememberedPress> {
+        let count = turned.len();
         finish_replay(replay.redo, replay.generation, true);
         if replay.redo {
             push_regenerated_undo(UndoEntry::Rotate {
@@ -56,5 +77,6 @@ impl Browser {
                 turn: replay.turn.opposite(),
             });
         }
+        rotation_ended(replay.generation, count)
     }
 }

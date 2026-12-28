@@ -65,7 +65,7 @@ mod tree;
 mod undo;
 pub use replay::RotationReplay;
 pub use subfolder_photos::{PhotoListing, SUBFOLDER_PHOTOS_LIMIT};
-pub use undo::{UndoAction, UndoStep, undo_steps};
+pub use undo::{RememberedPress, UndoAction, UndoStep, undo_steps};
 
 use folder_sorts::SortOrigin;
 pub use freshness::{FreshnessInput, Presence, VisibleDepths};

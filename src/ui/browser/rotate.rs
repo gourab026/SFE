@@ -6,9 +6,9 @@ use std::{path::PathBuf, rc::Rc};
 
 use gtk::{gio, glib};
 
-use super::ViewState;
+use super::{BrowserView, ViewState};
 use crate::{
-    app::RotationReplay,
+    app::{RememberedPress, RotationReplay},
     i18n::tr,
     model::{FileEntry, Location},
     services::{
@@ -61,9 +61,9 @@ impl ViewState {
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             let (turned, problem) = turn_all(pictures, turn).await;
-            browser.finish_rotation(generation, &turned);
-            if let (Some(state), Some(problem)) = (weak.upgrade(), problem) {
-                state.show_rotation_problem(&problem);
+            let pressed = browser.finish_rotation(generation, &turned);
+            if let Some(state) = weak.upgrade() {
+                state.after_rotation(pressed, problem);
             }
         });
     }
@@ -73,11 +73,25 @@ impl ViewState {
         let weak = Rc::downgrade(self);
         glib::spawn_future_local(async move {
             let (turned, problem) = turn_all(replay.pictures.clone(), replay.turn).await;
-            browser.finish_rotation_replay(&replay, turned);
-            if let (Some(state), Some(problem)) = (weak.upgrade(), problem) {
-                state.show_rotation_problem(&problem);
+            let pressed = browser.finish_rotation_replay(&replay, turned);
+            if let Some(state) = weak.upgrade() {
+                state.after_rotation(pressed, problem);
             }
         });
+    }
+
+    fn after_rotation(self: &Rc<Self>, pressed: Option<RememberedPress>, problem: Option<String>) {
+        if let Some(problem) = problem {
+            self.show_rotation_problem(&problem);
+        }
+        let view = BrowserView {
+            state: self.clone(),
+        };
+        match pressed {
+            Some(RememberedPress::Undo) => view.undo_last_operation(),
+            Some(RememberedPress::Redo) => view.redo_last_operation(),
+            None => false,
+        };
     }
 
     fn show_rotation_problem(&self, problem: &str) {
