@@ -36,7 +36,7 @@ check {
 /* Strata draws its own chrome; GTK's client-side decoration only supplies the
    invisible resize edges plus a hairline where the desktop draws no border. */
 window.csd {
-  border-radius: 0;
+  border-radius: 16px;
   box-shadow: 0 0 0 1px alpha(@strata_border, 0.6);
 }
 
@@ -47,6 +47,7 @@ window.csd.tiled-top,
 window.csd.tiled-right,
 window.csd.tiled-bottom,
 window.csd.tiled-left {
+  border-radius: 0;
   box-shadow: none;
 }
 

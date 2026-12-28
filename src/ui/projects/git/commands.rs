@@ -24,7 +24,7 @@ const NAME_WIDTH: i32 = 190;
 pub(super) fn ask(git: &Git, programs: &Programs) {
     let layout = message_dialog_layout(
         icons::TERMINAL,
-        &tr("Allow this repository to run commands?"),
+        &tr("Allow the commands and settings of this repository?"),
         &tr("SFE asks again if one of them changes."),
         &tr("Allow"),
         ModalTone::Accent,

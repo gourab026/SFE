@@ -36,7 +36,10 @@ fn settings_that_name_a_program_are_found() {
         "filter.X.smudge",
         "gpg.ssh.program",
         "hook.x.command",
+        "http.https://example.invalid.sslVerify",
+        "http.proxy",
         "merge.x.driver",
+        "remote.origin.proxy",
         "remote.origin.uploadpack",
     ] {
         let repository = Repository::with_a_commit();
@@ -102,4 +105,34 @@ fn a_moved_work_tree_is_refused() {
         brought_programs(&repository.top, &AtomicBool::new(false)),
         None
     );
+}
+
+#[test]
+fn hooks_behind_a_link_out_of_the_repository_are_found() {
+    let repository = Repository::with_a_commit();
+    let outside = repository.directory.path().join("outside");
+    script(&outside.join("pre-commit"), "#!/bin/sh\n", 0o755);
+    let hooks = repository.top.join(".git/hooks");
+    fs::remove_dir_all(&hooks).expect("samples");
+    std::os::unix::fs::symlink(&outside, &hooks).expect("link");
+    let hook = outside.join("pre-commit").canonicalize().expect("hook");
+    assert_eq!(brought(&repository).items, [Brought::Hook(hook)]);
+}
+
+#[test]
+fn a_checked_out_submodule_is_looked_through_too() {
+    let repository = Repository::with_a_commit();
+    repository.git(&["init", "-q", "sub"]);
+    repository.git(&["-C", "sub", "commit", "-q", "--allow-empty", "-m", "x"]);
+    repository.git(&["add", "sub"]);
+    assert_eq!(brought(&repository).items, []);
+    for key in ["core.fsmonitor", "filter.x.clean"] {
+        repository.git(&["-C", "sub", "config", key, "run me"]);
+        let expected = Brought::Setting {
+            key: format!("{key} (sub)"),
+            value: "run me".into(),
+        };
+        assert_eq!(brought(&repository).items, [expected]);
+        repository.git(&["-C", "sub", "config", "--unset", key]);
+    }
 }

@@ -285,14 +285,15 @@ impl Changer {
         file.ok_or(Denied::Moved)
     }
 
-    /// Where `path` lies, unless a folder on the way was replaced by a link, which could
-    /// lead out of the repository.
-    fn place(&self, path: &Path) -> Result<PathBuf, Denied> {
-        let mut folder = self.top().to_owned();
+    /// Where `path` lies, unless something else took the place of a folder on the way. A
+    /// link could lead out of the repository, and Git would remove a file.
+    pub(super) fn place(&self, path: &Path) -> Result<PathBuf, Denied> {
+        let mut folder = PathBuf::new();
         for part in path.parent().into_iter().flat_map(Path::components) {
             folder.push(part);
-            if folder.is_symlink() {
-                return Err(Denied::Unreadable);
+            let found = self.top().join(&folder).symlink_metadata();
+            if found.is_ok_and(|found| !found.is_dir()) {
+                return Err(Denied::WouldOverwrite(vec![folder]));
             }
         }
         Ok(self.top().join(path))

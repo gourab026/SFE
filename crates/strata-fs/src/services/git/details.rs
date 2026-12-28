@@ -115,7 +115,7 @@ impl Changer {
         to_trash: impl Fn(&Path) -> io::Result<()>,
     ) -> Result<(), Denied> {
         self.refuse_unclear(&[path])?;
-        let place = self.top().join(path);
+        let place = self.place(path)?;
         if place.is_dir() && !place.is_symlink() {
             return Err(Denied::OtherRepository);
         }

@@ -6,11 +6,13 @@ use gtk::prelude::*;
 /// cover it, but GTK adds its own default title bar on compositors that leave
 /// decorations to the client unless a titlebar is registered. A hidden
 /// placeholder claims that slot; GTK's client-side decoration then supplies
-/// only the invisible resize edges, and `style.css` draws no window chrome.
+/// only the invisible resize edges, and `style.css` the outline and corners.
 pub(crate) fn claim_titlebar(window: &impl IsA<gtk::Window>) {
     let placeholder = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     placeholder.set_visible(false);
     window.set_titlebar(Some(&placeholder));
+    // Or the content would paint over the window's rounded corners.
+    window.set_overflow(gtk::Overflow::Hidden);
 }
 
 /// Empty header space; the header bar drags and maximizes the window from it.

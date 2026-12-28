@@ -108,3 +108,55 @@ fn a_ticked_file_is_discarded_before_the_first_commit() {
     assert_eq!(kept, ["1\n"]);
     assert_eq!(listed(&repository), []);
 }
+
+#[test]
+fn a_new_file_with_the_old_name_of_a_renamed_one_is_kept() {
+    let repository = repository();
+    repository.write("old", "1\n2\n3\n");
+    repository.commit();
+    repository.git(&["mv", "old", "renamed"]);
+    repository.write("old", "precious\n");
+    let mut files = listed(&repository);
+    files.retain(|file| file.path == Path::new("renamed"));
+    let (result, kept) = discard(&repository, &files);
+    assert_eq!((result, &kept[..]), (Ok(()), &["1\n2\n3\n".to_owned()][..]));
+    let text = fs::read_to_string(repository.top.join("old")).expect("file");
+    assert_eq!(text, "precious\n");
+    assert!(!repository.top.join("renamed").exists());
+    assert_eq!(listed(&repository)[0].path, Path::new("old"));
+}
+
+#[test]
+fn nothing_is_put_back_through_what_replaced_a_folder() {
+    let repository = repository();
+    fs::create_dir(repository.top.join("folder")).expect("folder");
+    repository.write("folder/a", "1\n");
+    repository.commit();
+    let outside = repository.directory.path().join("outside");
+    fs::rename(repository.top.join("folder"), &outside).expect("move");
+    let place = repository.top.join("folder");
+    let of_folder = || {
+        let mut files = listed(&repository);
+        files.retain(|file| file.path == Path::new("folder/a"));
+        files
+    };
+    let refused = Err(Denied::WouldOverwrite(vec!["folder".into()]));
+
+    std::os::unix::fs::symlink(&outside, &place).expect("link");
+    let (result, kept) = discard(&repository, &of_folder());
+    assert_eq!((&result, kept.len()), (&refused, 0));
+    assert!(place.is_symlink() && outside.join("a").exists());
+
+    fs::remove_file(&place).expect("remove");
+    fs::write(&place, "precious\n").expect("file");
+    let (result, kept) = discard(&repository, &of_folder());
+    assert_eq!((&result, kept.len()), (&refused, 0));
+    assert_eq!(fs::read_to_string(&place).expect("file"), "precious\n");
+
+    let (result, kept) = discard(&repository, &listed(&repository));
+    assert_eq!(
+        (result, &kept[..]),
+        (Ok(()), &["precious\n".to_owned()][..])
+    );
+    assert_eq!(listed(&repository), []);
+}

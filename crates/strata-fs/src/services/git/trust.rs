@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 
-//! Finds the commands a repository brings along: hooks, and settings that name a
-//! program. A cloned repository has none, but an unpacked or shared one can.
+//! Finds what a repository brings along that could do harm: hooks, settings that name a
+//! program, and settings that lead the connection to a server elsewhere. A cloned
+//! repository has none, but an unpacked or shared one can.
 //!
 //! The user's own settings, from their home folder or the system, are not listed.
 
@@ -13,11 +14,12 @@ use std::{
     sync::atomic::AtomicBool,
 };
 
-use super::{Git, program};
+use super::{Git, git_folder, program};
 
-/// Settings Git runs, as section and last part, from `git help config`. Left out are
-/// those of commands SFE never uses, and pagers and editors, which SFE never opens.
-const PROGRAMS: &[(&str, &[&str])] = &[
+/// Settings that name a program, or that decide where a sign-in goes, as section and last
+/// part, from `git help config`. Left out are those of commands SFE never uses, and pagers
+/// and editors, which SFE never opens.
+const ASKED_ABOUT: &[(&str, &[&str])] = &[
     (
         "core",
         &[
@@ -34,10 +36,26 @@ const PROGRAMS: &[(&str, &[&str])] = &[
     ("gc", &["recentobjectshook"]),
     ("gpg", &["defaultkeycommand", "program"]),
     ("hook", &["command"]),
+    (
+        "http",
+        &[
+            "cookiefile",
+            "curloptresolve",
+            "proxy",
+            "sslcainfo",
+            "sslcapath",
+            "sslverify",
+        ],
+    ),
     ("merge", &["driver"]),
-    ("remote", &["receivepack", "uploadpack", "vcs"]),
+    ("remote", &["proxy", "receivepack", "uploadpack", "vcs"]),
     ("trailer", &["cmd", "command"]),
 ];
+
+/// Repositories inside one another, more than which are not looked through.
+const DEEPEST: usize = 8;
+/// The list of all files Git knows.
+const MAX_FILE_LIST: u64 = 256 * 1024 * 1024;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Brought {
@@ -62,23 +80,22 @@ struct Setting<'a> {
 /// `None` when they cannot be read, or the repository moves its work tree elsewhere.
 /// Nothing may be changed then.
 pub fn brought_programs(top: &Path, cancel: &AtomicBool) -> Option<Programs> {
-    let git = Git::new(program()?, top, cancel);
-    let listing = git.run(
-        &["config", "--includes", "--show-scope", "-z", "--list"],
-        &[0],
-    )?;
-    let settings = parse(&listing)?;
-    if settings.iter().any(|setting| setting.is("core.worktree")) {
-        return None;
-    }
-    let common = git.run(&["rev-parse", "--git-common-dir"], &[0])?;
-    let common = top.join(OsStr::from_bytes(common.trim_ascii_end()));
-    let mut found = Found::new(top);
-    for setting in settings.iter().filter(|setting| setting.of_repository) {
-        found.setting(setting)?;
-    }
-    found.hooks(&hooks_folder(&settings, top, &common), &common)?;
+    let mut found = Found::default();
+    found.repository(top, &mut Vec::new(), cancel)?;
     found.finish()
+}
+
+/// The repositories in `top` that Git looks into when it compares files.
+fn checked_out_submodules(git: &mut Git, top: &Path) -> Option<Vec<PathBuf>> {
+    git.max_output = MAX_FILE_LIST;
+    let listing = git.run(&["ls-files", "--stage", "-z"], &[0])?;
+    let submodules = listing
+        .split(|byte| *byte == 0)
+        .filter(|entry| entry.starts_with(b"160000 "))
+        .filter_map(|entry| entry.splitn(2, |byte| *byte == b'\t').nth(1))
+        .map(|name| PathBuf::from(OsStr::from_bytes(name)))
+        .filter(|name| git_folder(&top.join(name)).is_some_and(|folder| folder.is_dir()));
+    Some(submodules.collect())
 }
 
 fn parse(listing: &[u8]) -> Option<Vec<Setting<'_>>> {
@@ -105,7 +122,7 @@ impl Setting<'_> {
         self.key.eq_ignore_ascii_case(name.as_bytes())
     }
 
-    fn names_a_program(&self) -> bool {
+    fn needs_a_yes(&self) -> bool {
         let key = self.key.to_ascii_lowercase();
         let mut parts = key.split(|byte| *byte == b'.');
         let (section, last) = (parts.next(), parts.next_back());
@@ -113,43 +130,72 @@ impl Setting<'_> {
             // Other values are plain words such as `rebase`.
             return last == Some(&b"update"[..]) && self.value.starts_with(b"!");
         }
-        PROGRAMS.iter().any(|(name, lasts)| {
+        ASKED_ABOUT.iter().any(|(name, lasts)| {
             section == Some(name.as_bytes())
                 && lasts.iter().any(|name| last == Some(name.as_bytes()))
         })
     }
 }
 
-/// The last setting wins, whoever wrote it.
-fn hooks_folder(settings: &[Setting], top: &Path, common: &Path) -> PathBuf {
+/// The folder of the hooks, and whether the user chose it. The last setting wins, whoever
+/// wrote it.
+fn hooks_folder(settings: &[Setting], top: &Path, common: &Path) -> (PathBuf, bool) {
     let set = settings
         .iter()
         .rfind(|setting| setting.is("core.hookspath"));
     let Some(set) = set else {
-        return common.join("hooks");
+        return (common.join("hooks"), false);
     };
     let path = Path::new(OsStr::from_bytes(set.value));
-    match path.strip_prefix("~") {
+    let folder = match path.strip_prefix("~") {
         Ok(rest) => std::env::home_dir().unwrap_or_default().join(rest),
         Err(_) => top.join(path),
-    }
+    };
+    (folder, !set.of_repository)
 }
 
-struct Found<'a> {
-    top: &'a Path,
+#[derive(Default)]
+struct Found {
     items: Vec<Brought>,
     content: Vec<u8>,
 }
 
-impl<'a> Found<'a> {
-    fn new(top: &'a Path) -> Self {
-        let mut found = Self {
-            top,
-            items: Vec::new(),
-            content: Vec::new(),
-        };
-        found.add(top.as_os_str().as_bytes());
-        found
+impl Found {
+    /// `within` names the submodules that lead to `top`.
+    fn repository(
+        &mut self,
+        top: &Path,
+        within: &mut Vec<PathBuf>,
+        cancel: &AtomicBool,
+    ) -> Option<()> {
+        let mut git = Git::new(program()?, top, cancel);
+        let listing = git.run(
+            &["config", "--includes", "--show-scope", "-z", "--list"],
+            &[0],
+        )?;
+        let settings = parse(&listing)?;
+        // Git itself sets it in a submodule.
+        if within.is_empty() && settings.iter().any(|setting| setting.is("core.worktree")) {
+            return None;
+        }
+        let common = git.run(&["rev-parse", "--git-common-dir"], &[0])?;
+        let common = top.join(OsStr::from_bytes(common.trim_ascii_end()));
+        self.add(top.as_os_str().as_bytes());
+        for setting in settings.iter().filter(|setting| setting.of_repository) {
+            self.setting(setting, top, within)?;
+        }
+        let (folder, users_own) = hooks_folder(&settings, top, &common);
+        self.hooks(&folder, users_own.then_some([top, common.as_path()]))?;
+        for submodule in checked_out_submodules(&mut git, top)? {
+            if within.len() == DEEPEST {
+                return None;
+            }
+            let place = top.join(&submodule);
+            within.push(submodule);
+            self.repository(&place, within, cancel)?;
+            within.pop();
+        }
+        Some(())
     }
 
     /// The length first, so that two parts never read like one.
@@ -159,27 +205,37 @@ impl<'a> Found<'a> {
         self.content.extend_from_slice(bytes);
     }
 
-    fn setting(&mut self, setting: &Setting) -> Option<()> {
-        if !setting.names_a_program() {
+    fn setting(&mut self, setting: &Setting, top: &Path, within: &[PathBuf]) -> Option<()> {
+        // SFE turns it off, but not in a submodule. `true` starts Git's own watcher.
+        let watcher = !within.is_empty()
+            && setting.is("core.fsmonitor")
+            && !matches!(setting.value, b"true" | b"false");
+        if !watcher && !setting.needs_a_yes() {
             return Some(());
         }
         self.add(setting.key);
         self.add(setting.value);
         for word in setting.value.split(|byte| b" \t'\"!;|&".contains(byte)) {
-            let script = self.top.join(OsStr::from_bytes(word));
-            if !word.is_empty() && script.starts_with(self.top) && script.is_file() {
+            let script = top.join(OsStr::from_bytes(word));
+            if !word.is_empty() && script.starts_with(top) && script.is_file() {
                 self.add(&fs::read(script).ok()?);
             }
         }
+        let mut key = String::from_utf8_lossy(setting.key).into_owned();
+        if !within.is_empty() {
+            let place: PathBuf = within.iter().collect();
+            key = format!("{key} ({})", place.display());
+        }
         self.items.push(Brought::Setting {
-            key: String::from_utf8_lossy(setting.key).into_owned(),
+            key,
             value: String::from_utf8_lossy(setting.value).into_owned(),
         });
         Some(())
     }
 
-    /// Hooks in the user's own folder are theirs, unless that folder is in here.
-    fn hooks(&mut self, folder: &Path, common: &Path) -> Option<()> {
+    /// Hooks in a folder the user chose are theirs, unless it lies in one of `ours`. Any
+    /// other folder counts wherever it is, since a link can lead out of the repository.
+    fn hooks(&mut self, folder: &Path, ours: Option<[&Path; 2]>) -> Option<()> {
         let Ok(folder) = folder.canonicalize() else {
             return Some(());
         };
@@ -188,7 +244,7 @@ impl<'a> Found<'a> {
                 .canonicalize()
                 .is_ok_and(|place| folder.starts_with(place))
         };
-        if !inside(self.top) && !inside(common) {
+        if ours.is_some_and(|ours| !ours.into_iter().any(inside)) {
             return Some(());
         }
         let mut hooks = Vec::new();

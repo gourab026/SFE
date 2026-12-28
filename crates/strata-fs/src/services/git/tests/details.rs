@@ -73,6 +73,25 @@ fn an_older_version_comes_back_and_the_present_one_is_kept() {
 }
 
 #[test]
+fn an_older_version_is_not_written_through_a_link() {
+    let (repository, changer) = with(&["1\n"]);
+    let (folder, outside) = (
+        repository.top.join("folder"),
+        repository.directory.path().join("outside"),
+    );
+    fs::create_dir(&folder).expect("folder");
+    repository.write("folder/a", "1\n");
+    repository.commit();
+    fs::rename(&folder, &outside).expect("move");
+    std::os::unix::fs::symlink(&outside, &folder).expect("link");
+    let result = changer.restore_version("HEAD", Path::new("folder/a"), |_| {
+        panic!("nothing goes to the Trash")
+    });
+    assert_eq!(result, Err(Denied::WouldOverwrite(vec!["folder".into()])));
+    assert!(folder.is_symlink());
+}
+
+#[test]
 fn a_commit_is_reversed_or_nothing_is_left_behind() {
     let (repository, changer) = with(&["1\n", "2\n"]);
     let seen = id(&repository, "HEAD");

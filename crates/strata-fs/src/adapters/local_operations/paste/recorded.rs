@@ -57,6 +57,8 @@ pub(super) enum Ending {
 
 enum Step {
     Done(OsString),
+    /// What was copied of it stays.
+    Partial(OsString),
     Missing,
     Again(TransferConflict, OsString, Option<Fill>),
 }
@@ -133,14 +135,23 @@ impl Continuing {
         Some((paste, continuing))
     }
 
+    fn clear(&mut self, stages: Vec<OsString>, name: &OsStr) {
+        let stages = stages.into_iter();
+        self.to_clear
+            .extend(stages.map(|stage| (stage, name.to_owned())));
+    }
+
     fn add(&mut self, index: usize, progress: Progress) -> Option<PasteItem> {
         let item = &self.header.items[index];
         let source = Location::local(item.source.clone());
         match next_step(&self.header, item, &progress, self.trusted_since.is_some()) {
             Step::Done(name) => {
-                let stages = progress.stages.into_iter();
-                self.to_clear
-                    .extend(stages.map(|stage| (stage, name.clone())));
+                self.clear(progress.stages, &name);
+                None
+            }
+            Step::Partial(name) => {
+                self.clear(progress.stages, &name);
+                self.missing.push(source);
                 None
             }
             Step::Missing => {
@@ -180,6 +191,7 @@ fn next_step(header: &Header, item: &RecordedItem, progress: &Progress, trusted:
     );
     let source_there = is_there(&item.source);
     match placed {
+        Some(placed) if !source_there && !placed.whole => return Step::Partial(name),
         Some(placed) if !source_there || (placed.whole && trusted && !header.moving) => {
             return Step::Done(name);
         }

@@ -410,6 +410,21 @@ fn a_folder_that_lost_its_source_gets_what_is_missing() -> Result<(), Box<dyn Er
     Ok(())
 }
 
+#[test]
+fn a_folder_whose_source_is_gone_for_good_is_not_called_finished() -> Result<(), Box<dyn Error>> {
+    let _serial = ASYNC_MAIN_CONTEXT_DEFAULT.lock()?;
+    let cut = without_its_source(COPY)?;
+    let copied = tree(&cut.drives.destination)?;
+    fs::remove_dir_all(&cut.folder)?;
+
+    let events = go_on(&cut.copy);
+
+    assert_eq!(followed_report(&events).not_copied(), 1, "{events:?}");
+    assert_eq!(tree(&cut.drives.destination)?, copied);
+    assert_eq!(interrupted(), []);
+    Ok(())
+}
+
 /// A copied file, and its path in the copied folder.
 fn copied_file(cut: &Cut) -> Result<(PathBuf, Vec<u8>), Box<dyn Error>> {
     tree(&cut.drives.destination)?

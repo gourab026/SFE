@@ -127,8 +127,9 @@ projects**.
   on **Fetch when the project opens** under **Automations**. SFE never asks for
   a password; it uses the sign-in Git already has. Pull only moves forward: when both sides have
   new commits it says so and offers to merge. SFE never pushes with force.
-- **A repository that brings its own commands**, such as hooks or filters, runs none of them
-  until they are allowed. The question lists them, and comes again when one changes.
+- **A repository that brings its own commands or settings**, such as hooks, filters or a proxy,
+  cannot use them until they are allowed. The question lists them, those of its submodules
+  included, and comes again when one changes.
 
 ## Automations
 

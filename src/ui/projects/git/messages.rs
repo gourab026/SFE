@@ -81,8 +81,8 @@ pub(super) fn explain(denied: &Denied) -> (Message, Option<Remedy>) {
         .with(Remedy::Terminal),
         Denied::Ask(programs) => say(
             Warning,
-            "This repository brings its own commands",
-            "None of them has run",
+            "This repository brings its own commands or settings",
+            "None of them has been used",
         )
         .with(Remedy::Commands(programs.clone())),
         Denied::Moved => say(
