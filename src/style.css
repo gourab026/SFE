@@ -8923,6 +8923,7 @@ button.git-action:focus-visible,
 .git-line {
   min-height: 21px;
   padding: 0 12px;
+  color: @strata_text;
 }
 
 .git-line.block {
