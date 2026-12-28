@@ -8476,6 +8476,11 @@ button.overview-link {
   color: @strata_accent;
 }
 
+/* In line with the words above it. */
+.project-advice button.overview-link {
+  margin-left: -2px;
+}
+
 button.overview-link:hover {
   text-decoration: underline;
 }

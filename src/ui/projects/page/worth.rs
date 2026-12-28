@@ -73,17 +73,8 @@ pub(super) fn show(page: &Rc<Page>) {
     section.shown.replace(Some(found));
 }
 
-fn repository_name(advice: &Advice) -> Option<String> {
-    match advice {
-        Advice::NotCommitted { top, .. } | Advice::NotPushed { top, .. } => {
-            Some(top.file_name()?.to_string_lossy().into_owned())
-        }
-        _ => None,
-    }
-}
-
 fn row(page: &Rc<Page>, advice: &Advice) -> gtk::Box {
-    let of = repository_name(advice).filter(|_| page.repositories.borrow().len() > 1);
+    let of = advice::repository_name(advice).filter(|_| page.repositories.borrow().len() > 1);
     let row = advice::row(advice, of.as_deref());
     let weak = Rc::downgrade(page);
     let followed = advice.clone();

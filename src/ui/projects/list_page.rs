@@ -311,7 +311,9 @@ impl Page {
         }
         for (id, advice) in &advised {
             let name = super::find(id).map(|project| project.name);
-            let row = advice::row(advice, name.as_deref());
+            let repository = advice::repository_name(advice).filter(|of| Some(of) != name.as_ref());
+            let of: Vec<_> = name.into_iter().chain(repository).collect();
+            let row = advice::row(advice, Some(&of.join(" / ")));
             let (followed, of) = (advice.clone(), id.clone());
             self.on_click(&row.act, move |view, _| {
                 advice::follow(view, &of, &followed);

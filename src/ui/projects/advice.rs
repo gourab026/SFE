@@ -73,6 +73,15 @@ pub(super) fn row(advice: &Advice, of: Option<&str>) -> Row {
     }
 }
 
+pub(super) fn repository_name(advice: &Advice) -> Option<String> {
+    match advice {
+        Advice::NotCommitted { top, .. } | Advice::NotPushed { top, .. } => {
+            Some(top.file_name()?.to_string_lossy().into_owned())
+        }
+        _ => None,
+    }
+}
+
 fn text(advice: &Advice) -> (&'static str, String, String, &'static str) {
     match advice {
         Advice::Problems(problems) => (
