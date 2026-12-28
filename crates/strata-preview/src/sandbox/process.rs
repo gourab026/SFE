@@ -68,9 +68,12 @@ pub(super) fn spawn_renderer(command: &mut Command) -> io::Result<Renderer> {
     // Drops the parent's write end, or the pipe never reports bubblewrap's exit.
     command.stderr(Stdio::null());
     let child = spawned?;
-    let init = namespace_init(&info, &child).and_then(|pid| {
-        rustix::process::pidfd_open(pid, rustix::process::PidfdFlags::empty()).ok()
-    });
+    // A Flatpak numbers processes itself, so the number would name another one in here.
+    let init = namespace_init(&info, &child)
+        .filter(|_| !crate::host::is_flatpak())
+        .and_then(|pid| {
+            rustix::process::pidfd_open(pid, rustix::process::PidfdFlags::empty()).ok()
+        });
     Ok(Renderer {
         child,
         init,

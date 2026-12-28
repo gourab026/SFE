@@ -768,10 +768,10 @@ impl ItemMenuOptions {
             !self.in_trash && entry.is_directory() && entry.location.native_path().is_some(),
         );
         self.multiple.more.file_types.set_visible(false);
-        self.single
-            .more
-            .in_use
-            .set_visible(!self.in_trash && entry.location.native_path().is_some());
+        // A Flatpak doesn't see the other programs.
+        self.single.more.in_use.set_visible(
+            !self.in_trash && !crate::host::is_flatpak() && entry.location.native_path().is_some(),
+        );
         self.multiple.more.in_use.set_visible(false);
         self.single.more.versions.set_visible(
             !self.in_trash && crate::ui::browser::previous_versions::is_offered(entry),

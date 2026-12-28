@@ -180,7 +180,10 @@ pub(super) fn files_page(manager: &Rc<PreferenceManager>) -> (gtk::Widget, Vec<g
     append_preference_switch(&clean_up, &manager, RECOVER_DELETED_FILES);
     let sharing = super::settings_group(&preferences, "SHARING");
     append_preference_switch(&sharing, &manager, SEND_TO_PHONE);
-    super::network_sharing::append_network_sharing(&sharing, &manager);
+    // A Flatpak can't set up Samba on the computer.
+    if !crate::host::is_flatpak() {
+        super::network_sharing::append_network_sharing(&sharing, &manager);
+    }
 
     let performance = super::settings_group(&preferences, "PERFORMANCE");
     append_preference_switch(

@@ -351,14 +351,14 @@ fn run_once(found: &Found, parent: &gtk::Widget) {
                 "Programs can't run on this drive. Install the app to use it.",
             )
         })?;
-        let mut command = if found.needs_terminal() {
+        let command = if found.needs_terminal() {
             terminal::Terminal::resolve()
                 .ok_or_else(terminal::no_terminal_message)?
                 .exec_command(&found.words())
         } else {
             found.command()
         };
-        command
+        crate::host::detached(command)
             .spawn()
             .map_err(|error| crate::services::io_error_message(&error))
     });

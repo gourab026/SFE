@@ -170,19 +170,10 @@ fn install_file_manager_at(
 /// The per-user service that starts `executable` for FileManager1, for a folder
 /// that exists and holds no other provider of that name.
 fn file_manager_service(context: &SetupContext, executable: &Path) -> Result<String, String> {
-    let executable = secure_executable(executable)?;
-    let executable = executable
-        .to_str()
-        .ok_or_else(|| crate::i18n::tr("Strata must be installed at a UTF-8 path"))?;
-    if executable
-        .chars()
-        .any(|character| character.is_whitespace() || matches!(character, '\\' | '\'' | '"'))
-    {
-        return Err(crate::i18n::tr(
-            "The Strata executable path contains characters unsupported by D-Bus activation",
-        ));
-    }
-
+    let program = match crate::host::flatpak() {
+        Some(flatpak) => format!("/usr/bin/{}", flatpak.start_command().join(" ")),
+        None => activated_program(executable)?,
+    };
     let service_directory = context.data_home.join("dbus-1/services");
     fs::create_dir_all(&service_directory)
         .map_err(|error| path_error("create", &service_directory, error))?;
@@ -198,8 +189,24 @@ fn file_manager_service(context: &SetupContext, executable: &Path) -> Result<Str
 
     Ok(
         include_str!("../../../data/app.sfe.Sfe.FileManager1.service")
-            .replace("/usr/bin/sfe", executable),
+            .replace("/usr/bin/sfe", &program),
     )
+}
+
+fn activated_program(executable: &Path) -> Result<String, String> {
+    let executable = secure_executable(executable)?;
+    let executable = executable
+        .to_str()
+        .ok_or_else(|| crate::i18n::tr("Strata must be installed at a UTF-8 path"))?;
+    if executable
+        .chars()
+        .any(|character| character.is_whitespace() || matches!(character, '\\' | '\'' | '"'))
+    {
+        return Err(crate::i18n::tr(
+            "The Strata executable path contains characters unsupported by D-Bus activation",
+        ));
+    }
+    Ok(executable.to_owned())
 }
 
 #[cfg(test)]

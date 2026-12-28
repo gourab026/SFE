@@ -491,7 +491,7 @@ pub fn resolve_executable(program: &str) -> Option<PathBuf> {
         }
         return is_executable_file(Path::new(program)).then(|| PathBuf::from(program));
     }
-    let path = std::env::var_os("PATH")?;
+    let path = crate::host::variable("PATH")?;
     std::env::split_paths(&path)
         .filter(|entry| !entry.as_os_str().is_empty())
         .map(|entry| entry.join(program))
@@ -502,7 +502,7 @@ fn is_executable_file(path: &Path) -> bool {
     let Ok(admitted) = mount_lanes::admit(path.parent().unwrap_or(path), Class::Interactive) else {
         return false;
     };
-    let metadata = fs::metadata(path);
+    let metadata = crate::host::metadata(path);
     admitted.progress().answered(&metadata);
     metadata.is_ok_and(|metadata| metadata.is_file() && metadata.permissions().mode() & 0o111 != 0)
 }

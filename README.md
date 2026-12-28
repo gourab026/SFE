@@ -78,8 +78,9 @@ Download the file for your system from [Releases](https://github.com/gourab026/S
 | Debian 13 or newer, Kali, Ubuntu 26.04 | `.deb` | `sudo apt install ./sfe_*_amd64.deb` |
 | Fedora 44 or 45 | `.rpm` | `sudo dnf install ./sfe-*.x86_64.rpm` |
 | Another recent system | `.AppImage` | `chmod +x sfe-*.AppImage`, then open it |
+| Bazzite and others with Flatpak (test version) | `.flatpak` | `flatpak install --user ./sfe-*.flatpak` |
 
-All need a 64-bit Intel or AMD computer and glibc 2.39 or newer. The AppImage uses your system's GTK 4, GtkSourceView 5, Poppler, GStreamer, libarchive and bubblewrap; see [packaging](docs/packaging.md#appimage).
+All need a 64-bit Intel or AMD computer, and all but the Flatpak glibc 2.39 or newer. The AppImage uses your system's GTK 4, GtkSourceView 5, Poppler, GStreamer, libarchive and bubblewrap; see [packaging](docs/packaging.md#appimage).
 
 SFE is early. It runs well enough for daily use on the author's machine, so please [report what breaks](https://github.com/gourab026/SFE/issues/new).
 

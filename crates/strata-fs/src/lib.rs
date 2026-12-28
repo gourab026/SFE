@@ -10,7 +10,7 @@ rust_i18n::i18n!(
     backend = strata_core::i18n::Catalogs::compiled()
 );
 
-use strata_core::{error_text, i18n, metrics, model, storage, util};
+use strata_core::{error_text, host, i18n, metrics, model, storage, util};
 use strata_preview::{archive_stream, sandbox, sandbox_helper};
 
 pub mod adapters;

@@ -100,11 +100,15 @@ impl Run<'_> {
     }
 
     fn command(&self, arguments: &[impl AsRef<OsStr>]) -> Result<Command, Failure> {
-        // Without a terminal, neither Git nor ssh can wait for an answer nobody sees.
-        let setsid = trusted_command::resolve("setsid").map_err(|_| Failure::Missing)?;
-        let mut command = Command::new(setsid);
+        // Without a terminal, neither Git nor ssh can wait for an answer nobody sees. Outside
+        // a Flatpak a program has none anyway, and `setsid` would hide how it ended.
+        let mut command = if crate::host::is_flatpak() {
+            Command::new("env")
+        } else {
+            Command::new(trusted_command::resolve("setsid").map_err(|_| Failure::Missing)?)
+        };
         crate::child_environment::restore_command(&mut command);
-        for (name, _) in std::env::vars_os() {
+        for (name, _) in crate::host::variables() {
             if name.as_bytes().starts_with(b"GIT_") {
                 command.env_remove(name);
             }
@@ -131,8 +135,12 @@ impl Run<'_> {
                 .env(format!("GIT_CONFIG_KEY_{index}"), key)
                 .env(format!("GIT_CONFIG_VALUE_{index}"), value);
         }
+        command.current_dir("/");
+        let mut command = crate::host::attached(command);
+        if crate::host::is_flatpak() {
+            command.process_group(0);
+        }
         command
-            .current_dir("/")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
@@ -171,7 +179,7 @@ impl Run<'_> {
 
 /// Asks the run and everything it started to stop, so Git removes its own lock files.
 fn end(child: &mut Child) {
-    // `setsid` made the child the leader of its own group.
+    // `setsid`, or the new group in a Flatpak, made the child the leader of its own group.
     let group = i32::try_from(child.id()).ok().and_then(Pid::from_raw);
     let signal = |signal| group.is_some_and(|group| kill_process_group(group, signal).is_ok());
     let mut asked = false;
@@ -181,7 +189,7 @@ fn end(child: &mut Child) {
             return;
         }
         // Until `setsid` has run there is no such group yet.
-        asked = asked || signal(Signal::TERM);
+        asked = asked || signal(crate::host::stop_signal());
         std::thread::sleep(POLL);
     }
     signal(Signal::KILL);

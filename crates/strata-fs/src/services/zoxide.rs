@@ -18,8 +18,9 @@ const TIMEOUT: Duration = Duration::from_secs(3);
 pub fn folders() -> io::Result<Vec<(PathBuf, f64)>> {
     let program = strata_core::trusted_command::resolve("zoxide")
         .map_err(|error| io::Error::new(io::ErrorKind::NotFound, error))?;
-    let mut child = Command::new(program)
-        .args(["query", "--list", "--score"])
+    let mut command = Command::new(program);
+    command.args(["query", "--list", "--score"]);
+    let mut child = crate::host::attached(command)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())

@@ -63,7 +63,19 @@ pub(super) fn restart(application: Option<&gtk::Application>) {
     restart_with(application, start_restart_waiter);
 }
 
+/// The new copy has to start outside: this Flatpak ends with its program.
+fn flatpak_restart(flatpak: &crate::host::Flatpak) -> Command {
+    let mut command = Command::new("sh");
+    command
+        .args(["-c", "sleep 1.5; exec \"$@\"", "sfe"])
+        .args(flatpak.start_command());
+    crate::host::detached(command)
+}
+
 fn start_restart_waiter() -> Option<std::process::Child> {
+    if let Some(flatpak) = crate::host::flatpak() {
+        return flatpak_restart(flatpak).spawn().ok();
+    }
     let program = crate::services::restart_program().ok()?;
     // Wait for this process to exit completely before relaunching. A fixed
     // delay could overlap the old and new GTK/Wayland clients and rapidly hand

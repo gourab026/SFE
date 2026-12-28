@@ -1,0 +1,10 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# Starts SFE inside its Flatpak. A Flatpak normally gets its own settings, data and cache
+# folders. SFE shows the user's files, so it needs the real ones: with its own data folder
+# it would fill a Trash that no other program shows.
+export XDG_CONFIG_HOME="${HOST_XDG_CONFIG_HOME:-$HOME/.config}"
+export XDG_DATA_HOME="${HOST_XDG_DATA_HOME:-$HOME/.local/share}"
+export XDG_CACHE_HOME="${HOST_XDG_CACHE_HOME:-$HOME/.cache}"
+export XDG_STATE_HOME="${HOST_XDG_STATE_HOME:-$HOME/.local/state}"
+exec /app/libexec/sfe "$@"

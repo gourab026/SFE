@@ -42,13 +42,14 @@ pub fn build_kind() -> BuildKind {
     }
 }
 
-/// Whether this build updates itself: only SFE's `.deb` (`STRATA_UPDATER=deb`) does.
+/// Whether this build updates itself: only SFE's `.deb` (`STRATA_UPDATER=deb`) does. The
+/// Flatpak holds the same program and is updated by Flatpak.
 pub fn updater_enabled() -> bool {
     #[cfg(any(test, feature = "test-support"))]
     if let Some(enabled) = UPDATER_FOR_TEST.get() {
         return enabled;
     }
-    !cfg!(strata_updater_disabled)
+    !cfg!(strata_updater_disabled) && !strata_core::host::is_flatpak()
 }
 
 /// Whether this build installs its own desktop integrations (file chooser portal,

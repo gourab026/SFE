@@ -710,13 +710,14 @@ pub fn check_requirements(entry: &Entry) -> Vec<RequirementResult> {
 }
 
 fn module_available(interpreter: &Path, module: &str) -> bool {
-    let Ok(mut child) = Command::new(interpreter)
-        .args([
-            "-I",
-            "-c",
-            "import importlib.util, sys\nsys.exit(0 if importlib.util.find_spec(sys.argv[1]) else 1)",
-            module,
-        ])
+    let mut command = Command::new(interpreter);
+    command.args([
+        "-I",
+        "-c",
+        "import importlib.util, sys\nsys.exit(0 if importlib.util.find_spec(sys.argv[1]) else 1)",
+        module,
+    ]);
+    let Ok(mut child) = crate::host::attached(command)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())

@@ -281,7 +281,7 @@ impl<'a> Git<'a> {
     fn command(&self, arguments: &[impl AsRef<OsStr>]) -> Command {
         let mut command = Command::new(self.program);
         crate::child_environment::restore_command(&mut command);
-        for (name, _) in std::env::vars_os() {
+        for (name, _) in crate::host::variables() {
             if name.as_bytes().starts_with(b"GIT_") {
                 command.env_remove(name);
             }
@@ -303,8 +303,9 @@ impl<'a> Git<'a> {
                 .env(format!("GIT_CONFIG_KEY_{index}"), key)
                 .env(format!("GIT_CONFIG_VALUE_{index}"), value);
         }
+        command.current_dir("/");
+        let mut command = crate::host::attached(command);
         command
-            .current_dir("/")
             .process_group(0)
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
