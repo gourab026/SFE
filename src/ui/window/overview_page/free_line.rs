@@ -7,7 +7,7 @@ use std::{cell::Cell, rc::Rc};
 use gtk::{cairo, prelude::*};
 
 use crate::{
-    services::drive_summary::{Day, FREE_DAYS},
+    services::drive_summary::Day,
     ui::{accessibility, theme::Look},
 };
 
@@ -18,11 +18,12 @@ const DOT_RADIUS: f64 = 3.5;
 /// that barely changes does not look like one that does.
 const LEAST_RANGE: f64 = 0.02;
 
-/// Draws `points`, oldest first, and calls `point_at` with the one under the pointer.
+/// Draws `points`, oldest first, and calls `point_at` with the index of the one
+/// under the pointer.
 pub(super) fn free_line(
     points: Vec<(Day, u64)>,
     description: &str,
-    point_at: impl Fn(Option<(Day, u64)>) + 'static,
+    point_at: impl Fn(Option<usize>) + 'static,
 ) -> gtk::DrawingArea {
     let area = gtk::DrawingArea::builder()
         .content_height(HEIGHT)
@@ -38,9 +39,10 @@ pub(super) fn free_line(
         let places = places(&drawn, (f64::from(width), f64::from(height)));
         draw(context, &places, dot.get(), area.color());
     });
-    follow_pointer(&area, points, move |index, points| {
-        marked.set(index.unwrap_or(points.len() - 1));
-        point_at(index.map(|index| points[index]));
+    let newest = marked.get();
+    follow_pointer(&area, points, move |index| {
+        marked.set(index.unwrap_or(newest));
+        point_at(index);
     });
     area
 }
@@ -48,21 +50,21 @@ pub(super) fn free_line(
 fn follow_pointer(
     area: &gtk::DrawingArea,
     points: Rc<[(Day, u64)]>,
-    moved: impl Fn(Option<usize>, &[(Day, u64)]) + 'static,
+    moved: impl Fn(Option<usize>) + 'static,
 ) {
     let moved = Rc::new(moved);
     let motion = gtk::EventControllerMotion::new();
-    let (shown, follow) = (points.clone(), moved.clone());
+    let follow = moved.clone();
     motion.connect_motion(move |controller, x, _| {
         if let Some(area) = controller.widget() {
             let size = (f64::from(area.width()), f64::from(area.height()));
-            let places = places(&shown, size);
-            follow(closest(&places, x), &shown);
+            let places = places(&points, size);
+            follow(closest(&places, x));
             area.queue_draw();
         }
     });
     motion.connect_leave(move |controller| {
-        moved(None, &points);
+        moved(None);
         if let Some(area) = controller.widget() {
             area.queue_draw();
         }
@@ -75,11 +77,13 @@ fn closest(places: &[(f64, f64)], x: f64) -> Option<usize> {
     (0..places.len()).min_by(|a, b| distance(&places[*a]).total_cmp(&distance(&places[*b])))
 }
 
-/// Today is at the right edge; days without a record leave their room free.
+/// The first record is at the left edge and today at the right one; days without a record
+/// between them leave their room free.
 fn places(points: &[(Day, u64)], (width, height): (f64, f64)) -> Vec<(f64, f64)> {
-    let Some((today, _)) = points.last() else {
+    let (Some((first, _)), Some((today, _))) = (points.first(), points.last()) else {
         return Vec::new();
     };
+    let days = (today - first).max(1) as f64;
     let values = || points.iter().map(|(_, free)| *free as f64);
     let highest = values().fold(0.0, f64::max);
     let lowest = values().fold(f64::INFINITY, f64::min);
@@ -89,7 +93,7 @@ fn places(points: &[(Day, u64)], (width, height): (f64, f64)) -> Vec<(f64, f64)>
     points
         .iter()
         .map(|(day, free)| {
-            let ago = (today - day) as f64 / FREE_DAYS as f64;
+            let ago = (today - day) as f64 / days;
             let above = (*free as f64 - middle) / range;
             (
                 DOT_RADIUS + across * (1.0 - ago),
