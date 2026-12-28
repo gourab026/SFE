@@ -81,6 +81,7 @@ mod peek;
 mod preferences;
 mod presentation;
 mod preview;
+mod previous_versions;
 mod print_file;
 pub(in crate::ui) mod progress;
 mod properties;

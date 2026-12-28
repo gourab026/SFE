@@ -1429,5 +1429,12 @@
   "You can't change this item's note.": "您无法更改此项目的备注。",
   "Only files and folders can have notes.": "只有文件和文件夹可以有备注。",
   "This note is too long to save. 2,000 characters fit at most.": "此备注过长，无法保存。最多 2,000 个字符。",
-  "Could not read or save the note: %{error}": "无法读取或保存备注：%{error}"
+  "Could not read or save the note: %{error}": "无法读取或保存备注：%{error}",
+  "Previous Versions…": "以前的版本…",
+  "Previous Versions": "以前的版本",
+  "Looking through the snapshots…": "正在查看快照…",
+  "Snapshot %{name}": "快照 %{name}",
+  "Copy back": "复制回来",
+  "This system lets only the administrator read its snapshots.": "此系统只允许管理员读取快照。",
+  "The snapshots hold no other version of it.": "快照中没有其他版本。"
 }

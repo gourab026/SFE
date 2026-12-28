@@ -1429,5 +1429,12 @@
   "You can't change this item's note.": "Vous ne pouvez pas modifier la note de cet élément.",
   "Only files and folders can have notes.": "Seuls les fichiers et les dossiers peuvent avoir des notes.",
   "This note is too long to save. 2,000 characters fit at most.": "Cette note est trop longue pour être enregistrée. 2 000 caractères au maximum.",
-  "Could not read or save the note: %{error}": "Impossible de lire ou d'enregistrer la note : %{error}"
+  "Could not read or save the note: %{error}": "Impossible de lire ou d'enregistrer la note : %{error}",
+  "Previous Versions…": "Versions précédentes…",
+  "Previous Versions": "Versions précédentes",
+  "Looking through the snapshots…": "Recherche dans les instantanés…",
+  "Snapshot %{name}": "Instantané %{name}",
+  "Copy back": "Recopier",
+  "This system lets only the administrator read its snapshots.": "Ce système ne laisse que l'administrateur lire ses instantanés.",
+  "The snapshots hold no other version of it.": "Les instantanés n'en contiennent aucune autre version."
 }

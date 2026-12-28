@@ -309,6 +309,9 @@ impl ItemMenu {
                 state.show_file_types(path.to_path_buf());
             }
         });
+        self.on_entry(&single.more.versions, |state, _, entry| {
+            state.show_previous_versions(entry);
+        });
         self.on_entry(&single.more.in_use, |state, _, entry| {
             if let Some(path) = entry.location.native_path() {
                 state.show_programs_using(path.to_path_buf());
@@ -764,6 +767,10 @@ impl ItemMenuOptions {
             .in_use
             .set_visible(!self.in_trash && entry.location.native_path().is_some());
         self.multiple.more.in_use.set_visible(false);
+        self.single.more.versions.set_visible(
+            !self.in_trash && crate::ui::browser::previous_versions::is_offered(entry),
+        );
+        self.multiple.more.versions.set_visible(false);
         for button in [&self.single.more.shelf, &self.multiple.more.shelf] {
             button.set_visible(target.entries.iter().any(crate::ui::shelf::takes));
         }

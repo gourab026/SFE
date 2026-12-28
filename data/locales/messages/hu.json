@@ -1429,5 +1429,12 @@
   "You can't change this item's note.": "Ennek az elemnek a jegyzete nem módosítható.",
   "Only files and folders can have notes.": "Csak fájloknak és mappáknak lehet jegyzete.",
   "This note is too long to save. 2,000 characters fit at most.": "Ez a jegyzet túl hosszú a mentéshez. Legfeljebb 2000 karakter fér el.",
-  "Could not read or save the note: %{error}": "A jegyzet olvasása vagy mentése nem sikerült: %{error}"
+  "Could not read or save the note: %{error}": "A jegyzet olvasása vagy mentése nem sikerült: %{error}",
+  "Previous Versions…": "Korábbi verziók…",
+  "Previous Versions": "Korábbi verziók",
+  "Looking through the snapshots…": "Pillanatképek átnézése…",
+  "Snapshot %{name}": "%{name} pillanatkép",
+  "Copy back": "Visszamásolás",
+  "This system lets only the administrator read its snapshots.": "Ezen a rendszeren csak a rendszergazda olvashatja a pillanatképeket.",
+  "The snapshots hold no other version of it.": "A pillanatképek nem tartalmaznak belőle más verziót."
 }

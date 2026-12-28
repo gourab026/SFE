@@ -1429,5 +1429,12 @@
   "You can't change this item's note.": "Вы не можете изменить заметку этого объекта.",
   "Only files and folders can have notes.": "Заметки могут быть только у файлов и папок.",
   "This note is too long to save. 2,000 characters fit at most.": "Заметка слишком длинная для сохранения. Помещается не более 2000 символов.",
-  "Could not read or save the note: %{error}": "Не удалось прочитать или сохранить заметку: %{error}"
+  "Could not read or save the note: %{error}": "Не удалось прочитать или сохранить заметку: %{error}",
+  "Previous Versions…": "Предыдущие версии…",
+  "Previous Versions": "Предыдущие версии",
+  "Looking through the snapshots…": "Просмотр снимков…",
+  "Snapshot %{name}": "Снимок %{name}",
+  "Copy back": "Скопировать обратно",
+  "This system lets only the administrator read its snapshots.": "В этой системе снимки может читать только администратор.",
+  "The snapshots hold no other version of it.": "В снимках нет другой версии."
 }

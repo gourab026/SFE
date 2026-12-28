@@ -1429,5 +1429,12 @@
   "You can't change this item's note.": "You can't change this item's note.",
   "Only files and folders can have notes.": "Only files and folders can have notes.",
   "This note is too long to save. 2,000 characters fit at most.": "This note is too long to save. 2,000 characters fit at most.",
-  "Could not read or save the note: %{error}": "Could not read or save the note: %{error}"
+  "Could not read or save the note: %{error}": "Could not read or save the note: %{error}",
+  "Previous Versions…": "Previous Versions…",
+  "Previous Versions": "Previous Versions",
+  "Looking through the snapshots…": "Looking through the snapshots…",
+  "Snapshot %{name}": "Snapshot %{name}",
+  "Copy back": "Copy back",
+  "This system lets only the administrator read its snapshots.": "This system lets only the administrator read its snapshots.",
+  "The snapshots hold no other version of it.": "The snapshots hold no other version of it."
 }

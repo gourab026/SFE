@@ -12,7 +12,7 @@ use crate::ui::preferences::PreferenceManager;
 /// The label of a row, which is also how the choice is stored.
 pub(in crate::ui) type RowName = &'static str;
 
-pub(in crate::ui) const CHOOSABLE: [RowName; 41] = [
+pub(in crate::ui) const CHOOSABLE: [RowName; 42] = [
     "Open With…",
     "Quick preview",
     "Open in Terminal",
@@ -49,6 +49,7 @@ pub(in crate::ui) const CHOOSABLE: [RowName; 41] = [
     "History…",
     "Check File Types…",
     "What's using this?",
+    "Previous Versions…",
     "Rotate Left",
     "Rotate Right",
     "Set as Wallpaper",

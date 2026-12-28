@@ -1429,5 +1429,12 @@
   "You can't change this item's note.": "この項目のメモは変更できません。",
   "Only files and folders can have notes.": "メモを付けられるのはファイルとフォルダーだけです。",
   "This note is too long to save. 2,000 characters fit at most.": "このメモは長すぎて保存できません。最大 2,000 文字です。",
-  "Could not read or save the note: %{error}": "メモを読み込めないか保存できませんでした: %{error}"
+  "Could not read or save the note: %{error}": "メモを読み込めないか保存できませんでした: %{error}",
+  "Previous Versions…": "以前のバージョン…",
+  "Previous Versions": "以前のバージョン",
+  "Looking through the snapshots…": "スナップショットを確認中…",
+  "Snapshot %{name}": "スナップショット %{name}",
+  "Copy back": "コピーして戻す",
+  "This system lets only the administrator read its snapshots.": "このシステムでは、スナップショットを読めるのは管理者だけです。",
+  "The snapshots hold no other version of it.": "スナップショットにほかのバージョンはありません。"
 }

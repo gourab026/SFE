@@ -1429,5 +1429,12 @@
   "You can't change this item's note.": "Bạn không thể thay đổi ghi chú của mục này.",
   "Only files and folders can have notes.": "Chỉ tệp và thư mục mới có ghi chú.",
   "This note is too long to save. 2,000 characters fit at most.": "Ghi chú này quá dài để lưu. Tối đa 2.000 ký tự.",
-  "Could not read or save the note: %{error}": "Không thể đọc hoặc lưu ghi chú: %{error}"
+  "Could not read or save the note: %{error}": "Không thể đọc hoặc lưu ghi chú: %{error}",
+  "Previous Versions…": "Các phiên bản trước…",
+  "Previous Versions": "Các phiên bản trước",
+  "Looking through the snapshots…": "Đang xem qua các bản chụp…",
+  "Snapshot %{name}": "Bản chụp %{name}",
+  "Copy back": "Sao chép lại",
+  "This system lets only the administrator read its snapshots.": "Hệ thống này chỉ cho quản trị viên đọc các bản chụp.",
+  "The snapshots hold no other version of it.": "Các bản chụp không có phiên bản nào khác."
 }
