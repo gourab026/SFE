@@ -1447,5 +1447,8 @@
   "Keep for good": "永久保留",
   "“%{name}” goes to the Trash in 7 days, unless you change it.": "除非您修改「%{name}」，否則它會在 7 天後移至垃圾桶。",
   "“%{name}” stays.": "「%{name}」會保留。",
-  "This file can't be marked.": "無法標記此檔案。"
+  "This file can't be marked.": "無法標記此檔案。",
+  "Name pictures by the text in them": "以圖片中的文字命名",
+  "Reading picture %{done} of %{total}…": "正在讀取第 %{done} 張圖片，共 %{total} 張…",
+  "Check the names: recognition can misread characters.": "請檢查名稱：辨識可能會讀錯字元。"
 }

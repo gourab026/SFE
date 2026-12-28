@@ -1447,5 +1447,8 @@
   "Keep for good": "Хранить всегда",
   "“%{name}” goes to the Trash in 7 days, unless you change it.": "«%{name}» попадёт в корзину через 7 дней, если вы его не измените.",
   "“%{name}” stays.": "«%{name}» остаётся.",
-  "This file can't be marked.": "Этот файл нельзя отметить."
+  "This file can't be marked.": "Этот файл нельзя отметить.",
+  "Name pictures by the text in them": "Называть изображения по тексту на них",
+  "Reading picture %{done} of %{total}…": "Чтение изображения %{done} из %{total}…",
+  "Check the names: recognition can misread characters.": "Проверьте имена: распознавание может ошибаться в символах."
 }

@@ -1447,5 +1447,8 @@
   "Keep for good": "Garder définitivement",
   "“%{name}” goes to the Trash in 7 days, unless you change it.": "« %{name} » ira à la corbeille dans 7 jours, sauf si vous le modifiez.",
   "“%{name}” stays.": "« %{name} » reste.",
-  "This file can't be marked.": "Ce fichier ne peut pas être marqué."
+  "This file can't be marked.": "Ce fichier ne peut pas être marqué.",
+  "Name pictures by the text in them": "Nommer les images d'après leur texte",
+  "Reading picture %{done} of %{total}…": "Lecture de l'image %{done} sur %{total}…",
+  "Check the names: recognition can misread characters.": "Vérifiez les noms : la reconnaissance peut mal lire des caractères."
 }

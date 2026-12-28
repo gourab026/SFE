@@ -122,3 +122,59 @@ fn a_long_batch_shows_the_names_that_block_it_first() {
     assert_eq!(shown(&batch, 4), [0, 1, 2, 3]);
     assert_eq!(shown(&batch, 2), [2, 0]);
 }
+
+#[test]
+fn a_picture_is_named_by_the_title_in_its_text() {
+    let long = "Minutes of the yearly meeting of the owners of the house at the old harbour";
+    for (text, name) in [
+        (
+            "12:45 100%\nInvoice 2026/118: Garden chairs\nTotal",
+            "Invoice 2026 118 Garden chairs.png",
+        ),
+        ("* Lab report *\n\nAna", "Lab report.png"),
+        ("OK\nRechnung\n17", "Rechnung.png"),
+        (
+            long,
+            "Minutes of the yearly meeting of the owners of the house at.png",
+        ),
+        ("12:45\n--- 17 ---", "scan.png"),
+        ("", "scan.png"),
+    ] {
+        let found = names_from_text(&["scan.png".into()], &[Some(text.into())], &HashSet::new());
+        assert_eq!(found, [name], "{text}");
+    }
+}
+
+#[test]
+fn pictures_with_the_same_text_get_different_free_names() {
+    let names = ["1.png", "2.png", "3.jpg", "4.png"].map(String::from);
+    let folder = names
+        .iter()
+        .cloned()
+        .chain(["Boarding pass 2.png".into()])
+        .collect();
+    let text = || Some("Boarding pass".to_owned());
+    assert_eq!(
+        names_from_text(&names, &[text(), text(), text(), None], &folder),
+        [
+            "Boarding pass.png",
+            "Boarding pass 3.png",
+            "Boarding pass.jpg",
+            "4.png"
+        ]
+    );
+}
+
+#[test]
+fn suggested_names_can_still_be_replaced_and_numbered() {
+    let names = ["1.png", "2.png"].map(String::from);
+    let bases = ["Trip Rome.png", "Trip Oslo.png"].map(String::from);
+    let rule = RenameRule {
+        number: true,
+        ..replacing("Trip ", "")
+    };
+    assert_eq!(
+        plan_from(&names, &bases, &names.iter().cloned().collect(), &rule),
+        [new("Rome 1.png"), new("Oslo 2.png")]
+    );
+}

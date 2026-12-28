@@ -3,7 +3,7 @@
 //! numbers, a live preview, then one rename after another. One undo reverts
 //! the whole batch, and a failure stops the rest.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::{HashSet, VecDeque};
 use std::rc::Rc;
 use std::time::Duration;
@@ -11,7 +11,7 @@ use std::time::Duration;
 use gtk::prelude::*;
 use gtk::{gio, glib};
 
-use crate::app::bulk_rename::{PlannedName, RenameRule, plan, shown};
+use crate::app::bulk_rename::{PlannedName, RenameRule, plan_from, shown};
 use crate::model::FileEntry;
 use crate::services::OperationRequestId;
 use crate::ui::browser::ViewState;
@@ -21,6 +21,8 @@ use crate::ui::modal::{
     ModalHost, close_on_escape, dismiss_modal_layer, modal_layer, remember_modal_focus,
     show_error_dialog, submit_on_enter,
 };
+
+mod from_text;
 
 const PREVIEW_HEIGHT: i32 = 220;
 /// Every keystroke draws the preview again.
@@ -42,6 +44,9 @@ pub(super) struct Run {
 struct Form {
     names: Vec<String>,
     folder: RefCell<Option<HashSet<String>>>,
+    /// The text in each picture, once it was read.
+    texts: RefCell<Vec<Option<String>>>,
+    uses_text: Cell<bool>,
     find: gtk::Entry,
     replace: gtk::Entry,
     number: gtk::CheckButton,
@@ -60,7 +65,9 @@ impl Form {
 
     fn planned(&self) -> Option<Vec<PlannedName>> {
         let folder = self.folder.borrow();
-        Some(plan(&self.names, folder.as_ref()?, &self.rule()))
+        let folder = folder.as_ref()?;
+        let bases = self.bases(folder);
+        Some(plan_from(&self.names, &bases, folder, &self.rule()))
     }
 
     fn refresh(&self) {
@@ -208,6 +215,7 @@ impl ViewState {
         close_on_escape(&layer, move || escape());
 
         let form = Rc::new(self.bulk_rename_form(&layout.body, layout.confirm.clone(), &entries));
+        from_text::append(&layout.body, &form, &entries);
         form.refresh();
         for field in [&form.find, &form.replace] {
             let weak = Rc::downgrade(&form);
@@ -295,6 +303,8 @@ impl ViewState {
         Form {
             names: entries.iter().filter_map(entry_name).collect(),
             folder: RefCell::new(None),
+            texts: RefCell::new(vec![None; entries.len()]),
+            uses_text: Cell::default(),
             find,
             replace,
             number,

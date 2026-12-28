@@ -1447,5 +1447,8 @@
   "Keep for good": "ずっと保持",
   "“%{name}” goes to the Trash in 7 days, unless you change it.": "「%{name}」は、変更しなければ 7 日後にゴミ箱へ移動します。",
   "“%{name}” stays.": "「%{name}」は残ります。",
-  "This file can't be marked.": "このファイルには設定できません。"
+  "This file can't be marked.": "このファイルには設定できません。",
+  "Name pictures by the text in them": "画像内の文字から名前を付ける",
+  "Reading picture %{done} of %{total}…": "画像を読み取り中: %{done} / %{total}…",
+  "Check the names: recognition can misread characters.": "名前を確認してください。文字を読み違えることがあります。"
 }

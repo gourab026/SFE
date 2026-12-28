@@ -1447,5 +1447,8 @@
   "Keep for good": "Giữ luôn",
   "“%{name}” goes to the Trash in 7 days, unless you change it.": "“%{name}” sẽ vào thùng rác sau 7 ngày, trừ khi bạn thay đổi nó.",
   "“%{name}” stays.": "“%{name}” sẽ được giữ lại.",
-  "This file can't be marked.": "Không thể đánh dấu tệp này."
+  "This file can't be marked.": "Không thể đánh dấu tệp này.",
+  "Name pictures by the text in them": "Đặt tên ảnh theo chữ trong ảnh",
+  "Reading picture %{done} of %{total}…": "Đang đọc ảnh %{done} trên %{total}…",
+  "Check the names: recognition can misread characters.": "Hãy kiểm tra tên: nhận dạng có thể đọc sai ký tự."
 }

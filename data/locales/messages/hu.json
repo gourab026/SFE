@@ -1447,5 +1447,8 @@
   "Keep for good": "Végleges megtartás",
   "“%{name}” goes to the Trash in 7 days, unless you change it.": "A(z) „%{name}” 7 nap múlva a Kukába kerül, hacsak nem módosítja.",
   "“%{name}” stays.": "A(z) „%{name}” marad.",
-  "This file can't be marked.": "Ez a fájl nem jelölhető meg."
+  "This file can't be marked.": "Ez a fájl nem jelölhető meg.",
+  "Name pictures by the text in them": "Képek elnevezése a rajtuk lévő szöveg alapján",
+  "Reading picture %{done} of %{total}…": "Kép olvasása: %{done} / %{total}…",
+  "Check the names: recognition can misread characters.": "Ellenőrizze a neveket: a felismerés félreolvashat karaktereket."
 }

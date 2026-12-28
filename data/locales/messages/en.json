@@ -1447,5 +1447,8 @@
   "Keep for good": "Keep for good",
   "“%{name}” goes to the Trash in 7 days, unless you change it.": "“%{name}” goes to the Trash in 7 days, unless you change it.",
   "“%{name}” stays.": "“%{name}” stays.",
-  "This file can't be marked.": "This file can't be marked."
+  "This file can't be marked.": "This file can't be marked.",
+  "Name pictures by the text in them": "Name pictures by the text in them",
+  "Reading picture %{done} of %{total}…": "Reading picture %{done} of %{total}…",
+  "Check the names: recognition can misread characters.": "Check the names: recognition can misread characters."
 }

@@ -6,6 +6,10 @@ use std::collections::HashSet;
 
 use crate::services::validate_basename;
 
+mod from_text;
+
+pub use from_text::names_from_text;
+
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct RenameRule {
     pub find: String,
@@ -32,8 +36,18 @@ impl PlannedName {
 /// including `names` themselves. A batch never reuses a name another item
 /// still holds, so the renames are safe in any order.
 pub fn plan(names: &[String], folder: &HashSet<String>, rule: &RenameRule) -> Vec<PlannedName> {
+    plan_from(names, names, folder, rule)
+}
+
+/// Like [`plan`], but the rule starts from `bases`, one for each of `names`.
+pub fn plan_from(
+    names: &[String],
+    bases: &[String],
+    folder: &HashSet<String>,
+    rule: &RenameRule,
+) -> Vec<PlannedName> {
     let width = names.len().to_string().len();
-    let wanted: Vec<String> = names
+    let wanted: Vec<String> = bases
         .iter()
         .enumerate()
         .map(|(index, name)| new_name(name, rule, index + 1, width))
