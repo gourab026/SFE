@@ -262,7 +262,7 @@ impl Flatpak {
             (HOST, Path::new("/")),
         ] {
             if let Ok(rest) = path.strip_prefix(inside) {
-                return outside.join(rest);
+                return outside.iter().chain(rest).collect();
             }
         }
         if SYSTEM_FOLDERS.iter().any(|folder| path.starts_with(folder)) {
