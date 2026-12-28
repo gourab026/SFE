@@ -29,6 +29,10 @@ pub enum Denied {
     Conflict,
     /// The folder is a repository of its own.
     OtherRepository,
+    /// Git does not allow this branch name.
+    BadName,
+    /// This file could not be moved to the Trash, so it was left alone.
+    NotInTrash(PathBuf),
     Failed(Failure),
 }
 

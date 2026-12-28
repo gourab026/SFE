@@ -211,7 +211,7 @@ impl Changer {
 
     /// Ticking a conflict would mark it as solved, and ticking another repository
     /// would only store a link to it.
-    fn refuse_unclear(&self, paths: &[&Path]) -> Result<(), Denied> {
+    pub(super) fn refuse_unclear(&self, paths: &[&Path]) -> Result<(), Denied> {
         let conflicts = self.locally(&["diff", "--name-only", "--diff-filter=U", "-z"], "")?;
         let is_in_conflict = |path: &Path| {
             conflicts.split(|byte| *byte == 0).any(|name| {
@@ -231,7 +231,7 @@ impl Changer {
         Ok(())
     }
 
-    fn with_paths(&self, command: &[&str], paths: &[&Path]) -> Result<(), Denied> {
+    pub(super) fn with_paths(&self, command: &[&str], paths: &[&Path]) -> Result<(), Denied> {
         // Without any path, Git would take the whole repository.
         if paths.is_empty() {
             return Ok(());
