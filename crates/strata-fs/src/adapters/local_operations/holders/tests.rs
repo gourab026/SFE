@@ -319,3 +319,25 @@ fn apps_are_named_by_their_systemd_unit_or_the_desktop_file_gio_launched() {
     );
     assert_eq!(launched_desktop_file(b"HOME=/home/user\0", 4242), None);
 }
+
+#[test]
+fn a_program_is_named_with_what_it_uses() -> Result<(), Box<dyn Error>> {
+    let root = tempfile::tempdir()?;
+    let file = root.path().join("open.txt");
+    fs::write(&file, b"open")?;
+    let mut program = Command::new("sleep")
+        .arg("30")
+        .stdin(File::open(&file)?)
+        .spawn()?;
+    let of_the_file = programs_using(&file);
+    let of_the_folder = programs_using(root.path());
+    let beside = programs_using(&root.path().join("other"));
+    program.kill()?;
+    program.wait()?;
+    let file = fs::canonicalize(&file)?;
+    assert_eq!(of_the_file, of_the_folder);
+    assert_eq!(of_the_file.len(), 1);
+    assert_eq!(of_the_file[0].files, [file]);
+    assert_eq!(beside, []);
+    Ok(())
+}

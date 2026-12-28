@@ -1409,5 +1409,10 @@
   "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "Caracteres ocultos invertem parte deste nome. Na verdade ele termina em .%{ending} e pode iniciar um programa.",
   "It is named like a document, but it ends in .%{ending} and can start a program.": "Tem nome de documento, mas termina em .%{ending} e pode iniciar um programa.",
   "It is named like a document, but there is a program inside.": "Tem nome de documento, mas contém um programa.",
-  "Open anyway": "Abrir mesmo assim"
+  "Open anyway": "Abrir mesmo assim",
+  "What's using this?": "O que está usando isto?",
+  "Looking for programs…": "Procurando programas…",
+  "Programs of other users and of the system can't be named.": "Os programas de outros usuários e do sistema não podem ser identificados.",
+  "None of your programs has it open.": "Nenhum dos seus programas está com isto aberto.",
+  "Still open in %{programs}. Close it there and try again.": "Ainda aberto em %{programs}. Feche-o e tente novamente."
 }

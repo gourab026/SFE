@@ -1409,5 +1409,10 @@
   "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "見えない文字によって名前の一部が逆向きに表示されています。実際の拡張子は .%{ending} で、プログラムを起動する可能性があります。",
   "It is named like a document, but it ends in .%{ending} and can start a program.": "書類のような名前ですが、拡張子は .%{ending} で、プログラムを起動する可能性があります。",
   "It is named like a document, but there is a program inside.": "書類のような名前ですが、中身はプログラムです。",
-  "Open anyway": "それでも開く"
+  "Open anyway": "それでも開く",
+  "What's using this?": "これを使用中のアプリ",
+  "Looking for programs…": "プログラムを検索中…",
+  "Programs of other users and of the system can't be named.": "ほかのユーザーやシステムのプログラムは表示できません。",
+  "None of your programs has it open.": "開いているプログラムはありません。",
+  "Still open in %{programs}. Close it there and try again.": "%{programs} でまだ開かれています。閉じてからもう一度お試しください。"
 }

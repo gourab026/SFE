@@ -1409,5 +1409,10 @@
   "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "숨은 문자가 이름의 일부를 거꾸로 보이게 합니다. 실제로는 .%{ending}(으)로 끝나며 프로그램을 시작할 수 있습니다.",
   "It is named like a document, but it ends in .%{ending} and can start a program.": "문서처럼 보이는 이름이지만 .%{ending}(으)로 끝나며 프로그램을 시작할 수 있습니다.",
   "It is named like a document, but there is a program inside.": "문서처럼 보이는 이름이지만 안에는 프로그램이 들어 있습니다.",
-  "Open anyway": "그래도 열기"
+  "Open anyway": "그래도 열기",
+  "What's using this?": "무엇이 사용 중인가요?",
+  "Looking for programs…": "프로그램 찾는 중…",
+  "Programs of other users and of the system can't be named.": "다른 사용자와 시스템의 프로그램은 표시할 수 없습니다.",
+  "None of your programs has it open.": "열고 있는 프로그램이 없습니다.",
+  "Still open in %{programs}. Close it there and try again.": "%{programs}에서 아직 열려 있습니다. 닫은 후 다시 시도하세요."
 }

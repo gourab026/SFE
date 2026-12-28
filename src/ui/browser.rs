@@ -67,6 +67,7 @@ pub(in crate::ui) mod find;
 pub(super) mod fly_to_trash;
 mod free_up_space;
 mod hand_over;
+mod in_use;
 mod inline_edit;
 mod leftovers;
 mod listing_filter;

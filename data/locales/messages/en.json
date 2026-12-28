@@ -1409,5 +1409,10 @@
   "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.",
   "It is named like a document, but it ends in .%{ending} and can start a program.": "It is named like a document, but it ends in .%{ending} and can start a program.",
   "It is named like a document, but there is a program inside.": "It is named like a document, but there is a program inside.",
-  "Open anyway": "Open anyway"
+  "Open anyway": "Open anyway",
+  "What's using this?": "What's using this?",
+  "Looking for programs…": "Looking for programs…",
+  "Programs of other users and of the system can't be named.": "Programs of other users and of the system can't be named.",
+  "None of your programs has it open.": "None of your programs has it open.",
+  "Still open in %{programs}. Close it there and try again.": "Still open in %{programs}. Close it there and try again."
 }

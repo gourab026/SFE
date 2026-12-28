@@ -40,7 +40,7 @@ pub use local_operations::{
 };
 #[cfg(any(test, feature = "test-support"))]
 pub use local_operations::{Births, FsOp, FsQuirks, Quirks, evict, fs_quirks};
-pub use local_operations::{Watched, probes};
+pub use local_operations::{ProgramUse, Watched, probes, programs_using};
 #[cfg(any(test, feature = "test-support"))]
 pub use local_operations::{
     clear_sync_probe, install_sync_probe, release_sync_probe, sync_probe_is_blocked,

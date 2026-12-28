@@ -193,6 +193,7 @@ pub(in crate::adapters) use fs_ops::{
 };
 #[cfg(any(test, feature = "test-support"))]
 pub use fs_quirks::{Births, FsQuirks, Op as FsOp, Quirks, evict};
+pub use holders::{ProgramUse, programs_using};
 pub use transfer_targets::{Collision as TransferTargetCollision, transfer_targets};
 pub use typed_names::{
     blocked_folder as typed_folder_blocked, refused_in as typed_name_refusal,

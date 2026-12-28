@@ -309,6 +309,11 @@ impl ItemMenu {
                 state.show_file_types(path.to_path_buf());
             }
         });
+        self.on_entry(&single.more.in_use, |state, _, entry| {
+            if let Some(path) = entry.location.native_path() {
+                state.show_programs_using(path.to_path_buf());
+            }
+        });
         self.on_entry(&single.more.history, |state, _, entry| {
             if let Some(page) = crate::ui::projects::file_history::ask_for(&entry) {
                 state.browser.navigate_location(page, true);
@@ -754,6 +759,11 @@ impl ItemMenuOptions {
             !self.in_trash && entry.is_directory() && entry.location.native_path().is_some(),
         );
         self.multiple.more.file_types.set_visible(false);
+        self.single
+            .more
+            .in_use
+            .set_visible(!self.in_trash && entry.location.native_path().is_some());
+        self.multiple.more.in_use.set_visible(false);
         for button in [&self.single.more.shelf, &self.multiple.more.shelf] {
             button.set_visible(target.entries.iter().any(crate::ui::shelf::takes));
         }

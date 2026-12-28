@@ -1409,5 +1409,10 @@
   "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "Các ký tự ẩn đảo ngược một phần tên này. Thực ra tên kết thúc bằng .%{ending} và có thể khởi chạy một chương trình.",
   "It is named like a document, but it ends in .%{ending} and can start a program.": "Tên trông giống tài liệu, nhưng kết thúc bằng .%{ending} và có thể khởi chạy một chương trình.",
   "It is named like a document, but there is a program inside.": "Tên trông giống tài liệu, nhưng bên trong là một chương trình.",
-  "Open anyway": "Vẫn mở"
+  "Open anyway": "Vẫn mở",
+  "What's using this?": "Chương trình nào đang dùng?",
+  "Looking for programs…": "Đang tìm chương trình…",
+  "Programs of other users and of the system can't be named.": "Không thể nêu tên chương trình của người dùng khác và của hệ thống.",
+  "None of your programs has it open.": "Không có chương trình nào của bạn đang mở mục này.",
+  "Still open in %{programs}. Close it there and try again.": "Vẫn đang mở trong %{programs}. Hãy đóng lại rồi thử lại."
 }

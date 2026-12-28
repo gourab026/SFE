@@ -1409,5 +1409,10 @@
   "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "隱藏字元使名稱的一部分反向顯示。它實際以 .%{ending} 結尾，可能會啟動程式。",
   "It is named like a document, but it ends in .%{ending} and can start a program.": "它的名稱像文件，但以 .%{ending} 結尾，可能會啟動程式。",
   "It is named like a document, but there is a program inside.": "它的名稱像文件，但裡面是程式。",
-  "Open anyway": "仍要開啟"
+  "Open anyway": "仍要開啟",
+  "What's using this?": "哪些程式正在使用？",
+  "Looking for programs…": "正在尋找程式…",
+  "Programs of other users and of the system can't be named.": "無法列出其他使用者和系統的程式。",
+  "None of your programs has it open.": "您的程式都沒有開啟它。",
+  "Still open in %{programs}. Close it there and try again.": "仍在 %{programs} 中開啟。請關閉後再試一次。"
 }

@@ -28,6 +28,9 @@ use crate::{
     services::{Holder, file_activity},
 };
 
+mod everyone;
+pub use everyone::{ProgramUse, programs_using};
+
 const SCAN_BUDGET: Duration = Duration::from_millis(200);
 
 const ANCESTORS: usize = 64;

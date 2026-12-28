@@ -1409,5 +1409,10 @@
   "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "Rejtett karakterek megfordítják a név egy részét. Valójában .%{ending} a vége, és programot indíthat.",
   "It is named like a document, but it ends in .%{ending} and can start a program.": "Dokumentumnak nevezték el, de .%{ending} a vége, és programot indíthat.",
   "It is named like a document, but there is a program inside.": "Dokumentumnak nevezték el, de program van benne.",
-  "Open anyway": "Megnyitás mégis"
+  "Open anyway": "Megnyitás mégis",
+  "What's using this?": "Mi használja ezt?",
+  "Looking for programs…": "Programok keresése…",
+  "Programs of other users and of the system can't be named.": "Más felhasználók és a rendszer programjai nem nevezhetők meg.",
+  "None of your programs has it open.": "Egyik programja sem tartja nyitva.",
+  "Still open in %{programs}. Close it there and try again.": "Még nyitva van itt: %{programs}. Zárja be ott, és próbálja újra."
 }

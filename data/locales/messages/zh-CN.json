@@ -1409,5 +1409,10 @@
   "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "隐藏字符使名称的一部分反向显示。它实际以 .%{ending} 结尾，可能会启动程序。",
   "It is named like a document, but it ends in .%{ending} and can start a program.": "它的名称像文档，但以 .%{ending} 结尾，可能会启动程序。",
   "It is named like a document, but there is a program inside.": "它的名称像文档，但里面是程序。",
-  "Open anyway": "仍然打开"
+  "Open anyway": "仍然打开",
+  "What's using this?": "哪些程序正在使用？",
+  "Looking for programs…": "正在查找程序…",
+  "Programs of other users and of the system can't be named.": "无法列出其他用户和系统的程序。",
+  "None of your programs has it open.": "您的程序都没有打开它。",
+  "Still open in %{programs}. Close it there and try again.": "仍在 %{programs} 中打开。请关闭后重试。"
 }
