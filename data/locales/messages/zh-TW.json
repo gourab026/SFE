@@ -1450,5 +1450,15 @@
   "This file can't be marked.": "無法標記此檔案。",
   "Name pictures by the text in them": "以圖片中的文字命名",
   "Reading picture %{done} of %{total}…": "正在讀取第 %{done} 張圖片，共 %{total} 張…",
-  "Check the names: recognition can misread characters.": "請檢查名稱：辨識可能會讀錯字元。"
+  "Check the names: recognition can misread characters.": "請檢查名稱：辨識可能會讀錯字元。",
+  "Not now": "稍後再說",
+  "Discard": "捨棄",
+  "Copying “%{name}” to “%{folder}” was cut off.": "將「%{name}」複製到「%{folder}」時中斷了。",
+  "Copying “%{name}” and more to “%{folder}” was cut off.": "將「%{name}」等項目複製到「%{folder}」時中斷了。",
+  "Moving “%{name}” to “%{folder}” was cut off.": "將「%{name}」移動到「%{folder}」時中斷了。",
+  "Moving “%{name}” and more to “%{folder}” was cut off.": "將「%{name}」等項目移動到「%{folder}」時中斷了。",
+  "The unfinished copy could not be removed": "無法移除未完成的副本",
+  "The copy cannot be continued. Connect the drives it uses and try again.": "無法繼續複製。請連接所用的磁碟機，然後再試一次。",
+  "“%{name}” is no longer where it was copied from": "「%{name}」已不在原來的位置",
+  "“%{name}” at the destination is different, so it was left alone": "目的地的「%{name}」內容不同，因此保持不變"
 }

@@ -32,6 +32,7 @@ mod habits;
 mod icons_cell;
 mod inline_search;
 mod input_ownership;
+mod interrupted_copies;
 mod jobs;
 mod keep_until;
 mod keys;

@@ -1450,5 +1450,15 @@
   "This file can't be marked.": "이 파일은 표시할 수 없습니다.",
   "Name pictures by the text in them": "사진 속 글자로 이름 짓기",
   "Reading picture %{done} of %{total}…": "사진 읽는 중: %{done} / %{total}…",
-  "Check the names: recognition can misread characters.": "이름을 확인하세요. 글자를 잘못 읽을 수 있습니다."
+  "Check the names: recognition can misread characters.": "이름을 확인하세요. 글자를 잘못 읽을 수 있습니다.",
+  "Not now": "나중에",
+  "Discard": "버리기",
+  "Copying “%{name}” to “%{folder}” was cut off.": "“%{name}”을(를) “%{folder}”(으)로 복사하던 작업이 중단되었습니다.",
+  "Copying “%{name}” and more to “%{folder}” was cut off.": "“%{name}” 외 여러 항목을 “%{folder}”(으)로 복사하던 작업이 중단되었습니다.",
+  "Moving “%{name}” to “%{folder}” was cut off.": "“%{name}”을(를) “%{folder}”(으)로 이동하던 작업이 중단되었습니다.",
+  "Moving “%{name}” and more to “%{folder}” was cut off.": "“%{name}” 외 여러 항목을 “%{folder}”(으)로 이동하던 작업이 중단되었습니다.",
+  "The unfinished copy could not be removed": "완료되지 않은 복사본을 제거하지 못했습니다",
+  "The copy cannot be continued. Connect the drives it uses and try again.": "복사를 계속할 수 없습니다. 사용하는 드라이브를 연결한 후 다시 시도하세요.",
+  "“%{name}” is no longer where it was copied from": "“%{name}”이(가) 더 이상 원래 위치에 없습니다",
+  "“%{name}” at the destination is different, so it was left alone": "대상 위치의 “%{name}”은(는) 내용이 달라 그대로 두었습니다"
 }

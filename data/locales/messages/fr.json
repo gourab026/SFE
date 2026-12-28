@@ -1450,5 +1450,15 @@
   "This file can't be marked.": "Ce fichier ne peut pas être marqué.",
   "Name pictures by the text in them": "Nommer les images d'après leur texte",
   "Reading picture %{done} of %{total}…": "Lecture de l'image %{done} sur %{total}…",
-  "Check the names: recognition can misread characters.": "Vérifiez les noms : la reconnaissance peut mal lire des caractères."
+  "Check the names: recognition can misread characters.": "Vérifiez les noms : la reconnaissance peut mal lire des caractères.",
+  "Not now": "Pas maintenant",
+  "Discard": "Abandonner",
+  "Copying “%{name}” to “%{folder}” was cut off.": "La copie de « %{name} » vers « %{folder} » a été interrompue.",
+  "Copying “%{name}” and more to “%{folder}” was cut off.": "La copie de « %{name} » et d’autres éléments vers « %{folder} » a été interrompue.",
+  "Moving “%{name}” to “%{folder}” was cut off.": "Le déplacement de « %{name} » vers « %{folder} » a été interrompu.",
+  "Moving “%{name}” and more to “%{folder}” was cut off.": "Le déplacement de « %{name} » et d’autres éléments vers « %{folder} » a été interrompu.",
+  "The unfinished copy could not be removed": "La copie inachevée n’a pas pu être supprimée",
+  "The copy cannot be continued. Connect the drives it uses and try again.": "La copie ne peut pas être reprise. Connectez les disques qu’elle utilise et réessayez.",
+  "“%{name}” is no longer where it was copied from": "« %{name} » n’est plus à son emplacement d’origine",
+  "“%{name}” at the destination is different, so it was left alone": "« %{name} » est différent à la destination, il a donc été laissé tel quel"
 }

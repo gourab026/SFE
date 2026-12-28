@@ -1450,5 +1450,15 @@
   "This file can't be marked.": "This file can't be marked.",
   "Name pictures by the text in them": "Name pictures by the text in them",
   "Reading picture %{done} of %{total}…": "Reading picture %{done} of %{total}…",
-  "Check the names: recognition can misread characters.": "Check the names: recognition can misread characters."
+  "Check the names: recognition can misread characters.": "Check the names: recognition can misread characters.",
+  "Not now": "Not now",
+  "Discard": "Discard",
+  "Copying “%{name}” to “%{folder}” was cut off.": "Copying “%{name}” to “%{folder}” was cut off.",
+  "Copying “%{name}” and more to “%{folder}” was cut off.": "Copying “%{name}” and more to “%{folder}” was cut off.",
+  "Moving “%{name}” to “%{folder}” was cut off.": "Moving “%{name}” to “%{folder}” was cut off.",
+  "Moving “%{name}” and more to “%{folder}” was cut off.": "Moving “%{name}” and more to “%{folder}” was cut off.",
+  "The unfinished copy could not be removed": "The unfinished copy could not be removed",
+  "The copy cannot be continued. Connect the drives it uses and try again.": "The copy cannot be continued. Connect the drives it uses and try again.",
+  "“%{name}” is no longer where it was copied from": "“%{name}” is no longer where it was copied from",
+  "“%{name}” at the destination is different, so it was left alone": "“%{name}” at the destination is different, so it was left alone"
 }

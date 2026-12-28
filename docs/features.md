@@ -96,6 +96,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **Send to → Email… and Bluetooth…** hand files to your mail program or Bluetooth. They show when this computer has one, and only for files.
 - **New from Template:** files in your Templates folder are offered in the right-click menu; the new file opens for renaming at once.
 - **Copies that say what is wrong:** SFE asks before a copy that will not fit, goes on past a file it cannot copy and lists it at the end, shows what a slow pendrive has really stored, and offers to delete an unfinished copy left on a drive.
+- **Copies that can go on:** after a crash or an unplugged drive, SFE asks whether to **Continue** or **Discard** the copy or move that was cut off. Continue keeps the files that are whole, starts a half-written one again, and leaves a file you changed in the meantime alone; a move deletes an original only after comparing it with its copy, byte by byte. It works between drives of this computer, not with phones or network places, and small copies (under 64 MB and 200 files) are not written down.
 - **Verify copies** (Settings → Files → File transfers): each copy is read back and compared with the original before it is kept.
 - **Thumbnails on network drives** is a setting, off by default, so remote folders stay fast.
 - **A new look:** a theme that follows your desktop, SFE Tide as its own, Source Sans 3 with Source Code Pro for code, theme-colored file icons, a logo of its own, and a drag card that names what you drag and where it will land.

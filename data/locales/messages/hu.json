@@ -1450,5 +1450,15 @@
   "This file can't be marked.": "Ez a fájl nem jelölhető meg.",
   "Name pictures by the text in them": "Képek elnevezése a rajtuk lévő szöveg alapján",
   "Reading picture %{done} of %{total}…": "Kép olvasása: %{done} / %{total}…",
-  "Check the names: recognition can misread characters.": "Ellenőrizze a neveket: a felismerés félreolvashat karaktereket."
+  "Check the names: recognition can misread characters.": "Ellenőrizze a neveket: a felismerés félreolvashat karaktereket.",
+  "Not now": "Most nem",
+  "Discard": "Elvetés",
+  "Copying “%{name}” to “%{folder}” was cut off.": "„%{name}” másolása ide: „%{folder}” megszakadt.",
+  "Copying “%{name}” and more to “%{folder}” was cut off.": "„%{name}” és további elemek másolása ide: „%{folder}” megszakadt.",
+  "Moving “%{name}” to “%{folder}” was cut off.": "„%{name}” áthelyezése ide: „%{folder}” megszakadt.",
+  "Moving “%{name}” and more to “%{folder}” was cut off.": "„%{name}” és további elemek áthelyezése ide: „%{folder}” megszakadt.",
+  "The unfinished copy could not be removed": "A befejezetlen másolatot nem sikerült eltávolítani",
+  "The copy cannot be continued. Connect the drives it uses and try again.": "A másolás nem folytatható. Csatlakoztassa a használt meghajtókat, és próbálja újra.",
+  "“%{name}” is no longer where it was copied from": "„%{name}” már nincs azon a helyen, ahonnan a másolás indult",
+  "“%{name}” at the destination is different, so it was left alone": "„%{name}” a célhelyen eltér, ezért változatlan maradt"
 }

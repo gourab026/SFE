@@ -1450,5 +1450,15 @@
   "This file can't be marked.": "Không thể đánh dấu tệp này.",
   "Name pictures by the text in them": "Đặt tên ảnh theo chữ trong ảnh",
   "Reading picture %{done} of %{total}…": "Đang đọc ảnh %{done} trên %{total}…",
-  "Check the names: recognition can misread characters.": "Hãy kiểm tra tên: nhận dạng có thể đọc sai ký tự."
+  "Check the names: recognition can misread characters.": "Hãy kiểm tra tên: nhận dạng có thể đọc sai ký tự.",
+  "Not now": "Để sau",
+  "Discard": "Bỏ",
+  "Copying “%{name}” to “%{folder}” was cut off.": "Việc sao chép “%{name}” vào “%{folder}” đã bị gián đoạn.",
+  "Copying “%{name}” and more to “%{folder}” was cut off.": "Việc sao chép “%{name}” và các mục khác vào “%{folder}” đã bị gián đoạn.",
+  "Moving “%{name}” to “%{folder}” was cut off.": "Việc di chuyển “%{name}” vào “%{folder}” đã bị gián đoạn.",
+  "Moving “%{name}” and more to “%{folder}” was cut off.": "Việc di chuyển “%{name}” và các mục khác vào “%{folder}” đã bị gián đoạn.",
+  "The unfinished copy could not be removed": "Không thể xóa bản sao chưa hoàn tất",
+  "The copy cannot be continued. Connect the drives it uses and try again.": "Không thể tiếp tục sao chép. Hãy kết nối các ổ đĩa cần dùng rồi thử lại.",
+  "“%{name}” is no longer where it was copied from": "“%{name}” không còn ở vị trí ban đầu",
+  "“%{name}” at the destination is different, so it was left alone": "“%{name}” tại nơi đến có nội dung khác nên được giữ nguyên"
 }

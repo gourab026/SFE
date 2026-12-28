@@ -1450,5 +1450,15 @@
   "This file can't be marked.": "无法标记此文件。",
   "Name pictures by the text in them": "用图片中的文字命名",
   "Reading picture %{done} of %{total}…": "正在读取第 %{done} 张图片，共 %{total} 张…",
-  "Check the names: recognition can misread characters.": "请检查名称：识别可能会读错字符。"
+  "Check the names: recognition can misread characters.": "请检查名称：识别可能会读错字符。",
+  "Not now": "以后再说",
+  "Discard": "放弃",
+  "Copying “%{name}” to “%{folder}” was cut off.": "将“%{name}”复制到“%{folder}”时中断了。",
+  "Copying “%{name}” and more to “%{folder}” was cut off.": "将“%{name}”等项目复制到“%{folder}”时中断了。",
+  "Moving “%{name}” to “%{folder}” was cut off.": "将“%{name}”移动到“%{folder}”时中断了。",
+  "Moving “%{name}” and more to “%{folder}” was cut off.": "将“%{name}”等项目移动到“%{folder}”时中断了。",
+  "The unfinished copy could not be removed": "无法删除未完成的副本",
+  "The copy cannot be continued. Connect the drives it uses and try again.": "无法继续复制。请连接所用的驱动器，然后重试。",
+  "“%{name}” is no longer where it was copied from": "“%{name}”已不在原来的位置",
+  "“%{name}” at the destination is different, so it was left alone": "目标位置的“%{name}”内容不同，因此保持不变"
 }
