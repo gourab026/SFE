@@ -8,6 +8,7 @@
 {"select":{"entry":"pin-source","dir":"$root"}}
 {"wait":{"selected":{"set":["pin-source"]},"dir":"$root"},"message":"the drag selection in its source pane"}
 {"wait":{"present":{"role":"grouping","name":"Pinned"}},"message":"the Pinned insertion targets"}
+{"settle":{"entry":"pin-source","dir":"$root"}}
 {"drag":{"from":{"entry":"pin-source","dir":"$root"},"to":{"role":"grouping","name":"Pinned","nth":1}},"release":false}
 {"button_up":1}
 {"fs":{"path":"$config/gtk-3.0/bookmarks","lines_equal":["sftp://host/unavailable Remote","file://$fixture_quoted/pin-source pin-source","file://$fixture_quoted/pin-destination Destination"]},"message":"a folder to pin after a remote row"}
