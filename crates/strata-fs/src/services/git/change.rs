@@ -82,6 +82,8 @@ impl Changer {
         }
         let settings = [
             ("core.fsmonitor", "false"),
+            // Reading must not take the lock a terminal may need.
+            ("diff.autoRefreshIndex", "false"),
             ("submodule.recurse", "false"),
             ("merge.autoStash", "false"),
             ("merge.conflictStyle", "diff3"),

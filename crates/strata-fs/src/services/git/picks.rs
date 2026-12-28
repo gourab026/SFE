@@ -33,8 +33,8 @@ pub struct Count {
 pub struct Picks {
     pub diff: Diff,
     /// Whether the next commit takes each removed or added line, by its number.
-    /// `None` for a file without lines, and when the next commit would take an earlier
-    /// version of the file, which these lines cannot describe.
+    /// `None` for a file without lines, and when these lines cannot describe what the
+    /// next commit takes, mostly an earlier version of the file.
     pub ticked: Option<Vec<bool>>,
 }
 
@@ -76,10 +76,13 @@ impl Changer {
             ticks.len() == diff.choices()
                 && diff.build(&old, |number| ticks[number]).as_ref() == Some(&next)
         };
-        let ticked = match known {
-            Some(known) if describes(known) => Some(known.to_vec()),
-            _ => find_ticks(&diff, &old, &next).filter(|ticks| describes(ticks)),
-        };
+        // None and all come first: they need no search, and where equal lines allow
+        // more than one answer, nothing looks half ticked.
+        let [none, all] = [false, true].map(|ticked| vec![ticked; diff.choices()]);
+        let mut simple = known.map(<[bool]>::to_vec).into_iter().chain([none, all]);
+        let ticked = simple
+            .find(|ticks| describes(ticks))
+            .or_else(|| find_ticks(&diff, &old, &next).filter(|ticks| describes(ticks)));
         Ok(Picks { diff, ticked })
     }
 

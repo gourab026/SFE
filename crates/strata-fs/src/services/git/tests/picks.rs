@@ -136,3 +136,34 @@ fn gained_and_lost_lines_are_counted_for_every_file() {
     assert_eq!(count("fresh"), Some((2, 0)));
     assert_eq!(count("picture"), None);
 }
+
+#[test]
+fn a_huge_untouched_file_has_nothing_ticked() {
+    let old = "}\n".repeat(600_000);
+    let (repository, changer) = with(&old, &format!("{old}}}\n"));
+    let picks = || changer.picks(&file(&changer), None).expect("picks").ticked;
+    assert_eq!(picks(), Some(vec![false]));
+    repository.git(&["add", "f"]);
+    assert_eq!(picks(), Some(vec![true]));
+}
+
+#[test]
+fn reading_leaves_the_index_as_it_is() {
+    let (repository, changer) = with("1\n", "2\n");
+    repository.write("same", "1\n");
+    repository.git(&["add", "same"]);
+    let index = repository.top.join(".git/index");
+    let before = fs::read(&index).expect("index");
+    let later = std::time::SystemTime::now() + std::time::Duration::from_secs(5);
+    let same = fs::File::options()
+        .write(true)
+        .open(repository.top.join("same"))
+        .expect("open");
+    same.set_modified(later).expect("time");
+    let files = changer.changes().expect("changes");
+    changer.counts(&files).expect("counts");
+    for file in &files {
+        changer.picks(file, None).expect("picks");
+    }
+    assert!(fs::read(&index).expect("index") == before);
+}
