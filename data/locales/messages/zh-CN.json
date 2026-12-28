@@ -1404,7 +1404,7 @@
   "Every ending fits its file.": "所有扩展名都与文件相符。",
   "Only the first 500 files are shown.": "仅显示前 500 个文件。",
   "%{old} to %{new}": "%{old} 改为 %{new}",
-  "%{type} (named .%{ending})": "%{type}（扩展名为 .%{ending}）",
+  "%{kind} (named .%{ending})": "%{kind}（扩展名为 .%{ending}）",
   "This is not a document": "这不是文档",
   "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "隐藏字符使名称的一部分反向显示。它实际以 .%{ending} 结尾，可能会启动程序。",
   "It is named like a document, but it ends in .%{ending} and can start a program.": "它的名称像文档，但以 .%{ending} 结尾，可能会启动程序。",

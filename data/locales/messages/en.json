@@ -1404,7 +1404,7 @@
   "Every ending fits its file.": "Every ending fits its file.",
   "Only the first 500 files are shown.": "Only the first 500 files are shown.",
   "%{old} to %{new}": "%{old} to %{new}",
-  "%{type} (named .%{ending})": "%{type} (named .%{ending})",
+  "%{kind} (named .%{ending})": "%{kind} (named .%{ending})",
   "This is not a document": "This is not a document",
   "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.",
   "It is named like a document, but it ends in .%{ending} and can start a program.": "It is named like a document, but it ends in .%{ending} and can start a program.",

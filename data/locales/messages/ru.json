@@ -1404,7 +1404,7 @@
   "Every ending fits its file.": "Все расширения соответствуют своим файлам.",
   "Only the first 500 files are shown.": "Показаны только первые 500 файлов.",
   "%{old} to %{new}": "%{old} в %{new}",
-  "%{type} (named .%{ending})": "%{type} (расширение .%{ending})",
+  "%{kind} (named .%{ending})": "%{kind} (расширение .%{ending})",
   "This is not a document": "Это не документ",
   "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "Скрытые символы переворачивают часть этого имени. На самом деле оно заканчивается на .%{ending} и может запустить программу.",
   "It is named like a document, but it ends in .%{ending} and can start a program.": "Имя похоже на документ, но заканчивается на .%{ending} и может запустить программу.",

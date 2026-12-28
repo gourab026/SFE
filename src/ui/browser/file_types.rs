@@ -279,8 +279,8 @@ pub(super) async fn real_type(location: &Location) -> Option<String> {
     file_kind::mismatch(&name, kind)?;
     Some(
         rust_i18n::t!(
-            "%{type} (named .%{ending})",
-            type = gio::content_type_get_description(kind.content_type),
+            "%{kind} (named .%{ending})",
+            kind = gio::content_type_get_description(kind.content_type),
             ending = ending
         )
         .into_owned(),

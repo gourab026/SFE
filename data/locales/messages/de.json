@@ -1404,7 +1404,7 @@
   "Every ending fits its file.": "Alle Endungen passen zu ihren Dateien.",
   "Only the first 500 files are shown.": "Nur die ersten 500 Dateien werden angezeigt.",
   "%{old} to %{new}": "%{old} zu %{new}",
-  "%{type} (named .%{ending})": "%{type} (Endung .%{ending})",
+  "%{kind} (named .%{ending})": "%{kind} (Endung .%{ending})",
   "This is not a document": "Das ist kein Dokument",
   "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "Unsichtbare Zeichen drehen einen Teil dieses Namens um. Er endet in Wirklichkeit auf .%{ending} und kann ein Programm starten.",
   "It is named like a document, but it ends in .%{ending} and can start a program.": "Der Name sieht nach einem Dokument aus, endet aber auf .%{ending} und kann ein Programm starten.",

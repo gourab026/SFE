@@ -1404,7 +1404,7 @@
   "Every ending fits its file.": "Minden kiterjesztés illik a fájljához.",
   "Only the first 500 files are shown.": "Csak az első 500 fájl látható.",
   "%{old} to %{new}": "%{old} erre: %{new}",
-  "%{type} (named .%{ending})": "%{type} (kiterjesztése .%{ending})",
+  "%{kind} (named .%{ending})": "%{kind} (kiterjesztése .%{ending})",
   "This is not a document": "Ez nem dokumentum",
   "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "Rejtett karakterek megfordítják a név egy részét. Valójában .%{ending} a vége, és programot indíthat.",
   "It is named like a document, but it ends in .%{ending} and can start a program.": "Dokumentumnak nevezték el, de .%{ending} a vége, és programot indíthat.",
