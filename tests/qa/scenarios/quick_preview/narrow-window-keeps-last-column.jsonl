@@ -7,8 +7,8 @@
 {"key":"space"}
 {"wait":{"preview":"inner"},"message":"the initial preview"}
 {"note":"number","expr":{"of":{"preview":true},"get":"width"},"as":"preferred"}
-{"resize":{"width":900}}
-{"wait":{"window_width":900},"message":"the resized window"}
+{"resize":{"width":850}}
+{"wait":{"window_width":850},"message":"the resized window"}
 {"wait":{"compare":{"left":{"of":{"preview":true},"get":"width"},"op":"<","right":"$preferred"}},"message":"the preview minimum to yield"}
 {"wait":{"all":[{"compare":{"left":{"of":{"pane":"folder"},"get":"x"},"op":">=","right":"$browser_left"}},{"compare":{"left":{"of":{"pane":"folder"},"get":"right"},"op":"<=","right":{"of":{"window":true},"get":"right"}}}]},"message":"the entire last column to stay visible"}
 {"settle":{"pane":"folder"}}
@@ -19,8 +19,8 @@
 {"wait":{"focused":"inner.txt"},"message":"focus to return to the listing"}
 {"key":"Down"}
 {"wait":{"selected":["nested-notes.txt"]},"message":"the selection to become ['nested-notes.txt']"}
-{"resize":{"width":900}}
-{"wait":{"window_width":900},"message":"the resized window"}
+{"resize":{"width":850}}
+{"wait":{"window_width":850},"message":"the resized window"}
 {"wait":{"preview":"nested preview fixture"},"message":"the same selection after expansion"}
 {"wait":{"all":[{"compare":{"left":{"of":{"pane":"folder"},"get":"x"},"op":">=","right":"$browser_left"}},{"compare":{"left":{"of":{"pane":"folder"},"get":"right"},"op":"<=","right":{"of":{"window":true},"get":"right"}}}]},"message":"the last column beside the resumed preview"}
 {"resize":{"width":1200}}

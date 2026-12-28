@@ -776,22 +776,18 @@ fn pane_entries(
 /// False while a recycled row's label still shows the previous name.
 fn row_label_matches(row: &gtk::Widget, name: &str) -> bool {
     let presented = targets::presented(row);
-    // List metadata may precede the name; the thumbnail identifies its caption.
-    let name_cell = presented
+    let first_label = |widgets: Vec<gtk::Widget>| {
+        let mut widgets = widgets.into_iter();
+        widgets.find(|widget| targets::role_name(widget) == "label")
+    };
+    // List metadata may precede the name, which shares its cell with the thumbnail. The
+    // button that unfolds a row has an image too, but no label beside it.
+    let label = presented
         .iter()
-        .find(|widget| targets::role_name(widget) == "image")
-        .and_then(WidgetExt::parent);
-    let label = name_cell
-        .and_then(|cell| {
-            targets::presented(&cell)
-                .into_iter()
-                .find(|widget| targets::role_name(widget) == "label")
-        })
-        .or_else(|| {
-            presented
-                .into_iter()
-                .find(|widget| targets::role_name(widget) == "label")
-        });
+        .filter(|widget| targets::role_name(widget) == "image")
+        .filter_map(WidgetExt::parent)
+        .find_map(|cell| first_label(targets::presented(&cell)))
+        .or_else(|| first_label(presented.clone()));
     label.is_none_or(|label| targets::accessible_name(&label) == name)
 }
 
