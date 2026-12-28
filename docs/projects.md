@@ -54,7 +54,7 @@ and measures one again after five minutes at the earliest.
 
 ## The page
 
-A project's page has three tabs.
+A project's page has three tabs, and a **Git** tab when one of its folders is in a repository.
 
 ### Home
 
@@ -100,6 +100,30 @@ A project's page has three tabs.
 
 **Search in project…** at the top searches only the project's folders, and **Add** adds folders,
 files, apps and links. **More** has **Edit…**, **Set stages…** and **Delete…**.
+
+### Git
+
+Commits, pushes and pulls in the project's repositories. It uses the system's `git`, 2.31 or
+newer, and shows the repository as it is at that moment, whatever a terminal did before.
+Nothing is changed or sent without a click. Turn the tab off with **Settings → General → Git in
+projects**.
+
+- **Changes** lists what is not committed. Tick files, blocks or single lines for the next
+  commit, then write a summary. **Amend last commit** and **Undo** are offered only while no
+  server has that commit. A tick is Git's own staging area, so `git status` shows the same.
+- **Discard** moves the edited file to the Trash before the old version takes its place.
+- **History** lists the commits with their branches, eight at a time. A commit shows its files
+  and lines. **Restore this version…** brings one file back, also with the present one in the
+  Trash. **Revert commit** adds a commit that undoes an older one. **File history** lists only
+  the commits that changed a file.
+- **The branch button** lists the branches here and on the server, to switch, create, rename or
+  delete them. SFE asks first when commits would be on no other branch and no server. Files
+  with changes that a switch would overwrite stop it.
+- **Fetch**, **Pull** and **Push** are the only actions that contact a server. SFE never asks for
+  a password; it uses the sign-in Git already has. Pull only moves forward: when both sides have
+  new commits it says so and offers to merge. SFE never pushes with force.
+- **A repository that brings its own commands**, such as hooks or filters, runs none of them
+  until they are allowed. The question lists them, and comes again when one changes.
 
 ## Automations
 
