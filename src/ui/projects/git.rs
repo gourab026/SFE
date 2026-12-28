@@ -105,7 +105,7 @@ impl Git {
         let git = Rc::new_cyclic(|weak: &Weak<Self>| {
             let widget = column();
             widget.set_spacing(12);
-            let surface = WrapRow::new(0).with_equal_heights();
+            let surface = WrapRow::new(0).with_equal_heights().filling_lines();
             surface.add_css_class("git-surface");
             surface.set_overflow(gtk::Overflow::Hidden);
             let left = gtk::Box::new(gtk::Orientation::Vertical, 0);

@@ -23,6 +23,8 @@ use crate::{
 };
 
 const LONGEST_NAME: i32 = 28;
+/// A longer name is cut before the row wraps, a shorter one is not.
+const LEAST_NAME: usize = 12;
 
 pub(super) struct Bar {
     pub(super) widget: WrapRow,
@@ -101,7 +103,7 @@ impl Bar {
 
     pub(super) fn show_place(&self, top: Option<&Path>, all: &[PathBuf]) {
         let name = top.map(name_of).unwrap_or_default();
-        self.place.text.set_text(&name);
+        show_name(&self.place, &name);
         accessibility::set_label(&self.place.button, &tr("Repository"));
         self.place.button.set_visible(all.len() > 1);
         self.branch.button.set_visible(false);
@@ -111,7 +113,7 @@ impl Bar {
 
     pub(super) fn show(&self, look: &Look) {
         let branch = look.branch.clone().unwrap_or_else(|| tr("Not on a branch"));
-        self.branch.text.set_text(&branch);
+        show_name(&self.branch, &branch);
         accessibility::set_label(&self.branch.button, &branch);
         self.branch.button.set_visible(true);
         self.parts.set_visible(true);
@@ -162,6 +164,12 @@ impl Bar {
     pub(super) fn place_button(&self) -> &gtk::Button {
         &self.place.button
     }
+}
+
+fn show_name(tool: &Tool, name: &str) {
+    let least = name.chars().count().min(LEAST_NAME);
+    tool.text.set_text(name);
+    tool.text.set_width_chars(i32::try_from(least).unwrap_or(1));
 }
 
 /// How many files changed, beside the name of the part that lists them.

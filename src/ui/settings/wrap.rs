@@ -19,6 +19,8 @@ mod imp {
     pub struct WrapRow {
         pub spacing: Cell<i32>,
         pub end_align: Cell<bool>,
+        /// A child alone on its line takes the whole line.
+        pub fill_alone: Cell<bool>,
         pub(super) heights: Cell<Heights>,
     }
 
@@ -131,6 +133,12 @@ impl WrapRow {
         self
     }
 
+    /// Lets a child that got a line of its own take all of it.
+    pub(in crate::ui) fn filling_lines(self) -> Self {
+        self.imp().fill_alone.set(true);
+        self
+    }
+
     pub(super) fn set_end_align(&self, end: bool) {
         if self.imp().end_align.replace(end) != end {
             self.queue_allocate();
@@ -153,12 +161,20 @@ impl WrapRow {
         let (mut x, mut y) = (0, 0);
         let mut layout = Vec::new();
         let mut line_start = 0;
+        let finish = |line: &mut [(gtk::Widget, i32, i32, i32, i32)]| {
+            if let [(_, _, _, width, _)] = line
+                && self.imp().fill_alone.get()
+            {
+                *width = available;
+            }
+            align_line(line, available, self.imp().aligns())
+        };
         for child in self.children() {
             let (minimum, natural, _, _) = child.measure(gtk::Orientation::Horizontal, -1);
             // Let ellipsizing labels yield width before wrapping their metadata.
             let width = if child.hexpands() { minimum } else { natural }.min(available);
             if x > 0 && x + width > available {
-                let height = align_line(&mut layout[line_start..], available, self.imp().aligns());
+                let height = finish(&mut layout[line_start..]);
                 line_start = layout.len();
                 x = 0;
                 y += height + self.spacing();
@@ -166,7 +182,7 @@ impl WrapRow {
             layout.push((child, x, y, width, 0));
             x += width + self.spacing();
         }
-        align_line(&mut layout[line_start..], available, self.imp().aligns());
+        finish(&mut layout[line_start..]);
         layout
     }
 }

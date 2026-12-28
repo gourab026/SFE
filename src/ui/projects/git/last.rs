@@ -77,7 +77,7 @@ impl CommitView {
             id.add_css_class("git-moved");
             Self {
                 weak: weak.clone(),
-                widget: WrapRow::new(0).with_equal_heights(),
+                widget: WrapRow::new(0).with_equal_heights().filling_lines(),
                 git: git.clone(),
                 title: filling("", if is_clean { "" } else { "git-strong" }),
                 about: filling("", "git-quiet"),
