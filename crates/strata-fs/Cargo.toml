@@ -63,3 +63,4 @@ strata-test-support.workspace = true
 rustls.workspace = true
 cairo-rs.workspace = true
 resvg.workspace = true
+toml.workspace = true

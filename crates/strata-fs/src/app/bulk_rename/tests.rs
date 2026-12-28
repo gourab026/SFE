@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use super::{PlannedName, RenameRule, plan, shown};
+use super::{PlannedName, RenameRule, names_from_text, plan, plan_from, shown};
 
 /// Plans `batch` in a folder holding the batch plus `others`.
 fn planned(batch: &[&str], others: &[&str], rule: &RenameRule) -> Vec<PlannedName> {

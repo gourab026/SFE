@@ -3267,6 +3267,7 @@ dependencies = [
  "strata-test-support",
  "tar",
  "tempfile",
+ "toml 1.2.2+spec-1.1.0",
  "tracing",
  "unicode-normalization",
  "ureq",
