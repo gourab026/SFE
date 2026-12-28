@@ -12,7 +12,7 @@
 {"wait":{"visible":{"first_above":"010.txt"}},"message":"the list to scroll while focus stays in the sidebar"}
 {"note":"visible","pick":0,"as":"first"}
 {"settle":{"entry":"$first"}}
-{"expect":{"state":{"target":{"sidebar":"Home"},"focused":true}}}
+{"expect":{"state":{"target":{"sidebar":"Overview"},"focused":true}}}
 {"note":"visible","as":"rows"}
 {"slice":"rows","pick":0,"as":"first_visible"}
 {"slice":"rows","middle":3,"as":"band"}

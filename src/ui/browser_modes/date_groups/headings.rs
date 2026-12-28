@@ -45,6 +45,8 @@ impl Heading {
         select.set_valign(gtk::Align::Center);
         select.set_focus_on_click(false);
         select.connect_clicked(move |_| select_all());
+        // Its text would come before the name that says which month.
+        crate::ui::accessibility::clear_labelled_by(&select);
         row.append(&title);
         row.append(&count);
         row.append(&select);
