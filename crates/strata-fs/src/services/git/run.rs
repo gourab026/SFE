@@ -9,7 +9,7 @@
 use std::{
     ffi::{OsStr, OsString},
     io::{Read, Write},
-    os::unix::ffi::OsStrExt,
+    os::unix::{ffi::OsStrExt, process::CommandExt},
     path::Path,
     process::{Child, Command, ExitStatus, Stdio},
     sync::{

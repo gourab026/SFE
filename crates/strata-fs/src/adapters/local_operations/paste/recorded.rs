@@ -4,6 +4,7 @@
 
 use super::super::journal::{self, Header, Journal, Progress, RecordedItem, Run};
 use super::*;
+use crate::adapters::volume::MountKey;
 use crate::services::{ContinueCopyRequest, InterruptedCopy, ShownName};
 
 /// The record a paste keeps, and what earlier runs left of its items.

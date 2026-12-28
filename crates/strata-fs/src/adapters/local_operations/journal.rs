@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use super::plain_name;
 use crate::{
     model::hidden_names::{Leftover, classify},
-    services::{TransferConflict, drive_key},
+    services::{TransferConflict, drive_summary::drive_key},
 };
 
 const VERSION: u32 = 1;

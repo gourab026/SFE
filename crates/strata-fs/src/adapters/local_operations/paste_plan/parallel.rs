@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use super::*;
+use crate::adapters::local_operations::paste::PasteRecord;
 
 #[derive(Clone)]
 pub(in crate::adapters::local_operations) struct ParallelCopyPlan {
