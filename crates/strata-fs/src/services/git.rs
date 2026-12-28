@@ -22,7 +22,7 @@ use std::{
 
 use rustix::process::{Pid, Signal, kill_process_group};
 
-use strata_core::trusted_command;
+use strata_core::{storage, trusted_command};
 
 mod approvals;
 mod branches;
@@ -70,6 +70,8 @@ const POLL: Duration = Duration::from_millis(20);
 const MAX_OUTPUT: u64 = 32 * 1024 * 1024;
 /// `GIT_CONFIG_COUNT`, which carries the overrides safely, arrived in Git 2.31.
 const MINIMUM_VERSION: (u32, u32) = (2, 31);
+/// A pointer to Git's folder is one path.
+const MAX_POINTER: u64 = 8 * 1024;
 const COMMAND_SETTINGS: &str = r"^(filter\..*|core\.worktree)$";
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
@@ -102,6 +104,18 @@ pub fn repository_of(path: &Path) -> Option<PathBuf> {
     path.ancestors()
         .find(|folder| folder.join(".git").symlink_metadata().is_ok())
         .map(Path::to_path_buf)
+}
+
+/// Where Git keeps what belongs to the checkout at `top`. A linked checkout names it
+/// in a file.
+pub fn git_folder(top: &Path) -> Option<PathBuf> {
+    let place = top.join(".git");
+    if place.is_dir() {
+        return Some(place);
+    }
+    let text = storage::read_untrusted(&place, MAX_POINTER).ok()?;
+    let folder = text.strip_prefix(b"gitdir: ")?.trim_ascii_end();
+    Some(top.join(OsStr::from_bytes(folder)))
 }
 
 /// The state of the repository at `top`, or `None` when Git is missing or too old,

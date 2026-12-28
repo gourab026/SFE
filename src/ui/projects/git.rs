@@ -58,6 +58,7 @@ mod online;
 mod parts;
 mod remotes;
 mod risks;
+mod watch;
 mod work;
 
 /// Width of the file list; the diff takes the rest.
@@ -91,6 +92,7 @@ pub(super) struct Git {
     conflicts: Rc<Conflicts>,
     history: History,
     shows_history: Cell<bool>,
+    watch: watch::Watch,
     habits: RefCell<GitAutomations>,
     was_opened: Cell<bool>,
     suggesting: Latest,
@@ -131,6 +133,7 @@ impl Git {
                 conflicts: Conflicts::new(weak),
                 history: History::new(weak),
                 shows_history: Cell::default(),
+                watch: watch::Watch::default(),
                 habits: RefCell::default(),
                 was_opened: Cell::default(),
                 suggesting: Latest::default(),
@@ -155,9 +158,17 @@ impl Git {
         let weak = git.weak.clone();
         git.widget.connect_map(move |_| {
             if let Some(git) = weak.upgrade() {
+                git.watch_repository();
                 git.read();
             }
         });
+        let weak = git.weak.clone();
+        git.widget.connect_unmap(move |_| {
+            if let Some(git) = weak.upgrade() {
+                git.watch.stop();
+            }
+        });
+        watch::read_on_enter(&git.weak, &git.widget);
         git
     }
 
@@ -191,7 +202,15 @@ impl Git {
         self.history.forget();
         self.bar
             .show_place(self.top.borrow().as_deref(), &self.tops.borrow());
+        self.watch_repository();
         self.read();
+    }
+
+    fn watch_repository(&self) {
+        self.watch.stop();
+        if let Some(top) = self.top().filter(|_| self.widget.is_mapped()) {
+            self.watch.start(&self.weak, &top);
+        }
     }
 
     fn top(&self) -> Option<PathBuf> {

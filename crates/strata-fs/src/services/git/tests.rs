@@ -226,6 +226,22 @@ fn the_nearest_repository_above_a_folder_is_found() {
 }
 
 #[test]
+fn git_s_own_folder_is_found_in_a_linked_checkout_too() {
+    let repository = Repository::with_a_commit();
+    let own = repository.top.join(".git");
+    assert_eq!(git_folder(&repository.top), Some(own.clone()));
+    let linked = repository.directory.path().join("linked");
+    let place = linked.to_str().expect("text");
+    repository.git(&["worktree", "add", "-q", "-b", "side", place]);
+    let folder = git_folder(&linked).expect("folder");
+    assert_eq!(
+        fs::canonicalize(folder).expect("folder"),
+        fs::canonicalize(own.join("worktrees/linked")).expect("folder")
+    );
+    assert_eq!(git_folder(repository.directory.path()), None);
+}
+
+#[test]
 fn commands_a_repository_configures_never_run() {
     let repository = Repository::with_a_commit();
     let trap = repository.trap();
