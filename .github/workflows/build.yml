@@ -14,6 +14,10 @@ on:
   schedule:
     - cron: "17 5 * * 1"
   workflow_dispatch:
+    inputs:
+      tests:
+        description: Run only the tests whose names contain one of these words, and nothing else
+        default: ""
 
 permissions:
   contents: read
@@ -27,6 +31,7 @@ env:
 
 jobs:
   dependencies:
+    if: ${{ !inputs.tests }}
     name: Dependencies
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -72,26 +77,37 @@ jobs:
       - name: Formatting
         run: scripts/build-container.sh "$BASE" cargo fmt --all --check
       - name: Clippy
+        if: ${{ !inputs.tests }}
         run: scripts/build-container.sh "$BASE" cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - name: Clippy for the Debian package
+        if: ${{ !inputs.tests }}
         run: |
           scripts/build-container.sh "$BASE" env STRATA_UPDATER=deb STRATA_INTEGRATIONS=package \
             cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - name: Selected tests
+        if: inputs.tests
+        env:
+          TESTS: ${{ inputs.tests }}
+        run: |
+          read -ra tests <<< "$TESTS"
+          scripts/build-container.sh "$BASE" scripts/test-headless.py --locked --no-fail-fast -- "${tests[@]}"
       - name: Tests
+        if: ${{ !inputs.tests }}
         run: scripts/build-container.sh "$BASE" scripts/test-headless.py --locked --no-fail-fast
       - name: Tests for the Debian package
+        if: ${{ !inputs.tests }}
         run: |
           scripts/build-container.sh "$BASE" scripts/test-headless.py --locked --no-fail-fast \
             --config 'env.STRATA_UPDATER="deb"' --config 'env.STRATA_INTEGRATIONS="package"' \
             -- update default_app folder_routes integrations
       - name: Keep only third-party builds in the cache
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: ${{ steps.cache.outputs.cache-hit != 'true' && !inputs.tests }}
         run: |
           rm -rf target/debug/incremental target/debug/sfe* target/debug/examples
           find target/debug/deps target/debug/.fingerprint target/debug/build -maxdepth 1 \
             \( -name '*strata*' -o -name 'sfe-*' \) -exec rm -rf {} +
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        if: steps.cache.outputs.cache-hit != 'true'
+        if: ${{ steps.cache.outputs.cache-hit != 'true' && !inputs.tests }}
         with:
           path: |
             target/cargo/registry
@@ -99,7 +115,7 @@ jobs:
           key: ${{ steps.cache.outputs.cache-primary-key }}
 
   package:
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && !inputs.tests
     name: Debian package
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -146,7 +162,7 @@ jobs:
       - run: scripts/test-deb-install.sh "${{ matrix.base }}" package/sfe_*.deb
 
   rpm:
-    if: github.event_name != 'schedule'
+    if: github.event_name != 'schedule' && !inputs.tests
     name: Fedora
     uses: ./.github/workflows/rpm.yml
 

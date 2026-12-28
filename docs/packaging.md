@@ -108,6 +108,10 @@ opens on Debian 13, Debian testing, Ubuntu 26.04 and Kali, and an [AppImage](#ap
 a [Flatpak](#flatpak) from that package. It has no secrets and cannot publish. `scripts/build-container.sh` and `scripts/test-deb-install.sh` run the same steps
 locally with Docker.
 
+To run only some tests on a branch, start it by hand with words from their names:
+`gh workflow run build.yml --ref <branch> -f tests="continued backup"`. Nothing else is built
+then, so a green result covers those tests only.
+
 To release, set the version in `Cargo.toml` and `Cargo.lock`, push `main`, and wait for
 the workflow to pass. Then take the packages and the AppImage it built for that commit, sign
 the `.deb` on the machine that holds the key, and upload everything:
