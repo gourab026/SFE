@@ -18,6 +18,7 @@
 {"key":"ctrl+z"}
 {"fs":{"path":"a.png","png":{"size":[40,20],"at":[1,1],"min":[0,128,255],"max":[0,128,255]}},"message":"one undo to turn the first picture back"}
 {"fs":{"path":"b.png","png":{"size":[30,10],"at":[1,1],"min":[230,40,60],"max":[230,40,60]}},"message":"the same undo to turn the second picture back"}
+{"settle":{"entry":"a.png","dir":"$root"}}
 {"key":"ctrl+shift+z"}
 {"fs":{"path":"a.png","png":{"size":[20,40],"at":[1,1],"min":[0,128,255],"max":[0,128,255]}},"message":"redo to turn it again"}
 {"click":{"entry":"notes.txt","dir":"$root"},"button":3}

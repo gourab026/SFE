@@ -487,3 +487,57 @@ fn cancelling_docked_deletion_keeps_animations_discarded_and_reports_the_result(
         },
     );
 }
+
+#[test]
+fn files_kept_for_seven_days_are_announced_when_they_reach_the_trash_and_only_then() {
+    crate::test_support::gtk_test(
+        "ui::browser::progress::tests::minimization::deletion::files_kept_for_seven_days_are_announced_when_they_reach_the_trash_and_only_then",
+        || {
+            let notice = crate::i18n::count("kept_files_left", 1);
+            let fixture = Fixture::new();
+            let shown = || {
+                let window = fixture.window.child().expect("window overlay");
+                let labels = labels(&window);
+                (
+                    labels.iter().filter(|label| **label == notice).count(),
+                    labels.contains(&crate::i18n::tr("Undo")),
+                )
+            };
+            let started = |delete: &dyn Fn(Vec<crate::model::FileEntry>), name: &str| {
+                let location = Location::local(fixture.temp.path().join(name));
+                delete(vec![entry(location.clone())]);
+                let browser = fixture.view.browser();
+                (
+                    browser.last_started_operation().expect("deletion started"),
+                    location,
+                )
+            };
+            let own = |entries| fixture.view.browser().delete(entries, false);
+            let kept = |entries| fixture.view.trash_kept(entries);
+            let trashed = |(request_id, location): (OperationRequestId, Location)| {
+                fixture.operations.emit(
+                    request_id,
+                    OperationEvent::Deleted {
+                        request_id,
+                        locations: vec![location],
+                    },
+                );
+            };
+
+            let failing = started(&kept, "failing.txt").0;
+            fixture.view.state.handle_background_file_operation(
+                failing,
+                &crate::app::BrowserEvent::DeletionFinished { succeeded: false },
+            );
+            trashed(started(&own, "before.txt"));
+            assert_eq!(shown(), (0, false));
+
+            let due = started(&kept, "due.txt");
+            let overlapping = started(&own, "own.txt");
+            trashed(overlapping);
+            assert_eq!(shown(), (0, false), "another deletion ended");
+            trashed(due);
+            assert_eq!(shown(), (1, true));
+        },
+    );
+}

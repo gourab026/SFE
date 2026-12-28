@@ -118,6 +118,7 @@ pub(in crate::ui::browser) struct BackgroundProgress {
     send_to: Option<PendingSendToCompletion>,
     delete_entries: Vec<crate::model::FileEntry>,
     trash_animation: RefCell<Option<crate::ui::browser::fly_to_trash::PreparedFlight>>,
+    kept_leaving: RefCell<Vec<crate::model::Location>>,
     archive_destination: Option<crate::model::Location>,
 }
 
@@ -265,6 +266,11 @@ impl ViewState {
                 } else {
                     None
                 }),
+                kept_leaving: RefCell::new(if deleting {
+                    self.kept_leaving.take()
+                } else {
+                    Vec::new()
+                }),
             }),
         );
         progress.move_to_dock();
@@ -359,6 +365,9 @@ impl ViewState {
                 false
             }
             BrowserEvent::DeletionFinished { succeeded } => {
+                if *succeeded {
+                    self.kept_files_left(background.kept_leaving.take());
+                }
                 self.prune_stale_search_results();
                 if *succeeded && let Some(animation) = background.trash_animation.take() {
                     animation.play(|| {});

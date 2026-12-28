@@ -21,6 +21,9 @@ impl BrowserView {
         let leaving = entries.iter().map(|entry| entry.location.clone()).collect();
         self.state.kept_leaving.replace(leaving);
         self.state.browser.delete(entries, false);
+        if !self.state.browser.has_foreground_operation() {
+            self.state.kept_leaving.take();
+        }
     }
 }
 
@@ -44,9 +47,8 @@ impl ViewState {
         notice::show_status(&self.overlay, &text, NOTICE_TIME);
     }
 
-    pub(super) fn kept_files_left(self: &Rc<Self>, succeeded: bool) {
-        let left = self.kept_leaving.take();
-        if left.is_empty() || !succeeded {
+    pub(super) fn kept_files_left(self: &Rc<Self>, left: Vec<Location>) {
+        if left.is_empty() {
             return;
         }
         let weak = Rc::downgrade(self);

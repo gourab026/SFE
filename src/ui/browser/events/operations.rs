@@ -31,6 +31,7 @@ impl ViewState {
         self.pending_archive_destination.take();
         self.pending_send_to_completion.take();
         self.finished_send_to_completion.take();
+        self.kept_leaving.take();
     }
 
     pub(super) fn on_transfer_started(self: &Rc<Self>, total: usize, moving: bool) {
@@ -89,7 +90,10 @@ impl ViewState {
     }
 
     pub(super) fn on_deletion_finished(self: &Rc<Self>, succeeded: bool) {
-        self.kept_files_left(succeeded);
+        let kept = self.kept_leaving.take();
+        if succeeded {
+            self.kept_files_left(kept);
+        }
         let dissolve = self.pending_delete_dissolve.take();
         if let Some((depth, _)) = dissolve.as_ref() {
             self.deferred_delete_empty_depth.set(Some(*depth));

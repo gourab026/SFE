@@ -245,7 +245,7 @@ reach the computer.
 
 ## Other distributions
 
-Flatpak has its own dependency, sandboxing, update, and review requirements and is tracked as a separate issue. The install-source marker must not be reused for it until those provider-specific semantics are designed; the Nix and Fedora packages rely on the updater being compiled out, not on such a design.
+A distribution's own Flatpak or Flathub build has its own dependency, sandboxing, update, and review requirements. The install-source marker in `packaging/flatpak/` belongs to the test version described under [Flatpak](#flatpak) and must not be reused for other packages; the Nix and Fedora packages rely on the updater being compiled out.
 
 ### Building without the in-app updater
 
