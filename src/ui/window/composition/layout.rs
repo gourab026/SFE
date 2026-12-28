@@ -25,6 +25,7 @@ use super::super::{
     MIN_SIDEBAR_WIDTH, SidebarView, animate_sidebar, build_appearance_menu, pin_status,
     sidebar_rail_width, sidebar_split,
 };
+use super::drag_gap::DragGap;
 use super::toolbar::{Toolbar, ToolbarState, toolbar_action};
 
 /// Where a pane's row of tools stands.
@@ -142,7 +143,7 @@ impl Header {
         content.append(&sidebar_toggle);
         content.append(&toolbar.navigation);
         content.append(&toolbar.path_field);
-        content.append(&drag_gap());
+        content.append(&DragGap::new());
         content.append(&actions);
         widget.set_title_widget(Some(&content));
         let home = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -229,14 +230,6 @@ fn strip_new_tab(row: &gtk::Button) -> gtk::Button {
         }
     });
     new_tab
-}
-
-/// Room to grab the window by, as a press on the path field edits the path.
-fn drag_gap() -> gtk::Box {
-    let gap = crate::ui::decoration::drag_space();
-    gap.set_hexpand(false);
-    gap.set_width_request(64);
-    gap
 }
 
 fn header_actions(
