@@ -1442,5 +1442,10 @@
   "Similar photos": "Similar photos",
   "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.": "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.",
   "No similar photos found.": "No similar photos found.",
-  "There is more here than one search covers. Search a folder inside this one for the rest.": "There is more here than one search covers. Search a folder inside this one for the rest."
+  "There is more here than one search covers. Search a folder inside this one for the rest.": "There is more here than one search covers. Search a folder inside this one for the rest.",
+  "Keep for 7 days": "Keep for 7 days",
+  "Keep for good": "Keep for good",
+  "“%{name}” goes to the Trash in 7 days, unless you change it.": "“%{name}” goes to the Trash in 7 days, unless you change it.",
+  "“%{name}” stays.": "“%{name}” stays.",
+  "This file can't be marked.": "This file can't be marked."
 }

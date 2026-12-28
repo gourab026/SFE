@@ -84,6 +84,10 @@ impl Browser {
         self.operation_provider.borrow().is_some() && !self.cancellation_pending()
     }
 
+    pub fn is_operating(&self) -> bool {
+        self.current_operation.get().is_some()
+    }
+
     fn cancellation_pending(&self) -> bool {
         self.transfer_cancel_pending.get()
             || self

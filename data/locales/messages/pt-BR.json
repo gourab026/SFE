@@ -1442,5 +1442,10 @@
   "Similar photos": "Fotos semelhantes",
   "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.": "Fotos quase iguais, como várias tomadas do mesmo momento. Olhe antes de escolher: elas não são idênticas.",
   "No similar photos found.": "Nenhuma foto semelhante encontrada.",
-  "There is more here than one search covers. Search a folder inside this one for the rest.": "Há mais aqui do que uma busca abrange. Busque em uma subpasta para ver o resto."
+  "There is more here than one search covers. Search a folder inside this one for the rest.": "Há mais aqui do que uma busca abrange. Busque em uma subpasta para ver o resto.",
+  "Keep for 7 days": "Manter por 7 dias",
+  "Keep for good": "Manter para sempre",
+  "“%{name}” goes to the Trash in 7 days, unless you change it.": "“%{name}” vai para a lixeira em 7 dias, a menos que você o altere.",
+  "“%{name}” stays.": "“%{name}” fica.",
+  "This file can't be marked.": "Este arquivo não pode ser marcado."
 }

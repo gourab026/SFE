@@ -171,6 +171,8 @@ impl SidebarState {
 pub(super) fn follow_changes(state: &Rc<SidebarState>) {
     projects::load();
     projects::watch_rules();
+    let weak = Rc::downgrade(state);
+    crate::ui::keep_until::follow(move || weak.upgrade().map(|state| state.view.clone()));
     crate::ui::preferences::PreferenceManager::shared().bind_preference(
         &state.widget,
         crate::ui::preferences::PreferenceManager::watch_folder_rules,

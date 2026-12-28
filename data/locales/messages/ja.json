@@ -1442,5 +1442,10 @@
   "Similar photos": "似ている写真",
   "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.": "同じ瞬間を何枚も撮ったものなど、ほぼ同じに見える写真です。同一ではないので、確認してから選んでください。",
   "No similar photos found.": "似ている写真は見つかりませんでした。",
-  "There is more here than one search covers. Search a folder inside this one for the rest.": "1 回の検索では対象にしきれません。残りはサブフォルダーで検索してください。"
+  "There is more here than one search covers. Search a folder inside this one for the rest.": "1 回の検索では対象にしきれません。残りはサブフォルダーで検索してください。",
+  "Keep for 7 days": "7日間だけ保持",
+  "Keep for good": "ずっと保持",
+  "“%{name}” goes to the Trash in 7 days, unless you change it.": "「%{name}」は、変更しなければ 7 日後にゴミ箱へ移動します。",
+  "“%{name}” stays.": "「%{name}」は残ります。",
+  "This file can't be marked.": "このファイルには設定できません。"
 }

@@ -1442,5 +1442,10 @@
   "Similar photos": "相似照片",
   "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.": "看起來幾乎一樣的照片，例如同一時刻的多張照片。它們並不完全相同，請先查看再選擇。",
   "No similar photos found.": "找不到相似照片。",
-  "There is more here than one search covers. Search a folder inside this one for the rest.": "此處內容超出一次搜尋的範圍。其餘部分請在子資料夾中搜尋。"
+  "There is more here than one search covers. Search a folder inside this one for the rest.": "此處內容超出一次搜尋的範圍。其餘部分請在子資料夾中搜尋。",
+  "Keep for 7 days": "保留 7 天",
+  "Keep for good": "永久保留",
+  "“%{name}” goes to the Trash in 7 days, unless you change it.": "除非您修改「%{name}」，否則它會在 7 天後移至垃圾桶。",
+  "“%{name}” stays.": "「%{name}」會保留。",
+  "This file can't be marked.": "無法標記此檔案。"
 }

@@ -22,6 +22,7 @@ pub mod git;
 pub mod habits;
 mod item_identity;
 pub(crate) mod jobs;
+pub mod keep_until;
 pub mod lan_share;
 pub mod letter_bookmarks;
 mod listeners;

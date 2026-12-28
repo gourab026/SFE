@@ -89,6 +89,7 @@ impl ViewState {
     }
 
     pub(super) fn on_deletion_finished(self: &Rc<Self>, succeeded: bool) {
+        self.kept_files_left(succeeded);
         let dissolve = self.pending_delete_dissolve.take();
         if let Some((depth, _)) = dissolve.as_ref() {
             self.deferred_delete_empty_depth.set(Some(*depth));

@@ -1442,5 +1442,10 @@
   "Similar photos": "Hasonló fényképek",
   "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.": "Szinte egyforma fényképek, például több felvétel ugyanarról a pillanatról. Nézze meg őket választás előtt: nem azonosak.",
   "No similar photos found.": "Nem található hasonló fénykép.",
-  "There is more here than one search covers. Search a folder inside this one for the rest.": "Itt több van, mint amennyit egy keresés lefed. A többihez keressen egy almappában."
+  "There is more here than one search covers. Search a folder inside this one for the rest.": "Itt több van, mint amennyit egy keresés lefed. A többihez keressen egy almappában.",
+  "Keep for 7 days": "Megtartás 7 napig",
+  "Keep for good": "Végleges megtartás",
+  "“%{name}” goes to the Trash in 7 days, unless you change it.": "A(z) „%{name}” 7 nap múlva a Kukába kerül, hacsak nem módosítja.",
+  "“%{name}” stays.": "A(z) „%{name}” marad.",
+  "This file can't be marked.": "Ez a fájl nem jelölhető meg."
 }

@@ -129,6 +129,8 @@ pub(super) struct MoreRow {
     pub(super) history: gtk::Button,
     pub(super) file_types: gtk::Button,
     pub(super) in_use: gtk::Button,
+    pub(super) keep_some_days: gtk::Button,
+    pub(super) keep_for_good: gtk::Button,
     pub(super) versions: gtk::Button,
     pub(super) copy_name: gtk::Button,
 }
@@ -154,12 +156,15 @@ impl MoreRow {
         let history = item_context_option(icons::GIT_COMMIT, "History…", ContextHint::None);
         let file_types =
             item_context_option(icons::FILE_TYPE, "Check File Types…", ContextHint::None);
+        let keep_some_days =
+            item_context_option(icons::CLOCK, "Keep for 7 days", ContextHint::None);
+        let keep_for_good = item_context_option(icons::CLOCK, "Keep for good", ContextHint::None);
         let versions = item_context_option(icons::CLOCK, "Previous Versions…", ContextHint::None);
         let in_use =
             item_context_option(icons::APP_WINDOW, "What's using this?", ContextHint::None);
         let copy_name = item_context_option(icons::FILE_TYPE, copy_name, ContextHint::None);
         let divider = separator();
-        let entries: [&gtk::Widget; 19] = [
+        let entries: [&gtk::Widget; 21] = [
             shelf.upcast_ref(),
             group.upcast_ref(),
             duplicate.upcast_ref(),
@@ -173,6 +178,8 @@ impl MoreRow {
             history.upcast_ref(),
             file_types.upcast_ref(),
             in_use.upcast_ref(),
+            keep_some_days.upcast_ref(),
+            keep_for_good.upcast_ref(),
             versions.upcast_ref(),
             picture.rotate_left.upcast_ref(),
             picture.rotate_right.upcast_ref(),
@@ -195,12 +202,14 @@ impl MoreRow {
             history,
             file_types,
             in_use,
+            keep_some_days,
+            keep_for_good,
             versions,
             copy_name,
         }
     }
 
-    fn choosable(&self) -> [(RowName, &gtk::Widget); 18] {
+    fn choosable(&self) -> [(RowName, &gtk::Widget); 20] {
         [
             ("Add to Shelf", self.shelf.upcast_ref()),
             ("New Folder with Selection", self.group.upcast_ref()),
@@ -215,6 +224,8 @@ impl MoreRow {
             ("Check File Types…", self.file_types.upcast_ref()),
             ("What's using this?", self.in_use.upcast_ref()),
             ("Previous Versions…", self.versions.upcast_ref()),
+            ("Keep for 7 days", self.keep_some_days.upcast_ref()),
+            ("Keep for 7 days", self.keep_for_good.upcast_ref()),
             ("Rotate Left", self.picture.rotate_left.upcast_ref()),
             ("Rotate Right", self.picture.rotate_right.upcast_ref()),
             ("Set as Wallpaper", self.picture.wallpaper.upcast_ref()),

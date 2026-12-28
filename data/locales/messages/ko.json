@@ -1442,5 +1442,10 @@
   "Similar photos": "비슷한 사진",
   "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.": "같은 순간을 여러 번 찍은 것처럼 거의 똑같아 보이는 사진입니다. 완전히 같지는 않으니 확인한 후 선택하세요.",
   "No similar photos found.": "비슷한 사진이 없습니다.",
-  "There is more here than one search covers. Search a folder inside this one for the rest.": "한 번의 검색으로 다루기에는 너무 많습니다. 나머지는 하위 폴더에서 검색하세요."
+  "There is more here than one search covers. Search a folder inside this one for the rest.": "한 번의 검색으로 다루기에는 너무 많습니다. 나머지는 하위 폴더에서 검색하세요.",
+  "Keep for 7 days": "7일간 보관",
+  "Keep for good": "계속 보관",
+  "“%{name}” goes to the Trash in 7 days, unless you change it.": "“%{name}”은(는) 수정하지 않으면 7일 후 휴지통으로 이동합니다.",
+  "“%{name}” stays.": "“%{name}”을(를) 계속 보관합니다.",
+  "This file can't be marked.": "이 파일은 표시할 수 없습니다."
 }

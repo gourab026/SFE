@@ -309,6 +309,12 @@ impl ItemMenu {
                 state.show_file_types(path.to_path_buf());
             }
         });
+        self.on_entry(&single.more.keep_some_days, |state, _, entry| {
+            state.keep_for_some_days(&entry);
+        });
+        self.on_entry(&single.more.keep_for_good, |state, _, entry| {
+            state.keep_for_good(&entry);
+        });
         self.on_entry(&single.more.versions, |state, _, entry| {
             state.show_previous_versions(entry);
         });
@@ -771,6 +777,17 @@ impl ItemMenuOptions {
             !self.in_trash && crate::ui::browser::previous_versions::is_offered(entry),
         );
         self.multiple.more.versions.set_visible(false);
+        let marked = crate::ui::keep_until::is_marked(entry).filter(|_| !self.in_trash);
+        self.single
+            .more
+            .keep_some_days
+            .set_visible(marked == Some(false));
+        self.single
+            .more
+            .keep_for_good
+            .set_visible(marked == Some(true));
+        self.multiple.more.keep_some_days.set_visible(false);
+        self.multiple.more.keep_for_good.set_visible(false);
         for button in [&self.single.more.shelf, &self.multiple.more.shelf] {
             button.set_visible(target.entries.iter().any(crate::ui::shelf::takes));
         }
