@@ -3,6 +3,8 @@
 use super::*;
 use crate::ui::theme::ThemeManager;
 
+const MENU_HEIGHT: i32 = 320;
+
 pub(super) fn choice_menu<T: Copy + PartialEq + 'static>(
     manager: &Rc<PreferenceManager>,
     title: &str,
@@ -13,8 +15,16 @@ pub(super) fn choice_menu<T: Copy + PartialEq + 'static>(
     super::search::quick::offer_choice(title, choices, read, write);
     let menu = gtk::Box::new(gtk::Orientation::Vertical, 2);
     menu.add_css_class("column-menu");
-    let popover = gtk::Popover::builder()
+    // A long list would reach past the edge of a small screen.
+    let scroll = gtk::ScrolledWindow::builder()
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .propagate_natural_width(true)
+        .propagate_natural_height(true)
+        .max_content_height(MENU_HEIGHT)
         .child(&menu)
+        .build();
+    let popover = gtk::Popover::builder()
+        .child(&scroll)
         .has_arrow(false)
         .build();
     popover.add_css_class("column-popover");
