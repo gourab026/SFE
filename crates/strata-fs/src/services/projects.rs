@@ -14,6 +14,7 @@ use crate::model::Location;
 
 mod activity;
 mod advice;
+mod automations;
 mod recent;
 mod rules;
 mod store;
@@ -21,6 +22,7 @@ mod summary;
 
 pub use activity::{ACTIVITY_DAYS, Activity, forget_activity, load_activity, note_activity};
 pub use advice::{Advice, Facts, Problems, Repository, advice, most_urgent};
+pub use automations::GitAutomations;
 pub(super) use recent::GENERATED;
 pub use recent::{RecentFile, recent_files};
 pub use rules::{Rule, WaitingFile, parse_extensions};
@@ -114,6 +116,8 @@ pub struct Project {
     /// Advice the user dismissed: what it was about, and its state then.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub dismissed: BTreeMap<String, String>,
+    #[serde(skip_serializing_if = "GitAutomations::is_default")]
+    pub git: GitAutomations,
     /// Fields a newer version wrote, kept so saving here does not drop them.
     #[serde(flatten)]
     pub other: BTreeMap<String, serde_json::Value>,

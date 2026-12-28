@@ -132,3 +132,25 @@ fn a_branch_of_the_server_is_followed_under_its_own_name() {
     let upstream = current.upstream.as_ref().map(|up| up.name.as_str());
     assert_eq!(upstream, Some("origin/feat/a"));
 }
+
+#[test]
+fn only_branches_whose_work_is_in_main_are_done() {
+    let (repository, changer) = with_a_commit();
+    for name in ["done", "open"] {
+        changer.create_branch(name).expect("create");
+        repository.write(name, "1\n");
+        repository.commit();
+        changer.switch("main").expect("switch");
+    }
+    changer.create_branch("fresh").expect("create");
+    changer.switch("main").expect("switch");
+    repository.git(&["merge", "-q", "--no-ff", "-m", "merge", "done"]);
+    repository.git(&["branch", "-q", "-f", "fresh", "main"]);
+    let done = |changer: &Changer| -> Vec<String> {
+        let branches = changer.merged_branches().expect("branches").into_iter();
+        branches.map(|branch| branch.name).collect()
+    };
+    assert_eq!(done(&changer), ["done"]);
+    changer.switch("open").expect("switch");
+    assert_eq!(done(&changer), ["done"], "main itself is never offered");
+}

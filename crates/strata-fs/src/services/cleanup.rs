@@ -435,5 +435,10 @@ fn measure(path: &Path, metadata: &fs::Metadata, budget: &mut Budget) -> Measure
     measured
 }
 
+/// Whether a build or an install made `folder` and can make it again.
+pub(super) fn is_build_folder(folder: &Path) -> bool {
+    developer::is_certain(folder)
+}
+
 #[cfg(test)]
 mod tests;

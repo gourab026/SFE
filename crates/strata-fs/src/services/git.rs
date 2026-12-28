@@ -34,11 +34,13 @@ mod details;
 mod discard;
 mod graph;
 mod history;
+mod ignore;
 mod look;
 mod patch;
 mod picks;
 mod progress;
 mod published;
+mod risks;
 mod run;
 mod sync;
 mod trust;
@@ -58,6 +60,7 @@ pub use progress::Progress;
 pub use published::{
     Commit, GitHubRepository, Published, Upstream, published, remote_branches, remote_commits,
 };
+pub use risks::{Checks, Risk};
 pub use run::{Failure, Reach, Refusal};
 pub use sync::{Merged, Online, Pulled, Trouble};
 pub use trust::{Brought, Programs, brought_programs};
