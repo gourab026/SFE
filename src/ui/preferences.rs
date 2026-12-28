@@ -261,13 +261,13 @@ pub(in crate::ui) struct Preferences {
     start_in_overview: bool,
     #[serde(default = "default_enabled")]
     sidebar_expanded: bool,
-    #[serde(default)]
+    #[serde(default = "default_enabled")]
     sidebar_pinned_collapsed: bool,
-    #[serde(default)]
+    #[serde(default = "default_enabled")]
     sidebar_devices_collapsed: bool,
-    #[serde(default)]
+    #[serde(default = "default_enabled")]
     sidebar_tags_collapsed: bool,
-    #[serde(default)]
+    #[serde(default = "default_enabled")]
     sidebar_projects_collapsed: bool,
     #[serde(default)]
     sidebar_sections: own_sections::OwnSections,
