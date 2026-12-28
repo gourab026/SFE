@@ -1396,5 +1396,6 @@
   "Already merged: %{names}": "Déjà fusionnées : %{names}",
   "The main branch has all of their commits.": "La branche principale contient tous leurs commits.",
   "Delete merged branches?": "Supprimer les branches fusionnées ?",
-  "Delete branches": "Supprimer les branches"
+  "Delete branches": "Supprimer les branches",
+  "History…": "Historique…"
 }

@@ -1396,5 +1396,6 @@
   "Already merged: %{names}": "Already merged: %{names}",
   "The main branch has all of their commits.": "The main branch has all of their commits.",
   "Delete merged branches?": "Delete merged branches?",
-  "Delete branches": "Delete branches"
+  "Delete branches": "Delete branches",
+  "History…": "History…"
 }

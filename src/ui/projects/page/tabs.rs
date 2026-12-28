@@ -90,6 +90,10 @@ impl Tabs {
         self.git_tab.set_visible(offered);
     }
 
+    pub(super) fn show_git(&self) {
+        self.git_tab.set_active(true);
+    }
+
     pub(super) fn show_files(&self) {
         self.files_tab.set_active(true);
     }

@@ -1396,5 +1396,6 @@
   "Already merged: %{names}": "Уже слиты: %{names}",
   "The main branch has all of their commits.": "Все их коммиты есть в основной ветке.",
   "Delete merged branches?": "Удалить слитые ветки?",
-  "Delete branches": "Удалить ветки"
+  "Delete branches": "Удалить ветки",
+  "History…": "История…"
 }

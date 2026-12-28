@@ -1396,5 +1396,6 @@
   "Already merged: %{names}": "マージ済み: %{names}",
   "The main branch has all of their commits.": "メインブランチにすべてのコミットが含まれています。",
   "Delete merged branches?": "マージ済みのブランチを削除しますか？",
-  "Delete branches": "ブランチを削除"
+  "Delete branches": "ブランチを削除",
+  "History…": "履歴…"
 }

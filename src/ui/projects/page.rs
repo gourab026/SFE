@@ -13,7 +13,7 @@ use std::{
 use gtk::{glib, prelude::*};
 
 use super::{
-    Watch, activity,
+    Watch, activity, file_history,
     git::Git,
     panel::{Panel, column, panel_row},
 };
@@ -238,6 +238,11 @@ impl Page {
         self.git.set_repositories(tops);
         if offered {
             self.git.opened();
+            if let Some(file) = file_history::take_for(&self.id)
+                && self.git.show_history_from_menu(&file)
+            {
+                self.tabs.show_git();
+            }
         }
     }
 

@@ -29,7 +29,7 @@ use super::panel::column;
 use crate::{
     model::Location,
     services::{
-        git::{Approvals, Changer, Denied, Look, Unfinished},
+        git::{self, Approvals, Changer, Denied, Look, Unfinished},
         projects::GitAutomations,
     },
     ui::{
@@ -361,6 +361,22 @@ impl Git {
         self.hide_parts();
         self.history.widget.set_visible(true);
         self.history.show_file(self, Some(path.to_owned()));
+    }
+
+    /// Whether `file` is in one of the repositories, so that its history shows now.
+    pub(super) fn show_history_from_menu(&self, file: &Path) -> bool {
+        let top = git::repository_of(file);
+        let Some(top) = top.filter(|top| self.tops.borrow().contains(top)) else {
+            return false;
+        };
+        let Ok(path) = file.strip_prefix(&top).map(Path::to_owned) else {
+            return false;
+        };
+        if self.top().as_ref() != Some(&top) {
+            self.show_repository(Some(top));
+        }
+        self.show_history_of(&path);
+        true
     }
 
     /// Reads something about the repository beside the running work, for `done`.

@@ -1396,5 +1396,6 @@
   "Already merged: %{names}": "Già uniti: %{names}",
   "The main branch has all of their commits.": "Il ramo principale contiene tutti i loro commit.",
   "Delete merged branches?": "Eliminare i rami uniti?",
-  "Delete branches": "Elimina rami"
+  "Delete branches": "Elimina rami",
+  "History…": "Cronologia…"
 }

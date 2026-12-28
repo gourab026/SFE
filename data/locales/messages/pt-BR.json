@@ -1396,5 +1396,6 @@
   "Already merged: %{names}": "Já mesclados: %{names}",
   "The main branch has all of their commits.": "O branch principal tem todos os commits deles.",
   "Delete merged branches?": "Excluir os branches mesclados?",
-  "Delete branches": "Excluir branches"
+  "Delete branches": "Excluir branches",
+  "History…": "Histórico…"
 }

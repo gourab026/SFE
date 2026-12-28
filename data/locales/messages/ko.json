@@ -1396,5 +1396,6 @@
   "Already merged: %{names}": "이미 병합됨: %{names}",
   "The main branch has all of their commits.": "기본 브랜치에 모든 커밋이 있습니다.",
   "Delete merged branches?": "병합된 브랜치를 삭제할까요?",
-  "Delete branches": "브랜치 삭제"
+  "Delete branches": "브랜치 삭제",
+  "History…": "기록…"
 }

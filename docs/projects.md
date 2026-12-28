@@ -115,7 +115,8 @@ projects**.
 - **History** lists the commits with their branches, eight at a time. A commit shows its files
   and lines. **Restore this version…** brings one file back, also with the present one in the
   Trash. **Revert commit** adds a commit that undoes an older one. **File history** lists only
-  the commits that changed a file.
+  the commits that changed a file; **More → History…** in the menu of a file in the project
+  opens the same list.
 - **The branch button** lists the branches here and on the server, to switch, create, rename or
   delete them. SFE asks first when commits would be on no other branch and no server. Files
   with changes that a switch would overwrite stop it.

@@ -1396,5 +1396,6 @@
   "Already merged: %{names}": "已合併：%{names}",
   "The main branch has all of their commits.": "主分支已包含它們的所有提交。",
   "Delete merged branches?": "刪除已合併的分支？",
-  "Delete branches": "刪除分支"
+  "Delete branches": "刪除分支",
+  "History…": "歷史…"
 }

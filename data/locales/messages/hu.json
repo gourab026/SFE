@@ -1396,5 +1396,6 @@
   "Already merged: %{names}": "Már egyesítve: %{names}",
   "The main branch has all of their commits.": "A fő ág minden commitjukat tartalmazza.",
   "Delete merged branches?": "Törlöd az egyesített ágakat?",
-  "Delete branches": "Ágak törlése"
+  "Delete branches": "Ágak törlése",
+  "History…": "Előzmények…"
 }

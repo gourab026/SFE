@@ -32,6 +32,7 @@ mod choice_list;
 mod command_dialog;
 mod dialogs;
 mod edit_dialog;
+pub(crate) mod file_history;
 mod git;
 mod list_page;
 mod look;
