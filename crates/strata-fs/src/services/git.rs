@@ -24,11 +24,17 @@ use rustix::process::{Pid, Signal, kill_process_group};
 
 use strata_core::trusted_command;
 
+mod change;
 mod published;
+mod run;
+mod trust;
 
+pub use change::{Changer, Denied};
 pub use published::{
     Commit, GitHubRepository, Published, Upstream, published, remote_branches, remote_commits,
 };
+pub use run::{Failure, Reach, Refusal};
+pub use trust::{Brought, Programs, brought_programs};
 
 const TIME_LIMIT: Duration = Duration::from_secs(5);
 const POLL: Duration = Duration::from_millis(20);

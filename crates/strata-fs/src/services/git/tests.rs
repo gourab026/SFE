@@ -4,7 +4,10 @@ use std::{fs, io::Write, os::unix::fs::PermissionsExt};
 
 use super::*;
 
+mod change;
 mod published;
+mod run;
+mod trust;
 
 struct Repository {
     directory: tempfile::TempDir,
