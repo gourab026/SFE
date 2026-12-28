@@ -121,7 +121,7 @@ impl Changer {
         to_trash: impl Fn(&Path) -> io::Result<()>,
     ) -> Result<(), Denied> {
         self.unchanged(file, seen, lines)?;
-        let place = self.top().join(&file.path);
+        let place = self.place(&file.path)?;
         let metadata = place.symlink_metadata().map_err(|_| Denied::Moved)?;
         if !metadata.is_file() {
             return Err(Denied::WholeFileOnly);

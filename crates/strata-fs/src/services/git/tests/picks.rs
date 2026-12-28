@@ -115,6 +115,31 @@ fn a_discarded_block_keeps_the_files_own_line_endings() {
 }
 
 #[test]
+fn a_block_is_not_discarded_through_a_link() {
+    let repository = change::repository();
+    let (folder, outside) = (
+        repository.top.join("folder"),
+        repository.directory.path().join("outside"),
+    );
+    fs::create_dir(&folder).expect("folder");
+    repository.write("folder/a", "1\n");
+    repository.commit();
+    fs::rename(&folder, &outside).expect("move");
+    std::os::unix::fs::symlink(&outside, &folder).expect("link");
+    let changer = Changer::open(&repository.top, None).expect("open");
+    let file = changer
+        .changed_file(Path::new("folder/a"))
+        .expect("deleted file");
+    let seen = changer.picks(&file, None).expect("picks");
+    let result = changer.discard_lines(&file, &seen, &[true], |_| {
+        panic!("nothing goes to the Trash")
+    });
+    assert_eq!(result, Err(Denied::WouldOverwrite(vec!["folder".into()])));
+    let text = fs::read_to_string(outside.join("a")).expect("file");
+    assert_eq!(text, "1\n");
+}
+
+#[test]
 fn gained_and_lost_lines_are_counted_for_every_file() {
     let repository = change::repository();
     repository.write("changed", "1\n2\n3\n");
