@@ -117,6 +117,7 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         copy_one_at_a_time: true,
         notify_when_finished: false,
         learn_from_moves: false,
+        new_file_dots: NewFileDots::Everywhere,
         welcomed: true,
         swipe_navigation: false,
         expand_folders: false,

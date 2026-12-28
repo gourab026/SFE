@@ -2249,6 +2249,8 @@
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Bietet Ordner an, in die Sie solche Dateien oft verschieben, und nach wiederholtem Verschieben eine Ordnerregel. SFE speichert nur Dateitypen, Ordner und Anzahlen auf diesem Computer. Beim Ausschalten werden sie gelöscht.",
   "settings_keywords.watch-folder-rules": "aufräumen projekte automatisch downloads verschieben sortieren ordnen überwachen",
   "settings_keywords.learn-from-moves": "gewohnheiten lernen verlauf vorschläge verschieben datenschutz vergessen löschen",
+  "settings_keywords.new-file-dots": "neue dateien punkt markierung downloads ungesehen seit letztem besuch",
+  "settings_keywords.git-in-projects": "git repository commit push pull branch versionsverwaltung verlauf",
   "Copy Here": "Hierher kopieren",
   "Move Here": "Hierher verschieben",
   "Add to Shelf": "Zur Ablage hinzufügen",

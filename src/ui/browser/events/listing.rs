@@ -104,9 +104,25 @@ fn refill_bound_row(bound: &BoundRow, item: &gtk::ListItem, row: &gtk::Box, entr
 
 impl ViewState {
     pub(super) fn on_navigation_starting(&self) {
+        let mut depth = 0;
+        while self.browser.location_at(depth).is_some() {
+            self.remember_visit(depth);
+            depth += 1;
+        }
         self.forget_listing_search();
         self.suppress_scroll_after_drop.set(false);
         self.drop_active_depths.set(None);
+    }
+
+    fn remember_visit(&self, depth: usize) {
+        let folder = self.browser.location_at(depth);
+        let folder = folder.as_ref().and_then(Location::native_path);
+        if let Some(folder) = folder.filter(|_| self.interactive) {
+            self.browser.with_column_entries(depth, |entries| {
+                let names = entries.iter().map(|entry| entry.native_name.as_os_str());
+                crate::ui::new_files::seen(folder, names);
+            });
+        }
     }
 
     pub(super) fn on_reset(self: &Rc<Self>) {
@@ -145,6 +161,9 @@ impl ViewState {
     }
 
     pub(super) fn on_column_added(self: &Rc<Self>, depth: usize, location: &Location) {
+        if let Some(folder) = location.native_path().filter(|_| self.interactive) {
+            crate::ui::new_files::enter(folder);
+        }
         self.sync_displayed_location();
         if self.mode_views.borrow().mode() == BrowserMode::Columns {
             self.append_column(depth, location);
@@ -449,6 +468,9 @@ impl ViewState {
     }
 
     pub(super) fn on_load_finished(self: &Rc<Self>, depth: usize, truncated: bool) {
+        if !truncated {
+            self.remember_visit(depth);
+        }
         let defer_empty = self.delete_animation_defers_empty_state(depth);
         let archive_destination_loaded = self.archive_destination_loaded_at(depth);
         if archive_destination_loaded && self.mode_views.borrow().mode() == BrowserMode::Columns {

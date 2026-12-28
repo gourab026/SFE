@@ -43,6 +43,7 @@ mod missing_tools;
 mod modal;
 pub(crate) mod modified_date;
 mod motion;
+mod new_files;
 mod notice;
 mod open_with;
 mod page_parts;

@@ -2249,6 +2249,8 @@
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "提供您常把此类文件移到的文件夹，并在多次移动后建议文件夹规则。SFE 只在本机保存文件类型、文件夹和次数。关闭后会清除这些记录。",
   "settings_keywords.watch-folder-rules": "整理 项目 自动 下载 移动 监视",
   "settings_keywords.learn-from-moves": "习惯 学习 历史 建议 移动 隐私 清除",
+  "settings_keywords.new-file-dots": "新文件 圆点 标记 下载 最近 上次访问",
+  "settings_keywords.git-in-projects": "git 仓库 提交 推送 拉取 分支 版本控制 历史",
   "Copy Here": "复制到此处",
   "Move Here": "移动到此处",
   "Add to Shelf": "添加到暂存架",

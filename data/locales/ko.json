@@ -2249,6 +2249,8 @@
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "이런 파일을 자주 옮기는 폴더와, 여러 번 옮긴 뒤에는 폴더 규칙을 제안합니다. SFE는 파일 형식, 폴더, 횟수만 이 컴퓨터에 보관합니다. 끄면 지워집니다.",
   "settings_keywords.watch-folder-rules": "정리 프로젝트 자동 다운로드 이동 감시",
   "settings_keywords.learn-from-moves": "습관 학습 기록 제안 이동 개인정보 지우기",
+  "settings_keywords.new-file-dots": "새 파일 점 표시 다운로드 최근 마지막 방문",
+  "settings_keywords.git-in-projects": "git 저장소 커밋 푸시 풀 브랜치 버전 관리 기록",
   "Copy Here": "여기에 복사",
   "Move Here": "여기로 이동",
   "Add to Shelf": "선반에 추가",

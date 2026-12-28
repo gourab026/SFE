@@ -1414,5 +1414,10 @@
   "Looking for programs…": "Đang tìm chương trình…",
   "Programs of other users and of the system can't be named.": "Không thể nêu tên chương trình của người dùng khác và của hệ thống.",
   "None of your programs has it open.": "Không có chương trình nào của bạn đang mở mục này.",
-  "Still open in %{programs}. Close it there and try again.": "Vẫn đang mở trong %{programs}. Hãy đóng lại rồi thử lại."
+  "Still open in %{programs}. Close it there and try again.": "Vẫn đang mở trong %{programs}. Hãy đóng lại rồi thử lại.",
+  "New since your last visit": "Mới từ lần xem trước",
+  "Dot on new files": "Chấm trên tệp mới",
+  "In Downloads": "Trong Tải xuống",
+  "In every folder": "Trong mọi thư mục",
+  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Đánh dấu các tệp xuất hiện từ lần cuối bạn mở thư mục. SFE lưu tên đã xáo trộn trên máy tính này; Tắt sẽ xóa chúng."
 }

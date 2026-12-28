@@ -2249,6 +2249,8 @@
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Oferece pastas para onde você costuma mover esses arquivos e, após várias movimentações, uma regra de pasta. O SFE guarda apenas tipos de arquivo, pastas e contagens, neste computador. Desativar apaga tudo.",
   "settings_keywords.watch-folder-rules": "organizar projetos automático downloads mover ordenar monitorar",
   "settings_keywords.learn-from-moves": "hábitos aprender histórico sugestões mover privacidade esquecer limpar",
+  "settings_keywords.new-file-dots": "arquivos novos ponto marca downloads recentes última visita",
+  "settings_keywords.git-in-projects": "git repositório commit push pull ramo controle de versão histórico",
   "Copy Here": "Copiar para cá",
   "Move Here": "Mover para cá",
   "Add to Shelf": "Adicionar à bandeja",

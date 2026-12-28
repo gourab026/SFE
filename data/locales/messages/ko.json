@@ -1414,5 +1414,10 @@
   "Looking for programs…": "프로그램 찾는 중…",
   "Programs of other users and of the system can't be named.": "다른 사용자와 시스템의 프로그램은 표시할 수 없습니다.",
   "None of your programs has it open.": "열고 있는 프로그램이 없습니다.",
-  "Still open in %{programs}. Close it there and try again.": "%{programs}에서 아직 열려 있습니다. 닫은 후 다시 시도하세요."
+  "Still open in %{programs}. Close it there and try again.": "%{programs}에서 아직 열려 있습니다. 닫은 후 다시 시도하세요.",
+  "New since your last visit": "마지막 방문 이후 새 파일",
+  "Dot on new files": "새 파일에 점 표시",
+  "In Downloads": "다운로드 폴더에서",
+  "In every folder": "모든 폴더에서",
+  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "폴더를 마지막으로 연 이후 추가된 파일을 표시합니다. SFE는 알아볼 수 없게 바꾼 이름을 이 컴퓨터에 보관하며, 끄면 지웁니다."
 }

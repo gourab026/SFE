@@ -124,6 +124,16 @@ pub(crate) enum FileIconColors {
     Theme,
 }
 
+/// Where files that came since the last visit get a dot.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum NewFileDots {
+    Off,
+    #[default]
+    Downloads,
+    Everywhere,
+}
+
 /// What typing does while a file list has focus.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Typing {
@@ -337,6 +347,8 @@ pub(in crate::ui) struct Preferences {
     notify_when_finished: bool,
     #[serde(default = "default_enabled")]
     learn_from_moves: bool,
+    #[serde(default)]
+    new_file_dots: NewFileDots,
     #[serde(default)]
     welcomed: bool,
     #[serde(default = "default_enabled")]

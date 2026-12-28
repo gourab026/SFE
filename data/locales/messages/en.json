@@ -1414,5 +1414,10 @@
   "Looking for programs…": "Looking for programs…",
   "Programs of other users and of the system can't be named.": "Programs of other users and of the system can't be named.",
   "None of your programs has it open.": "None of your programs has it open.",
-  "Still open in %{programs}. Close it there and try again.": "Still open in %{programs}. Close it there and try again."
+  "Still open in %{programs}. Close it there and try again.": "Still open in %{programs}. Close it there and try again.",
+  "New since your last visit": "New since your last visit",
+  "Dot on new files": "Dot on new files",
+  "In Downloads": "In Downloads",
+  "In every folder": "In every folder",
+  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them."
 }

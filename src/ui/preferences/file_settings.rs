@@ -66,6 +66,15 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub(crate) fn new_file_dots(&self) -> NewFileDots {
+        self.preferences.borrow().new_file_dots
+    }
+
+    pub(crate) fn set_new_file_dots(&self, dots: NewFileDots) {
+        self.preferences.borrow_mut().new_file_dots = dots;
+        self.save_preferences();
+    }
+
     pub fn learn_from_moves(&self) -> bool {
         self.preferences.borrow().learn_from_moves
     }

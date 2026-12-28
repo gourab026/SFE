@@ -2249,6 +2249,8 @@
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Предлагает папки, куда вы часто перемещаете такие файлы, а после повторных перемещений — правило папки. SFE хранит только типы файлов, папки и количество, на этом компьютере. При отключении данные стираются.",
   "settings_keywords.watch-folder-rules": "порядок проекты автоматически загрузки переместить сортировать следить",
   "settings_keywords.learn-from-moves": "привычки обучение история предложения переместить конфиденциальность забыть очистить",
+  "settings_keywords.new-file-dots": "новые файлы точка отметка загрузки недавние последнее посещение",
+  "settings_keywords.git-in-projects": "git репозиторий коммит push pull ветка контроль версий история",
   "Copy Here": "Копировать сюда",
   "Move Here": "Переместить сюда",
   "Add to Shelf": "Добавить на полку",

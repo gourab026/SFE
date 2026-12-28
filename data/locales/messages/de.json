@@ -1414,5 +1414,10 @@
   "Looking for programs…": "Programme werden gesucht…",
   "Programs of other users and of the system can't be named.": "Programme anderer Benutzer und des Systems können nicht genannt werden.",
   "None of your programs has it open.": "Keines Ihrer Programme hat es geöffnet.",
-  "Still open in %{programs}. Close it there and try again.": "Noch geöffnet in %{programs}. Schließen Sie es dort und versuchen Sie es erneut."
+  "Still open in %{programs}. Close it there and try again.": "Noch geöffnet in %{programs}. Schließen Sie es dort und versuchen Sie es erneut.",
+  "New since your last visit": "Neu seit dem letzten Besuch",
+  "Dot on new files": "Punkt an neuen Dateien",
+  "In Downloads": "In Downloads",
+  "In every folder": "In jedem Ordner",
+  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Markiert Dateien, die seit dem letzten Öffnen ihres Ordners dazugekommen sind. SFE speichert verschlüsselte Namen auf diesem Computer; Aus löscht sie."
 }

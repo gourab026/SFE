@@ -2249,6 +2249,8 @@
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Propose les dossiers où vous déplacez souvent ce type de fichiers, et une règle de dossier après plusieurs déplacements. SFE ne garde que les types de fichiers, les dossiers et les nombres, sur cet ordinateur. Désactiver l’option les efface.",
   "settings_keywords.watch-folder-rules": "ranger projets automatique téléchargements déplacer trier organiser surveiller",
   "settings_keywords.learn-from-moves": "habitudes apprendre historique suggestions déplacer confidentialité oublier effacer",
+  "settings_keywords.new-file-dots": "nouveaux fichiers point pastille téléchargements récents non vus dernière visite",
+  "settings_keywords.git-in-projects": "git dépôt commit push pull branche gestion de versions historique",
   "Copy Here": "Copier ici",
   "Move Here": "Déplacer ici",
   "Add to Shelf": "Ajouter à l’étagère",

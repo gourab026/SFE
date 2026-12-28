@@ -12,7 +12,7 @@ use crate::{
     ui::{
         browser_modes::{BrowserMode, ClickActivation, ClickCount},
         controls::{menu_option, number_stepper, segmented_control},
-        preferences::{PreferenceManager, Typing},
+        preferences::{NewFileDots, PreferenceManager, Typing},
     },
 };
 
@@ -523,6 +523,7 @@ fn append_browsing_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) 
         append_preference_switch(&browsing, manager, switch);
     }
     append_folder_view_options(&browsing, manager);
+    append_new_file_dots_option(&browsing, manager);
 }
 
 fn append_search_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
@@ -552,6 +553,30 @@ fn append_search_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
     }
     append_search_limit_options(&search, manager);
     append_search_exclusions_option(&search, manager);
+}
+
+fn append_new_file_dots_option(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
+    let control = super::bindings::choice_menu(
+        manager,
+        "Dot on new files",
+        &[
+            ("In Downloads", NewFileDots::Downloads),
+            ("In every folder", NewFileDots::Everywhere),
+            ("Off", NewFileDots::Off),
+        ],
+        PreferenceManager::new_file_dots,
+        |manager, dots| {
+            manager.set_new_file_dots(dots);
+            if dots == NewFileDots::Off {
+                crate::ui::new_files::forget();
+            }
+        },
+    );
+    content.append(&super::control_row(
+        "Dot on new files",
+        "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.",
+        &control,
+    ));
 }
 
 fn append_typing_option(content: &gtk::Box, manager: &Rc<PreferenceManager>) {

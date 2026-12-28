@@ -98,6 +98,7 @@ impl Default for Preferences {
             verify_copies: false,
             notify_when_finished: true,
             learn_from_moves: true,
+            new_file_dots: NewFileDots::default(),
             welcomed: false,
             swipe_navigation: true,
             expand_folders: true,

@@ -120,6 +120,7 @@ fn all_preference_setters_publish_and_persist_without_duplicate_notifications() 
                 |m| m.set_verify_copies(false),
                 |m| m.set_notify_when_finished(true),
                 |m| m.set_learn_from_moves(true),
+                |m| m.set_new_file_dots(NewFileDots::Downloads),
                 |m| m.set_welcomed(false),
                 |m| m.set_swipe_navigation(true),
                 |m| m.set_expand_folders(true),

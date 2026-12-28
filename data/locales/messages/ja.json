@@ -1414,5 +1414,10 @@
   "Looking for programs…": "プログラムを検索中…",
   "Programs of other users and of the system can't be named.": "ほかのユーザーやシステムのプログラムは表示できません。",
   "None of your programs has it open.": "開いているプログラムはありません。",
-  "Still open in %{programs}. Close it there and try again.": "%{programs} でまだ開かれています。閉じてからもう一度お試しください。"
+  "Still open in %{programs}. Close it there and try again.": "%{programs} でまだ開かれています。閉じてからもう一度お試しください。",
+  "New since your last visit": "前回開いた後に追加",
+  "Dot on new files": "新しいファイルに点を表示",
+  "In Downloads": "ダウンロードのみ",
+  "In every folder": "すべてのフォルダー",
+  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "前回フォルダーを開いた後に追加されたファイルに印を付けます。SFE は名前を読めない形でこのコンピューターに保存し、オフにすると消去します。"
 }

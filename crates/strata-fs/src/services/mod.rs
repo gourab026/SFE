@@ -42,6 +42,7 @@ mod search;
 pub mod sentrint;
 pub mod templates;
 mod transfer_action;
+pub mod visits;
 pub mod zoxide;
 
 pub use strata_core::file_activity;

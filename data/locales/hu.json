@@ -2249,6 +2249,8 @@
   "Offer folders you often move such files to, and a folder rule after repeated moves. SFE keeps only file types, folders and counts, on this computer. Turning this off erases them.": "Felajánlja azokat a mappákat, ahová gyakran helyez át ilyen fájlokat, ismétlődő áthelyezés után pedig egy mappaszabályt. Az SFE csak fájltípusokat, mappákat és darabszámokat tárol ezen a számítógépen. Kikapcsoláskor törli őket.",
   "settings_keywords.watch-folder-rules": "rendezés projektek automatikus letöltések áthelyezés rendszerezés figyelés",
   "settings_keywords.learn-from-moves": "szokások tanulás előzmények javaslatok áthelyezés adatvédelem törlés",
+  "settings_keywords.new-file-dots": "új fájlok pont jelölés letöltések friss utolsó látogatás",
+  "settings_keywords.git-in-projects": "git tároló commit push pull ág verziókezelés előzmények",
   "Copy Here": "Másolás ide",
   "Move Here": "Áthelyezés ide",
   "Add to Shelf": "Hozzáadás a polchoz",
