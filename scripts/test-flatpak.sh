@@ -16,9 +16,10 @@ started=$(dbus-run-session -- flatpak run --user app.sfe.Sfe --version)
 missing=$(flatpak run --user --command=ldd app.sfe.Sfe /app/libexec/sfe | grep 'not found' || true)
 [[ -z $missing ]] || { echo "Missing libraries: $missing"; exit 1; }
 # shellcheck disable=SC2016
-dbus-run-session -- flatpak run --user --command=sh app.sfe.Sfe -c '
+drawn=$(dbus-run-session -- flatpak run --user --command=sh app.sfe.Sfe -c '
     runtime=$(sed -n "s/^runtime-path=//p" /.flatpak-info)
     flatpak-spawn --host --watch-bus bwrap --unshare-all --die-with-parent \
         --ro-bind "$runtime" /usr --ro-bind "$runtime/lib" /lib --ro-bind "$runtime/lib64" /lib64 \
-        --proc /proc --dev /dev /usr/bin/ffmpeg -version' | grep -q '^ffmpeg version'
+        --proc /proc --dev /dev /usr/bin/ffmpeg -version')
+[[ $drawn == "ffmpeg version"* ]] || { echo "The preview box answered: $drawn"; exit 1; }
 echo "sfe $version starts from its Flatpak"

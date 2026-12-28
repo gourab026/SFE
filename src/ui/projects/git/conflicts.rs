@@ -498,7 +498,10 @@ impl Conflicts {
                 count = count
             );
             self.head.append(&label(&place, "git-quiet"));
-            self.head.append(&room());
+        }
+        self.head.append(&room());
+        if let Some(open) = self.open.borrow().as_ref() {
+            let count = open.choices.len();
             for (name, to) in [
                 ("Previous", open.index.checked_sub(1)),
                 ("Next", Some(open.index + 1).filter(|next| *next < count)),
