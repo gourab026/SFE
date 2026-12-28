@@ -57,6 +57,15 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub fn git_in_projects(&self) -> bool {
+        self.preferences.borrow().git_in_projects
+    }
+
+    pub fn set_git_in_projects(&self, enabled: bool) {
+        self.preferences.borrow_mut().git_in_projects = enabled;
+        self.save_preferences();
+    }
+
     pub fn learn_from_moves(&self) -> bool {
         self.preferences.borrow().learn_from_moves
     }

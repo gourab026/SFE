@@ -163,6 +163,18 @@ pub(super) fn files_page(manager: &Rc<PreferenceManager>) -> (gtk::Widget, Vec<g
         },
     );
 
+    let projects = super::settings_group(&preferences, "PROJECTS");
+    append_preference_switch(
+        &projects,
+        &manager,
+        PreferenceSwitch {
+            title: "Git in projects",
+            description: "Show a Git tab on the page of a project with a repository, to commit, push and pull. A server is contacted only when you ask for it.",
+            read: PreferenceManager::git_in_projects,
+            write: PreferenceManager::set_git_in_projects,
+        },
+    );
+
     let clean_up = super::settings_group(&preferences, "CLEAN UP");
     append_preference_switch(&clean_up, &manager, FREE_UP_SPACE);
     append_preference_switch(&clean_up, &manager, RECOVER_DELETED_FILES);

@@ -290,9 +290,10 @@ fn assert_saved_list_and_drops(manager: &PreferenceManager) {
             manager.swipe_navigation(),
             manager.expand_folders(),
             manager.folder_sizes(),
-            manager.welcomed()
+            manager.welcomed(),
+            manager.git_in_projects()
         ),
-        (false, false, true, true)
+        (false, false, true, true, false)
     );
     assert_eq!(
         manager.list_column_order(),

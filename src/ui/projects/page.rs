@@ -14,6 +14,7 @@ use gtk::{glib, prelude::*};
 
 use super::{
     Watch, activity,
+    git::Git,
     panel::{Panel, column, panel_row},
 };
 use crate::{
@@ -28,6 +29,7 @@ use crate::{
         browser::{BrowserView, WeakBrowserView},
         controls::pane_header_action,
         paged::PagedList,
+        preferences::PreferenceManager,
         security_scan::{self, Panel as SecurityPanel},
     },
 };
@@ -75,6 +77,7 @@ pub(super) struct Page {
     snippets: Rc<PagedList>,
     items: items::Section,
     summary: summary::Section,
+    git: Rc<Git>,
     recent: gtk::Box,
     security: Rc<SecurityPanel>,
     opening: gtk::Box,
@@ -108,6 +111,16 @@ pub(crate) fn build(view: &BrowserView, id: &str) -> gtk::Widget {
     page.sync();
     // The widget keeps its page; everything inside refers back weakly.
     follow(&page, &scroll);
+    let weak = Rc::downgrade(&page);
+    PreferenceManager::shared().bind_preference(
+        &scroll,
+        PreferenceManager::git_in_projects,
+        move |_, _| {
+            if let Some(page) = weak.upgrade() {
+                page.offer_git();
+            }
+        },
+    );
     scroll.upcast()
 }
 
@@ -132,6 +145,8 @@ impl Page {
             let (notes, snippets) = notes::append_notes(&last, weak);
             let items = items::Section::new(&tabs.files, &last, weak);
             let summary = summary::Section::new(&panel_row(&tabs.files));
+            let git = Git::new(&view.downgrade());
+            tabs.git.append(&git.widget);
             let recent = append_panel(&tabs.files, "Recent files");
             let security = SecurityPanel::new(
                 |frame, title| Panel::of(frame, title).body,
@@ -160,6 +175,7 @@ impl Page {
                 snippets,
                 items,
                 summary,
+                git,
                 recent,
                 security,
                 opening,
@@ -203,6 +219,18 @@ impl Page {
         stats::show(self);
         changes::show(self);
         worth::show(self);
+    }
+
+    fn offer_git(&self) {
+        let repositories = self.repositories.borrow();
+        let tops: Vec<_> = repositories
+            .iter()
+            .map(|repository| repository.top.clone())
+            .collect();
+        drop(repositories);
+        let offered = PreferenceManager::shared().git_in_projects() && !tops.is_empty();
+        self.tabs.offer_git(offered);
+        self.git.set_repositories(tops);
     }
 
     fn view(&self) -> Option<BrowserView> {

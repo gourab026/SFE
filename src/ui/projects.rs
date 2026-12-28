@@ -32,6 +32,7 @@ mod choice_list;
 mod command_dialog;
 mod dialogs;
 mod edit_dialog;
+mod git;
 mod list_page;
 mod look;
 mod look_up;

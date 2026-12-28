@@ -102,6 +102,7 @@ impl Default for Preferences {
             swipe_navigation: true,
             expand_folders: true,
             watch_folder_rules: true,
+            git_in_projects: true,
             copy_one_at_a_time: false,
             folder_sizes: false,
             free_up_space: false,

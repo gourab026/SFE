@@ -8764,6 +8764,169 @@ textview.project-text text {
   color: @strata_text;
 }
 
+/* The Git page of a project. */
+.git-surface {
+  border: 1px solid @strata_border;
+  border-radius: 8px;
+  background: @strata_surface;
+}
+
+.git-left {
+  border-right: 1px solid alpha(@strata_border, 0.7);
+}
+
+.git-strip {
+  min-height: 36px;
+  padding: 2px 12px;
+}
+
+.git-strip.head {
+  border-bottom: 1px solid alpha(@strata_border, 0.7);
+}
+
+.git-strip.foot,
+.git-form {
+  border-top: 1px solid alpha(@strata_border, 0.7);
+  background: alpha(@strata_text, 0.03);
+}
+
+.git-form {
+  padding: 10px 12px 12px;
+}
+
+.git-pager {
+  padding: 4px 12px;
+}
+
+.git-row {
+  min-height: 30px;
+  padding: 0 12px;
+}
+
+.git-row:hover {
+  background: alpha(@strata_text, 0.05);
+}
+
+.git-row.selected {
+  background: @strata_highlight;
+}
+
+button.git-row-main {
+  min-height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: @strata_text;
+  font-weight: normal;
+}
+
+button.git-action {
+  min-height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: @strata_accent;
+  font-weight: normal;
+}
+
+button.git-action:hover {
+  color: mix(@strata_accent, @strata_text, 0.35);
+}
+
+button.git-row-main:focus-visible,
+button.git-action:focus-visible,
+.git-lines > row:focus-visible {
+  outline: 2px solid @strata_accent;
+  outline-offset: -2px;
+}
+
+.git-quiet,
+.git-small {
+  font-size: 0.92em;
+}
+
+.git-quiet {
+  color: @strata_dim_text;
+}
+
+.git-strong,
+.git-number {
+  font-weight: 600;
+}
+
+.git-letter {
+  font-weight: 700;
+}
+
+.git-added { color: @strata_tag_green; }
+.git-changed { color: @strata_tag_yellow; }
+.git-removed { color: @strata_tag_red; }
+.git-moved { color: @strata_tag_blue; }
+.git-conflict { color: @strata_tag_orange; }
+
+.git-notice {
+  min-height: 36px;
+  padding: 3px 12px;
+  border: 1px solid @strata_border;
+  border-radius: 8px;
+  background: @strata_surface;
+}
+
+.git-notice.working { border-color: @strata_accent; }
+.git-notice.done { border-color: @strata_tag_green; }
+.git-notice.warning { border-color: @strata_tag_yellow; }
+.git-notice.error { border-color: @strata_tag_red; }
+
+.git-notice.working .git-mark { color: @strata_accent; }
+.git-notice.done .git-mark { color: @strata_tag_green; }
+.git-notice.warning .git-mark { color: @strata_tag_yellow; }
+.git-notice.error .git-mark { color: @strata_tag_red; }
+
+.git-note {
+  padding: 10px 12px;
+}
+
+.git-lines,
+.git-lines > row {
+  padding: 0;
+  background: transparent;
+}
+
+.git-line {
+  min-height: 21px;
+  padding: 0 12px;
+  font-family: monospace;
+}
+
+.git-line.block {
+  min-height: 28px;
+  border-top: 1px solid alpha(@strata_border, 0.7);
+  border-bottom: 1px solid alpha(@strata_border, 0.7);
+  background: alpha(@strata_text, 0.03);
+}
+
+.git-line.block .git-line-text {
+  color: @strata_accent;
+}
+
+.git-line.added { background: alpha(@strata_tag_green, 0.14); }
+.git-line.removed { background: alpha(@strata_tag_red, 0.14); }
+.git-line.added .git-sign { color: @strata_tag_green; }
+.git-line.removed .git-sign { color: @strata_tag_red; }
+
+.git-line-number {
+  font-size: 0.92em;
+  color: @strata_dim_text;
+}
+
+.git-dialog-row {
+  min-height: 32px;
+  padding: 0 4px;
+  border-top: 1px solid alpha(@strata_border, 0.7);
+}
+
 button.project-choice,
 menubutton.project-colour > button {
   min-width: 32px;

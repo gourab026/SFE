@@ -345,6 +345,8 @@ pub(in crate::ui) struct Preferences {
     expand_folders: bool,
     #[serde(default = "default_enabled")]
     watch_folder_rules: bool,
+    #[serde(default = "default_enabled")]
+    git_in_projects: bool,
     #[serde(default)]
     folder_sizes: bool,
     #[serde(default)]

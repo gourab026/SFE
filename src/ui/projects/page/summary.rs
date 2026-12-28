@@ -265,6 +265,7 @@ fn read_repositories(page: &Rc<Page>, roots: Vec<PathBuf>) {
             .collect();
         page.summary.repositories.show(&rows);
         page.repositories.replace(found);
+        page.offer_git();
         page.show_findings();
     });
 }

@@ -121,6 +121,7 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         swipe_navigation: false,
         expand_folders: false,
         watch_folder_rules: false,
+        git_in_projects: false,
         folder_sizes: true,
         free_up_space: true,
         recover_deleted_files: true,

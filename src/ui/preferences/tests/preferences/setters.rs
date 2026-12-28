@@ -124,6 +124,7 @@ fn all_preference_setters_publish_and_persist_without_duplicate_notifications() 
                 |m| m.set_swipe_navigation(true),
                 |m| m.set_expand_folders(true),
                 |m| m.set_watch_folder_rules(true),
+                |m| m.set_git_in_projects(true),
                 |m| m.set_copy_one_at_a_time(false),
                 |m| m.set_folder_sizes(false),
                 |m| m.set_free_up_space(false),
