@@ -7,7 +7,7 @@ use super::tiles::{choice_button, choice_grid, show_active};
 use crate::assets::folder_symbols::FOLDER_SYMBOLS;
 use crate::model::{FolderSymbol, SymbolKind};
 use crate::ui::browser_modes::{disable_scale_long_press_zoom, disable_scale_wheel};
-use crate::ui::controls::{form_entry, form_error_label, segmented_control};
+use crate::ui::controls::{form_entry, form_error_label, segmented_control, wrap_segmented_labels};
 use crate::ui::preferences::{ItemStyle, PreferenceManager, StyleEdit};
 use crate::ui::thumbnail::pictures;
 use gtk::gio;
@@ -304,6 +304,7 @@ fn letters_entry(editor: &Rc<Editor>) -> gtk::Entry {
 fn picture_fit(editor: &Rc<Editor>) -> gtk::Box {
     let section = build_section("Picture");
     let (control, buttons) = segmented_control(&["On the folder", "Instead of the folder"], 0);
+    wrap_segmented_labels(&buttons);
     for (button, whole) in buttons.iter().zip([false, true]) {
         let weak = Rc::downgrade(editor);
         button.connect_toggled(move |button| {

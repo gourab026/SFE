@@ -225,8 +225,13 @@ headerbar.toolbar-row .path-field button.header-action {
   margin-left: 6px;
 }
 
-.path-field .location-entry:not(:focus-within) {
-  border-color: transparent;
+.path-field.editing {
+  background: @strata_bg;
+}
+
+.path-field.editing:focus-within {
+  border-color: @strata_accent;
+  box-shadow: 0 0 0 1px @strata_accent;
 }
 
 headerbar image,
@@ -638,6 +643,17 @@ button.appearance-density-snap:focus-visible {
   box-shadow: 0 0 0 1px alpha(@strata_accent, 0.38);
   outline: 2px solid @strata_accent;
   outline-offset: -2px;
+}
+
+/* The field around it is the box; see .path-field.editing. */
+.path-field .location-entry,
+.path-field .location-entry:focus,
+.path-field .location-entry:focus-visible,
+.path-field .location-entry:focus-within {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  outline: none;
 }
 
 .location-entry placeholder {
@@ -5043,6 +5059,10 @@ textview > popover.menu separator {
 
 .customize-dialog .action-dialog-body {
   padding: 16px 20px;
+}
+
+.customize-dialog .customize-page .segmented-control-option {
+  padding: 2px 6px;
 }
 
 .customize-preview {
