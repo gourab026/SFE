@@ -1188,7 +1188,7 @@
   "Only the latest %{count} files are listed": "Показаны только последние файлы: %{count}",
   "Line %{line}": "Строка %{line}",
   "Copied the fix for %{name}": "Исправление для %{name} скопировано",
-  "PROJECTS": "ПРОЕКТЫ",
+  "PROJECTS": "Проекты",
   "Git in projects": "Git в проектах",
   "Show a Git tab on the page of a project with a repository, to commit, push and pull. A server is contacted only when you ask for it.": "Показывать на странице проекта с репозиторием вкладку Git, чтобы делать коммиты, отправлять и получать их. Связь с сервером — только по вашей команде.",
   "It goes on when you leave this page.": "Работа продолжится, даже если уйти с этой страницы.",

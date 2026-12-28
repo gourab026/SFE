@@ -48,7 +48,10 @@ pub(super) fn append(content: &gtk::Box, manager: &Rc<PreferenceManager>) {
         "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.",
         &control,
     );
-    row.set_orientation(gtk::Orientation::Vertical);
+    // Beside a list this tall, a centred title is far from its first row.
+    if let Some(copy) = row.first_child() {
+        copy.set_valign(gtk::Align::Start);
+    }
     content.append(&row);
 }
 

@@ -58,7 +58,7 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 
 - **Split view.** F3 opens a second folder beside the first (Shift+F3 stacks them), or drag a tab or a folder onto an edge of the window to snap it beside the current one; **More → Split the view** also shows four panes; Shift+F5 and Shift+F6 copy or move to another pane, and so do **Copy to pane** and **Move to pane** in the menu of a file; split tabs come back after a restart.
 - **Folders open in place.** In List view, the arrow before a folder (or Right) lists its items below it, and Left closes it again.
-- **Type to jump.** Press a letter to go to the next file that starts with it; Settings → General → Typing in a file list brings back filtering instead.
+- **Type to jump.** Press a letter to go to the next file that starts with it; Settings → Search → Typing in a file list brings back filtering instead.
 - **Search filters**: type, date and size as chips you can edit, searches you can save, and plain sentences such as "PDFs from last week over 10 MB", which become those chips. No AI, nothing leaves the computer; see [`search.md`](search.md).
 - **Quick menu** (Ctrl+J): type to reach any place, command or setting, and change switches and choices without leaving the panel; see [`keyboard-navigation.md`](keyboard-navigation.md#quick-menu).
 - **Shelf**: collect items from several folders (Ctrl+Alt+B), then copy or move them together; see [`shelf.md`](shelf.md).
@@ -102,8 +102,8 @@ SFE keeps Strata's core: its Rust engine for listing, sorting, copying and trash
 - **What's using this?** (More) names the programs that have a file or a folder open. When a drive won't eject, SFE names them too. Linux only shows your own programs.
 - **Previous Versions…** (More) shows a file or folder as it was in the snapshots of a Btrfs or ZFS drive, and brings an old version back as a copy beside today's. SFE makes no snapshots itself; Snapper, for example, does.
 - **Keep for 7 days** (More) puts a file in the Trash after a week, with Undo. **Keep for good** in the same place takes that back. SFE has to run for it to happen; if it doesn't, the file waits until the next start.
-- **A dot on new files** shows what came into Downloads since your last visit. Settings → General can show it in every folder, or turn it off.
-- **Choose the rows of the right-click menu** in Settings → General. See [`preferences.md`](preferences.md).
+- **A dot on new files** shows what came into Downloads since your last visit. Settings → Browsing can show it in every folder, or turn it off.
+- **Choose the rows of the right-click menu** in Settings → Browsing. See [`preferences.md`](preferences.md).
 - **Git in projects:** commit, push, pull, branches, history and conflicts on a project's page. See [`projects.md`](projects.md#git).
 - **Verify copies** (Settings → Files → File transfers): each copy is read back and compared with the original before it is kept.
 - **Thumbnails on network drives** is a setting, off by default, so remote folders stay fast.

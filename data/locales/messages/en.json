@@ -1188,7 +1188,7 @@
   "Only the latest %{count} files are listed": "Only the latest %{count} files are listed",
   "Line %{line}": "Line %{line}",
   "Copied the fix for %{name}": "Copied the fix for %{name}",
-  "PROJECTS": "PROJECTS",
+  "PROJECTS": "Projects",
   "Git in projects": "Git in projects",
   "Show a Git tab on the page of a project with a repository, to commit, push and pull. A server is contacted only when you ask for it.": "Show a Git tab on the page of a project with a repository, to commit, push and pull. A server is contacted only when you ask for it.",
   "It goes on when you leave this page.": "It goes on when you leave this page.",

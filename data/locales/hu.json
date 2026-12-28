@@ -2242,7 +2242,7 @@
   "Often used": "Gyakran használt",
   "Dismiss suggestion": "Javaslat elvetése",
   "Add the rule to a project": "Szabály hozzáadása projekthez",
-  "TIDYING": "RENDEZÉS",
+  "TIDYING": "Rendezés",
   "Watch folder rules": "Mappaszabályok figyelése",
   "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.": "Amíg az SFE fut, megkeresi a projektek mappaszabályai által áthelyezendő fájlokat, és mutatja, hány vár. Semmi sem mozdul, amíg át nem nézi.",
   "Suggest from past moves": "Javaslatok korábbi áthelyezések alapján",

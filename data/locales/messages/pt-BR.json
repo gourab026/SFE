@@ -1188,7 +1188,7 @@
   "Only the latest %{count} files are listed": "Somente os %{count} arquivos mais recentes são listados",
   "Line %{line}": "Linha %{line}",
   "Copied the fix for %{name}": "Correção copiada para %{name}",
-  "PROJECTS": "PROJETOS",
+  "PROJECTS": "Projetos",
   "Git in projects": "Git nos projetos",
   "Show a Git tab on the page of a project with a repository, to commit, push and pull. A server is contacted only when you ask for it.": "Mostra uma aba Git na página de um projeto com repositório para fazer commits, enviá-los e baixá-los. Um servidor só é contatado quando você pede.",
   "It goes on when you leave this page.": "Continua mesmo se você sair desta página.",

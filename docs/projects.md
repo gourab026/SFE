@@ -108,7 +108,7 @@ files, apps and links. **More** has **Edit…**, **Set stages…** and **Delete�
 
 Commits, pushes and pulls in the project's repositories. It uses the system's `git`, 2.31 or
 newer, and shows the repository as it is at that moment, whatever a terminal did before.
-Nothing is changed or sent without a click. Turn the tab off with **Settings → General → Git in
+Nothing is changed or sent without a click. Turn the tab off with **Settings → Files → Git in
 projects**.
 
 - **Changes** lists what is not committed. Tick files, blocks or single lines for the next

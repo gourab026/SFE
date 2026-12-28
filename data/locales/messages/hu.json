@@ -1188,7 +1188,7 @@
   "Only the latest %{count} files are listed": "Csak a legutóbbi %{count} fájl szerepel",
   "Line %{line}": "%{line}. sor",
   "Copied the fix for %{name}": "Javítás másolva: %{name}",
-  "PROJECTS": "PROJEKTEK",
+  "PROJECTS": "Projektek",
   "Git in projects": "Git a projektekben",
   "Show a Git tab on the page of a project with a repository, to commit, push and pull. A server is contacted only when you ask for it.": "Git lap megjelenítése a tárolót tartalmazó projektek oldalán, commitoláshoz, feltöltéshez és letöltéshez. A kiszolgálóhoz csak kérésre kapcsolódik.",
   "It goes on when you leave this page.": "Akkor is folytatódik, ha elhagyod ezt az oldalt.",

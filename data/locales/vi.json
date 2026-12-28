@@ -2242,7 +2242,7 @@
   "Often used": "Hay dùng",
   "Dismiss suggestion": "Bỏ qua gợi ý",
   "Add the rule to a project": "Thêm quy tắc vào dự án",
-  "TIDYING": "SẮP XẾP",
+  "TIDYING": "Sắp xếp",
   "Watch folder rules": "Theo dõi quy tắc thư mục",
   "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.": "Khi SFE đang chạy, tìm các tệp mà quy tắc thư mục của dự án sẽ di chuyển và cho biết có bao nhiêu tệp đang chờ. Không tệp nào được di chuyển trước khi bạn xem lại.",
   "Suggest from past moves": "Gợi ý từ những lần di chuyển trước",

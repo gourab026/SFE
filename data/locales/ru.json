@@ -2242,7 +2242,7 @@
   "Often used": "Часто используемые",
   "Dismiss suggestion": "Скрыть предложение",
   "Add the rule to a project": "Добавить правило в проект",
-  "TIDYING": "ПОРЯДОК",
+  "TIDYING": "Порядок",
   "Watch folder rules": "Следить за правилами папок",
   "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.": "Пока SFE запущен, ищет файлы, которые переместили бы правила папок ваших проектов, и показывает, сколько их ждёт. Ничего не перемещается без вашей проверки.",
   "Suggest from past moves": "Подсказывать по прошлым перемещениям",

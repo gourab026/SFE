@@ -1188,7 +1188,7 @@
   "Only the latest %{count} files are listed": "Chỉ liệt kê %{count} tệp mới nhất",
   "Line %{line}": "Dòng %{line}",
   "Copied the fix for %{name}": "Đã sao chép cách sửa cho %{name}",
-  "PROJECTS": "DỰ ÁN",
+  "PROJECTS": "Dự án",
   "Git in projects": "Git trong dự án",
   "Show a Git tab on the page of a project with a repository, to commit, push and pull. A server is contacted only when you ask for it.": "Hiện thẻ Git trên trang của dự án có kho mã để commit, đẩy lên và kéo về. Chỉ kết nối máy chủ khi bạn yêu cầu.",
   "It goes on when you leave this page.": "Việc này vẫn tiếp tục khi bạn rời trang.",

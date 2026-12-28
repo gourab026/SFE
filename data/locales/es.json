@@ -2242,7 +2242,7 @@
   "Often used": "Usadas a menudo",
   "Dismiss suggestion": "Descartar sugerencia",
   "Add the rule to a project": "Añadir la regla a un proyecto",
-  "TIDYING": "ORDEN",
+  "TIDYING": "Orden",
   "Watch folder rules": "Vigilar reglas de carpeta",
   "Look for files your projects' folder rules would move while SFE runs, and show how many wait. Nothing moves until you review it.": "Busca, mientras SFE está abierto, los archivos que moverían las reglas de tus proyectos y muestra cuántos esperan. Nada se mueve hasta que lo revises.",
   "Suggest from past moves": "Sugerir según movimientos anteriores",
