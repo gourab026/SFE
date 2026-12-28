@@ -31,7 +31,7 @@ impl Tabs {
             .vhomogeneous(false)
             .build();
         let [home, files, git, automations] = std::array::from_fn(|_| column());
-        let names = ["Home", "Files", "Git", "Automations"];
+        let names = ["projects.tab.home", "Files", "Git", "Automations"];
         let [first, files_tab, git_tab, last] = names.map(|name| {
             let tab = gtk::ToggleButton::builder()
                 .label(tr(name))

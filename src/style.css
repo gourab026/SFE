@@ -8775,6 +8775,16 @@ textview.project-text text {
   border-right: 1px solid alpha(@strata_border, 0.7);
 }
 
+.git-automation {
+  min-height: 36px;
+  padding: 3px 0;
+  border-top: 1px solid alpha(@strata_border, 0.7);
+}
+
+.git-automation:first-child {
+  border-top: none;
+}
+
 .git-strip {
   min-height: 36px;
   padding: 2px 12px;
@@ -8864,7 +8874,8 @@ button.git-action:focus-visible,
 .git-changed { color: @strata_tag_yellow; }
 .git-removed { color: @strata_tag_red; }
 .git-moved { color: @strata_tag_blue; }
-.git-conflict { color: @strata_tag_orange; }
+.git-conflict,
+.git-warned { color: @strata_tag_orange; }
 
 .git-notice {
   min-height: 36px;

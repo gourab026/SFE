@@ -119,7 +119,8 @@ projects**.
 - **The branch button** lists the branches here and on the server, to switch, create, rename or
   delete them. SFE asks first when commits would be on no other branch and no server. Files
   with changes that a switch would overwrite stop it.
-- **Fetch**, **Pull** and **Push** are the only actions that contact a server. SFE never asks for
+- **Fetch**, **Pull** and **Push** are the only actions that contact a server, unless you turn
+  on **Fetch when the project opens** under **Automations**. SFE never asks for
   a password; it uses the sign-in Git already has. Pull only moves forward: when both sides have
   new commits it says so and offers to merge. SFE never pushes with force.
 - **A repository that brings its own commands**, such as hooks or filters, runs none of them
@@ -128,6 +129,18 @@ projects**.
 ## Automations
 
 The **Automations** tab also has **When it opens**, for the saved tabs and the terminal.
+
+**Git** appears there as soon as the project has a repository. It reminds, asks and suggests; it
+never commits, pushes, deletes or changes a file by itself.
+
+- On from the start: reminders on **Home** about uncommitted work and commits not pushed, after
+  two days; a question before a commit that holds passwords, keys or files over 50 MB; and
+  suggesting build output such as `node_modules` for `.gitignore`.
+- Off from the start: suggesting merged branches to delete, and **Fetch when the project opens**,
+  the only one that contacts a server.
+
+The search for keys knows common file names, private keys and the keys of well-known services.
+It cannot find every secret.
 
 **Actions** are ordinary [custom actions](custom-actions.md). One that belongs to
 a project is offered only inside that project's folders. **New command…** makes

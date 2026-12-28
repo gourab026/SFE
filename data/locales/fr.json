@@ -2598,5 +2598,6 @@
   "Samba could not be started": "Samba n’a pas pu être démarré",
   "Set up sharing in Settings first": "Configurez d’abord le partage dans les paramètres",
   "Log out and in again to finish setting up sharing": "Déconnectez-vous puis reconnectez-vous pour terminer la configuration du partage",
-  "Samba did not accept the change": "Samba n’a pas accepté la modification"
+  "Samba did not accept the change": "Samba n’a pas accepté la modification",
+  "projects.tab.home": "Accueil"
 }

@@ -2598,5 +2598,6 @@
   "Samba could not be started": "无法启动 Samba",
   "Set up sharing in Settings first": "请先在设置中配置共享",
   "Log out and in again to finish setting up sharing": "请注销并重新登录以完成共享设置",
-  "Samba did not accept the change": "Samba 未接受更改"
+  "Samba did not accept the change": "Samba 未接受更改",
+  "projects.tab.home": "主页"
 }

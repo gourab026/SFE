@@ -2598,5 +2598,6 @@
   "Samba could not be started": "Không thể khởi động Samba",
   "Set up sharing in Settings first": "Trước tiên hãy thiết lập chia sẻ trong Cài đặt",
   "Log out and in again to finish setting up sharing": "Đăng xuất rồi đăng nhập lại để hoàn tất thiết lập chia sẻ",
-  "Samba did not accept the change": "Samba không chấp nhận thay đổi"
+  "Samba did not accept the change": "Samba không chấp nhận thay đổi",
+  "projects.tab.home": "Trang chủ"
 }

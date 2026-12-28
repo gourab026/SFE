@@ -2598,5 +2598,6 @@
   "Samba could not be started": "Samba could not be started",
   "Set up sharing in Settings first": "Set up sharing in Settings first",
   "Log out and in again to finish setting up sharing": "Log out and in again to finish setting up sharing",
-  "Samba did not accept the change": "Samba did not accept the change"
+  "Samba did not accept the change": "Samba did not accept the change",
+  "projects.tab.home": "Home"
 }

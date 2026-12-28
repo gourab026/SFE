@@ -2598,5 +2598,6 @@
   "Samba could not be started": "無法啟動 Samba",
   "Set up sharing in Settings first": "請先在設定中設定分享",
   "Log out and in again to finish setting up sharing": "請登出再重新登入以完成分享設定",
-  "Samba did not accept the change": "Samba 未接受變更"
+  "Samba did not accept the change": "Samba 未接受變更",
+  "projects.tab.home": "首頁"
 }

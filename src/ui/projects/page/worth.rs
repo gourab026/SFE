@@ -53,6 +53,7 @@ pub(super) fn show(page: &Rc<Page>) {
         missing: page.missing.borrow().clone(),
         waiting: waiting.map(|file| file.path.clone()).collect(),
         repositories: page.repositories.borrow().clone(),
+        git: project.git.clone(),
     };
     let mut found = advice_for(&facts, &project.dismissed, advice::now());
     found.truncate(SHOWN);

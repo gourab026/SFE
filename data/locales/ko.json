@@ -2598,5 +2598,6 @@
   "Samba could not be started": "Samba를 시작할 수 없습니다",
   "Set up sharing in Settings first": "먼저 설정에서 공유를 준비하세요",
   "Log out and in again to finish setting up sharing": "공유 설정을 마치려면 로그아웃했다가 다시 로그인하세요",
-  "Samba did not accept the change": "Samba가 변경을 받아들이지 않았습니다"
+  "Samba did not accept the change": "Samba가 변경을 받아들이지 않았습니다",
+  "projects.tab.home": "홈"
 }

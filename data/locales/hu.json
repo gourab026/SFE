@@ -2598,5 +2598,6 @@
   "Samba could not be started": "A Sambát nem sikerült elindítani",
   "Set up sharing in Settings first": "Előbb állítsd be a megosztást a Beállításokban",
   "Log out and in again to finish setting up sharing": "A megosztás beállításának befejezéséhez jelentkezz ki, majd be",
-  "Samba did not accept the change": "A Samba nem fogadta el a módosítást"
+  "Samba did not accept the change": "A Samba nem fogadta el a módosítást",
+  "projects.tab.home": "Kezdőlap"
 }

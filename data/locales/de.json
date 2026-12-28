@@ -2598,5 +2598,6 @@
   "Samba could not be started": "Samba konnte nicht gestartet werden",
   "Set up sharing in Settings first": "Richten Sie zuerst die Freigabe in den Einstellungen ein",
   "Log out and in again to finish setting up sharing": "Melden Sie sich ab und wieder an, um die Einrichtung der Freigabe abzuschließen",
-  "Samba did not accept the change": "Samba hat die Änderung nicht angenommen"
+  "Samba did not accept the change": "Samba hat die Änderung nicht angenommen",
+  "projects.tab.home": "Startseite"
 }

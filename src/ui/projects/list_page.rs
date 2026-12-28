@@ -277,6 +277,7 @@ impl Page {
                 missing,
                 waiting: files_waiting_in(&project.id),
                 repositories,
+                git: project.git.clone(),
             };
             let advice = advice_for(&facts, &project.dismissed, now);
             all.extend(

@@ -37,6 +37,7 @@ use crate::{
 mod automations;
 mod changes;
 mod day;
+mod git_automations;
 mod header;
 mod items;
 mod left_off;
@@ -78,6 +79,7 @@ pub(super) struct Page {
     items: items::Section,
     summary: summary::Section,
     git: Rc<Git>,
+    git_automations: git_automations::Section,
     recent: gtk::Box,
     security: Rc<SecurityPanel>,
     opening: gtk::Box,
@@ -155,6 +157,7 @@ impl Page {
                 id,
             );
             let opening = append_panel(&tabs.automations, "When it opens");
+            let git_automations = git_automations::Section::new(&tabs.automations);
             let actions = automations::append_actions(&tabs.automations, weak);
             let rules = automations::append_rules(&tabs.automations, weak);
             Self {
@@ -176,6 +179,7 @@ impl Page {
                 items,
                 summary,
                 git,
+                git_automations,
                 recent,
                 security,
                 opening,
@@ -230,7 +234,11 @@ impl Page {
         drop(repositories);
         let offered = PreferenceManager::shared().git_in_projects() && !tops.is_empty();
         self.tabs.offer_git(offered);
+        self.git_automations.frame.set_visible(offered);
         self.git.set_repositories(tops);
+        if offered {
+            self.git.opened();
+        }
     }
 
     fn view(&self) -> Option<BrowserView> {
@@ -250,6 +258,7 @@ impl Page {
             self.shown.take();
             return;
         };
+        self.git.set_habits(project.git.clone());
         let before = self.shown.replace(Some(project.clone()));
         let changed = |same: fn(&Project, &Project) -> bool| {
             before.as_ref().is_none_or(|before| !same(before, &project))
@@ -280,6 +289,9 @@ impl Page {
         }
         if changed(|a, b| a.actions == b.actions) {
             automations::show_actions(self, &project);
+        }
+        if changed(|a, b| a.git == b.git) {
+            git_automations::show(self, &project);
         }
         if changed(|a, b| a.rules == b.rules) {
             self.waiting.take();

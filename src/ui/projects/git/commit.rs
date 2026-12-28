@@ -12,10 +12,11 @@ use gtk::prelude::*;
 use super::{
     Git, on_click,
     parts::{action, button, filling, label, strip},
+    risks,
 };
 use crate::{
     i18n::{self, tr},
-    services::git::{Changer, Denied, Look},
+    services::git::{Changer, Checks, Denied, Look},
     ui::{
         accessibility,
         controls::{form_check_button, form_entry, form_label},
@@ -210,6 +211,15 @@ impl CommitBox {
     }
 
     fn commit(&self, git: &Git) {
+        self.commit_after(git, git.checks());
+    }
+
+    /// The user saw what the checks found.
+    pub(super) fn commit_anyway(&self, git: &Git) {
+        self.commit_after(git, Checks::default());
+    }
+
+    fn commit_after(&self, git: &Git, checks: Checks) {
         let look = self.look.borrow().clone();
         let Some(look) = look.filter(|_| self.commit.is_sensitive()) else {
             return;
@@ -218,11 +228,18 @@ impl CommitBox {
         let seen = look.head.clone();
         self.set_running(true);
         git.act_or(
-            move |changer| save(changer, &message, seen.as_deref(), amend),
+            move |changer| {
+                let risks = changer.risks(checks)?;
+                if risks.is_empty() {
+                    save(changer, &message, seen.as_deref(), amend)?;
+                }
+                Ok(risks)
+            },
             |git, result| {
                 git.commit.set_running(false);
                 match result {
-                    Ok(()) => {
+                    Ok(risks) if !risks.is_empty() => risks::ask(git, &risks),
+                    Ok(_) => {
                         git.commit.clear();
                         git.notice.hide();
                     }

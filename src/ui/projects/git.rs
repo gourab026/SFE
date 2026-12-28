@@ -5,6 +5,7 @@
 
 use std::{
     cell::{Cell, RefCell},
+    collections::BTreeSet,
     path::{Path, PathBuf},
     rc::{Rc, Weak},
     sync::atomic::Ordering,
@@ -27,7 +28,10 @@ use self::{
 use super::panel::column;
 use crate::{
     model::Location,
-    services::git::{Approvals, Changer, Denied, Look, Unfinished},
+    services::{
+        git::{Approvals, Changer, Denied, Look, Unfinished},
+        projects::GitAutomations,
+    },
     ui::{
         browser::{WeakBrowserView, launch_terminal},
         latest::Latest,
@@ -45,6 +49,7 @@ mod diff;
 mod discard;
 mod files;
 mod graph;
+mod habits;
 mod history;
 mod last;
 mod messages;
@@ -52,6 +57,7 @@ mod notice;
 mod online;
 mod parts;
 mod remotes;
+mod risks;
 mod work;
 
 /// Width of the file list; the diff takes the rest.
@@ -85,6 +91,11 @@ pub(super) struct Git {
     conflicts: Rc<Conflicts>,
     history: History,
     shows_history: Cell<bool>,
+    habits: RefCell<GitAutomations>,
+    was_opened: Cell<bool>,
+    suggesting: Latest,
+    /// Repositories with what was already suggested for them.
+    suggested: RefCell<BTreeSet<(PathBuf, String)>>,
 }
 
 impl Git {
@@ -120,6 +131,10 @@ impl Git {
                 conflicts: Conflicts::new(weak),
                 history: History::new(weak),
                 shows_history: Cell::default(),
+                habits: RefCell::default(),
+                was_opened: Cell::default(),
+                suggesting: Latest::default(),
+                suggested: RefCell::default(),
             };
             left.append(&git.files.widget);
             let room = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -164,6 +179,7 @@ impl Git {
 
     fn show_repository(&self, top: Option<PathBuf>) {
         self.reading.cancel();
+        self.suggesting.cancel();
         self.top.replace(top);
         self.look.take();
         self.notice.hide();
@@ -249,6 +265,7 @@ impl Git {
             self.commit.show(&look);
             self.show_part();
             self.show_unfinished(before.as_deref(), &look);
+            self.look_for_suggestions(&look);
         }
         // The content of a file can change while its place in the list does not.
         if self.is_merging() {

@@ -282,20 +282,23 @@ fn named(title: &str, path: &Path, text: &str) -> (Message, Option<Remedy>) {
 }
 
 fn in_the_way(paths: &[PathBuf]) -> (Message, Option<Remedy>) {
-    let mut names: Vec<String> = paths
-        .iter()
-        .take(NAMED)
-        .map(|path| path.to_string_lossy().into_owned())
-        .collect();
-    if paths.len() > NAMED {
-        names.push(i18n::count("more_items", paths.len() - NAMED));
-    }
+    let names = paths.iter().map(|path| path.to_string_lossy().into_owned());
     let message = Message {
         tone: Tone::Warning,
         title: tr("Commit or discard your changes in these files first"),
-        text: i18n::list(names),
+        text: name_some(names),
     };
     message.alone()
+}
+
+/// The first few of `names`, and how many more there are.
+pub(super) fn name_some(names: impl ExactSizeIterator<Item = String>) -> String {
+    let more = names.len().saturating_sub(NAMED);
+    let mut named: Vec<String> = names.take(NAMED).collect();
+    if more > 0 {
+        named.push(i18n::count("more_items", more));
+    }
+    i18n::list(named)
 }
 
 #[cfg(test)]

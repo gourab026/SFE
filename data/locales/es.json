@@ -2598,5 +2598,6 @@
   "Samba could not be started": "No se pudo iniciar Samba",
   "Set up sharing in Settings first": "Primero configura el uso compartido en Ajustes",
   "Log out and in again to finish setting up sharing": "Cierra sesión y vuelve a entrar para terminar de configurar el uso compartido",
-  "Samba did not accept the change": "Samba no aceptó el cambio"
+  "Samba did not accept the change": "Samba no aceptó el cambio",
+  "projects.tab.home": "Inicio"
 }
