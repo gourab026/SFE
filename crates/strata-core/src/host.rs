@@ -58,6 +58,11 @@ pub fn is_flatpak() -> bool {
     flatpak().is_some()
 }
 
+/// A folder on the computer's root drive. In a Flatpak, `/` is the sandbox's own.
+pub fn system_drive() -> &'static Path {
+    Path::new(if is_flatpak() { "/run/host/etc" } else { "/" })
+}
+
 /// The command as it has to be started. It ends when SFE does.
 ///
 /// A `Command` doesn't tell its streams and process group, so set those afterwards.
