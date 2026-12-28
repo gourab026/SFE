@@ -1437,5 +1437,10 @@
   "Copy back": "复制回来",
   "This system lets only the administrator read its snapshots.": "此系统只允许管理员读取快照。",
   "The snapshots hold no other version of it.": "快照中没有其他版本。",
-  "Compare": "比较"
+  "Compare": "比较",
+  "Identical files": "相同文件",
+  "Similar photos": "相似照片",
+  "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.": "看起来几乎一样的照片，例如同一时刻的多张照片。它们并不完全相同，请先查看再选择。",
+  "No similar photos found.": "未找到相似照片。",
+  "There is more here than one search covers. Search a folder inside this one for the rest.": "此处内容超出一次搜索的范围。其余部分请在子文件夹中搜索。"
 }

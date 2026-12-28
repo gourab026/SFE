@@ -40,6 +40,7 @@ mod remote_download;
 mod rotate_picture;
 mod search;
 pub mod sentrint;
+pub mod similar_photos;
 pub mod snapshots;
 pub mod templates;
 mod transfer_action;

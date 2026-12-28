@@ -1437,5 +1437,10 @@
   "Copy back": "Ricopia qui",
   "This system lets only the administrator read its snapshots.": "Questo sistema consente solo all'amministratore di leggere gli snapshot.",
   "The snapshots hold no other version of it.": "Gli snapshot non contengono altre versioni.",
-  "Compare": "Confronta"
+  "Compare": "Confronta",
+  "Identical files": "File identici",
+  "Similar photos": "Foto simili",
+  "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.": "Foto quasi uguali, come più scatti dello stesso momento. Guarda prima di scegliere: non sono identiche.",
+  "No similar photos found.": "Nessuna foto simile trovata.",
+  "There is more here than one search covers. Search a folder inside this one for the rest.": "Qui c'è più di quanto copra una ricerca. Cerca in una sottocartella per il resto."
 }

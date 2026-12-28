@@ -1437,5 +1437,10 @@
   "Copy back": "コピーして戻す",
   "This system lets only the administrator read its snapshots.": "このシステムでは、スナップショットを読めるのは管理者だけです。",
   "The snapshots hold no other version of it.": "スナップショットにほかのバージョンはありません。",
-  "Compare": "比較"
+  "Compare": "比較",
+  "Identical files": "同一ファイル",
+  "Similar photos": "似ている写真",
+  "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.": "同じ瞬間を何枚も撮ったものなど、ほぼ同じに見える写真です。同一ではないので、確認してから選んでください。",
+  "No similar photos found.": "似ている写真は見つかりませんでした。",
+  "There is more here than one search covers. Search a folder inside this one for the rest.": "1 回の検索では対象にしきれません。残りはサブフォルダーで検索してください。"
 }

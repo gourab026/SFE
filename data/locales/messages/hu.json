@@ -1437,5 +1437,10 @@
   "Copy back": "Visszamásolás",
   "This system lets only the administrator read its snapshots.": "Ezen a rendszeren csak a rendszergazda olvashatja a pillanatképeket.",
   "The snapshots hold no other version of it.": "A pillanatképek nem tartalmaznak belőle más verziót.",
-  "Compare": "Összehasonlítás"
+  "Compare": "Összehasonlítás",
+  "Identical files": "Azonos fájlok",
+  "Similar photos": "Hasonló fényképek",
+  "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.": "Szinte egyforma fényképek, például több felvétel ugyanarról a pillanatról. Nézze meg őket választás előtt: nem azonosak.",
+  "No similar photos found.": "Nem található hasonló fénykép.",
+  "There is more here than one search covers. Search a folder inside this one for the rest.": "Itt több van, mint amennyit egy keresés lefed. A többihez keressen egy almappában."
 }

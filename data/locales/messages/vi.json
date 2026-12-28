@@ -1437,5 +1437,10 @@
   "Copy back": "Sao chép lại",
   "This system lets only the administrator read its snapshots.": "Hệ thống này chỉ cho quản trị viên đọc các bản chụp.",
   "The snapshots hold no other version of it.": "Các bản chụp không có phiên bản nào khác.",
-  "Compare": "So sánh"
+  "Compare": "So sánh",
+  "Identical files": "Tệp giống hệt nhau",
+  "Similar photos": "Ảnh tương tự",
+  "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.": "Những ảnh trông gần giống nhau, như nhiều tấm chụp cùng một khoảnh khắc. Hãy xem trước khi chọn: chúng không giống hệt nhau.",
+  "No similar photos found.": "Không tìm thấy ảnh tương tự.",
+  "There is more here than one search covers. Search a folder inside this one for the rest.": "Ở đây có nhiều hơn mức một lần tìm bao quát được. Hãy tìm trong thư mục con để thấy phần còn lại."
 }

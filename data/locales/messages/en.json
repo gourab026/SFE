@@ -1437,5 +1437,10 @@
   "Copy back": "Copy back",
   "This system lets only the administrator read its snapshots.": "This system lets only the administrator read its snapshots.",
   "The snapshots hold no other version of it.": "The snapshots hold no other version of it.",
-  "Compare": "Compare"
+  "Compare": "Compare",
+  "Identical files": "Identical files",
+  "Similar photos": "Similar photos",
+  "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.": "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.",
+  "No similar photos found.": "No similar photos found.",
+  "There is more here than one search covers. Search a folder inside this one for the rest.": "There is more here than one search covers. Search a folder inside this one for the rest."
 }

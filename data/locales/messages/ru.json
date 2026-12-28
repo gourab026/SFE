@@ -1437,5 +1437,10 @@
   "Copy back": "Скопировать обратно",
   "This system lets only the administrator read its snapshots.": "В этой системе снимки может читать только администратор.",
   "The snapshots hold no other version of it.": "В снимках нет другой версии.",
-  "Compare": "Сравнить"
+  "Compare": "Сравнить",
+  "Identical files": "Одинаковые файлы",
+  "Similar photos": "Похожие фото",
+  "Photos that look nearly the same, such as several shots of one moment. Look before you choose: they are not identical.": "Почти одинаковые фото, например несколько снимков одного момента. Посмотрите перед выбором: они не идентичны.",
+  "No similar photos found.": "Похожие фото не найдены.",
+  "There is more here than one search covers. Search a folder inside this one for the rest.": "Здесь больше, чем охватывает один поиск. Остальное ищите во вложенной папке."
 }
