@@ -45,6 +45,7 @@ fn a_copy_without_a_stage_leaves_a_file_that_took_its_name_alone() {
         left: None,
         leave_out: false,
         verify: false,
+        record: None,
     };
 
     let copied = glib::MainContext::default().block_on(copy_unstaged(source, existing, copy));

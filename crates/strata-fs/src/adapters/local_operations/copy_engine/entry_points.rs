@@ -27,6 +27,9 @@ pub(in crate::adapters::local_operations) struct Options {
     /// Go on without what cannot be copied, and report it.
     pub leave_out: bool,
     pub stopped: Stopped,
+    pub record: Option<ItemRecord>,
+    /// Go on with an item that already has its name.
+    pub fills_in: bool,
 }
 
 /// Why a copy that leaves items out ended early; one nested in it shares it.
@@ -54,9 +57,10 @@ pub(in crate::adapters::local_operations) async fn copy_local(
     progress: Option<Rc<TransferProgressTracker>>,
     cancellable: &gio::Cancellable,
 ) -> Result<Copied, glib::Error> {
-    let (Destination::New(target, _) | Destination::Merge(target, _)) = &destination;
+    let (Destination::New(target, _) | Destination::Merge(target, _) | Destination::Fill(target)) =
+        &destination;
     let target = target.clone();
-    let merging = matches!(destination, Destination::Merge(..));
+    let merging = matches!(destination, Destination::Merge(..) | Destination::Fill(_));
     let workers = options.workers;
     let followed = following(
         Item::Path(source),
@@ -76,6 +80,7 @@ pub(in crate::adapters::local_operations) async fn copy_local(
                 merge(copy, source, &folder, workers, placing)
                     .map(|(nested, published)| (name, nested, published))
             }
+            Destination::Fill(target) => fill_in(copy, source, &target, workers),
         },
     )
     .await?;

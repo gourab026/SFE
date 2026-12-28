@@ -5,12 +5,16 @@ use super::space::{Room, confirm_room};
 use super::*;
 
 mod item;
+mod recorded;
+
+use recorded::{Continuing, Ending, Recordable};
+pub(super) use recorded::{PasteRecord, continue_paste, discard, interrupted};
 
 pub(super) fn paste(request: PasteRequest, emit: Rc<dyn Fn(OperationEvent)>) -> LoadHandle {
     let cancellable = gio::Cancellable::new();
     let gate = PauseGate::default();
     let pausing = (cancellable.clone(), gate.clone());
-    let _task = glib::MainContext::default().spawn_local(run(request, emit, pausing));
+    let _task = glib::MainContext::default().spawn_local(run(request, emit, pausing, None));
     LoadHandle::pausable(gate, move || cancellable.cancel())
 }
 
@@ -18,12 +22,17 @@ async fn run(
     request: PasteRequest,
     emit: Rc<dyn Fn(OperationEvent)>,
     (cancellable, gate): (gio::Cancellable, PauseGate),
+    continuing: Option<Continuing>,
 ) {
     // A copy waiting its turn has not looked at any file yet.
     gate.opened().await;
-    let Some((plan, state)) = prepare(request, emit, (cancellable, gate)).await else {
+    let Some((plan, state)) = prepare(request, emit, (cancellable, gate), continuing).await else {
         return;
     };
+    if plan.is_continued() {
+        item::Sequential::new(&plan, state).await.run().await;
+        return;
+    }
     let parallel = parallel_copy_plans(PastePlan {
         request: &plan.request,
         sources: &plan.sources,
@@ -56,6 +65,9 @@ struct Plan {
     copying: Copying,
     progress: Rc<TransferProgressTracker>,
     opened: Cell<Option<Opened>>,
+    record: Option<PasteRecord>,
+    /// A drive went away before the end.
+    cut_off: Cell<bool>,
     operation: Rc<ActiveOperation>,
 }
 
@@ -71,6 +83,7 @@ async fn prepare(
     request: PasteRequest,
     emit: Rc<dyn Fn(OperationEvent)>,
     (cancellable, gate): (gio::Cancellable, PauseGate),
+    mut continuing: Option<Continuing>,
 ) -> Option<(Plan, State)> {
     let destination = gio_file_for_location(&request.destination);
     let request = in_copy_order(request, &destination);
@@ -124,6 +137,7 @@ async fn prepare(
         profile: &pasted_into.profile,
         sizes: &sizes,
         crossing: &crossing,
+        already: continuing.as_ref().map_or(0, |earlier| earlier.already),
     };
     if let Err(error) = confirm_room(room, &emit, &cancellable).await {
         report_unsized(&request, &emit, &error, affected_locations);
@@ -158,7 +172,22 @@ async fn prepare(
         gate,
     );
     progress.emit();
-    let settling = Settling::paste(&request, emit.clone(), progress.clone());
+    let missing = continuing.as_mut().map(Continuing::missing);
+    let record = match continuing {
+        Some(earlier) => Some(PasteRecord::go_on(earlier, &request)),
+        None => {
+            PasteRecord::begin(Recordable {
+                request: &request,
+                destination: &destination,
+                planned: &planned,
+                duplicate: &duplicate,
+                sizes: &sizes,
+            })
+            .await
+        }
+    };
+    let mut settling = Settling::paste(&request, emit.clone(), progress.clone());
+    settling.record = record.as_ref().map(PasteRecord::journal);
     let copying = Copying {
         progress: Some(progress.clone()),
         names: names.clone(),
@@ -186,8 +215,11 @@ async fn prepare(
         copying,
         progress,
         opened,
+        record,
+        cut_off: Cell::new(false),
         operation,
     };
+    plan.report_missing(&missing.unwrap_or_default());
     Some((plan, state))
 }
 
@@ -289,11 +321,13 @@ impl Plan {
     }
 
     async fn stop(&self, written_paths: &[PathBuf], stop: TransferStop) {
+        let ending = self.ending(stop.failure.as_ref());
         let written = if stop.skip_flush {
             WrittenPaths::default()
         } else {
             self.written(written_paths.to_vec()).await
         };
+        self.close_record(ending).await;
         stop_transfer(written, &self.emit, self.request.id, stop).await;
     }
 
@@ -309,8 +343,14 @@ impl Plan {
         )
         .await
         {
+            let ending = match self.cancellable.is_cancelled() {
+                true => Ending::Cancelled,
+                false => Ending::CutOff,
+            };
+            self.close_record(ending).await;
             return;
         }
+        self.close_record(Ending::Finished).await;
         (self.emit)(OperationEvent::Pasted {
             request_id: self.request.id,
             locations: completed,
@@ -342,6 +382,7 @@ async fn run_parallel(
             copying: plan.copying.clone(),
         },
         settling: &mut state.settling,
+        record: plan.record.as_ref(),
         variants: &mut state.variants,
     }
     .run()
@@ -376,6 +417,9 @@ async fn stop_parallel(plan: &Plan, state: State, outcome: &ParallelCopyOutcome)
         .map(|(_, error)| error);
     if items.len() > 1 {
         plan.report_not_copied(failures.iter().copied());
+    }
+    if let Some(error) = failure_error {
+        plan.note_failure(error);
     }
     if failure_error.is_some_and(ends_transfer) {
         plan.report_not_reached(outcome.next);

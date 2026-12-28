@@ -6,11 +6,12 @@ use crate::{
     app::copy_turns::CopyControl,
     model::{FileEntry, Location},
     services::{
-        ArchiveFormat, CompressRequest, CreateDirectoryRequest, CreateFileRequest,
-        CreateLinksRequest, DeleteRequest, ExtractRequest, MoveRecord, OperationEvent,
-        OperationProvider, OperationRequestId, PasteItem, PasteRequest, PlaceEntryRequest,
-        RenameRecord, RenameRequest, RestoreRequest, RestoreSource, RestoreTrashItem,
-        TransferConflict, TransferReport, TypedPath, validate_basename,
+        ArchiveFormat, CompressRequest, ContinueCopyRequest, CreateDirectoryRequest,
+        CreateFileRequest, CreateLinksRequest, DeleteRequest, ExtractRequest, InterruptedCopy,
+        LoadHandle, MoveRecord, OperationEvent, OperationProvider, OperationRequestId, PasteItem,
+        PasteRequest, PlaceEntryRequest, RenameRecord, RenameRequest, RestoreRequest,
+        RestoreSource, RestoreTrashItem, TransferConflict, TransferReport, TypedPath,
+        validate_basename,
     },
 };
 
@@ -394,51 +395,99 @@ impl Browser {
         if items.is_empty() || destination.is_collection() {
             return;
         }
+        let sources = items.iter().map(|item| item.source.clone()).collect();
+        let started = StartedTransfer {
+            destination: destination.clone(),
+            sources,
+            moving: move_sources,
+            reveal,
+        };
+        self.begin_transfer(&started, replace_cursor, |provider, request_id, emit| {
+            let request = PasteRequest {
+                id: request_id,
+                destination,
+                items,
+                move_sources,
+                verify: self.verify_copies.get(),
+            };
+            provider.paste(request, emit)
+        });
+    }
+
+    /// Goes on with a copy or move that was cut off.
+    pub fn continue_copy(self: &Rc<Self>, copy: InterruptedCopy) {
+        let started = StartedTransfer {
+            destination: copy.destination,
+            sources: copy.sources,
+            moving: copy.moving,
+            reveal: false,
+        };
+        self.begin_transfer(&started, false, |provider, id, emit| {
+            let record = copy.record;
+            provider.continue_copy(ContinueCopyRequest { id, record }, emit)
+        });
+    }
+
+    pub fn interrupted_copies(&self, done: Box<dyn FnOnce(Vec<InterruptedCopy>)>) {
+        match self.operation_provider.borrow().clone() {
+            Some(provider) => provider.interrupted_copies(done),
+            None => done(Vec::new()),
+        }
+    }
+
+    pub fn discard_copy(&self, record: PathBuf, done: Box<dyn FnOnce(Result<(), String>)>) {
+        if let Some(provider) = self.operation_provider.borrow().clone() {
+            provider.discard_copy(record, done);
+        }
+    }
+
+    fn begin_transfer(
+        self: &Rc<Self>,
+        transfer: &StartedTransfer,
+        replace_cursor: bool,
+        start: impl FnOnce(
+            &dyn OperationProvider,
+            OperationRequestId,
+            Rc<dyn Fn(OperationEvent)>,
+        ) -> LoadHandle,
+    ) {
+        let (destination, sources, moving) =
+            (&transfer.destination, &transfer.sources, transfer.moving);
         let Some(provider) = self.available_operation_provider() else {
             return;
         };
         let Some(request_id) = self.try_begin_operation() else {
             return;
         };
-        self.transfer_operation.set(Some(move_sources));
-        let copy = (!move_sources).then(CopyControl::new);
+        self.transfer_operation.set(Some(moving));
+        let copy = (!moving).then(CopyControl::new);
         self.copy_control.replace(copy.clone());
         self.operation_backgroundable.set(true);
         self.operation_description.replace(
-            items
+            sources
                 .first()
-                .map(|item| item.source.display_name())
+                .map(Location::display_name)
                 .unwrap_or_default(),
         );
         self.state.borrow_mut().set_selectionless_removals(
-            items
+            sources
                 .iter()
-                .filter(|_| move_sources && !replace_cursor)
-                .map(|item| item.source.clone()),
+                .filter(|_| moving && !replace_cursor)
+                .cloned(),
         );
         self.transfer_destination.replace(Some(destination.clone()));
-        self.set_operation_destination(OperationDestination::Folder(&destination));
-        self.transfer_reveal.set(reveal);
+        self.set_operation_destination(OperationDestination::Folder(destination));
+        self.transfer_reveal.set(transfer.reveal);
         self.emit(BrowserEvent::TransferStarted {
-            total: items.len(),
-            moving: move_sources,
+            total: sources.len(),
+            moving,
         });
         let mut refresh_locations = HashSet::from([destination.clone()]);
-        if move_sources {
-            for parent in items.iter().filter_map(|item| item.source.parent()) {
-                refresh_locations.insert(parent);
-            }
+        if moving {
+            refresh_locations.extend(sources.iter().filter_map(Location::parent));
         }
-        let load = provider.paste(
-            PasteRequest {
-                id: request_id,
-                destination,
-                items,
-                move_sources,
-                verify: self.verify_copies.get(),
-            },
-            self.operation_callback(request_id, false, refresh_locations),
-        );
+        let emit = self.operation_callback(request_id, false, refresh_locations);
+        let load = start(&*provider, request_id, emit);
         if let Some(copy) = copy {
             copy.attach(load.pause_gate());
         }
@@ -673,6 +722,14 @@ impl NewEntry {
             template: None,
         }
     }
+}
+
+/// What the window is told of a transfer.
+struct StartedTransfer {
+    destination: Location,
+    sources: Vec<Location>,
+    moving: bool,
+    reveal: bool,
 }
 
 struct Transfer {

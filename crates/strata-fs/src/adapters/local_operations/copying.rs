@@ -240,6 +240,7 @@ pub(super) async fn copy_new_recursively_on_filesystem(
         leave_out: left.as_ref().is_some_and(|left| left.goes_on),
         left,
         verify: false,
+        record: None,
     };
     copy_new_with_ownership(source, target, copy)
         .await
@@ -256,6 +257,7 @@ pub(super) struct NewCopy {
     pub(super) left: Option<LeftOut>,
     pub(super) leave_out: bool,
     pub(super) verify: bool,
+    pub(super) record: Option<copy_engine::ItemRecord>,
 }
 
 pub(super) async fn copy_new_with_ownership(
@@ -299,6 +301,7 @@ async fn copy_native(
         names: copy.names,
         verify: copy.verify,
         leave_out: copy.leave_out,
+        record: copy.record,
         ..copy_engine::Options::default()
     };
     let copied = copy_engine::copy_local(

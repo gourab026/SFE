@@ -144,6 +144,7 @@ pub(in crate::adapters::local_operations) struct ParallelCopy<'a> {
     pub(in crate::adapters::local_operations) transferring: Transferring,
     pub(in crate::adapters::local_operations) settling: &'a mut Settling,
     pub(in crate::adapters::local_operations) variants: &'a mut CaseVariants,
+    pub(in crate::adapters::local_operations) record: Option<&'a PasteRecord>,
 }
 
 /// How each worker transfers its file.
@@ -267,6 +268,11 @@ impl ParallelCopy<'_> {
         renamed: &mut Vec<RenamedItem>,
     ) {
         self.variants.saved(plan.index, &transferred.target).await;
+        if let Some(record) = self.record {
+            record
+                .note_published(plan.index, &transferred.target, true)
+                .await;
+        }
         let aliased = taken == Taken::Number;
         renamed.extend(renamed_plan(plan, &transferred.target, aliased));
         let moving = self.transferring.moving;
@@ -328,6 +334,7 @@ async fn transfer_planned(
     let options = copy_engine::Options {
         names: copying.names.clone(),
         verify: copying.verify,
+        record: copying.record.clone(),
         ..copy_engine::Options::default()
     };
     let copied = copy_engine::copy_local(

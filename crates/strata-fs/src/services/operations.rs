@@ -149,7 +149,7 @@ pub struct CreateDirectoryRequest {
     pub unique_name: bool,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
 pub enum TransferConflict {
     FailIfExists,
     ReplaceExisting,
@@ -341,6 +341,24 @@ pub struct RestoreRequest {
 pub struct RecoverRequest {
     pub id: OperationRequestId,
     pub container: Location,
+}
+
+/// A copy or move that was cut off, by a crash or a drive that went away.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct InterruptedCopy {
+    /// What names it to [`OperationProvider::continue_copy`].
+    pub record: PathBuf,
+    pub destination: Location,
+    pub sources: Vec<Location>,
+    pub moving: bool,
+    /// Every drive it needs is there.
+    pub ready: bool,
+}
+
+#[derive(Clone, Debug)]
+pub struct ContinueCopyRequest {
+    pub id: OperationRequestId,
+    pub record: PathBuf,
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -830,6 +848,20 @@ pub trait OperationProvider {
     fn restore(&self, request: RestoreRequest, emit: Rc<dyn Fn(OperationEvent)>) -> LoadHandle;
     fn recover(&self, request: RecoverRequest, emit: Rc<dyn Fn(OperationEvent)>) -> LoadHandle;
     fn sweep_probes(&self, _folder: &Location, _names: &[OsString]) {}
+    fn interrupted_copies(&self, done: Box<dyn FnOnce(Vec<InterruptedCopy>)>) {
+        done(Vec::new());
+    }
+    fn continue_copy(
+        &self,
+        _request: ContinueCopyRequest,
+        _emit: Rc<dyn Fn(OperationEvent)>,
+    ) -> LoadHandle {
+        LoadHandle::new(|| {})
+    }
+    /// Removes what a cut-off copy left under hidden names, and nothing else.
+    fn discard_copy(&self, _record: PathBuf, done: Box<dyn FnOnce(Result<(), String>)>) {
+        done(Ok(()));
+    }
     fn review_leftovers(
         &self,
         _folder: &Location,

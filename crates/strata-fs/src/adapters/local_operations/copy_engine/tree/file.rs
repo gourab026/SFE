@@ -16,6 +16,13 @@ pub(in crate::adapters::local_operations::copy_engine) struct File {
     pub(super) completion: Completion,
 }
 
+/// The file a copy writes to.
+struct Writable {
+    stat: EntryStat,
+    /// An earlier run wrote it, perhaps to its end.
+    goes_on: bool,
+}
+
 type LinkKey = (usize, u64, u64);
 type Target = (PathBuf, (OwnedFd, Option<LocalFileIdentity>));
 
@@ -109,12 +116,19 @@ impl File {
             Some(opened) => opened,
             None => open_one_name(fs, at, stat, &copy.cancelled)?,
         };
-        let (path, (fd, expected)) = self.target_file(tree).map_err(Failure::on_target)?;
+        let earlier = self.earlier_file(tree);
+        let goes_on = earlier.is_some();
+        let (path, (fd, expected)) = match earlier {
+            Some(fd) => (self.path.clone(), (fd, None)),
+            None => self.target_file(tree).map_err(Failure::on_target)?,
+        };
         let name = file_name(&path);
         let target = Entry::new(&*self.target, &name);
-        let created = fs.stat_fd(fd.as_fd()).map_err(Failure::Target)?;
-        self.take_created(tree, &path, (expected, &created))?;
+        let stat = fs.stat_fd(fd.as_fd()).map_err(Failure::Target)?;
+        let created = Writable { stat, goes_on };
+        self.take_created(tree, &path, (expected, &created.stat))?;
         let mut written = self.write((copy, data), &source, (fd, target, &created));
+        let created = created.stat;
         if !matches!(written, Ok(Some(_))) {
             let attributes = copy.written_attributes(created.identity);
             let ours = (created.identity, attributes);
@@ -176,6 +190,16 @@ impl File {
             }),
         };
         tree.links.role(tree.copy.fs, &self.mount, name)
+    }
+
+    /// What an earlier run of a continued copy wrote, now at its place in this one.
+    fn earlier_file(&self, tree: &Tree) -> Option<OwnedFd> {
+        if self.claimed.is_some() || !tree.copy.counted {
+            return None;
+        }
+        let name = file_name(&self.path);
+        tree.copy
+            .take_earlier(&self.path, Entry::new(&*self.target, &name))
     }
 
     fn target_file(&self, tree: &Tree) -> Result<Target, Failure> {
@@ -242,9 +266,10 @@ impl File {
         &self,
         (copy, data): (&Copy, &mut Data),
         source: &Opened,
-        (fd, target, created): (OwnedFd, Entry<'_>, &EntryStat),
+        (fd, target, created): (OwnedFd, Entry<'_>, &Writable),
     ) -> Result<Option<manifest::Read>, Failure> {
         let fs = copy.fs;
+        let goes_on = created.goes_on;
         let parent = &self.parent;
         let written = Written {
             fd: fd.as_fd(),
@@ -252,7 +277,16 @@ impl File {
             parent,
             mount: &self.mount,
         };
-        let Some((snapshot, read)) = copy.copy_file(data, source, written)? else {
+        let created = &created.stat;
+        let finished = match goes_on {
+            true => copy.finished_earlier(source, (fd.as_fd(), created))?,
+            false => None,
+        };
+        let copied = match finished {
+            Some(finished) => Some(finished),
+            None => copy.copy_file(data, source, written)?,
+        };
+        let Some((snapshot, read)) = copied else {
             return Ok(None);
         };
         copy.apply_metadata((fd.as_fd(), created), &snapshot, (parent, &self.mount))

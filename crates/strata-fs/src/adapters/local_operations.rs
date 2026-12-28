@@ -162,6 +162,7 @@ mod fs_ops;
 #[cfg(any(test, feature = "test-support"))]
 pub mod fs_quirks;
 mod holders;
+mod journal;
 mod leftovers;
 pub(super) use leftovers::Deadline;
 mod merge_aside;
@@ -747,6 +748,27 @@ impl OperationProvider for LocalOperationProvider {
 
     fn recover(&self, request: RecoverRequest, emit: Rc<dyn Fn(OperationEvent)>) -> LoadHandle {
         leftovers::start_recovery(request, emit)
+    }
+
+    fn interrupted_copies(&self, done: Box<dyn FnOnce(Vec<crate::services::InterruptedCopy>)>) {
+        glib::MainContext::default().spawn_local(async move {
+            let found = gio::spawn_blocking(paste::interrupted).await;
+            done(found.unwrap_or_default());
+        });
+    }
+
+    fn continue_copy(
+        &self,
+        request: crate::services::ContinueCopyRequest,
+        emit: Rc<dyn Fn(OperationEvent)>,
+    ) -> LoadHandle {
+        paste::continue_paste(request, emit)
+    }
+
+    fn discard_copy(&self, record: PathBuf, done: Box<dyn FnOnce(Result<(), String>)>) {
+        glib::MainContext::default().spawn_local(async move {
+            done(paste::discard(record).await);
+        });
     }
 
     fn sweep_probes(&self, folder: &Location, names: &[OsString]) {

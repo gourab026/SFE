@@ -23,6 +23,10 @@ pub(super) struct Copy {
     pub(super) copies: Mutex<Vec<Published>>,
     pub(super) written: Mutex<HashMap<(u64, u64), (LocalFileIdentity, manifest::State)>>,
     pub(super) leftovers: Deadline,
+    pub(super) record: Option<ItemRecord>,
+    /// The stages earlier runs of a continued copy left.
+    pub(super) earlier: OnceLock<Vec<OwnedFd>>,
+    pub(super) fills_in: bool,
 }
 
 /// Where a file's bytes go: the open target, its folder's stat, and its mount.
@@ -105,6 +109,9 @@ impl Copy {
             copies: Mutex::default(),
             written: Mutex::default(),
             leftovers,
+            record: options.record,
+            earlier: OnceLock::new(),
+            fills_in: options.fills_in,
         })
     }
 
@@ -229,6 +236,7 @@ impl Copy {
             verify: self.verify,
             leave_out: self.leaves_out,
             stopped: self.stopped.clone(),
+            ..Options::default()
         };
         Self::new(
             self.fs,
