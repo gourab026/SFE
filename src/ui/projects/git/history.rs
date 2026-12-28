@@ -14,7 +14,7 @@ use super::{
     Git, graph,
     last::CommitView,
     on_click,
-    parts::{button, clear, filling, label, strip},
+    parts::{button, clear, filling, label, mark_selected, strip},
 };
 use crate::{
     assets::{self, icons},
@@ -248,21 +248,14 @@ impl History {
 
     fn select(&self, git: &Git, id: &str) {
         self.selected.replace(Some(id.to_owned()));
-        let page = self.page.borrow();
+        let place = self
+            .page
+            .borrow()
+            .entries
+            .iter()
+            .position(|entry| entry.id == id);
         // The heading comes first.
-        let mut row = self.rows.first_child().and_then(|row| row.next_sibling());
-        for entry in &page.entries {
-            let Some(shown) = row else {
-                break;
-            };
-            if entry.id == id {
-                shown.add_css_class("selected");
-            } else {
-                shown.remove_css_class("selected");
-            }
-            row = shown.next_sibling();
-        }
-        drop(page);
+        mark_selected(&self.rows, 0, place.map(|place| place + 1));
         self.show_details(git);
     }
 

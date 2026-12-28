@@ -15,6 +15,7 @@ use gtk::{gio, glib, prelude::*};
 use self::{
     bar::Bar,
     commit::CommitBox,
+    conflicts::Conflicts,
     diff::DiffView,
     files::Files,
     history::History,
@@ -26,7 +27,7 @@ use self::{
 use super::panel::column;
 use crate::{
     model::Location,
-    services::git::{Approvals, Changer, Denied, Look},
+    services::git::{Approvals, Changer, Denied, Look, Unfinished},
     ui::{
         browser::{WeakBrowserView, launch_terminal},
         latest::Latest,
@@ -38,6 +39,7 @@ mod bar;
 mod branches;
 mod commands;
 mod commit;
+mod conflicts;
 mod details;
 mod diff;
 mod discard;
@@ -79,6 +81,8 @@ pub(super) struct Git {
     diff: DiffView,
     /// The last commit, while there is nothing else to show.
     last: Rc<CommitView>,
+    /// Takes the place of the changes during a merge.
+    conflicts: Rc<Conflicts>,
     history: History,
     shows_history: Cell<bool>,
 }
@@ -113,6 +117,7 @@ impl Git {
                 commit: CommitBox::new(weak),
                 diff: DiffView::new(weak),
                 last: CommitView::new(weak, true),
+                conflicts: Conflicts::new(weak),
                 history: History::new(weak),
                 shows_history: Cell::default(),
             };
@@ -128,6 +133,7 @@ impl Git {
             git.widget.append(&git.notice.widget);
             git.widget.append(&git.surface);
             git.widget.append(&git.last.widget);
+            git.widget.append(&git.conflicts.widget);
             git.widget.append(&git.history.widget);
             git
         });
@@ -165,6 +171,7 @@ impl Git {
         self.commit.clear();
         self.diff.show(None, None);
         self.last.show(self, None);
+        self.conflicts.forget();
         self.history.forget();
         self.bar
             .show_place(self.top.borrow().as_deref(), &self.tops.borrow());
@@ -244,17 +251,23 @@ impl Git {
             self.show_unfinished(before.as_deref(), &look);
         }
         // The content of a file can change while its place in the list does not.
-        self.show_file();
+        if self.is_merging() {
+            self.conflicts.read(self);
+        } else {
+            self.show_file();
+        }
     }
 
     fn show_unfinished(&self, before: Option<&Look>, look: &Look) {
         let was = before.and_then(|before| before.unfinished);
         match look.unfinished {
+            // The page itself shows what is left to do.
+            Some(Unfinished::Merge) => {}
             Some(unfinished) => {
                 let (message, remedy) = started_elsewhere(unfinished);
                 self.tell(&message, remedy);
             }
-            None if was.is_some() => self.notice.hide(),
+            None if was.is_some_and(|was| was != Unfinished::Merge) => self.notice.hide(),
             None => {}
         }
     }
@@ -280,6 +293,7 @@ impl Git {
     fn hide_parts(&self) {
         self.surface.set_visible(false);
         self.last.widget.set_visible(false);
+        self.conflicts.widget.set_visible(false);
         self.history.widget.set_visible(false);
     }
 
@@ -288,17 +302,29 @@ impl Git {
         let Some(look) = self.seen() else {
             return;
         };
-        let history = self.shows_history.get();
+        let (history, merging) = (self.shows_history.get(), self.is_merging());
         let last = look
             .last
             .as_ref()
-            .filter(|_| !history && look.files.is_empty());
-        self.surface.set_visible(!history && last.is_none());
+            .filter(|_| !history && !merging && look.files.is_empty());
+        self.surface
+            .set_visible(!history && !merging && last.is_none());
+        if merging {
+            self.conflicts.widget.set_visible(!history);
+        } else {
+            self.conflicts.forget();
+        }
         self.last.show(self, last);
         self.history.widget.set_visible(history);
         if history {
             self.history.read(self);
         }
+    }
+
+    fn is_merging(&self) -> bool {
+        let look = self.look.borrow();
+        look.as_ref()
+            .is_some_and(|look| look.unfinished == Some(Unfinished::Merge))
     }
 
     /// Goes to the other part when the bar says so.

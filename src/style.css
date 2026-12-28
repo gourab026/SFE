@@ -8877,11 +8877,13 @@ button.git-action:focus-visible,
 .git-notice.working { border-color: @strata_accent; }
 .git-notice.done { border-color: @strata_tag_green; }
 .git-notice.warning { border-color: @strata_tag_yellow; }
+.git-notice.conflict { border-color: @strata_tag_orange; }
 .git-notice.error { border-color: @strata_tag_red; }
 
 .git-notice.working .git-mark { color: @strata_accent; }
 .git-notice.done .git-mark { color: @strata_tag_green; }
 .git-notice.warning .git-mark { color: @strata_tag_yellow; }
+.git-notice.conflict .git-mark { color: @strata_tag_orange; }
 .git-notice.error .git-mark { color: @strata_tag_red; }
 
 .git-note {
@@ -8915,6 +8917,25 @@ button.git-action:focus-visible,
 .git-line.removed { background: alpha(@strata_tag_red, 0.14); }
 .git-line.added .git-sign { color: @strata_tag_green; }
 .git-line.removed .git-sign { color: @strata_tag_red; }
+
+.git-line.mine { background: alpha(@strata_accent, 0.16); }
+.git-line.theirs { background: alpha(@strata_tag_purple, 0.16); }
+.git-line.result { background: alpha(@strata_tag_green, 0.16); }
+
+.git-side {
+  min-width: 8px;
+  min-height: 8px;
+  border-radius: 2px;
+  background: @strata_accent;
+}
+
+.git-strip.theirs .git-side { background: @strata_tag_purple; }
+.git-strip.result .git-side { background: @strata_tag_green; }
+
+.git-strip.result {
+  border-top: 1px solid alpha(@strata_border, 0.7);
+  background: alpha(@strata_text, 0.03);
+}
 
 .git-line-number {
   font-size: 0.92em;

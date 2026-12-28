@@ -28,6 +28,22 @@ pub(super) enum RowKind {
         old: Option<usize>,
         new: Option<usize>,
     },
+    /// A line of one version only, with its number and the look it has.
+    Plain { number: usize, class: &'static str },
+}
+
+impl Row {
+    pub(in crate::ui::projects::git) fn plain(
+        number: usize,
+        text: &[u8],
+        class: &'static str,
+    ) -> Self {
+        Self {
+            kind: RowKind::Plain { number, class },
+            text: shown(text),
+            covers: 0..0,
+        }
+    }
 }
 
 pub(in crate::ui::projects::git) fn rows_of(diff: &Diff) -> Vec<Row> {

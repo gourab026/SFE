@@ -18,7 +18,8 @@ use super::{
     history::short_id,
     on_click,
     parts::{
-        action, button, clear, counts, file_content, file_name, filling, label, letter, strip,
+        action, button, clear, counts, file_content, file_name, filling, label, letter,
+        mark_selected, strip,
     },
 };
 use crate::{
@@ -287,17 +288,7 @@ impl CommitView {
             Some(shown) if index < shown.files.len() => shown.selected = index,
             _ => return,
         }
-        let first = self.pager.range().start;
-        let rows = self.rows.observe_children();
-        for number in 0..rows.n_items() {
-            let row = rows.item(number).and_downcast::<gtk::Widget>();
-            let is_selected = first + number as usize == index;
-            match row {
-                Some(row) if is_selected => row.add_css_class("selected"),
-                Some(row) => row.remove_css_class("selected"),
-                None => {}
-            }
-        }
+        mark_selected(&self.rows, self.pager.range().start, Some(index));
         self.show_file(git);
     }
 

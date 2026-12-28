@@ -12,7 +12,7 @@ use gtk::prelude::*;
 
 use super::{
     Git, discard, on_click,
-    parts::{action, change_of, clear, file_content, file_name, filling, strip},
+    parts::{action, change_of, clear, file_content, file_name, filling, mark_selected, strip},
 };
 use crate::{
     i18n::{self, tr},
@@ -250,17 +250,7 @@ impl Files {
         self.selected.replace(Some(path.to_owned()));
         let look = self.look.borrow().clone();
         let place = look.and_then(|look| look.files.iter().position(|file| file.path == path));
-        let mut row = self.rows.first_child();
-        let mut index = self.pager.range().start;
-        while let Some(shown) = row {
-            if Some(index) == place {
-                shown.add_css_class("selected");
-            } else {
-                shown.remove_css_class("selected");
-            }
-            row = shown.next_sibling();
-            index += 1;
-        }
+        mark_selected(&self.rows, self.pager.range().start, place);
         git.show_file();
     }
 

@@ -140,3 +140,51 @@ fn marks_that_do_not_fit_together_are_not_taken_apart() {
         assert_eq!(found.map(|found| found.count()), expected, "{text}");
     }
 }
+
+#[test]
+fn a_merge_says_what_comes_in_and_how_much_is_left() {
+    let (repository, changer, _) = merging();
+    let left = |changer: &Changer| -> Vec<(String, Option<usize>)> {
+        let files = changer.merging().expect("merging").files.into_iter();
+        files
+            .map(|(file, left)| (file.path.display().to_string(), left))
+            .collect()
+    };
+    let named =
+        |names: [(&str, Option<usize>); 3]| names.map(|(name, left)| (name.to_owned(), left));
+    let before = named([("gone", None), ("picture", None), ("text", Some(2))]);
+    assert_eq!(left(&changer), before);
+    let theirs = changer.merging().expect("merging").theirs;
+    assert_eq!(theirs.id, repository.git(&["rev-parse", "side"]));
+
+    let text = Path::new("text");
+    let conflicted = changer.conflicts_in(text).expect("conflicts");
+    let own = Choice::Own(b"own\n".to_vec());
+    changer
+        .solve(text, &conflicted, &[own, Choice::Mine])
+        .expect("solve");
+    assert_eq!(read(&repository, "text"), "1\nown\n3\n4\n5\n6\nM7\n8\n");
+    assert_eq!(left(&changer)[2].1, Some(0));
+}
+
+#[test]
+fn a_solved_file_gets_its_conflicts_back() {
+    let (repository, changer, _) = merging();
+    let trash = |path: &Path| fs::remove_file(path);
+    let [text, picture, gone] = ["text", "picture", "gone"].map(Path::new);
+    assert_eq!(changer.reopen(text, trash), Err(Denied::Moved));
+    let conflicted = changer.conflicts_in(text).expect("conflicts");
+    changer
+        .solve(text, &conflicted, &[Choice::Mine, Choice::Theirs])
+        .expect("solve");
+    for path in [picture, gone] {
+        changer.take(path, Version::Mine, trash).expect("mine");
+    }
+    assert!(unsolved(&changer).is_empty());
+    for path in [text, picture, gone] {
+        changer.reopen(path, trash).expect("reopen");
+    }
+    assert_eq!(unsolved(&changer), ["gone", "picture", "text"]);
+    assert_eq!(changer.conflicts_in(text).map(|found| found.count()), Ok(2));
+    assert_eq!(read(&repository, "gone"), "theirs\n");
+}

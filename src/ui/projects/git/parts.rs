@@ -186,6 +186,22 @@ pub(super) fn strip(class: &str) -> gtk::Box {
     strip
 }
 
+/// Marks the row of the chosen entry among `rows`, which start with number `first`.
+/// The rows stay, and with them the keyboard's place.
+pub(super) fn mark_selected(rows: &gtk::Box, first: usize, selected: Option<usize>) {
+    let mut row = rows.first_child();
+    let mut index = first;
+    while let Some(shown) = row {
+        if Some(index) == selected {
+            shown.add_css_class("selected");
+        } else {
+            shown.remove_css_class("selected");
+        }
+        row = shown.next_sibling();
+        index += 1;
+    }
+}
+
 pub(super) fn clear(content: &gtk::Box) {
     while let Some(child) = content.first_child() {
         content.remove(&child);

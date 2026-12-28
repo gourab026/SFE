@@ -18,7 +18,9 @@ use crate::{
     ui::{accessibility, controls::form_check_button},
 };
 
-const CLASSES: [&str; 4] = ["block", "added", "removed", "same"];
+const CLASSES: [&str; 7] = [
+    "block", "added", "removed", "same", "mine", "theirs", "result",
+];
 const NUMBER_CHARS: i32 = 4;
 
 type Shown = Rc<RefCell<HashMap<gtk::ListItem, Rc<Line>>>>;
@@ -187,14 +189,17 @@ impl Line {
                 };
                 (class, sign, old, new)
             }
+            RowKind::Plain { number, class } => (class, "", None, Some(number)),
         };
         for other in CLASSES {
             self.widget.remove_css_class(other);
         }
         self.widget.add_css_class(class);
         let is_block = row.kind == RowKind::Block;
-        for label in [&self.old, &self.new, &self.sign] {
-            label.set_visible(!is_block);
+        let is_plain = matches!(row.kind, RowKind::Plain { .. });
+        self.new.set_visible(!is_block);
+        for label in [&self.old, &self.sign] {
+            label.set_visible(!is_block && !is_plain);
         }
         self.discard.set_visible(is_block && self.has_ticks);
         self.sign.set_text(sign);

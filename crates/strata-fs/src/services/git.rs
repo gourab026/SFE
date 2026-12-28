@@ -47,7 +47,7 @@ pub use approvals::Approvals;
 pub use branches::{Branch, Upstreamed};
 pub use change::{Changer, Denied};
 pub use changes::{Change, ChangedFile, Side};
-pub use conflicts::{Choice, ConflictFile, Conflicted, Piece, Unfinished, Version};
+pub use conflicts::{Choice, ConflictFile, Conflicted, Merging, Piece, Unfinished, Version};
 pub use details::CommittedFile;
 pub use graph::{GraphRow, graph};
 pub use history::HistoryEntry;

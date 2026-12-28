@@ -13,9 +13,8 @@ use std::{
 
 use gtk::{gio, glib, prelude::*};
 
-use self::lines::Row;
 pub(super) use self::{
-    lines::{MOST_LINES, rows_of},
+    lines::{MOST_LINES, Row, rows_of},
     list::Rows,
 };
 use super::{

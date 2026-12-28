@@ -12,7 +12,7 @@ use std::{
 
 use strata_core::storage;
 
-use super::{Changer, Denied};
+use super::{Changer, Denied, HistoryEntry};
 
 const MAX_TEXT: u64 = 8 * 1024 * 1024;
 
@@ -34,13 +34,23 @@ pub struct ConflictFile {
     pub theirs: bool,
 }
 
+/// A merge that waits for its conflicts to be solved.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Merging {
+    /// The commit that comes in.
+    pub theirs: HistoryEntry,
+    /// Each file with the conflicts it has left. `None` where only one version of the
+    /// whole file can be taken.
+    pub files: Vec<(ConflictFile, Option<usize>)>,
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Version {
     Mine,
     Theirs,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Choice {
     /// Not decided yet.
     Open,
@@ -48,6 +58,8 @@ pub enum Choice {
     Theirs,
     /// Mine first, then theirs.
     Both,
+    /// What the user wrote instead.
+    Own(Vec<u8>),
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -65,7 +77,7 @@ pub enum Piece {
 }
 
 /// A file with conflicts as the user saw it.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct Conflicted {
     pub pieces: Vec<Piece>,
     seen: Vec<u8>,
@@ -92,6 +104,29 @@ impl Changer {
     pub(super) fn refuse_unfinished(&self) -> Result<(), Denied> {
         self.unfinished()?
             .map_or(Ok(()), |found| Err(Denied::Unfinished(found)))
+    }
+
+    pub fn merging(&self) -> Result<Merging, Denied> {
+        self.need_merge()?;
+        let files = self.conflict_files()?.into_iter().map(|file| {
+            let left = self.left_in(&file);
+            (file, left)
+        });
+        Ok(Merging {
+            files: files.collect(),
+            theirs: self.entry("MERGE_HEAD")?,
+        })
+    }
+
+    fn left_in(&self, file: &ConflictFile) -> Option<usize> {
+        if file.solved {
+            return Some(0);
+        }
+        if !(file.mine && file.theirs) {
+            return None;
+        }
+        let pieces = read_pieces(&self.read_text(&file.path).ok()?)?;
+        Some(count(&pieces))
     }
 
     /// Every file that had a conflict in this merge.
@@ -186,6 +221,35 @@ impl Changer {
         self.with_paths(&["add"], &[path])
     }
 
+    /// Brings back the conflicts of a solved file. The present one goes to the Trash
+    /// first.
+    pub fn reopen(
+        &self,
+        path: &Path,
+        to_trash: impl Fn(&Path) -> io::Result<()>,
+    ) -> Result<(), Denied> {
+        self.need_merge()?;
+        let mut files = self.conflict_files()?.into_iter();
+        let file = files.find(|file| file.path == path && file.solved);
+        let file = file.ok_or(Denied::Moved)?;
+        let place = self.place(path)?;
+        match place.symlink_metadata() {
+            Ok(found) if found.is_dir() => return Err(Denied::OtherRepository),
+            Ok(_) => to_trash(&place).map_err(|_| Denied::NotInTrash(path.to_owned()))?,
+            Err(_) => {}
+        }
+        if file.mine && file.theirs {
+            return self.with_paths(&["checkout", "--quiet", "--merge"], &[path]);
+        }
+        let mut unresolve = ["update-index", "--unresolve", "--"]
+            .map(OsStr::new)
+            .to_vec();
+        unresolve.push(path.as_os_str());
+        self.locally(&unresolve, "")?;
+        let option = if file.mine { "--ours" } else { "--theirs" };
+        self.with_paths(&["checkout", "--quiet", option], &[path])
+    }
+
     pub fn complete_merge(&self, seen: &str) -> Result<Option<String>, Denied> {
         self.refuse_moved(seen)?;
         self.need_merge()?;
@@ -256,10 +320,7 @@ impl Changer {
 impl Conflicted {
     /// How many conflicts are left.
     pub fn count(&self) -> usize {
-        let conflicts = self.pieces.iter();
-        conflicts
-            .filter(|piece| matches!(piece, Piece::Conflict { .. }))
-            .count()
+        count(&self.pieces)
     }
 
     /// The file with `choices` applied, `None` when there is not one for each conflict.
@@ -287,10 +348,18 @@ impl Conflicted {
                 Choice::Mine => text.extend_from_slice(mine),
                 Choice::Theirs => text.extend_from_slice(theirs),
                 Choice::Both => text.extend(mine.iter().chain(theirs)),
+                Choice::Own(own) => text.extend_from_slice(own),
             }
         }
         Some(text)
     }
+}
+
+fn count(pieces: &[Piece]) -> usize {
+    let conflicts = pieces.iter();
+    conflicts
+        .filter(|piece| matches!(piece, Piece::Conflict { .. }))
+        .count()
 }
 
 /// Reads `100644 <id> 2<tab>path`.

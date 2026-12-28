@@ -26,7 +26,27 @@ pub struct HistoryEntry {
     pub path: Option<PathBuf>,
 }
 
+const LOG: [&str; 8] = [
+    "log",
+    "-z",
+    "--no-color",
+    "--no-show-signature",
+    "--no-ext-diff",
+    "--date-order",
+    "--decorate=short",
+    FIELDS,
+];
+
 impl Changer {
+    /// The one commit `name` stands for.
+    pub(super) fn entry(&self, name: &str) -> Result<HistoryEntry, Denied> {
+        let mut arguments = LOG.to_vec();
+        arguments.extend(["--max-count=1", name, "--"]);
+        let output = self.locally(&arguments, "")?;
+        let entry = read(&output).and_then(|mut entries| entries.pop());
+        entry.ok_or(Denied::Unreadable)
+    }
+
     /// `count` commits after the newest `skip`, newest first. With `file`, only those
     /// that changed it, also under its earlier names.
     pub fn history(
@@ -38,18 +58,7 @@ impl Changer {
         if self.head()?.is_none() {
             return Ok(Vec::new());
         }
-        let mut arguments: Vec<OsString> = [
-            "log",
-            "-z",
-            "--no-color",
-            "--no-show-signature",
-            "--no-ext-diff",
-            "--date-order",
-            "--decorate=short",
-            FIELDS,
-        ]
-        .map(OsString::from)
-        .into();
+        let mut arguments: Vec<OsString> = LOG.map(OsString::from).into();
         arguments.push(format!("--skip={skip}").into());
         arguments.push(format!("--max-count={count}").into());
         if let Some(file) = file {
