@@ -148,6 +148,7 @@ mod copying;
 use copying::*;
 mod moving;
 use moving::*;
+pub mod backup;
 mod copy_engine;
 mod create_entry;
 mod create_links;

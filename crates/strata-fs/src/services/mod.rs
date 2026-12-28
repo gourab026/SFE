@@ -3,6 +3,7 @@
 pub(crate) mod actions;
 pub mod appimage;
 pub mod background_index;
+pub mod backup;
 pub mod cleanup;
 pub mod compare;
 pub mod disk_usage;
