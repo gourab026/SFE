@@ -1422,5 +1422,12 @@
   "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Megjelöli azokat a fájlokat, amelyek a mappa utolsó megnyitása óta érkeztek. Az SFE kódolt neveket tárol ezen a számítógépen; a Ki törli őket.",
   "Right-click menu": "Jobb gombos menü",
   "Show all rows": "Minden sor megjelenítése",
-  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Vegye ki a pipát abból, amit sosem használ. A Megnyitás és az Áthelyezés a Kukába mindig megmarad, a gyorsbillentyűk pedig tovább működnek."
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Vegye ki a pipát abból, amit sosem használ. A Megnyitás és az Áthelyezés a Kukába mindig megmarad, a gyorsbillentyűk pedig tovább működnek.",
+  "NOTE": "JEGYZET",
+  "Note": "Jegyzet",
+  "This drive can't store notes.": "Ez a meghajtó nem tud jegyzeteket tárolni.",
+  "You can't change this item's note.": "Ennek az elemnek a jegyzete nem módosítható.",
+  "Only files and folders can have notes.": "Csak fájloknak és mappáknak lehet jegyzete.",
+  "This note is too long to save. 2,000 characters fit at most.": "Ez a jegyzet túl hosszú a mentéshez. Legfeljebb 2000 karakter fér el.",
+  "Could not read or save the note: %{error}": "A jegyzet olvasása vagy mentése nem sikerült: %{error}"
 }

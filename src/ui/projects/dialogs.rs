@@ -153,7 +153,7 @@ pub(super) fn add_snippet(anchor: &impl IsA<gtk::Widget>, project: &str) {
 }
 
 /// A plain text area that leaves Tab to move between controls.
-pub(super) fn text_area(height: i32) -> (gtk::ScrolledWindow, gtk::TextView) {
+pub(in crate::ui) fn text_area(height: i32) -> (gtk::ScrolledWindow, gtk::TextView) {
     let text = gtk::TextView::builder()
         .wrap_mode(gtk::WrapMode::WordChar)
         .accepts_tab(false)
@@ -174,7 +174,7 @@ pub(super) fn text_area(height: i32) -> (gtk::ScrolledWindow, gtk::TextView) {
     (scroll, text)
 }
 
-pub(super) fn buffer_text(buffer: &gtk::TextBuffer) -> String {
+pub(in crate::ui) fn buffer_text(buffer: &gtk::TextBuffer) -> String {
     let (start, end) = buffer.bounds();
     buffer.text(&start, &end, false).into()
 }

@@ -21,6 +21,7 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 mod media;
+mod note;
 mod tags;
 
 const SIZE_PROGRESS_INTERVAL: Duration = Duration::from_millis(150);
@@ -624,6 +625,7 @@ impl ViewState {
             .filter(|_| !trash_root && !super::paths::is_trash_location(&location))
         {
             layout.body.append(&tags::section(path.to_path_buf()));
+            layout.body.append(&note::section(path.to_path_buf()));
         }
 
         layout.actions.add_css_class("properties-actions");

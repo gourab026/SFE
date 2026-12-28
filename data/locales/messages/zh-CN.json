@@ -1422,5 +1422,12 @@
   "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "标记自上次打开文件夹后新增的文件。SFE 在此电脑上保存打乱后的名称；关闭会将其清除。",
   "Right-click menu": "右键菜单",
   "Show all rows": "显示所有项目",
-  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "取消勾选您从不使用的项目。“打开”和“移到回收站”始终保留，快捷键仍然有效。"
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "取消勾选您从不使用的项目。“打开”和“移到回收站”始终保留，快捷键仍然有效。",
+  "NOTE": "备注",
+  "Note": "备注",
+  "This drive can't store notes.": "此驱动器无法存储备注。",
+  "You can't change this item's note.": "您无法更改此项目的备注。",
+  "Only files and folders can have notes.": "只有文件和文件夹可以有备注。",
+  "This note is too long to save. 2,000 characters fit at most.": "此备注过长，无法保存。最多 2,000 个字符。",
+  "Could not read or save the note: %{error}": "无法读取或保存备注：%{error}"
 }

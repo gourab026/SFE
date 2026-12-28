@@ -1422,5 +1422,12 @@
   "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.",
   "Right-click menu": "Right-click menu",
   "Show all rows": "Show all rows",
-  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working."
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.",
+  "NOTE": "NOTE",
+  "Note": "Note",
+  "This drive can't store notes.": "This drive can't store notes.",
+  "You can't change this item's note.": "You can't change this item's note.",
+  "Only files and folders can have notes.": "Only files and folders can have notes.",
+  "This note is too long to save. 2,000 characters fit at most.": "This note is too long to save. 2,000 characters fit at most.",
+  "Could not read or save the note: %{error}": "Could not read or save the note: %{error}"
 }

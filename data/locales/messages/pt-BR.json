@@ -1422,5 +1422,12 @@
   "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Marca os arquivos que chegaram desde a última vez que você abriu a pasta. O SFE guarda nomes embaralhados neste computador; Desligado os apaga.",
   "Right-click menu": "Menu de contexto",
   "Show all rows": "Mostrar todas as linhas",
-  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Desmarque o que você nunca usa. Abrir e Mover para a lixeira sempre ficam, e os atalhos continuam funcionando."
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Desmarque o que você nunca usa. Abrir e Mover para a lixeira sempre ficam, e os atalhos continuam funcionando.",
+  "NOTE": "NOTA",
+  "Note": "Nota",
+  "This drive can't store notes.": "Esta unidade não pode armazenar notas.",
+  "You can't change this item's note.": "Você não pode alterar a nota deste item.",
+  "Only files and folders can have notes.": "Somente arquivos e pastas podem ter notas.",
+  "This note is too long to save. 2,000 characters fit at most.": "Esta nota é longa demais para salvar. Cabem no máximo 2.000 caracteres.",
+  "Could not read or save the note: %{error}": "Não foi possível ler ou salvar a nota: %{error}"
 }

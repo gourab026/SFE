@@ -1422,5 +1422,12 @@
   "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "폴더를 마지막으로 연 이후 추가된 파일을 표시합니다. SFE는 알아볼 수 없게 바꾼 이름을 이 컴퓨터에 보관하며, 끄면 지웁니다.",
   "Right-click menu": "마우스 오른쪽 버튼 메뉴",
   "Show all rows": "모든 항목 표시",
-  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "사용하지 않는 항목의 선택을 해제하세요. 열기와 휴지통으로 이동은 항상 남으며 단축키는 계속 작동합니다."
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "사용하지 않는 항목의 선택을 해제하세요. 열기와 휴지통으로 이동은 항상 남으며 단축키는 계속 작동합니다.",
+  "NOTE": "메모",
+  "Note": "메모",
+  "This drive can't store notes.": "이 드라이브에는 메모를 저장할 수 없습니다.",
+  "You can't change this item's note.": "이 항목의 메모를 변경할 수 없습니다.",
+  "Only files and folders can have notes.": "파일과 폴더에만 메모를 달 수 있습니다.",
+  "This note is too long to save. 2,000 characters fit at most.": "메모가 너무 길어 저장할 수 없습니다. 최대 2,000자까지 가능합니다.",
+  "Could not read or save the note: %{error}": "메모를 읽거나 저장할 수 없습니다: %{error}"
 }

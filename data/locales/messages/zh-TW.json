@@ -1422,5 +1422,12 @@
   "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "標記自上次開啟資料夾後新增的檔案。SFE 在這台電腦上保存打亂後的名稱；關閉會將其清除。",
   "Right-click menu": "右鍵選單",
   "Show all rows": "顯示所有項目",
-  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "取消勾選您從不使用的項目。「開啟」和「移至垃圾桶」一律保留，快速鍵仍然有效。"
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "取消勾選您從不使用的項目。「開啟」和「移至垃圾桶」一律保留，快速鍵仍然有效。",
+  "NOTE": "備註",
+  "Note": "備註",
+  "This drive can't store notes.": "此磁碟機無法儲存備註。",
+  "You can't change this item's note.": "您無法變更此項目的備註。",
+  "Only files and folders can have notes.": "只有檔案和資料夾可以有備註。",
+  "This note is too long to save. 2,000 characters fit at most.": "此備註過長，無法儲存。最多 2,000 個字元。",
+  "Could not read or save the note: %{error}": "無法讀取或儲存備註：%{error}"
 }

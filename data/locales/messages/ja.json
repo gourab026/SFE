@@ -1422,5 +1422,12 @@
   "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "前回フォルダーを開いた後に追加されたファイルに印を付けます。SFE は名前を読めない形でこのコンピューターに保存し、オフにすると消去します。",
   "Right-click menu": "右クリックメニュー",
   "Show all rows": "すべての項目を表示",
-  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "使わない項目のチェックを外してください。「開く」と「ゴミ箱に移動」は常に残り、ショートカットも引き続き使えます。"
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "使わない項目のチェックを外してください。「開く」と「ゴミ箱に移動」は常に残り、ショートカットも引き続き使えます。",
+  "NOTE": "メモ",
+  "Note": "メモ",
+  "This drive can't store notes.": "このドライブにはメモを保存できません。",
+  "You can't change this item's note.": "この項目のメモは変更できません。",
+  "Only files and folders can have notes.": "メモを付けられるのはファイルとフォルダーだけです。",
+  "This note is too long to save. 2,000 characters fit at most.": "このメモは長すぎて保存できません。最大 2,000 文字です。",
+  "Could not read or save the note: %{error}": "メモを読み込めないか保存できませんでした: %{error}"
 }

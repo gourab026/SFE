@@ -1422,5 +1422,12 @@
   "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Markiert Dateien, die seit dem letzten Öffnen ihres Ordners dazugekommen sind. SFE speichert verschlüsselte Namen auf diesem Computer; Aus löscht sie.",
   "Right-click menu": "Kontextmenü",
   "Show all rows": "Alle Zeilen anzeigen",
-  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Entfernen Sie den Haken bei allem, was Sie nie verwenden. Öffnen und In den Papierkorb verschieben bleiben immer, und Tastenkürzel funktionieren weiter."
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Entfernen Sie den Haken bei allem, was Sie nie verwenden. Öffnen und In den Papierkorb verschieben bleiben immer, und Tastenkürzel funktionieren weiter.",
+  "NOTE": "NOTIZ",
+  "Note": "Notiz",
+  "This drive can't store notes.": "Dieses Laufwerk kann keine Notizen speichern.",
+  "You can't change this item's note.": "Sie können die Notiz dieses Elements nicht ändern.",
+  "Only files and folders can have notes.": "Nur Dateien und Ordner können Notizen haben.",
+  "This note is too long to save. 2,000 characters fit at most.": "Diese Notiz ist zu lang zum Speichern. Höchstens 2.000 Zeichen passen hinein.",
+  "Could not read or save the note: %{error}": "Die Notiz konnte nicht gelesen oder gespeichert werden: %{error}"
 }

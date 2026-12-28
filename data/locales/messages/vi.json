@@ -1422,5 +1422,12 @@
   "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Đánh dấu các tệp xuất hiện từ lần cuối bạn mở thư mục. SFE lưu tên đã xáo trộn trên máy tính này; Tắt sẽ xóa chúng.",
   "Right-click menu": "Menu chuột phải",
   "Show all rows": "Hiện tất cả các mục",
-  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Bỏ chọn những gì bạn không dùng. Mở và Chuyển vào thùng rác luôn được giữ lại, và phím tắt vẫn hoạt động."
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Bỏ chọn những gì bạn không dùng. Mở và Chuyển vào thùng rác luôn được giữ lại, và phím tắt vẫn hoạt động.",
+  "NOTE": "GHI CHÚ",
+  "Note": "Ghi chú",
+  "This drive can't store notes.": "Ổ đĩa này không thể lưu ghi chú.",
+  "You can't change this item's note.": "Bạn không thể thay đổi ghi chú của mục này.",
+  "Only files and folders can have notes.": "Chỉ tệp và thư mục mới có ghi chú.",
+  "This note is too long to save. 2,000 characters fit at most.": "Ghi chú này quá dài để lưu. Tối đa 2.000 ký tự.",
+  "Could not read or save the note: %{error}": "Không thể đọc hoặc lưu ghi chú: %{error}"
 }
