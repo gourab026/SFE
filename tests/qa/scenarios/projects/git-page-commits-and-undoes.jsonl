@@ -1,8 +1,7 @@
 {"scenario":"git-page-commits-and-undoes","modes":["columns"],"tree":{"website":{"readme.md":"# Website\n",".git":{"HEAD":"ref: refs/heads/main\n","config":"[core]\n\trepositoryformatversion = 0\n\tbare = false\n[user]\n\tname = Test\n\temail = test@example.invalid\n","objects":{},"refs":{"heads":{}}}}},"setup":[{"fs":{"path":"$data/sfe","mkdir":true,"parents":true}},{"fs":{"path":"$data/sfe/projects.json","write":"{\"version\": 1, \"projects\": [{\"id\": \"website\", \"name\": \"Launch\", \"items\": [{\"kind\": \"folder\", \"target\": \"file://$fixture/website\"}]}]}"}}],"quality":{"impact":5,"coverage":5,"criticality":5,"diagnostic":3,"score":88,"note":"Only check of the Git page against a real git: a new repository, two commits and Undo, with the files and the message kept"}}
 {"wait":{"present":{"role":"button","name":"Projects"}},"message":"the Projects heading in the sidebar"}
 {"settle":{"role":"button","name":"Projects"}}
-{"click":{"role":"button","name":"Projects"}}
-{"wait":{"present":{"sidebar":"Launch"}},"message":"the heading to open and list the project"}
+{"open_menu":{"role":"button","name":"Projects"},"until":{"present":{"sidebar":"Launch"}},"message":"the heading to open and list the project"}
 {"settle":{"sidebar":"Launch"}}
 {"click":{"sidebar":"Launch"}}
 {"wait":{"present":{"role":"toggle button","name":"Git"}},"message":"the Git tab of a project with a repository"}

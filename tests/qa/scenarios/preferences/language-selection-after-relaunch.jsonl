@@ -3,9 +3,9 @@
 {"open_menu":{"role":"toggle button","name":"Plus"},"until":{"present":{"role":"menu item","name":"Paramètres"}},"message":"the More menu to open"}
 {"click":{"role":"menu item","name":"Paramètres"}}
 {"wait":{"present":{"role":"button","name":"Langue"}},"message":"French language selector"}
-{"open_menu":{"role":"toggle button","name":"Langue"},"until":{"present":{"role":"label","name":"日本語"}},"open_states":["checked","pressed"],"message":"the list of languages to open"}
-{"wait":{"present":{"role":"label","name":"日本語"}},"message":"Japanese autonym"}
-{"click":{"role":"label","name":"日本語"}}
+{"open_menu":{"role":"toggle button","name":"Langue"},"until":{"present":{"role":"radio menu item","name":"日本語"}},"open_states":["checked","pressed"],"message":"the list of languages to open"}
+{"wait":{"present":{"role":"radio menu item","name":"日本語"}},"message":"Japanese autonym"}
+{"click":{"role":"radio menu item","name":"日本語"}}
 {"wait":{"pref":{"key":"language","value":"ja"}},"message":"manual language saved"}
 {"wait":{"present":{"role":"button","name":"Redémarrer maintenant"}},"message":"restart notice remains in the running French language"}
 {"expect":{"present":{"role":"button","name":"Langue"}}}
@@ -15,9 +15,9 @@
 {"open_menu":{"role":"toggle button","name":"その他"},"until":{"present":{"role":"menu item","name":"設定"}},"message":"the More menu to open"}
 {"click":{"role":"menu item","name":"設定"}}
 {"wait":{"present":{"role":"button","name":"言語"}},"message":"Japanese language selector"}
-{"open_menu":{"role":"toggle button","name":"言語"},"until":{"present":{"role":"label","name":"自動検出"}},"open_states":["checked","pressed"],"message":"the list of languages to open"}
-{"wait":{"present":{"role":"label","name":"自動検出"}},"message":"Auto-detect in Japanese"}
-{"click":{"role":"label","name":"自動検出"}}
+{"open_menu":{"role":"toggle button","name":"言語"},"until":{"present":{"role":"radio menu item","name":"自動検出"}},"open_states":["checked","pressed"],"message":"the list of languages to open"}
+{"wait":{"present":{"role":"radio menu item","name":"自動検出"}},"message":"Auto-detect in Japanese"}
+{"click":{"role":"radio menu item","name":"自動検出"}}
 {"wait":{"pref":{"key":"language","value":"auto"}},"message":"Auto-detect saved"}
 {"expect":{"present":{"role":"button","name":"言語"}}}
 {"restart":true}

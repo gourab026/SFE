@@ -14,6 +14,7 @@
 {"fs":{"path":"a.png","png":{"size":[20,40],"at":[1,1],"min":[0,128,255],"max":[0,128,255]}},"message":"the first picture turned on disk"}
 {"fs":{"path":"b.png","png":{"size":[10,30],"at":[1,1],"min":[230,40,60],"max":[230,40,60]}},"message":"the second picture turned on disk"}
 {"wait":{"selected":["a.png","b.png"],"dir":"$root"},"message":"the pictures to stay selected"}
+{"settle":{"entry":"a.png","dir":"$root"}}
 {"key":"ctrl+z"}
 {"fs":{"path":"a.png","png":{"size":[40,20],"at":[1,1],"min":[0,128,255],"max":[0,128,255]}},"message":"one undo to turn the first picture back"}
 {"fs":{"path":"b.png","png":{"size":[30,10],"at":[1,1],"min":[230,40,60],"max":[230,40,60]}},"message":"the same undo to turn the second picture back"}
