@@ -17,6 +17,9 @@ Projects are listed on the Overview and in the sidebar, which starts with **All 
 shows the eight newest below it. Ctrl+K finds them by name. No list on these pages is longer than
 eight rows; the arrows below it turn to the next ones.
 
+**All projects** also shows, below a project's name, how many changes are not committed and how many
+commits are not pushed. This is read on this computer; no server is asked.
+
 ## Keyboard shortcuts
 
 | Shortcut | Action |

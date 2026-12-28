@@ -224,6 +224,16 @@ impl Page {
         let buttons = rows.iter().map(|row| row.button.clone().upcast());
         self.table.show(&buttons.collect::<Vec<gtk::Widget>>());
         self.rows.replace(rows);
+        self.show_unsent();
+    }
+
+    fn show_unsent(&self) {
+        let found = self.found.borrow();
+        for row in self.rows.borrow().iter() {
+            if let Some(found) = found.get(&row.id) {
+                row.show_unsent(&found.repositories);
+            }
+        }
     }
 
     fn show_activity(&self) {
@@ -338,6 +348,7 @@ impl Page {
                     repositories,
                 };
                 page.found.borrow_mut().insert(project.id.clone(), found);
+                page.show_unsent();
                 page.show_advice();
                 if let Some(summary) = summary {
                     activity::note(&project.id, roots, summary);
