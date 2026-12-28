@@ -8,6 +8,7 @@ use gtk::prelude::*;
 /// placeholder claims that slot; GTK's client-side decoration then supplies
 /// only the invisible resize edges, and `style.css` the outline and corners.
 pub(crate) fn claim_titlebar(window: &impl IsA<gtk::Window>) {
+    let window: &gtk::Window = window.as_ref();
     let placeholder = gtk::Box::new(gtk::Orientation::Horizontal, 0);
     placeholder.set_visible(false);
     window.set_titlebar(Some(&placeholder));
