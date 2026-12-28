@@ -513,24 +513,32 @@ pub(in crate::adapters::local_operations) fn interrupted() -> Vec<InterruptedCop
         .collect()
 }
 
+/// None without the drive: the hidden folder shows up as a leftover once it is back.
+fn stages_present(record: &journal::Record) -> Vec<PathBuf> {
+    if !record.header.destination_present() {
+        return Vec::new();
+    }
+    let stages = record.items.iter().flat_map(|item| &item.stages);
+    stages
+        .map(|stage| record.header.destination.join(stage))
+        .filter(|stage| stage.symlink_metadata().is_ok())
+        .collect()
+}
+
 /// Removes what a cut-off paste left in its hidden folders. Nothing that has its name, and no
 /// original, is touched.
 pub(in crate::adapters::local_operations) async fn discard(record: PathBuf) -> Result<(), String> {
     let opened = gio::spawn_blocking(move || {
-        journal::open_listed(&record).map(|record| (record.header.destination_present(), record))
+        journal::open_listed(&record).map(|record| (stages_present(&record), record))
     })
     .await;
-    let Some((present, record)) = opened.ok().flatten() else {
+    let Some((stages, record)) = opened.ok().flatten() else {
         return Ok(());
     };
-    // Without its drive, the hidden folder shows up as a leftover once the drive is back.
-    if present {
-        for stage in record.items.iter().flat_map(|item| &item.stages) {
-            let stage = record.header.destination.join(stage);
-            discard_incomplete_copy(gio::File::for_path(stage))
-                .await
-                .map_err(|error| crate::services::gio_error_message(&error))?;
-        }
+    for stage in stages {
+        delete_local_item(stage, gio::Cancellable::new(), None, Deadline::default())
+            .await
+            .map_err(|failure| crate::services::gio_error_message(&failure.error))?;
     }
     let _ = gio::spawn_blocking(move || record.journal.remove()).await;
     Ok(())
