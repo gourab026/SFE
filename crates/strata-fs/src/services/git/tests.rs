@@ -5,6 +5,7 @@ use std::{fs, io::Write, os::unix::fs::PermissionsExt};
 use super::*;
 
 mod change;
+mod changes;
 mod published;
 mod run;
 mod trust;

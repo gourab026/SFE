@@ -4,7 +4,7 @@ use super::*;
 use crate::services::git::{Changer, Denied};
 
 /// A repository that names its own author, so commits work without the user's settings.
-fn repository() -> Repository {
+pub(super) fn repository() -> Repository {
     let repository = Repository::empty();
     for (key, value) in [
         ("user.name", "Test"),

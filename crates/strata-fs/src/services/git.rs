@@ -25,11 +25,15 @@ use rustix::process::{Pid, Signal, kill_process_group};
 use strata_core::trusted_command;
 
 mod change;
+mod changes;
+mod patch;
 mod published;
 mod run;
 mod trust;
 
 pub use change::{Changer, Denied};
+pub use changes::{Change, ChangedFile, Side};
+pub use patch::{Diff, DiffLine, Hunk, LineKind};
 pub use published::{
     Commit, GitHubRepository, Published, Upstream, published, remote_branches, remote_commits,
 };

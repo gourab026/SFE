@@ -23,6 +23,12 @@ pub enum Denied {
     Ask(Programs),
     /// Something else changed the repository since the user looked at it.
     Moved,
+    /// The file has no lines that could be ticked one by one.
+    WholeFileOnly,
+    /// The conflict in it has to be solved first.
+    Conflict,
+    /// The folder is a repository of its own.
+    OtherRepository,
     Failed(Failure),
 }
 
@@ -76,7 +82,15 @@ impl Changer {
         self.head()
     }
 
-    fn locally(&self, arguments: &[impl AsRef<OsStr>], input: &str) -> Result<Vec<u8>, Failure> {
+    pub(super) fn top(&self) -> &Path {
+        &self.top
+    }
+
+    pub(super) fn locally(
+        &self,
+        arguments: &[impl AsRef<OsStr>],
+        input: impl Into<Vec<u8>>,
+    ) -> Result<Vec<u8>, Failure> {
         Run {
             program: self.program,
             top: &self.top,
@@ -85,6 +99,6 @@ impl Changer {
             protocols: "",
             cancel: &AtomicBool::new(false),
         }
-        .run(arguments, input.as_bytes().to_vec())
+        .run(arguments, input.into())
     }
 }
