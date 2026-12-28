@@ -110,7 +110,8 @@ fn choices(chosen: Vec<PathBuf>) -> Vec<Choice> {
         let Some(folder) = glib::user_special_dir(folder) else {
             continue;
         };
-        if folder != home && choices.iter().all(|choice| choice.folder != folder) {
+        let is_offered = choices.iter().any(|choice| choice.folder == folder);
+        if folder != home && !is_offered && folder.is_dir() {
             choices.push(Choice {
                 folder,
                 chosen: is_new && is_missed,
