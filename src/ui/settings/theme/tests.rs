@@ -165,6 +165,10 @@ fn variant_choices_sync_across_windows_without_initialization_writes() {
                 .popover()
                 .expect("choice popover")
                 .child()
+                .and_downcast::<gtk::ScrolledWindow>()
+                .and_then(|scroll| scroll.child())
+                .and_downcast::<gtk::Viewport>()
+                .and_then(|viewport| viewport.child())
                 .expect("variant menu");
             menu.last_child()
                 .and_downcast::<gtk::Button>()

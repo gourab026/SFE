@@ -448,21 +448,26 @@ impl Plan {
         }
     }
 
-    /// Items an earlier run did not get to, and that are gone now.
     pub(super) fn report_missing(&self, missing: &[Location]) {
-        for source in missing {
-            let reason = rust_i18n::t!(
-                "“%{name}” is no longer where it was copied from",
-                name = source.display_name()
-            );
-            self.progress.report(not_copied(
-                source,
-                &self.destination,
-                reason.into_owned(),
-                self.request.move_sources,
-            ));
-        }
+        self.progress.report(missing_report(
+            missing,
+            &self.destination,
+            self.request.move_sources,
+        ));
     }
+}
+
+/// Items an earlier run did not get to the end of, and that are gone now.
+fn missing_report(missing: &[Location], destination: &gio::File, moving: bool) -> TransferReport {
+    let mut report = TransferReport::default();
+    for source in missing {
+        let reason = rust_i18n::t!(
+            "“%{name}” is no longer where it was copied from",
+            name = source.display_name()
+        );
+        report.extend(not_copied(source, destination, reason.into_owned(), moving));
+    }
+    report
 }
 
 pub(in crate::adapters::local_operations) fn continue_paste(
@@ -475,7 +480,7 @@ pub(in crate::adapters::local_operations) fn continue_paste(
     let _task = glib::MainContext::default().spawn_local(async move {
         let id = request.id;
         let opened = gio::spawn_blocking(move || Continuing::open(&request)).await;
-        let Some((paste, continuing)) = opened.ok().flatten() else {
+        let Some((paste, mut continuing)) = opened.ok().flatten() else {
             emit(OperationEvent::TransferFailed {
                 request_id: id,
                 completed_locations: Vec::new(),
@@ -486,6 +491,14 @@ pub(in crate::adapters::local_operations) fn continue_paste(
             return;
         };
         if paste.items.is_empty() {
+            let destination = gio_file_for_location(&paste.destination);
+            let report = missing_report(&continuing.missing(), &destination, paste.move_sources);
+            if !report.is_empty() {
+                emit(OperationEvent::ItemsReported {
+                    request_id: id,
+                    report,
+                });
+            }
             PasteRecord::go_on(continuing, &paste)
                 .close(Ending::Finished)
                 .await;
