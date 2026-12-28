@@ -24,6 +24,8 @@ pub struct Hunk {
     /// How many lines of the old content come before it.
     pub before: usize,
     pub lines: Vec<DiffLine>,
+    /// The line Git names the place by, such as the start of a function.
+    pub section: String,
 }
 
 /// The changes of one file. Removed and added lines are numbered from 0 through all
@@ -65,6 +67,7 @@ impl Diff {
                 hunks.push(Hunk {
                     before: header.before,
                     lines: Vec::new(),
+                    section: header.section,
                 });
             } else {
                 binary |= line.starts_with(b"Binary files ");
@@ -75,6 +78,11 @@ impl Diff {
             binary,
             seen: output,
         }
+    }
+
+    /// Whether both show the same changes, however Git was asked for them.
+    pub fn has_lines_of(&self, other: &Self) -> bool {
+        self.binary == other.binary && self.hunks == other.hunks
     }
 
     /// How many lines can be chosen.
@@ -137,6 +145,7 @@ struct Header {
     before: usize,
     old: usize,
     new: usize,
+    section: String,
 }
 
 impl Header {
@@ -159,6 +168,9 @@ impl Header {
             },
             old,
             new,
+            section: String::from_utf8_lossy(&ranges[end + 3..])
+                .trim()
+                .to_owned(),
         })
     }
 }

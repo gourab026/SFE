@@ -179,9 +179,7 @@ impl Changer {
         if let Some(remote) = set {
             return Ok(remote);
         }
-        let output = self.locally(&["remote"], "")?;
-        let output = String::from_utf8_lossy(&output);
-        let mut remotes: Vec<String> = output.lines().map(str::to_owned).collect();
+        let mut remotes = self.remotes()?;
         let usual = wanted.unwrap_or("origin");
         if remotes.iter().any(|remote| remote == usual) {
             return Ok(usual.to_owned());

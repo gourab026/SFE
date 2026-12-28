@@ -34,6 +34,7 @@ mod details;
 mod discard;
 mod graph;
 mod history;
+mod look;
 mod patch;
 mod picks;
 mod progress;
@@ -50,6 +51,7 @@ pub use conflicts::{Choice, ConflictFile, Conflicted, Piece, Unfinished, Version
 pub use details::CommittedFile;
 pub use graph::{GraphRow, graph};
 pub use history::HistoryEntry;
+pub use look::Look;
 pub use patch::{Diff, DiffLine, Hunk, LineKind};
 pub use picks::{Count, Picks};
 pub use progress::Progress;

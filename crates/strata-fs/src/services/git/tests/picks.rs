@@ -167,3 +167,31 @@ fn reading_leaves_the_index_as_it_is() {
     }
     assert!(fs::read(&index).expect("index") == before);
 }
+
+#[test]
+fn lines_of_a_new_file_are_ticked_one_after_another() {
+    let repository = change::repository();
+    repository.write("other", "1\n");
+    repository.commit();
+    repository.write("f", "1\n2\n3\n");
+    let changer = Changer::open(&repository.top, None).expect("open");
+    let mut seen = changer.picks(&file(&changer), None).expect("picks");
+    let mut pick = |ticks: [bool; 3]| {
+        changer
+            .pick_at(Path::new("f"), &seen, &ticks)
+            .expect("pick");
+        seen.ticked = Some(ticks.to_vec());
+    };
+    for (ticks, taken) in [
+        ([true, false, false], "1\n"),
+        ([true, false, true], "1\n3\n"),
+        ([false, false, true], "3\n"),
+        ([true, true, true], "1\n2\n3\n"),
+    ] {
+        pick(ticks);
+        assert_eq!(next_commit_has(&repository), taken);
+    }
+    pick([false; 3]);
+    pick([false, true, false]);
+    assert_eq!(next_commit_has(&repository), "2\n");
+}

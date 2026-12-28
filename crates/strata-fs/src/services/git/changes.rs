@@ -117,7 +117,7 @@ impl Changer {
         lines: &BTreeSet<usize>,
     ) -> Result<(), Denied> {
         self.refuse_unclear(&[path])?;
-        if self.diff(path, side)? != *diff {
+        if !self.diff(path, side)?.has_lines_of(diff) {
             return Err(Denied::Moved);
         }
         if (0..diff.choices()).all(|number| lines.contains(&number)) {

@@ -141,6 +141,8 @@ impl Run<'_> {
 
     fn wait(&self, child: &mut Child, message: Option<&Stream>) -> Result<ExitStatus, Failure> {
         let mut reported = None;
+        // Most commands are done within a few milliseconds.
+        let mut pause = Duration::from_millis(1);
         loop {
             match child.try_wait() {
                 Ok(Some(status)) => return Ok(status),
@@ -154,7 +156,8 @@ impl Run<'_> {
                         (self.progress)(progress);
                         reported = latest;
                     }
-                    std::thread::sleep(POLL);
+                    std::thread::sleep(pause);
+                    pause = (pause * 2).min(POLL);
                 }
                 Err(_) => return Err(Failure::Refused(Refusal::default())),
             }

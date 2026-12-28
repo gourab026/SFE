@@ -21,6 +21,8 @@ use super::{
 const MOST_STATES: usize = 1_000_000;
 /// Larger new files get no count of their lines.
 const MAX_COUNTED: u64 = 2 * 1024 * 1024;
+/// Nor do any after this many, such as in a folder that should be ignored.
+const MOST_COUNTED: usize = 200;
 
 /// How many lines a file gained and lost.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -98,6 +100,17 @@ impl Changer {
         self.keep(file, seen, ticks)
     }
 
+    /// Does [`Self::pick`] for the file at `path`, which ticks made since may have
+    /// turned from a new one into one Git knows.
+    pub fn pick_at(&self, path: &Path, seen: &Picks, ticks: &[bool]) -> Result<(), Denied> {
+        self.pick(&self.changed_file(path)?, seen, ticks)
+    }
+
+    pub fn changed_file(&self, path: &Path) -> Result<ChangedFile, Denied> {
+        let mut files = self.changes()?.into_iter();
+        files.find(|file| file.path == path).ok_or(Denied::Moved)
+    }
+
     /// Takes the lines `lines` names out of the file itself. The file as it is now goes
     /// to the Trash first.
     pub fn discard_lines(
@@ -164,11 +177,11 @@ impl Changer {
             "--",
         ];
         let mut counts = read_counts(&self.locally(&numbers, "")?);
-        for file in files {
-            if !counts.contains_key(&file.path)
-                && let Some(added) = count_lines(&self.top().join(&file.path))
-            {
-                counts.insert(file.path.clone(), Count { added, removed: 0 });
+        let is_new = |file: &&ChangedFile| file.unticked == Some(Change::New);
+        for file in files.iter().filter(is_new).take(MOST_COUNTED) {
+            if let Some(added) = count_lines(&self.top().join(&file.path)) {
+                let count = Count { added, removed: 0 };
+                counts.entry(file.path.clone()).or_insert(count);
             }
         }
         Ok(counts)
@@ -203,8 +216,9 @@ impl Changer {
         if seen.diff.binary || seen.diff.choices() == 0 {
             return Err(Denied::WholeFileOnly);
         }
-        if ticks.len() != seen.diff.choices() || self.picks(file, seen.ticked.as_deref())? != *seen
-        {
+        let now = self.picks(file, seen.ticked.as_deref())?;
+        let is_same = now.ticked == seen.ticked && now.diff.has_lines_of(&seen.diff);
+        if ticks.len() != seen.diff.choices() || !is_same {
             return Err(Denied::Moved);
         }
         let paths = [Some(&file.path), file.from.as_ref()];

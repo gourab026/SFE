@@ -14,6 +14,7 @@ mod details;
 mod discard;
 mod graph;
 mod history;
+mod look;
 mod picks;
 mod published;
 mod run;
