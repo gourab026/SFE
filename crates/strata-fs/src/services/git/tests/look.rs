@@ -16,7 +16,7 @@ fn a_repository_is_shown_before_and_after_its_first_commit() {
     repository.commit();
     let look = changer.look().expect("look");
     assert_eq!(look.head, Some(repository.git(&["rev-parse", "HEAD"])));
-    assert_eq!(look.last.map(|last| last.id), look.head);
+    assert_eq!(look.last.as_ref().map(|last| last.id.clone()), look.head);
     assert!(look.files.is_empty() && !look.last_sent);
     assert_eq!(look.to_push(), 0, "there is nowhere to push to");
 }

@@ -40,7 +40,7 @@ fn lines_are_numbered_as_in_each_version_and_changes_through_all_blocks() {
         .iter()
         .filter_map(|row| match row.kind {
             RowKind::Line { old, new, .. } => Some((old, new, row.covers.clone())),
-            RowKind::Block => None,
+            RowKind::Block | RowKind::Plain { .. } => None,
         })
         .collect();
     assert_eq!(

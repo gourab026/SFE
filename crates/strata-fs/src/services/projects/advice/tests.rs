@@ -83,6 +83,7 @@ fn the_most_urgent_comes_first() {
         missing: missing(&["file:///a"]),
         waiting: waiting(&["/in/a.pdf"]),
         repositories: vec![repository(1, 0, Some(0))],
+        ..Facts::default()
     };
     let keys: Vec<_> = advice(&facts, &BTreeMap::new(), NOW)
         .iter()
