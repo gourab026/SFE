@@ -22,6 +22,10 @@
   <a href="#questions">Questions</a>
 </p>
 
+![A film of SFE in short stories: four scans are renamed after the text on them and the boiler warranty is found, a program dressed up as a wedding photo is stopped, a concert ticket is kept for 7 days and then goes to the Trash, two of three identical films and four of five similar photos are removed, a copy goes on after a power cut, folders are backed up to a USB drive that is recognised the next time, changes in a project are committed with Git, a security scan finds seven problems and the steps that fix one are copied, then previews, undo, search, split view and eight themes](docs/assets/sfe-film-0.7.6.webp)
+
+<p align="center"><sub>SFE 0.7.6 with made-up files and scan results. The security scan is optional and uses Sentrint, an online service.</sub></p>
+
 ![A one-minute film of SFE: six photos without names are renamed at once and the renaming is undone, files are previewed without opening them, a plain sentence finds two PDFs, the Overview names what fills the drive, five of six identical copies are ticked, photos move across a split view, files from two folders wait on the shelf, a project's page and the list of all projects are scrolled, a security scan finds seven problems and the steps that fix one are copied, the undo history opens, then tags, folder styles, unpacking an archive, comparing folders, photos by date, sending to a phone, connecting to a server, moving a sidebar section, the quick menu and nine themes](docs/assets/sfe-film.webp)
 
 <p align="center"><sub>SFE 0.7.4 with made-up files, projects and scan results. The security scan is optional and uses Sentrint, an online service.</sub></p>
