@@ -1397,5 +1397,17 @@
   "The main branch has all of their commits.": "Все их коммиты есть в основной ветке.",
   "Delete merged branches?": "Удалить слитые ветки?",
   "Delete branches": "Удалить ветки",
-  "History…": "История…"
+  "History…": "История…",
+  "Check File Types…": "Проверить типы файлов…",
+  "Check File Types": "Проверить типы файлов",
+  "File types can only be checked on this computer's drives.": "Типы файлов можно проверить только на дисках этого компьютера.",
+  "Every ending fits its file.": "Все расширения соответствуют своим файлам.",
+  "Only the first 500 files are shown.": "Показаны только первые 500 файлов.",
+  "%{old} to %{new}": "%{old} в %{new}",
+  "%{type} (named .%{ending})": "%{type} (расширение .%{ending})",
+  "This is not a document": "Это не документ",
+  "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "Скрытые символы переворачивают часть этого имени. На самом деле оно заканчивается на .%{ending} и может запустить программу.",
+  "It is named like a document, but it ends in .%{ending} and can start a program.": "Имя похоже на документ, но заканчивается на .%{ending} и может запустить программу.",
+  "It is named like a document, but there is a program inside.": "Имя похоже на документ, но внутри программа.",
+  "Open anyway": "Всё равно открыть"
 }

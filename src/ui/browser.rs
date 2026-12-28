@@ -59,6 +59,7 @@ pub(in crate::ui) mod drop_panels;
 mod duplicates;
 mod entry;
 mod entry_animation;
+mod file_types;
 pub(in crate::ui) use entry_animation::is_entry_row;
 mod events;
 mod file_commands;

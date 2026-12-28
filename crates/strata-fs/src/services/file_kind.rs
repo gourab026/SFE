@@ -3,6 +3,7 @@
 //! What a file really is, told from its first bytes, and whether its name agrees.
 
 use std::{
+    collections::HashSet,
     ffi::OsStr,
     fs::{self, File},
     io::{self, Read},
@@ -35,6 +36,8 @@ pub struct Mismatch {
     pub kind: &'static Kind,
     pub ending: Ending,
     pub fitting_name: String,
+    /// Another file has the fitting name, or would get it too.
+    pub taken: bool,
 }
 
 #[derive(Debug, Default)]
@@ -115,6 +118,21 @@ pub fn disguise(name: &str, kind: Option<&Kind>) -> Option<Disguise> {
     (named_program && is_document(&hidden)).then_some(Disguise::DoubleEnding)
 }
 
+/// [`disguise`] of the file at `path`, read only when its name calls for it.
+pub fn disguise_of(path: &Path) -> Option<Disguise> {
+    let name = path.file_name()?.to_str()?;
+    let last = ending(name)?;
+    let last = last.as_str();
+    if !PROGRAM_ENDINGS.contains(&last) && !DOCUMENT_ENDINGS.contains(&last) {
+        return None;
+    }
+    disguise(name, kind_of(path).ok().flatten())
+}
+
+pub fn without_hidden_marks(name: &str) -> String {
+    name.chars().filter(|mark| !turns_text(*mark)).collect()
+}
+
 /// Direction overrides, embeddings and isolates. The plain marks that Arabic and
 /// Hebrew names need are not among them.
 fn turns_text(character: char) -> bool {
@@ -163,10 +181,19 @@ pub fn scan(root: &Path, cancel: &AtomicBool, progress: &mut dyn FnMut(usize)) -
         .sort_by(|left, right| left.path.cmp(&right.path));
     report.truncated = report.found.len() > MAX_FOUND;
     report.found.truncate(MAX_FOUND);
+    report.mark_taken();
     Some(report)
 }
 
 impl Report {
+    fn mark_taken(&mut self) {
+        let mut given = HashSet::new();
+        for found in &mut self.found {
+            let fitting = found.path.with_file_name(&found.fitting_name);
+            found.taken = fitting.symlink_metadata().is_ok() || !given.insert(fitting);
+        }
+    }
+
     fn check(&mut self, path: PathBuf) {
         let kind = match kind_of(&path) {
             Ok(Some(kind)) => kind,
@@ -186,6 +213,7 @@ impl Report {
                 kind,
                 ending,
                 fitting_name,
+                taken: false,
             });
         }
     }

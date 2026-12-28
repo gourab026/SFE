@@ -1397,5 +1397,17 @@
   "The main branch has all of their commits.": "主分支已包含它們的所有提交。",
   "Delete merged branches?": "刪除已合併的分支？",
   "Delete branches": "刪除分支",
-  "History…": "歷史…"
+  "History…": "歷史…",
+  "Check File Types…": "檢查檔案類型…",
+  "Check File Types": "檢查檔案類型",
+  "File types can only be checked on this computer's drives.": "只能檢查這台電腦磁碟機上的檔案類型。",
+  "Every ending fits its file.": "所有副檔名都與檔案相符。",
+  "Only the first 500 files are shown.": "僅顯示前 500 個檔案。",
+  "%{old} to %{new}": "%{old} 改為 %{new}",
+  "%{type} (named .%{ending})": "%{type}（副檔名為 .%{ending}）",
+  "This is not a document": "這不是文件",
+  "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "隱藏字元使名稱的一部分反向顯示。它實際以 .%{ending} 結尾，可能會啟動程式。",
+  "It is named like a document, but it ends in .%{ending} and can start a program.": "它的名稱像文件，但以 .%{ending} 結尾，可能會啟動程式。",
+  "It is named like a document, but there is a program inside.": "它的名稱像文件，但裡面是程式。",
+  "Open anyway": "仍要開啟"
 }

@@ -1397,5 +1397,17 @@
   "The main branch has all of their commits.": "Nhánh chính đã có mọi commit của chúng.",
   "Delete merged branches?": "Xóa các nhánh đã hợp nhất?",
   "Delete branches": "Xóa nhánh",
-  "History…": "Lịch sử…"
+  "History…": "Lịch sử…",
+  "Check File Types…": "Kiểm tra loại tệp…",
+  "Check File Types": "Kiểm tra loại tệp",
+  "File types can only be checked on this computer's drives.": "Chỉ có thể kiểm tra loại tệp trên các ổ đĩa của máy tính này.",
+  "Every ending fits its file.": "Mọi phần mở rộng đều khớp với tệp.",
+  "Only the first 500 files are shown.": "Chỉ hiển thị 500 tệp đầu tiên.",
+  "%{old} to %{new}": "%{old} thành %{new}",
+  "%{type} (named .%{ending})": "%{type} (phần mở rộng .%{ending})",
+  "This is not a document": "Đây không phải là tài liệu",
+  "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "Các ký tự ẩn đảo ngược một phần tên này. Thực ra tên kết thúc bằng .%{ending} và có thể khởi chạy một chương trình.",
+  "It is named like a document, but it ends in .%{ending} and can start a program.": "Tên trông giống tài liệu, nhưng kết thúc bằng .%{ending} và có thể khởi chạy một chương trình.",
+  "It is named like a document, but there is a program inside.": "Tên trông giống tài liệu, nhưng bên trong là một chương trình.",
+  "Open anyway": "Vẫn mở"
 }

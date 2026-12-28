@@ -4722,6 +4722,11 @@ button.disk-usage-row:focus-visible {
   font-size: 0.9em;
 }
 
+/* Under the words beside the tick. */
+.file-type-detail {
+  margin-left: 26px;
+}
+
 .duplicates-group {
   border-top: 1px solid alpha(@strata_border, 0.18);
   padding-top: 8px;

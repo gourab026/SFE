@@ -304,6 +304,11 @@ impl ItemMenu {
         self.on_entry(&single.more.share, |state, _, entry| {
             state.show_share_on_network(&entry);
         });
+        self.on_entry(&single.more.file_types, |state, _, entry| {
+            if let Some(path) = entry.location.native_path() {
+                state.show_file_types(path.to_path_buf());
+            }
+        });
         self.on_entry(&single.more.history, |state, _, entry| {
             if let Some(page) = crate::ui::projects::file_history::ask_for(&entry) {
                 state.browser.navigate_location(page, true);
@@ -745,6 +750,10 @@ impl ItemMenuOptions {
                 && crate::ui::projects::file_history::is_offered(target.entry),
         );
         self.multiple.more.history.set_visible(false);
+        self.single.more.file_types.set_visible(
+            !self.in_trash && entry.is_directory() && entry.location.native_path().is_some(),
+        );
+        self.multiple.more.file_types.set_visible(false);
         for button in [&self.single.more.shelf, &self.multiple.more.shelf] {
             button.set_visible(target.entries.iter().any(crate::ui::shelf::takes));
         }

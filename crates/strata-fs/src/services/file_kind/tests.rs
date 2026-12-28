@@ -122,3 +122,20 @@ fn a_folder_is_checked_without_links_or_hidden_items() {
     assert_eq!(report.unreadable, 0);
     assert!(scan(folder.path(), &AtomicBool::new(true), &mut |_| {}).is_none());
 }
+
+#[test]
+fn a_fitting_name_is_given_only_once() {
+    let folder = tempfile::tempdir().expect("folder");
+    for (name, bytes) in [
+        ("a.jpg", PNG),
+        ("b.gif", PNG),
+        ("b.jpg", PNG),
+        ("c.jpg", PNG),
+        ("c.png", PNG),
+    ] {
+        fs::write(folder.path().join(name), bytes).expect("file");
+    }
+    let report = scan(folder.path(), &AtomicBool::new(false), &mut |_| {}).expect("report");
+    let taken: Vec<_> = report.found.iter().map(|found| found.taken).collect();
+    assert_eq!(taken, [false, false, true, true]);
+}

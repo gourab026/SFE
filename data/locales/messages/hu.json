@@ -1397,5 +1397,17 @@
   "The main branch has all of their commits.": "A fő ág minden commitjukat tartalmazza.",
   "Delete merged branches?": "Törlöd az egyesített ágakat?",
   "Delete branches": "Ágak törlése",
-  "History…": "Előzmények…"
+  "History…": "Előzmények…",
+  "Check File Types…": "Fájltípusok ellenőrzése…",
+  "Check File Types": "Fájltípusok ellenőrzése",
+  "File types can only be checked on this computer's drives.": "A fájltípusok csak a számítógép saját meghajtóin ellenőrizhetők.",
+  "Every ending fits its file.": "Minden kiterjesztés illik a fájljához.",
+  "Only the first 500 files are shown.": "Csak az első 500 fájl látható.",
+  "%{old} to %{new}": "%{old} erre: %{new}",
+  "%{type} (named .%{ending})": "%{type} (kiterjesztése .%{ending})",
+  "This is not a document": "Ez nem dokumentum",
+  "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "Rejtett karakterek megfordítják a név egy részét. Valójában .%{ending} a vége, és programot indíthat.",
+  "It is named like a document, but it ends in .%{ending} and can start a program.": "Dokumentumnak nevezték el, de .%{ending} a vége, és programot indíthat.",
+  "It is named like a document, but there is a program inside.": "Dokumentumnak nevezték el, de program van benne.",
+  "Open anyway": "Megnyitás mégis"
 }

@@ -126,6 +126,7 @@ pub(super) struct MoreRow {
     pub(super) customize: gtk::Button,
     pub(super) share: gtk::Button,
     pub(super) history: gtk::Button,
+    pub(super) file_types: gtk::Button,
     pub(super) copy_name: gtk::Button,
 }
 
@@ -148,9 +149,11 @@ impl MoreRow {
         let customize = item_context_option(icons::PALETTE, "Customize…", ContextHint::None);
         let share = item_context_option(icons::NETWORK, "Share on Network…", ContextHint::None);
         let history = item_context_option(icons::GIT_COMMIT, "History…", ContextHint::None);
+        let file_types =
+            item_context_option(icons::FILE_TYPE, "Check File Types…", ContextHint::None);
         let copy_name = item_context_option(icons::FILE_TYPE, copy_name, ContextHint::None);
         let divider = separator();
-        let entries: [&gtk::Widget; 16] = [
+        let entries: [&gtk::Widget; 17] = [
             shelf.upcast_ref(),
             group.upcast_ref(),
             duplicate.upcast_ref(),
@@ -162,6 +165,7 @@ impl MoreRow {
             customize.upcast_ref(),
             share.upcast_ref(),
             history.upcast_ref(),
+            file_types.upcast_ref(),
             picture.rotate_left.upcast_ref(),
             picture.rotate_right.upcast_ref(),
             picture.wallpaper.upcast_ref(),
@@ -181,6 +185,7 @@ impl MoreRow {
             customize,
             share,
             history,
+            file_types,
             copy_name,
         }
     }

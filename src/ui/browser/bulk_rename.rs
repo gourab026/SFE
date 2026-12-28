@@ -303,7 +303,7 @@ impl ViewState {
         }
     }
 
-    fn start_bulk_rename(self: &Rc<Self>, pending: VecDeque<(FileEntry, String)>) {
+    pub(super) fn start_bulk_rename(self: &Rc<Self>, pending: VecDeque<(FileEntry, String)>) {
         let total = pending.len();
         self.browser.begin_undo_batch();
         *self.bulk_rename.borrow_mut() = Some(Run {

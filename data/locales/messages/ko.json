@@ -1397,5 +1397,17 @@
   "The main branch has all of their commits.": "기본 브랜치에 모든 커밋이 있습니다.",
   "Delete merged branches?": "병합된 브랜치를 삭제할까요?",
   "Delete branches": "브랜치 삭제",
-  "History…": "기록…"
+  "History…": "기록…",
+  "Check File Types…": "파일 형식 확인…",
+  "Check File Types": "파일 형식 확인",
+  "File types can only be checked on this computer's drives.": "파일 형식은 이 컴퓨터의 드라이브에서만 확인할 수 있습니다.",
+  "Every ending fits its file.": "모든 확장자가 파일과 일치합니다.",
+  "Only the first 500 files are shown.": "처음 500개 파일만 표시됩니다.",
+  "%{old} to %{new}": "%{old}을(를) %{new}(으)로",
+  "%{type} (named .%{ending})": "%{type} (확장자 .%{ending})",
+  "This is not a document": "문서가 아닙니다",
+  "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "숨은 문자가 이름의 일부를 거꾸로 보이게 합니다. 실제로는 .%{ending}(으)로 끝나며 프로그램을 시작할 수 있습니다.",
+  "It is named like a document, but it ends in .%{ending} and can start a program.": "문서처럼 보이는 이름이지만 .%{ending}(으)로 끝나며 프로그램을 시작할 수 있습니다.",
+  "It is named like a document, but there is a program inside.": "문서처럼 보이는 이름이지만 안에는 프로그램이 들어 있습니다.",
+  "Open anyway": "그래도 열기"
 }

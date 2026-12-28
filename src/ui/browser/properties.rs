@@ -881,6 +881,9 @@ impl ViewState {
                 let content_type =
                     crate::services::refine_reported_content_type(&reported, Path::new(&name));
                 kind.set_text(&gio::content_type_get_description(&content_type));
+                if let Some(real) = super::file_types::real_type(&location).await {
+                    kind.set_text(&real);
+                }
                 if let Some(app) = gio::AppInfo::default_for_type(&content_type, false) {
                     opens_with.set_text(&app.display_name());
                 }

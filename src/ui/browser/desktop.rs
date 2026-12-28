@@ -66,6 +66,9 @@ pub(in crate::ui) fn open_location_at(
             }
             return;
         }
+        if !super::file_types::may_open(&location, &parent).await {
+            return;
+        }
         if super::appimage::open(&location, &parent, &context).await {
             return;
         }

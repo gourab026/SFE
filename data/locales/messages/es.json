@@ -1397,5 +1397,17 @@
   "The main branch has all of their commits.": "La rama principal tiene todos sus commits.",
   "Delete merged branches?": "¿Eliminar las ramas fusionadas?",
   "Delete branches": "Eliminar ramas",
-  "History…": "Historial…"
+  "History…": "Historial…",
+  "Check File Types…": "Comprobar tipos de archivo…",
+  "Check File Types": "Comprobar tipos de archivo",
+  "File types can only be checked on this computer's drives.": "Los tipos de archivo solo se pueden comprobar en las unidades de este equipo.",
+  "Every ending fits its file.": "Todas las extensiones corresponden a su archivo.",
+  "Only the first 500 files are shown.": "Solo se muestran los primeros 500 archivos.",
+  "%{old} to %{new}": "%{old} a %{new}",
+  "%{type} (named .%{ending})": "%{type} (extensión .%{ending})",
+  "This is not a document": "Esto no es un documento",
+  "Hidden characters turn part of this name around. It really ends in .%{ending} and can start a program.": "Unos caracteres ocultos invierten parte de este nombre. En realidad termina en .%{ending} y puede iniciar un programa.",
+  "It is named like a document, but it ends in .%{ending} and can start a program.": "Tiene nombre de documento, pero termina en .%{ending} y puede iniciar un programa.",
+  "It is named like a document, but there is a program inside.": "Tiene nombre de documento, pero contiene un programa.",
+  "Open anyway": "Abrir de todos modos"
 }
