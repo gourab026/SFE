@@ -61,3 +61,25 @@ fn pendrives_cards_and_encrypted_volumes_on_them_are_removable() -> Result<(), B
     }
     Ok(())
 }
+
+#[test]
+fn only_a_drive_the_kernel_forgot_is_gone() -> Result<(), Box<dyn Error>> {
+    let devices = tempfile::tempdir()?;
+    fs::write(devices.path().join("8:17"), "")?;
+    let missing = devices.path().join("missing");
+    for (case, devices, device, gone) in [
+        ("a connected drive", devices.path(), (8, 17), false),
+        ("a drive that was pulled out", devices.path(), (8, 33), true),
+        ("no device of its own", devices.path(), (0, 42), false),
+        (
+            "nothing lists the drives",
+            missing.as_path(),
+            (8, 33),
+            false,
+        ),
+    ] {
+        let device = rustix::fs::makedev(device.0, device.1);
+        assert_eq!(is_forgotten(devices, device), gone, "{case}");
+    }
+    Ok(())
+}

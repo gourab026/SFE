@@ -24,6 +24,7 @@ mod placing;
 mod restrictive;
 pub(super) mod stage;
 mod tree;
+mod unplugged;
 mod verify;
 
 use std::{
@@ -69,7 +70,7 @@ use super::{
     placement_error_kind, placement_reason,
     progress::{Reported, TransferProgressTracker},
     replacement::{StageContent, StagedSibling, placement_error},
-    run_blocking, run_cancellable, translated_io_error,
+    run_blocking, run_cancellable, translated_io_error, was_cancelled,
 };
 use crate::{
     adapters::volume::{

@@ -78,6 +78,7 @@ pub(super) fn copy_new(
     new: NewItem,
     workers: Option<usize>,
 ) -> Result<(OsString, Ownership), Failure> {
+    copy.needs(parent);
     let stat = copy.source_stat(source.entry())?;
     let taken = match new {
         NewItem::Published(taken) => taken,
@@ -327,6 +328,7 @@ pub(super) fn copy_stage(
     workers: Option<usize>,
 ) -> Result<StagedSibling, Failure> {
     let (parent, _) = split(target).map_err(Failure::Error)?;
+    copy.needs(&parent);
     let stat = copy.source_stat(source.entry())?;
     let recorded_in = source.recorded_in.as_deref();
     match stat.kind {

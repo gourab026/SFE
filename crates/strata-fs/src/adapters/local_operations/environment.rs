@@ -48,6 +48,8 @@ pub(super) trait FsEnvironment: Send + Sync {
     fn rotational(&self, fd: BorrowedFd<'_>) -> Option<bool>;
     /// Whether the device can be unplugged, as a pendrive or a memory card.
     fn removable(&self, fd: BorrowedFd<'_>) -> bool;
+    /// Whether the device was pulled out, after which most calls fail as for a damaged file.
+    fn unplugged(&self, fd: BorrowedFd<'_>) -> bool;
     fn holders(&self, folder: BorrowedFd<'_>, leftovers: &[OsString]) -> Option<Holder>;
 }
 
@@ -189,6 +191,11 @@ impl FsEnvironment for System {
     fn removable(&self, fd: BorrowedFd<'_>) -> bool {
         assert_off_main_thread();
         removable::device_is_removable(fd)
+    }
+
+    fn unplugged(&self, fd: BorrowedFd<'_>) -> bool {
+        assert_off_main_thread();
+        removable::device_is_gone(fd)
     }
 
     fn holders(&self, folder: BorrowedFd<'_>, leftovers: &[OsString]) -> Option<Holder> {

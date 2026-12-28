@@ -299,6 +299,7 @@ pub(super) fn fill_in(
     workers: Option<usize>,
 ) -> Result<(OsString, Vec<Barrier>, Option<Published>), Failure> {
     let (parent, name) = split(target).map_err(Failure::Error)?;
+    copy.needs(&parent);
     let stat = copy.source_stat(source.entry())?;
     let existing = copy.fs.stat(Entry::new(&*parent, &name), true)?;
     if stat.identity != existing.identity && stat.is_directory() && existing.is_directory() {

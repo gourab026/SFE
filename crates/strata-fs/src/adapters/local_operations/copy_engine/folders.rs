@@ -304,6 +304,7 @@ pub(super) fn merge(
     placing: Option<Arc<Placing>>,
 ) -> Result<(Vec<Barrier>, Option<Published>), Failure> {
     let (parent, name) = split(folder).map_err(Failure::Error)?;
+    copy.needs(&parent);
     let workers = workers.unwrap_or_else(|| worker_count(source, &parent));
     let merged = tree::Merged {
         source: (source.parent.clone(), source.name.clone()),

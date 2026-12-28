@@ -27,6 +27,7 @@ pub(super) struct Copy {
     /// The stages earlier runs of a continued copy left.
     pub(super) earlier: OnceLock<Vec<OwnedFd>>,
     pub(super) fills_in: bool,
+    pub(super) drives: Mutex<Vec<Arc<OwnedFd>>>,
 }
 
 /// Where a file's bytes go: the open target, its folder's stat, and its mount.
@@ -112,6 +113,7 @@ impl Copy {
             record: options.record,
             earlier: OnceLock::new(),
             fills_in: options.fills_in,
+            drives: Mutex::default(),
         })
     }
 
@@ -238,12 +240,14 @@ impl Copy {
             stopped: self.stopped.clone(),
             ..Options::default()
         };
-        Self::new(
+        let nested = Self::new(
             self.fs,
             self.item.clone(),
             (self.cancelled.clone(), self.progress.clone(), self.counted),
             (options, self.leftovers.clone()),
-        )
+        );
+        lock(&nested.drives).clone_from(&lock(&self.drives));
+        nested
     }
 
     pub(super) fn adopt(&self, nested: &Self, path: &Path) {
@@ -303,9 +307,9 @@ impl Copy {
     /// can be copied either. Returns the reason.
     pub(super) fn record_failed(&self, path: PathBuf, name: &OsStr, failure: Failure) -> String {
         let ends = failure.ends_copy();
-        let error = failure.into_error(name);
+        let error = self.if_unplugged(failure.into_error(name));
         let reason = error.message().to_owned();
-        if ends {
+        if ends || ends_transfer(&error) {
             self.stopped.set(error);
         }
         lock(&self.left).failed.push((path, reason.clone()));

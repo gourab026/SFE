@@ -193,6 +193,14 @@ impl FsEnvironment for Scoped {
         }
     }
 
+    fn unplugged(&self, fd: BorrowedFd<'_>) -> bool {
+        assert_off_main_thread();
+        match scope_for(fd) {
+            Some(scope) => scope.state().unplugged,
+            None => System.unplugged(fd),
+        }
+    }
+
     fn holders(&self, folder: BorrowedFd<'_>, leftovers: &[OsString]) -> Option<Holder> {
         assert_off_main_thread();
         let this_process = || holders::scan(folder, leftovers, &[std::process::id()]);

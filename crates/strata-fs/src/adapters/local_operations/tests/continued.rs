@@ -2,9 +2,9 @@
 
 //! Pastes that were cut off, and what Continue and Discard make of them.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
-use super::super::journal::set_folder_for_test;
+use super::super::journal::{claimed_stages, set_folder_for_test};
 use super::fs_quirks::{Op, Support};
 use super::*;
 use crate::services::{ContinueCopyRequest, InterruptedCopy};
@@ -149,6 +149,17 @@ fn tree(root: &Path) -> io::Result<Tree> {
     Ok(tree)
 }
 
+/// Leaves out hidden folders and files that were cut off before their names were written down.
+/// They are empty, and the cleanup of leftovers offers them.
+fn without_unrecorded(mut tree: Tree, recorded: &HashSet<OsString>) -> Tree {
+    tree.retain(|path, contents| {
+        let name = path.as_os_str();
+        let hidden = name.as_encoded_bytes().starts_with(b".strata-copy-");
+        !hidden || !contents.is_empty() || recorded.contains(name)
+    });
+    tree
+}
+
 fn assert_nothing_lost(original: &Tree, places: [&Path; 2], case: &str) -> io::Result<()> {
     let [source, copy] = places.map(tree);
     let (source, copy) = (source.unwrap_or_default(), copy.unwrap_or_default());
@@ -190,9 +201,11 @@ fn cut_and_continue(
     assert_nothing_lost(&original, places, &case)?;
     destination.replug();
     for copy in interrupted() {
+        let recorded = claimed_stages(&drives.destination);
         let events = go_on(&copy);
         assert!(pasted(&events), "{case}: {events:?}");
-        assert_eq!(tree(&drives.destination)?, original, "{case}");
+        let copied = without_unrecorded(tree(&drives.destination)?, &recorded);
+        assert!(copied == original, "{case}: {:?}", copied.keys());
         let left = if choice.moving {
             Tree::new()
         } else {

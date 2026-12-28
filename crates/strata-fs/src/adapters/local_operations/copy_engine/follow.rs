@@ -146,7 +146,9 @@ pub(super) async fn following<T: Send + 'static>(
             (cancelled, counters, true),
             (options, Deadline::default()),
         );
-        let value = work(&copy, &source).map_err(|failure| failure.into_error(&source.name));
+        copy.needs(&source.parent);
+        let value = work(&copy, &source)
+            .map_err(|failure| copy.if_unplugged(failure.into_error(&source.name)));
         let manifest = source.recorded_in.map(|root| {
             let mut manifest = manifest::of(source.parent, root);
             for copy in std::mem::take(&mut *lock(&copy.copies)) {
