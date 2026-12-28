@@ -199,3 +199,23 @@ fn a_trash_on_a_drive_must_be_safe_and_the_users_own() {
     assert_eq!(delete_now(&folders, &root.join("files/box")), None);
     assert!(linked.item("box").exists());
 }
+
+#[test]
+fn everything_inside_is_counted_and_links_are_not_followed() {
+    let trash = Trash::at("Trash");
+    let inner = trash.folder("box");
+    let outside = trash.directory.path().join("outside");
+    fs::create_dir(&outside).expect("folder");
+    fs::write(outside.join("file"), "xxxx").expect("file");
+    symlink(&outside, inner.join("link")).expect("link");
+    let count = |target: &Path| {
+        let info = gio::FileInfo::new();
+        let uri = glib::filename_to_uri(target, None).expect("uri");
+        info.set_attribute_string(gio::FILE_ATTRIBUTE_STANDARD_TARGET_URI, &uri);
+        PrivateContext::new().block_on(trash.as_home().measure(&info, &gio::Cancellable::new()))
+    };
+    let found = count(&trash.item("box")).expect("measured");
+    assert_eq!((found.item_count, found.total_size), (2 + 20 + 1, 20));
+    assert!(!found.truncated());
+    assert_eq!(count(&outside), None);
+}

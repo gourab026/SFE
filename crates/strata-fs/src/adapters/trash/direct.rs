@@ -16,6 +16,7 @@ use gio::prelude::*;
 
 use super::super::{
     MountTable,
+    directory_summary::DirectorySummary,
     local_operations::{Deadline, delete_local_item},
     mount_watch,
     trash_restore::{info_path_for_files_path, is_own_trash, target_path},
@@ -96,6 +97,18 @@ impl TrashFolders {
         }))
     }
 
+    /// Counts what is inside the folder `info` describes. `None` as for [`Self::delete`].
+    pub(super) async fn measure(
+        &self,
+        info: &gio::FileInfo,
+        cancellable: &gio::Cancellable,
+    ) -> Option<DirectorySummary> {
+        let target = target_path(info)?;
+        let (folders, cancellable) = (self.clone(), cancellable.clone());
+        let measure = move || Some(count_inside(folders.place(&target)?.item, &cancellable));
+        gio::spawn_blocking(measure).await.ok().flatten()
+    }
+
     fn place(&self, target: &Path) -> Option<Place> {
         let files = target.parent()?;
         target.file_name()?;
@@ -113,6 +126,35 @@ impl TrashFolders {
             note: info_path_for_files_path(target)?,
         })
     }
+}
+
+fn count_inside(folder: PathBuf, cancellable: &gio::Cancellable) -> DirectorySummary {
+    let mut summary = DirectorySummary::default();
+    let mut left = vec![folder];
+    while let Some(folder) = left.pop() {
+        let Ok(entries) = fs::read_dir(folder) else {
+            summary.issues.unreadable = true;
+            continue;
+        };
+        for entry in entries {
+            if cancellable.is_cancelled() {
+                return summary;
+            }
+            // Neither follows links.
+            let found = entry.and_then(|entry| Ok((entry.path(), entry.metadata()?)));
+            let Ok((path, metadata)) = found else {
+                summary.issues.unreadable = true;
+                continue;
+            };
+            summary.item_count += 1;
+            if metadata.is_dir() {
+                left.push(path);
+            } else if metadata.is_file() {
+                summary.total_size += metadata.len();
+            }
+        }
+    }
+    summary
 }
 
 /// Makes write-protected folders in `folder` deletable, as GVfs does; Go's module

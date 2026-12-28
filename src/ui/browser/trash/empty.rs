@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 use super::TrashModal;
-use crate::adapters::directory_summary::{DirectorySummary, summarize_directory};
-use crate::adapters::trash::{EmptyTrashOutcome, empty_trash};
+use crate::adapters::directory_summary::DirectorySummary;
+use crate::adapters::trash::{EmptyTrashOutcome, empty_trash, measure_trash};
 use crate::app::Browser;
 use crate::model::Location;
 use crate::services::LoadHandle;
@@ -133,7 +133,7 @@ impl ViewState {
             // immediately ready for long stretches on a fast local trash backend.
             glib::timeout_future(Duration::from_millis(16)).await;
             let trash = gio::File::for_uri("trash:///");
-            let result = summarize_directory(&trash).await;
+            let result = measure_trash(&trash).await;
             finish_trash_summary(&weak, result, started);
         });
         self.pending_trash_lookup

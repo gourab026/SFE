@@ -74,7 +74,7 @@ impl Deadline {
         self.removed.fetch_add(1, Ordering::Relaxed);
     }
 
-    pub(super) fn removed(&self) -> usize {
+    pub(crate) fn removed(&self) -> usize {
         self.removed.load(Ordering::Relaxed)
     }
 }
