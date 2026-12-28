@@ -23,6 +23,7 @@ fn run(
         reach,
         protocols: "",
         cancel,
+        progress: &|_| {},
     }
     .run(arguments, input.as_bytes().to_vec())
 }

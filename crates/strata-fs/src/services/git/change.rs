@@ -5,12 +5,13 @@
 
 use std::{
     ffi::{OsStr, OsString},
+    io,
     path::{Path, PathBuf},
     sync::atomic::AtomicBool,
 };
 
 use super::{
-    program,
+    Online, Trouble, Unfinished, program,
     run::{Failure, Reach, Run},
     trust::{Programs, brought_programs},
 };
@@ -33,6 +34,25 @@ pub enum Denied {
     BadName,
     /// This file could not be moved to the Trash, so it was left alone.
     NotInTrash(PathBuf),
+    NotWritten(PathBuf, io::ErrorKind),
+    /// Changes that are not committed are in the way, in these files.
+    WouldOverwrite(Vec<PathBuf>),
+    /// A merge or the like has to be finished first.
+    Unfinished(Unfinished),
+    /// A commit is checked out rather than a branch.
+    NoBranch,
+    /// The commit is already on a server.
+    Sent,
+    /// The branch follows none on a server.
+    NoUpstream,
+    NoRemote,
+    /// None of these is the usual one to push to.
+    WhichRemote(Vec<String>),
+    /// The server has this many commits that are missing here, and the other way round.
+    BothChanged(usize),
+    /// The server has commits that are missing here, so nothing was pushed.
+    ServerAhead,
+    Server(Trouble),
     Failed(Failure),
 }
 
@@ -47,6 +67,7 @@ pub struct Changer {
     program: &'static Path,
     top: PathBuf,
     settings: Vec<(OsString, OsString)>,
+    pub(super) protocols: &'static str,
 }
 
 impl Changer {
@@ -57,13 +78,22 @@ impl Changer {
         if !brought.items.is_empty() && approved != Some(brought.fingerprint.as_str()) {
             return Err(Denied::Ask(brought));
         }
-        let settings = [("core.fsmonitor", "false"), ("submodule.recurse", "false")];
+        let settings = [
+            ("core.fsmonitor", "false"),
+            ("submodule.recurse", "false"),
+            ("merge.autoStash", "false"),
+            ("merge.conflictStyle", "diff3"),
+            // A server that sends nothing for a minute is given up.
+            ("http.lowSpeedLimit", "1"),
+            ("http.lowSpeedTime", "60"),
+        ];
         Ok(Self {
             program,
             top: top.to_owned(),
             settings: settings
                 .map(|(key, value)| (key.into(), value.into()))
                 .into(),
+            protocols: "https:ssh",
         })
     }
 
@@ -86,6 +116,23 @@ impl Changer {
         self.head()
     }
 
+    /// The checked out branch in full, such as `refs/heads/main`.
+    pub(super) fn branch(&self) -> Result<Option<String>, Denied> {
+        match self.locally(&["symbolic-ref", "--quiet", "HEAD"], "") {
+            Ok(name) => Ok(Some(String::from_utf8_lossy(&name).trim().to_owned())),
+            Err(Failure::Refused(refusal)) if refusal.code == Some(1) => Ok(None),
+            Err(failure) => Err(failure.into()),
+        }
+    }
+
+    pub(super) fn refuse_moved(&self, seen: &str) -> Result<(), Denied> {
+        if self.head()?.as_deref() == Some(seen) {
+            Ok(())
+        } else {
+            Err(Denied::Moved)
+        }
+    }
+
     pub(super) fn top(&self) -> &Path {
         &self.top
     }
@@ -95,14 +142,32 @@ impl Changer {
         arguments: &[impl AsRef<OsStr>],
         input: impl Into<Vec<u8>>,
     ) -> Result<Vec<u8>, Failure> {
-        Run {
+        let run = Run {
             program: self.program,
             top: &self.top,
             settings: &self.settings,
             reach: Reach::Local,
             protocols: "",
             cancel: &AtomicBool::new(false),
-        }
-        .run(arguments, input.into())
+            progress: &|_| {},
+        };
+        run.run(arguments, input.into())
+    }
+
+    pub(super) fn remotely(
+        &self,
+        arguments: &[&str],
+        online: Online<'_>,
+    ) -> Result<Vec<u8>, Failure> {
+        let run = Run {
+            program: self.program,
+            top: &self.top,
+            settings: &self.settings,
+            reach: Reach::Server,
+            protocols: self.protocols,
+            cancel: online.cancel,
+            progress: online.progress,
+        };
+        run.run(arguments, Vec::new())
     }
 }

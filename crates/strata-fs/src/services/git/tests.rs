@@ -4,13 +4,17 @@ use std::{fs, io::Write, os::unix::fs::PermissionsExt};
 
 use super::*;
 
+mod approvals;
 mod branches;
 mod change;
 mod changes;
+mod commits;
+mod conflicts;
 mod discard;
 mod history;
 mod published;
 mod run;
+mod sync;
 mod trust;
 
 struct Repository {

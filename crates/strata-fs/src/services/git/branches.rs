@@ -40,8 +40,7 @@ impl Changer {
 
     /// Git refuses when it would overwrite changes that are not committed.
     pub fn switch(&self, name: &str) -> Result<(), Denied> {
-        self.locally(&["switch", "--quiet", "--no-guess", name], "")?;
-        Ok(())
+        self.keeping_files(&["switch", "--quiet", "--no-guess", name])
     }
 
     /// Makes a branch here and switches to it. Unfinished work comes along.

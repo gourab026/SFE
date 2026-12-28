@@ -24,25 +24,34 @@ use rustix::process::{Pid, Signal, kill_process_group};
 
 use strata_core::trusted_command;
 
+mod approvals;
 mod branches;
 mod change;
 mod changes;
+mod commits;
+mod conflicts;
 mod discard;
 mod history;
 mod patch;
+mod progress;
 mod published;
 mod run;
+mod sync;
 mod trust;
 
+pub use approvals::Approvals;
 pub use branches::{Branch, Upstreamed};
 pub use change::{Changer, Denied};
 pub use changes::{Change, ChangedFile, Side};
+pub use conflicts::{Choice, ConflictFile, Conflicted, Piece, Unfinished, Version};
 pub use history::HistoryEntry;
 pub use patch::{Diff, DiffLine, Hunk, LineKind};
+pub use progress::Progress;
 pub use published::{
     Commit, GitHubRepository, Published, Upstream, published, remote_branches, remote_commits,
 };
 pub use run::{Failure, Reach, Refusal};
+pub use sync::{Merged, Online, Pulled, Trouble};
 pub use trust::{Brought, Programs, brought_programs};
 
 const TIME_LIMIT: Duration = Duration::from_secs(5);

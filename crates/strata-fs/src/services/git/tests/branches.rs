@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 use super::{change::repository, *};
-use crate::services::git::{Changer, Denied, Failure, Tracking};
+use crate::services::git::{Changer, Denied, Tracking};
 
 fn with_a_commit() -> (Repository, Changer) {
     let repository = repository();
@@ -47,7 +47,7 @@ fn a_switch_that_would_overwrite_work_is_refused() {
     repository.write("a", "mine\n");
     let refused = changer.switch("side");
     assert!(
-        matches!(refused, Err(Denied::Failed(Failure::Refused(_)))),
+        matches!(refused, Err(Denied::WouldOverwrite(_))),
         "{refused:?}"
     );
     let text = fs::read_to_string(repository.top.join("a")).expect("file");

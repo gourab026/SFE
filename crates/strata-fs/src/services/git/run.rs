@@ -23,6 +23,8 @@ use std::{
 use rustix::process::{Pid, Signal, kill_process_group};
 use strata_core::trusted_command;
 
+use super::progress::{self, Progress};
+
 const POLL: Duration = Duration::from_millis(20);
 const MAX_OUTPUT: usize = 32 * 1024 * 1024;
 /// How long Git may tidy up after a cancel before it is ended by force.
@@ -65,6 +67,7 @@ pub(super) struct Run<'a> {
     pub(super) reach: Reach,
     pub(super) protocols: &'a str,
     pub(super) cancel: &'a AtomicBool,
+    pub(super) progress: &'a dyn Fn(Progress),
 }
 
 impl Run<'_> {
@@ -84,7 +87,7 @@ impl Run<'_> {
         }
         let output = child.stdout.take().map(Stream::of);
         let message = child.stderr.take().map(Stream::of);
-        let status = self.wait(&mut child)?;
+        let status = self.wait(&mut child, message.as_ref())?;
         let output = output.map(Stream::finish).unwrap_or_default();
         let message = message.map(Stream::finish).unwrap_or_default();
         if !status.success() {
@@ -136,7 +139,8 @@ impl Run<'_> {
         Ok(command)
     }
 
-    fn wait(&self, child: &mut Child) -> Result<ExitStatus, Failure> {
+    fn wait(&self, child: &mut Child, message: Option<&Stream>) -> Result<ExitStatus, Failure> {
+        let mut reported = None;
         loop {
             match child.try_wait() {
                 Ok(Some(status)) => return Ok(status),
@@ -144,7 +148,14 @@ impl Run<'_> {
                     end(child);
                     return Err(Failure::Cancelled);
                 }
-                Ok(None) => std::thread::sleep(POLL),
+                Ok(None) => {
+                    let latest = message.and_then(Stream::progress);
+                    if let Some(progress) = latest.filter(|_| latest != reported) {
+                        (self.progress)(progress);
+                        reported = latest;
+                    }
+                    std::thread::sleep(POLL);
+                }
                 Err(_) => return Err(Failure::Refused(Refusal::default())),
             }
         }
@@ -175,7 +186,7 @@ fn end(child: &mut Child) {
 }
 
 fn refusal(status: ExitStatus, output: Vec<u8>, message: &[u8]) -> Failure {
-    let message = String::from_utf8_lossy(message).trim().to_owned();
+    let message = progress::without(message);
     if message.contains(".lock': File exists") {
         return Failure::Locked;
     }
@@ -216,6 +227,11 @@ impl Stream {
             let _ = sender.send(());
         });
         Self { text, ended }
+    }
+
+    fn progress(&self) -> Option<Progress> {
+        let text = self.text.lock().unwrap_or_else(PoisonError::into_inner);
+        progress::latest(&text.bytes)
     }
 
     fn finish(self) -> Text {
