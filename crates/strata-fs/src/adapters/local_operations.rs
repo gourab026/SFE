@@ -85,6 +85,7 @@ use deletion::PinnedEntry;
 #[cfg(test)]
 use deletion::RemovedReporter;
 use deletion::bounded_local_worker_count;
+pub(super) use deletion::delete_local_item;
 #[cfg(test)]
 use deletion::ensure_local_delete_target_unchanged;
 #[cfg(test)]

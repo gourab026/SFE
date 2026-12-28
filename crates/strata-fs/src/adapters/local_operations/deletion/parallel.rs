@@ -194,6 +194,25 @@ pub(in crate::adapters::local_operations) fn permanently_delete_local_path_if_un
     })
 }
 
+/// Deletes one local item with everything in it, without asking GVfs.
+pub(in crate::adapters) async fn delete_local_item(
+    path: PathBuf,
+    cancellable: gio::Cancellable,
+    workers: Option<usize>,
+    deadline: Deadline,
+) -> Result<(), TrashError> {
+    let root = pinned_root(path, None)
+        .await
+        .map_err(TrashError::permanent)?;
+    let workers = DeleteWorkers {
+        count: workers,
+        deadline,
+    };
+    delete_roots(vec![root], cancellable, workers)
+        .await
+        .map_err(LocalDeleteError::into_trash_error)
+}
+
 async fn pinned_root(
     path: PathBuf,
     expected: Option<Recorded>,
@@ -262,12 +281,7 @@ pub(super) async fn permanently_delete_maybe_local_with_workers(
     workers: DeleteWorkers,
 ) -> Result<(), TrashError> {
     if let Some(path) = file.path().filter(|_| file.is_native()) {
-        let root = pinned_root(path, None)
-            .await
-            .map_err(TrashError::permanent)?;
-        return delete_roots(vec![root], cancellable, workers)
-            .await
-            .map_err(LocalDeleteError::into_trash_error);
+        return delete_local_item(path, cancellable, workers.count, workers.deadline).await;
     }
     permanently_delete_counted(file, directory, cancellable, workers.deadline).await
 }

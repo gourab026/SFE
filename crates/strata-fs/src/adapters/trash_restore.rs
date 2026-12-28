@@ -461,18 +461,20 @@ async fn query_gio_trash_item(location: &Location) -> Result<GioTrashItem, Resto
             "The original location is unavailable",
         ));
     }
-    let target_path = info
-        .attribute_string(gio::FILE_ATTRIBUTE_STANDARD_TARGET_URI)
-        .and_then(|target| glib::filename_from_uri(&target).ok())
-        .and_then(|(path, hostname)| {
-            hostname
-                .is_none_or(|host| host.eq_ignore_ascii_case("localhost"))
-                .then_some(path)
-        });
+    let target_path = target_path(&info);
     Ok(GioTrashItem {
         orig_path,
         target_path,
     })
+}
+
+/// Where an item of the Trash lies on disk, as `standard::target-uri` says.
+pub(super) fn target_path(info: &gio::FileInfo) -> Option<PathBuf> {
+    let target = info.attribute_string(gio::FILE_ATTRIBUTE_STANDARD_TARGET_URI)?;
+    let (path, hostname) = glib::filename_from_uri(&target).ok()?;
+    hostname
+        .is_none_or(|host| host.eq_ignore_ascii_case("localhost"))
+        .then_some(path)
 }
 
 fn trash_item_from_files_path(path: &Path) -> Option<DiscoveredTrashItem> {
@@ -559,6 +561,18 @@ pub(crate) fn candidate_trash_roots(
     roots
 }
 
+/// Whether `trash_root` on a drive is the user's, and a shared `.Trash` above it safe.
+pub(super) fn is_own_trash(trash_root: &Path, uid: u32) -> bool {
+    let is_safe = match shared_trash_dir(trash_root) {
+        Some(shared) => shared
+            .parent()
+            .and_then(|mount| valid_shared_trash_dir(mount, uid))
+            .is_some(),
+        None => true,
+    };
+    is_safe && owned_folder(trash_root, uid)
+}
+
 fn owned_folder(path: &Path, uid: u32) -> bool {
     std::fs::symlink_metadata(path).is_ok_and(|meta| meta.is_dir() && meta.uid() == uid)
 }
@@ -611,7 +625,7 @@ fn trash_root_from_info_path(path: &Path) -> Option<PathBuf> {
     info.parent().map(Path::to_path_buf)
 }
 
-fn info_path_for_files_path(path: &Path) -> Option<PathBuf> {
+pub(super) fn info_path_for_files_path(path: &Path) -> Option<PathBuf> {
     let name = path.file_name()?;
     let trash_root = trash_root_from_files_path(path)?;
     let mut info_name = name.as_bytes().to_vec();
