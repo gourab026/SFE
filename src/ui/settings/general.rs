@@ -524,6 +524,7 @@ fn append_browsing_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) 
     }
     append_folder_view_options(&browsing, manager);
     append_new_file_dots_option(&browsing, manager);
+    super::menu_rows::append(&browsing, manager);
 }
 
 fn append_search_options(content: &gtk::Box, manager: &Rc<PreferenceManager>) {

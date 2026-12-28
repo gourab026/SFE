@@ -2250,6 +2250,7 @@
   "settings_keywords.watch-folder-rules": "정리 프로젝트 자동 다운로드 이동 감시",
   "settings_keywords.learn-from-moves": "습관 학습 기록 제안 이동 개인정보 지우기",
   "settings_keywords.new-file-dots": "새 파일 점 표시 다운로드 최근 마지막 방문",
+  "settings_keywords.right-click-menu": "컨텍스트 메뉴 항목 숨기기 표시 선택 오른쪽 클릭",
   "settings_keywords.git-in-projects": "git 저장소 커밋 푸시 풀 브랜치 버전 관리 기록",
   "Copy Here": "여기에 복사",
   "Move Here": "여기로 이동",

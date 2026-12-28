@@ -99,6 +99,7 @@ impl Default for Preferences {
             notify_when_finished: true,
             learn_from_moves: true,
             new_file_dots: NewFileDots::default(),
+            hidden_menu_rows: Vec::new(),
             welcomed: false,
             swipe_navigation: true,
             expand_folders: true,

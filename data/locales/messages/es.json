@@ -1419,5 +1419,8 @@
   "Dot on new files": "Punto en archivos nuevos",
   "In Downloads": "En Descargas",
   "In every folder": "En todas las carpetas",
-  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Marca los archivos que llegaron desde la última vez que abrió su carpeta. SFE guarda nombres cifrados en este equipo; Desactivado los borra."
+  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Marca los archivos que llegaron desde la última vez que abrió su carpeta. SFE guarda nombres cifrados en este equipo; Desactivado los borra.",
+  "Right-click menu": "Menú contextual",
+  "Show all rows": "Mostrar todas las filas",
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Desmarque lo que nunca use. Abrir y Mover a la papelera siempre permanecen, y los atajos siguen funcionando."
 }

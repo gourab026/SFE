@@ -1419,5 +1419,8 @@
   "Dot on new files": "Chấm trên tệp mới",
   "In Downloads": "Trong Tải xuống",
   "In every folder": "Trong mọi thư mục",
-  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Đánh dấu các tệp xuất hiện từ lần cuối bạn mở thư mục. SFE lưu tên đã xáo trộn trên máy tính này; Tắt sẽ xóa chúng."
+  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Đánh dấu các tệp xuất hiện từ lần cuối bạn mở thư mục. SFE lưu tên đã xáo trộn trên máy tính này; Tắt sẽ xóa chúng.",
+  "Right-click menu": "Menu chuột phải",
+  "Show all rows": "Hiện tất cả các mục",
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Bỏ chọn những gì bạn không dùng. Mở và Chuyển vào thùng rác luôn được giữ lại, và phím tắt vẫn hoạt động."
 }

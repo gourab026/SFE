@@ -1419,5 +1419,8 @@
   "Dot on new files": "新しいファイルに点を表示",
   "In Downloads": "ダウンロードのみ",
   "In every folder": "すべてのフォルダー",
-  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "前回フォルダーを開いた後に追加されたファイルに印を付けます。SFE は名前を読めない形でこのコンピューターに保存し、オフにすると消去します。"
+  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "前回フォルダーを開いた後に追加されたファイルに印を付けます。SFE は名前を読めない形でこのコンピューターに保存し、オフにすると消去します。",
+  "Right-click menu": "右クリックメニュー",
+  "Show all rows": "すべての項目を表示",
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "使わない項目のチェックを外してください。「開く」と「ゴミ箱に移動」は常に残り、ショートカットも引き続き使えます。"
 }

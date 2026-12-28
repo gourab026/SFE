@@ -349,6 +349,9 @@ pub(in crate::ui) struct Preferences {
     learn_from_moves: bool,
     #[serde(default)]
     new_file_dots: NewFileDots,
+    /// The names in `menu_rows::CHOOSABLE` the user left out.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    hidden_menu_rows: Vec<String>,
     #[serde(default)]
     welcomed: bool,
     #[serde(default = "default_enabled")]

@@ -75,6 +75,15 @@ impl PreferenceManager {
         self.save_preferences();
     }
 
+    pub(crate) fn hidden_menu_rows(&self) -> Vec<String> {
+        self.preferences.borrow().hidden_menu_rows.clone()
+    }
+
+    pub(crate) fn set_hidden_menu_rows(&self, rows: Vec<String>) {
+        self.preferences.borrow_mut().hidden_menu_rows = rows;
+        self.save_preferences();
+    }
+
     pub fn learn_from_moves(&self) -> bool {
         self.preferences.borrow().learn_from_moves
     }

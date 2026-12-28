@@ -1419,5 +1419,8 @@
   "Dot on new files": "Dot on new files",
   "In Downloads": "In Downloads",
   "In every folder": "In every folder",
-  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them."
+  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.",
+  "Right-click menu": "Right-click menu",
+  "Show all rows": "Show all rows",
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working."
 }

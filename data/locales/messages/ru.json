@@ -1419,5 +1419,8 @@
   "Dot on new files": "Точка на новых файлах",
   "In Downloads": "В «Загрузках»",
   "In every folder": "В каждой папке",
-  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Отмечает файлы, появившиеся с последнего открытия папки. SFE хранит зашифрованные имена на этом компьютере; «Выкл.» стирает их."
+  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "Отмечает файлы, появившиеся с последнего открытия папки. SFE хранит зашифрованные имена на этом компьютере; «Выкл.» стирает их.",
+  "Right-click menu": "Контекстное меню",
+  "Show all rows": "Показать все строки",
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "Снимите отметки с того, чем не пользуетесь. «Открыть» и «Переместить в корзину» остаются всегда, а сочетания клавиш продолжают работать."
 }

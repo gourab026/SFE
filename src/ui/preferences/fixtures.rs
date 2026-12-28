@@ -118,6 +118,7 @@ pub(in crate::ui) fn non_default_preferences() -> Preferences {
         notify_when_finished: false,
         learn_from_moves: false,
         new_file_dots: NewFileDots::Everywhere,
+        hidden_menu_rows: vec!["Print…".into()],
         welcomed: true,
         swipe_navigation: false,
         expand_folders: false,

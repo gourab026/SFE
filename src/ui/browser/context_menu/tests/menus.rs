@@ -734,6 +734,54 @@ fn native_submenu(menu: &gtk::Popover, title: &str) -> (gtk::Widget, gtk::Popove
 }
 
 #[test]
+fn a_row_left_out_in_settings_comes_back_when_it_is_chosen_again() {
+    crate::test_support::gtk_test(
+        "ui::browser::context_menu::tests::menus::a_row_left_out_in_settings_comes_back_when_it_is_chosen_again",
+        || {
+            let fixture = tempfile::tempdir().expect("menu fixture");
+            let view = BrowserView::new(Rc::new(MenuSource), PeekBehavior::default());
+            view.set_operation_provider(Rc::new(crate::adapters::LocalOperationProvider));
+            let window = gtk::Window::builder()
+                .child(&view.widget())
+                .default_width(1000)
+                .default_height(850)
+                .build();
+            window.present();
+            view.browser().navigate(Location::local(fixture.path()));
+            wait_until(|| label(&view.widget(), "notes.txt").is_some());
+            let preferences = crate::ui::preferences::PreferenceManager::shared();
+            for (hidden, item_shows, folder_shows) in [
+                (Vec::new(), true, true),
+                (
+                    vec!["Rename".to_owned(), "Refresh".to_owned()],
+                    false,
+                    false,
+                ),
+                (vec!["Refresh".to_owned()], true, false),
+            ] {
+                preferences.set_hidden_menu_rows(hidden);
+                for (item, row, shown) in [
+                    (Some("notes.txt"), "Rename", item_shows),
+                    (None, "Refresh", folder_shows),
+                ] {
+                    let menu = open_menu(&view, item);
+                    let rows = label_texts(&menu);
+                    assert_eq!(
+                        rows.contains(&crate::i18n::tr(row)),
+                        shown,
+                        "{row}: {rows:?}"
+                    );
+                    menu.popdown();
+                    wait_until(|| !menu.is_mapped());
+                }
+            }
+            view.browser().clear_observer();
+            window.destroy();
+        },
+    );
+}
+
+#[test]
 fn left_leaves_a_submenu_of_more_without_closing_more() {
     crate::test_support::gtk_test(
         "ui::browser::context_menu::tests::menus::left_leaves_a_submenu_of_more_without_closing_more",

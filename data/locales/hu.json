@@ -2250,6 +2250,7 @@
   "settings_keywords.watch-folder-rules": "rendezés projektek automatikus letöltések áthelyezés rendszerezés figyelés",
   "settings_keywords.learn-from-moves": "szokások tanulás előzmények javaslatok áthelyezés adatvédelem törlés",
   "settings_keywords.new-file-dots": "új fájlok pont jelölés letöltések friss utolsó látogatás",
+  "settings_keywords.right-click-menu": "helyi menü sorok elemek elrejtés megjelenítés jobb gomb",
   "settings_keywords.git-in-projects": "git tároló commit push pull ág verziókezelés előzmények",
   "Copy Here": "Másolás ide",
   "Move Here": "Áthelyezés ide",

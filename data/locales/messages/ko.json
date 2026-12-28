@@ -1419,5 +1419,8 @@
   "Dot on new files": "새 파일에 점 표시",
   "In Downloads": "다운로드 폴더에서",
   "In every folder": "모든 폴더에서",
-  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "폴더를 마지막으로 연 이후 추가된 파일을 표시합니다. SFE는 알아볼 수 없게 바꾼 이름을 이 컴퓨터에 보관하며, 끄면 지웁니다."
+  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "폴더를 마지막으로 연 이후 추가된 파일을 표시합니다. SFE는 알아볼 수 없게 바꾼 이름을 이 컴퓨터에 보관하며, 끄면 지웁니다.",
+  "Right-click menu": "마우스 오른쪽 버튼 메뉴",
+  "Show all rows": "모든 항목 표시",
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "사용하지 않는 항목의 선택을 해제하세요. 열기와 휴지통으로 이동은 항상 남으며 단축키는 계속 작동합니다."
 }

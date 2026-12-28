@@ -11,6 +11,7 @@ use crate::ui::browser::chooser_context;
 use crate::ui::browser::customization::{Targets, show_customize_modal};
 use crate::ui::browser::desktop::{can_open_terminal, launch_terminal};
 use crate::ui::browser::paths::is_trash_location;
+use crate::ui::menu_rows::LeftOut;
 use crate::ui::shortcut_reference::ContextHint;
 use gtk::glib;
 use gtk::prelude::*;
@@ -51,6 +52,7 @@ struct FolderMenuOptions {
     toggle_hidden_label: gtk::Label,
     customize: gtk::Button,
     properties: gtk::Button,
+    left_out: LeftOut,
     /// Creating, pasting, and opening apply to real folders, not Trash or Recent.
     directory_actions: bool,
 }
@@ -113,6 +115,7 @@ impl FolderMenuOptions {
             toggle_hidden_label,
             customize: context_menu_option(icons::PALETTE, "Customize…", ContextHint::None),
             properties: context_menu_option(icons::INFO, "Properties", ContextHint::None),
+            left_out: LeftOut::default(),
             directory_actions: !is_trash_location(location) && !location.is_collection(),
         };
         options.apply_location(location);
@@ -136,6 +139,26 @@ impl FolderMenuOptions {
         self.paste_link
             .set_visible(directory_actions && location.native_path().is_some());
         self.properties.set_visible(!location.is_collection());
+    }
+
+    /// Hides what the user left out in Settings.
+    fn leave_out(&self) {
+        self.left_out.hide(&[
+            ("New Folder", self.new_folder.upcast_ref()),
+            ("New File", self.new_file.upcast_ref()),
+            ("Paste", self.paste.upcast_ref()),
+            ("Paste as Link", self.paste_link.upcast_ref()),
+            ("Open With…", self.open_with.upcast_ref()),
+            ("Open in Terminal", self.open_terminal.upcast_ref()),
+            ("Find Duplicates…", self.find_duplicates.upcast_ref()),
+            ("Disk Usage…", self.disk_usage.upcast_ref()),
+            ("Select All", self.select_all.upcast_ref()),
+            ("Select by Pattern…", self.select_pattern.upcast_ref()),
+            ("Refresh", self.refresh.upcast_ref()),
+            ("Undo History…", self.undo_history.upcast_ref()),
+            ("Customize…", self.customize.upcast_ref()),
+            ("Properties", self.properties.upcast_ref()),
+        ]);
     }
 
     /// Read on every opening, since the menu outlives a split.
@@ -346,6 +369,8 @@ impl FolderMenuParts {
         }
         options.sync_hidden_files_toggle(state.browser.preferences().show_hidden);
         options.sync_compare_halves(&state.overlay, location);
+        options.left_out.restore();
+        options.leave_out();
         self.action_section.rebuild_for_folder(state, location);
         let folder = options.directory_actions.then(|| location.clone());
         self.action_section

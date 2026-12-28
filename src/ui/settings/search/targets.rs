@@ -279,6 +279,12 @@ pub(super) const TARGETS: &[Target] = &[
         aliases: "tidying habits learn history suggestions move to privacy forget clear",
     },
     Target {
+        id: "right-click-menu",
+        page: "browsing",
+        title: "Right-click menu",
+        aliases: "context menu rows items hide show choose more right click",
+    },
+    Target {
         id: "new-file-dots",
         page: "browsing",
         title: "Dot on new files",

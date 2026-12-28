@@ -263,6 +263,7 @@ fn assert_saved_previews(manager: &PreferenceManager) {
         "(muted, volume, text wrap, units, autoplay, video start)"
     );
     assert_eq!(manager.new_file_dots(), NewFileDots::Everywhere);
+    assert_eq!(manager.hidden_menu_rows(), ["Print…"]);
     assert_eq!(
         (
             manager.watch_network_folders(),

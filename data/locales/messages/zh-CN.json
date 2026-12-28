@@ -1419,5 +1419,8 @@
   "Dot on new files": "在新文件上显示圆点",
   "In Downloads": "在“下载”中",
   "In every folder": "在每个文件夹中",
-  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "标记自上次打开文件夹后新增的文件。SFE 在此电脑上保存打乱后的名称；关闭会将其清除。"
+  "Marks files that came since you last opened their folder. SFE keeps scrambled names on this computer; Off erases them.": "标记自上次打开文件夹后新增的文件。SFE 在此电脑上保存打乱后的名称；关闭会将其清除。",
+  "Right-click menu": "右键菜单",
+  "Show all rows": "显示所有项目",
+  "Untick what you never use. Open and Move to Trash always stay, and shortcuts keep working.": "取消勾选您从不使用的项目。“打开”和“移到回收站”始终保留，快捷键仍然有效。"
 }

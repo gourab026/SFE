@@ -2250,6 +2250,7 @@
   "settings_keywords.watch-folder-rules": "aufräumen projekte automatisch downloads verschieben sortieren ordnen überwachen",
   "settings_keywords.learn-from-moves": "gewohnheiten lernen verlauf vorschläge verschieben datenschutz vergessen löschen",
   "settings_keywords.new-file-dots": "neue dateien punkt markierung downloads ungesehen seit letztem besuch",
+  "settings_keywords.right-click-menu": "kontextmenü zeilen einträge ausblenden anzeigen rechtsklick",
   "settings_keywords.git-in-projects": "git repository commit push pull branch versionsverwaltung verlauf",
   "Copy Here": "Hierher kopieren",
   "Move Here": "Hierher verschieben",

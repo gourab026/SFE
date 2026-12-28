@@ -2250,6 +2250,7 @@
   "settings_keywords.watch-folder-rules": "sắp xếp dự án tự động tải xuống di chuyển theo dõi",
   "settings_keywords.learn-from-moves": "thói quen học lịch sử gợi ý di chuyển riêng tư xóa",
   "settings_keywords.new-file-dots": "tệp mới chấm đánh dấu tải xuống gần đây lần xem trước",
+  "settings_keywords.right-click-menu": "menu ngữ cảnh mục ẩn hiện chọn chuột phải",
   "settings_keywords.git-in-projects": "git kho lưu trữ commit push pull nhánh quản lý phiên bản lịch sử",
   "Copy Here": "Sao chép vào đây",
   "Move Here": "Di chuyển vào đây",

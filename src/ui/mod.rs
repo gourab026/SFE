@@ -39,6 +39,7 @@ pub(crate) mod launch_context;
 mod loading_skeleton;
 mod marquee;
 mod media;
+mod menu_rows;
 mod missing_tools;
 mod modal;
 pub(crate) mod modified_date;

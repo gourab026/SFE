@@ -808,6 +808,7 @@ impl ItemMenuOptions {
     }
 
     fn refresh(&self, target: &MenuTarget, lookup: &OpenWithLookup) {
+        self.left_out.restore();
         self.single_open.run.set_visible(
             !self.in_trash
                 && target.entries.len() == 1
@@ -826,6 +827,7 @@ impl ItemMenuOptions {
         self.refresh_delete_rows(target, removable);
         self.refresh_item_rows(target);
         self.refresh_header(target);
+        self.leave_out();
     }
 }
 

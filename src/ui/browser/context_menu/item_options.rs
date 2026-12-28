@@ -3,6 +3,7 @@
 use super::ITEM_CONTEXT_SUMMARY_MAX_CHARS;
 use super::options::{item_context_danger_option, item_context_option, submenu_row};
 use crate::assets::icons;
+use crate::ui::menu_rows::{LeftOut, RowName};
 use crate::ui::shortcut_reference::ContextHint;
 use gtk::prelude::*;
 
@@ -193,6 +194,28 @@ impl MoreRow {
             in_use,
             copy_name,
         }
+    }
+
+    fn choosable(&self) -> [(RowName, &gtk::Widget); 17] {
+        [
+            ("Add to Shelf", self.shelf.upcast_ref()),
+            ("New Folder with Selection", self.group.upcast_ref()),
+            ("Duplicate", self.duplicate.upcast_ref()),
+            ("Create Link", self.create_link.upcast_ref()),
+            ("Copy name", self.copy_name.upcast_ref()),
+            ("Pin to sidebar", self.pin.upcast_ref()),
+            ("Colour tag", self.colour_tag.row.upcast_ref()),
+            ("Customize…", self.customize.upcast_ref()),
+            ("Share on Network…", self.share.upcast_ref()),
+            ("History…", self.history.upcast_ref()),
+            ("Check File Types…", self.file_types.upcast_ref()),
+            ("What's using this?", self.in_use.upcast_ref()),
+            ("Rotate Left", self.picture.rotate_left.upcast_ref()),
+            ("Rotate Right", self.picture.rotate_right.upcast_ref()),
+            ("Set as Wallpaper", self.picture.wallpaper.upcast_ref()),
+            ("Print…", self.picture.print.upcast_ref()),
+            ("Recognize Text…", self.recognize_text.upcast_ref()),
+        ]
     }
 }
 
@@ -548,6 +571,7 @@ pub(super) struct ItemMenuOptions {
     pub(super) multiple: MultipleEditOptions,
     pub(super) in_trash: bool,
     pub(super) in_recent: bool,
+    pub(super) left_out: LeftOut,
 }
 
 fn item_menu_box() -> gtk::Box {
@@ -569,6 +593,7 @@ impl ItemMenuOptions {
             multiple: MultipleEditOptions::build(in_trash),
             in_trash,
             in_recent,
+            left_out: LeftOut::default(),
         };
         // Each edit group's visibility drives its open group above.
         for (edit, open) in [
@@ -588,5 +613,42 @@ impl ItemMenuOptions {
         options.content.append(&options.multiple_open.container);
         options.remaining.append(&options.multiple.container);
         options
+    }
+    /// Hides what the user left out in Settings.
+    pub(super) fn leave_out(&self) {
+        let (open, several_open) = (&self.single_open, &self.multiple_open);
+        let (single, multiple) = (&self.single, &self.multiple);
+        let mut rows: Vec<(RowName, &gtk::Widget)> = vec![
+            ("New Folder", self.creation.new_folder.upcast_ref()),
+            ("New File", self.creation.new_file.upcast_ref()),
+            ("Open With…", open.open_with.upcast_ref()),
+            ("Open With…", several_open.open_with.upcast_ref()),
+            ("Quick preview", open.preview.upcast_ref()),
+            ("Open in Terminal", open.open_terminal.upcast_ref()),
+            ("Open in…", open.open_in.row.upcast_ref()),
+            ("Open in…", several_open.open_in.row.upcast_ref()),
+            ("Compare Files", multiple.compare.upcast_ref()),
+            ("Compare Folders", multiple.compare_folders.upcast_ref()),
+        ];
+        for (name, one, several) in [
+            ("Cut", &single.cut, &multiple.cut),
+            ("Copy", &single.copy, &multiple.copy),
+            ("Rename", &single.rename, &multiple.rename),
+            ("Move to…", &single.move_to, &multiple.move_to),
+            ("Copy to…", &single.copy_to, &multiple.copy_to),
+            ("Compress…", &single.compress, &multiple.compress),
+            ("Copy path", &single.copy_path, &multiple.copy_paths),
+            ("Properties", &single.properties, &multiple.properties),
+        ] {
+            rows.push((name, one.upcast_ref()));
+            rows.push((name, several.upcast_ref()));
+        }
+        rows.extend(single.more.choosable());
+        rows.extend(multiple.more.choosable());
+        self.left_out.hide(&rows);
+        for more in [&single.more, &multiple.more] {
+            let any = more.choosable().iter().any(|(_, row)| row.get_visible());
+            more.row.set_visible(any);
+        }
     }
 }
