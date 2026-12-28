@@ -21,7 +21,7 @@ use super::{
 use crate::{
     i18n::{self, tr},
     services::git::{Changer, Denied, Failure, Look, Merged, Online, Progress, Pulled},
-    util::format_file_size,
+    ui::browser::format_file_size,
 };
 
 const UPDATED_EVERY: Duration = Duration::from_millis(150);
@@ -88,7 +88,7 @@ impl Git {
             Request::Merge => tr("Merging"),
             Request::Push(remote) => rust_i18n::t!(
                 "Pushing %{commits} to %{place}",
-                commits = i18n::count("commits", look.to_push),
+                commits = i18n::count("commits", look.to_push()),
                 place = place_of(look, remote.as_deref())
             )
             .into_owned(),
@@ -149,7 +149,7 @@ impl Git {
                 done(
                     rust_i18n::t!(
                         "Pushed %{commits} to %{place}",
-                        commits = i18n::count("commits", look.to_push),
+                        commits = i18n::count("commits", look.to_push()),
                         place = place_of(look, remote.as_deref())
                     )
                     .into_owned(),

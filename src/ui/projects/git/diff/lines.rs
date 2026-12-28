@@ -7,12 +7,12 @@ use std::ops::Range;
 use crate::services::git::{Diff, Hunk, LineKind};
 
 /// More would take long to lay out and nobody reads them.
-pub(super) const MOST_LINES: usize = 20_000;
+pub(in crate::ui::projects::git) const MOST_LINES: usize = 20_000;
 /// Longer lines are cut on screen only.
 const MOST_CHARS: usize = 1000;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub(super) struct Row {
+pub(in crate::ui::projects::git) struct Row {
     pub(super) kind: RowKind,
     pub(super) text: String,
     /// The changes the tick of this row stands for, by their number in the diff.
@@ -30,7 +30,7 @@ pub(super) enum RowKind {
     },
 }
 
-pub(super) fn rows_of(diff: &Diff) -> Vec<Row> {
+pub(in crate::ui::projects::git) fn rows_of(diff: &Diff) -> Vec<Row> {
     let mut rows = Vec::new();
     let mut number = 0;
     // How much further down a line is in the new version.

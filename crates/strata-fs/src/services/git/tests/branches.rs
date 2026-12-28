@@ -117,3 +117,18 @@ fn a_branch_knows_how_far_it_is_from_the_server() {
     repository.git(&["update-ref", "-d", "refs/remotes/origin/main"]);
     assert_eq!(tracking(&changer).2, None);
 }
+
+#[test]
+fn a_branch_of_the_server_is_followed_under_its_own_name() {
+    let (repository, changer) = with_a_commit();
+    let address = "https://example.invalid/x.git";
+    changer.add_remote(address).expect("remote");
+    repository.git(&["update-ref", "refs/remotes/origin/feat/a", "HEAD"]);
+    changer.follow("origin/feat/a").expect("follow");
+    let branches = changer.branches().expect("branches");
+    let current = branches.iter().find(|branch| branch.current);
+    let current = current.expect("current");
+    assert_eq!(current.name, "feat/a");
+    let upstream = current.upstream.as_ref().map(|up| up.name.as_str());
+    assert_eq!(upstream, Some("origin/feat/a"));
+}

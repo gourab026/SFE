@@ -233,7 +233,7 @@ impl CommitBox {
         );
     }
 
-    fn undo(&self, git: &Git) {
+    pub(super) fn undo(&self, git: &Git) {
         let look = self.look.borrow().clone();
         let Some(head) = look.and_then(|look| look.head.clone()) else {
             return;

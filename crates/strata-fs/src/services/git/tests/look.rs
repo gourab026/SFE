@@ -18,7 +18,7 @@ fn a_repository_is_shown_before_and_after_its_first_commit() {
     assert_eq!(look.head, Some(repository.git(&["rev-parse", "HEAD"])));
     assert_eq!(look.last.map(|last| last.id), look.head);
     assert!(look.files.is_empty() && !look.last_sent);
-    assert_eq!(look.to_push, 0, "there is nowhere to push to");
+    assert_eq!(look.to_push(), 0, "there is nowhere to push to");
 }
 
 #[test]
@@ -32,7 +32,7 @@ fn commits_to_push_and_pull_are_counted() {
     changer
         .add_remote("https://example.invalid/x.git")
         .expect("remote");
-    assert_eq!(changer.look().expect("look").to_push, 3);
+    assert_eq!(changer.look().expect("look").to_push(), 3);
 
     let main = repository.git(&["symbolic-ref", "--short", "HEAD"]);
     repository.git(&["update-ref", "refs/remotes/origin/x", "HEAD"]);
@@ -40,7 +40,7 @@ fn commits_to_push_and_pull_are_counted() {
     repository.git(&["reset", "-q", "--hard", "HEAD~1"]);
     let look = changer.look().expect("look");
     assert_eq!(look.current().map(|branch| branch.name.clone()), Some(main));
-    assert_eq!((look.to_push, look.to_pull()), (0, 1));
+    assert_eq!((look.to_push(), look.to_pull()), (0, 1));
     assert!(look.last_sent);
 }
 

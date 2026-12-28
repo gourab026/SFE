@@ -16,7 +16,7 @@ use crate::{
     },
 };
 
-type Choice = (String, Box<dyn Fn(&Git)>);
+pub(super) type Choice = (String, Box<dyn Fn(&Git)>);
 
 pub(super) fn pick_repository(git: &Git) {
     let tops = git.tops.borrow().clone();
@@ -40,7 +40,7 @@ pub(super) fn choose(git: &Git, names: &[String]) {
 }
 
 /// A menu below `anchor`.
-fn offer(git: &Git, anchor: &impl IsA<gtk::Widget>, choices: Vec<Choice>) {
+pub(super) fn offer(git: &Git, anchor: &impl IsA<gtk::Widget>, choices: Vec<Choice>) {
     let content = accessibility::menu_box();
     content.add_css_class("folder-context-menu");
     let popover = gtk::Popover::builder()

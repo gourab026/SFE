@@ -3,7 +3,7 @@
 //! Everything there is to show about a repository at one moment.
 
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     ffi::OsStr,
     os::unix::ffi::OsStrExt,
     path::PathBuf,
@@ -26,8 +26,8 @@ pub struct Look {
     pub last: Option<HistoryEntry>,
     /// A server has the newest commit, so it is no longer changed.
     pub last_sent: bool,
-    /// The commits of this branch no server has.
-    pub to_push: usize,
+    /// The commits of this branch no server has. Empty without any server.
+    pub unsent: BTreeSet<String>,
     pub unfinished: Option<Unfinished>,
     /// Seconds since 1970.
     pub fetched: Option<i64>,
@@ -37,6 +37,10 @@ impl Look {
     /// The checked out branch, once it has a commit.
     pub fn current(&self) -> Option<&Branch> {
         self.branches.iter().find(|branch| branch.current)
+    }
+
+    pub fn to_push(&self) -> usize {
+        self.unsent.len()
     }
 
     /// How many commits the last fetch brought that are missing here.
@@ -63,9 +67,9 @@ impl Changer {
                 (Some(head), Some(not_pushed)) => !not_pushed.contains(head),
                 _ => false,
             },
-            to_push: not_pushed.map_or(0, |commits| commits.len()),
             unfinished: self.unfinished()?,
             fetched: self.fetched()?,
+            unsent: not_pushed.unwrap_or_default(),
             head,
         })
     }

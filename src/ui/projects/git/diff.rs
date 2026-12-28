@@ -13,8 +13,9 @@ use std::{
 
 use gtk::{gio, glib, prelude::*};
 
-use self::{
-    lines::{MOST_LINES, Row, rows_of},
+use self::lines::Row;
+pub(super) use self::{
+    lines::{MOST_LINES, rows_of},
     list::Rows,
 };
 use super::{
@@ -35,8 +36,8 @@ mod lines;
 mod list;
 
 /// The narrowest and lowest a diff is of use.
-const LEAST_WIDTH: i32 = 420;
-const LEAST_HEIGHT: i32 = 360;
+pub(super) const LEAST_WIDTH: i32 = 420;
+pub(super) const LEAST_HEIGHT: i32 = 360;
 
 /// The file that shows.
 struct Open {
@@ -69,7 +70,7 @@ impl DiffView {
         let note = label("", "git-quiet");
         note.add_css_class("git-note");
         note.set_wrap(true);
-        let rows = Rows::new(git);
+        let rows = Rows::new(git, true);
         let scroll = gtk::ScrolledWindow::builder()
             .child(&rows.list)
             .vexpand(true)
@@ -117,6 +118,11 @@ impl DiffView {
         self.head.append(&path);
         self.head.append(&counts(count));
         let is_there = ![file.ticked, file.unticked].contains(&Some(Change::Deleted));
+        let history = action("File history");
+        let path = file.path.clone();
+        on_click(&history, &self.git, move |git| git.show_history_of(&path));
+        history.set_visible(file.unticked != Some(Change::New));
+        self.head.append(&history);
         if is_there {
             let open = action("Open file");
             let path = file.path.clone();

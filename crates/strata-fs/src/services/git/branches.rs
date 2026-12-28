@@ -43,6 +43,12 @@ impl Changer {
         self.keeping_files(&["switch", "--quiet", "--no-guess", name])
     }
 
+    /// Starts a branch here that follows `name`, such as `origin/topic`, and switches
+    /// to it.
+    pub fn follow(&self, name: &str) -> Result<(), Denied> {
+        self.keeping_files(&["switch", "--quiet", "--track", name])
+    }
+
     /// Makes a branch here and switches to it. Unfinished work comes along.
     pub fn create_branch(&self, name: &str) -> Result<(), Denied> {
         self.refuse_name(name)?;

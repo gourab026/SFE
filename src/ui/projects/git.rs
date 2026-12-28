@@ -17,6 +17,8 @@ use self::{
     commit::CommitBox,
     diff::DiffView,
     files::Files,
+    history::History,
+    last::CommitView,
     messages::{Message, Remedy, Tone, explain, started_elsewhere},
     notice::{Notice, Run},
     online::Request,
@@ -33,12 +35,16 @@ use crate::{
 };
 
 mod bar;
+mod branches;
 mod commands;
 mod commit;
 mod details;
 mod diff;
 mod discard;
 mod files;
+mod graph;
+mod history;
+mod last;
 mod messages;
 mod notice;
 mod online;
@@ -71,6 +77,10 @@ pub(super) struct Git {
     files: Files,
     commit: CommitBox,
     diff: DiffView,
+    /// The last commit, while there is nothing else to show.
+    last: Rc<CommitView>,
+    history: History,
+    shows_history: Cell<bool>,
 }
 
 impl Git {
@@ -102,6 +112,9 @@ impl Git {
                 files: Files::new(weak),
                 commit: CommitBox::new(weak),
                 diff: DiffView::new(weak),
+                last: CommitView::new(weak, true),
+                history: History::new(weak),
+                shows_history: Cell::default(),
             };
             left.append(&git.files.widget);
             let room = gtk::Box::new(gtk::Orientation::Vertical, 0);
@@ -110,10 +123,12 @@ impl Git {
             left.append(&git.commit.widget);
             git.surface.append(&left);
             git.surface.append(&git.diff.widget);
-            git.surface.set_visible(false);
+            git.hide_parts();
             git.widget.append(&git.bar.widget);
             git.widget.append(&git.notice.widget);
             git.widget.append(&git.surface);
+            git.widget.append(&git.last.widget);
+            git.widget.append(&git.history.widget);
             git
         });
         let weak = git.weak.clone();
@@ -146,7 +161,7 @@ impl Git {
         self.top.replace(top);
         self.look.take();
         self.notice.hide();
-        self.surface.set_visible(false);
+        self.hide_parts();
         self.commit.clear();
         self.diff.show(None, None);
         self.bar
@@ -220,10 +235,10 @@ impl Git {
         if self.acted.take() || is_new {
             let look = Rc::new(look);
             let before = self.look.replace(Some(look.clone()));
-            self.surface.set_visible(true);
             self.bar.show(&look);
             self.files.show(&look);
             self.commit.show(&look);
+            self.show_part();
             self.show_unfinished(before.as_deref(), &look);
         }
         // The content of a file can change while its place in the list does not.
@@ -245,7 +260,7 @@ impl Git {
     /// The repository could not be looked at, so nothing of it may be changed here.
     fn show_closed(&self, denied: &Denied) {
         self.look.take();
-        self.surface.set_visible(false);
+        self.hide_parts();
         self.bar.show_closed();
         self.show_denied(denied);
         self.passing.set(true);
@@ -258,6 +273,77 @@ impl Git {
             count.copied()
         });
         self.diff.show(file.as_ref(), count);
+    }
+
+    fn hide_parts(&self) {
+        self.surface.set_visible(false);
+        self.last.widget.set_visible(false);
+        self.history.widget.set_visible(false);
+    }
+
+    /// Shows the changes or the history, whichever is chosen in the bar.
+    fn show_part(&self) {
+        let Some(look) = self.seen() else {
+            return;
+        };
+        let history = self.shows_history.get();
+        let last = look
+            .last
+            .as_ref()
+            .filter(|_| !history && look.files.is_empty());
+        self.surface.set_visible(!history && last.is_none());
+        self.last.show(self, last);
+        self.history.widget.set_visible(history);
+        if history {
+            self.history.read(self);
+        }
+    }
+
+    /// Goes to the other part when the bar says so.
+    fn turn_to(&self, history: bool) {
+        if self.shows_history.replace(history) != history {
+            self.show_part();
+        }
+    }
+
+    fn show_changes(&self) {
+        self.bar.choose(false);
+    }
+
+    fn show_history_of(&self, path: &Path) {
+        self.shows_history.set(true);
+        self.bar.choose(true);
+        self.hide_parts();
+        self.history.widget.set_visible(true);
+        self.history.show_file(self, Some(path.to_owned()));
+    }
+
+    /// Reads something about the repository beside the running work, for `done`.
+    fn look_into<T: Send + 'static>(
+        &self,
+        latest: &Latest,
+        job: impl FnOnce(&Changer) -> Result<T, Denied> + Send + 'static,
+        done: impl FnOnce(&Self, T) + 'static,
+    ) {
+        let Some(top) = self.top() else {
+            return;
+        };
+        let cancel = latest.start();
+        let weak = self.weak.clone();
+        glib::spawn_future_local(async move {
+            let look = move || job(&Approvals::default().open(&top)?);
+            let found = gio::spawn_blocking(look).await;
+            let Some(git) = weak.upgrade() else {
+                return;
+            };
+            if cancel.load(Ordering::Relaxed) {
+                return;
+            }
+            match found.unwrap_or(Err(Denied::Unreadable)) {
+                Ok(found) => done(&git, found),
+                Err(denied) => git.show_denied(&denied),
+            }
+        });
     }
 
     /// Does `job` in the repository, then `done` with its result, and looks again.

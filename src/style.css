@@ -8921,6 +8921,75 @@ button.git-action:focus-visible,
   color: @strata_dim_text;
 }
 
+.git-strip.title {
+  min-height: 30px;
+}
+
+.git-strip.about {
+  min-height: 24px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid alpha(@strata_border, 0.7);
+}
+
+.git-heading {
+  min-height: 28px;
+  padding: 0 12px 0 6px;
+  border-bottom: 1px solid alpha(@strata_border, 0.7);
+  background: alpha(@strata_text, 0.03);
+}
+
+button.git-commit {
+  padding: 0 12px;
+  border-radius: 0;
+}
+
+.git-heading + button.git-commit,
+button.git-commit + button.git-commit {
+  padding-left: 6px;
+}
+
+button.git-commit:hover {
+  background: alpha(@strata_text, 0.05);
+}
+
+button.git-commit.selected {
+  background: @strata_highlight;
+}
+
+.git-chip {
+  padding: 0 6px;
+  border: 1px solid @strata_tag_purple;
+  border-radius: 4px;
+  font-size: 0.88em;
+  color: @strata_tag_purple;
+}
+
+.git-chip.current {
+  border-color: @strata_accent;
+  color: @strata_accent;
+}
+
+.git-chip.tag {
+  border-color: @strata_tag_yellow;
+  color: @strata_tag_yellow;
+}
+
+.git-section {
+  padding: 6px 12px 4px;
+}
+
+popover.git-popover > contents {
+  padding: 0;
+  border: 1px solid @strata_border;
+  border-radius: 8px;
+  background: @strata_surface;
+  color: @strata_text;
+}
+
+entry.git-find {
+  margin: 10px 12px 4px;
+}
+
 .git-dialog-row {
   min-height: 32px;
   padding: 0 4px;

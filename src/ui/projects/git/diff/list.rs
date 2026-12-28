@@ -23,8 +23,8 @@ const NUMBER_CHARS: i32 = 4;
 
 type Shown = Rc<RefCell<HashMap<gtk::ListItem, Rc<Line>>>>;
 
-pub(super) struct Rows {
-    pub(super) list: gtk::ListView,
+pub(in crate::ui::projects::git) struct Rows {
+    pub(in crate::ui::projects::git) list: gtk::ListView,
     model: gio::ListStore,
     shown: Shown,
 }
@@ -38,17 +38,19 @@ struct Line {
     sign: gtk::Label,
     text: gtk::Label,
     discard: gtk::Button,
+    has_ticks: bool,
     covers: RefCell<Range<usize>>,
     /// The tick is being set to what is wanted, not by the user.
     showing: Cell<bool>,
 }
 
 impl Rows {
-    pub(super) fn new(git: &Weak<Git>) -> Self {
+    /// Without `ticks` the lines are only for reading.
+    pub(in crate::ui::projects::git) fn new(git: &Weak<Git>, ticks: bool) -> Self {
         let model = gio::ListStore::new::<glib::BoxedAnyObject>();
         let shown = Shown::default();
         let selection = gtk::NoSelection::new(Some(model.clone()));
-        let list = gtk::ListView::new(Some(selection), Some(factory(git, &shown)));
+        let list = gtk::ListView::new(Some(selection), Some(factory(git, &shown, ticks)));
         list.add_css_class("git-lines");
         accessibility::set_label(&list, &tr("Changed lines"));
         let (weak, lines) = (git.clone(), model.clone());
@@ -62,7 +64,7 @@ impl Rows {
         Self { list, model, shown }
     }
 
-    pub(super) fn show(&self, rows: Vec<Row>) {
+    pub(in crate::ui::projects::git) fn show(&self, rows: Vec<Row>) {
         let rows: Vec<_> = rows.into_iter().map(glib::BoxedAnyObject::new).collect();
         self.model.splice(0, self.model.n_items(), &rows);
     }
@@ -74,12 +76,12 @@ impl Rows {
     }
 }
 
-fn factory(git: &Weak<Git>, shown: &Shown) -> gtk::SignalListItemFactory {
+fn factory(git: &Weak<Git>, shown: &Shown, ticks: bool) -> gtk::SignalListItemFactory {
     let factory = gtk::SignalListItemFactory::new();
     let (weak, lines) = (git.clone(), shown.clone());
     factory.connect_setup(move |_, item| {
         if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
-            let line = Line::new(&weak);
+            let line = Line::new(&weak, ticks);
             item.set_child(Some(&line.widget));
             lines.borrow_mut().insert(item.clone(), line);
         }
@@ -94,8 +96,10 @@ fn factory(git: &Weak<Git>, shown: &Shown) -> gtk::SignalListItemFactory {
         if let (Some(line), Some(row), Some(git)) = (line, row, weak.upgrade()) {
             let row = row.borrow::<Row>();
             line.show(&row);
-            line.show_tick(git.diff.ticked(&row.covers));
-            item.set_activatable(!row.covers.is_empty());
+            if ticks {
+                line.show_tick(git.diff.ticked(&row.covers));
+            }
+            item.set_activatable(ticks && !row.covers.is_empty());
             item.set_accessible_label(&row.text);
         }
     });
@@ -110,7 +114,7 @@ fn factory(git: &Weak<Git>, shown: &Shown) -> gtk::SignalListItemFactory {
 }
 
 impl Line {
-    fn new(git: &Weak<Git>) -> Rc<Self> {
+    fn new(git: &Weak<Git>, ticks: bool) -> Rc<Self> {
         let cell = |class: &str| {
             let label = gtk::Label::new(None);
             label.add_css_class(class);
@@ -135,11 +139,13 @@ impl Line {
             sign: cell("git-sign"),
             text,
             discard,
+            has_ticks: ticks,
             covers: RefCell::new(0..0),
             showing: Cell::default(),
         });
         line.widget.add_css_class("git-line");
         line.sign.set_width_chars(1);
+        line.check.set_visible(ticks);
         line.widget.append(&line.check);
         for label in [&line.old, &line.new, &line.sign, &line.text] {
             line.widget.append(label);
@@ -190,7 +196,7 @@ impl Line {
         for label in [&self.old, &self.new, &self.sign] {
             label.set_visible(!is_block);
         }
-        self.discard.set_visible(is_block);
+        self.discard.set_visible(is_block && self.has_ticks);
         self.sign.set_text(sign);
         for (label, number) in [(&self.old, old), (&self.new, new)] {
             label.set_text(&number.map(|number| number.to_string()).unwrap_or_default());
