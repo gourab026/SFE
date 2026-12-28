@@ -226,14 +226,28 @@ impl Changer {
         if paths.iter().any(|path| is_in_conflict(path)) {
             return Err(Denied::Conflict);
         }
-        let is_repository = |path: &Path| {
-            path.as_os_str().as_bytes().ends_with(b"/")
-                && self.top().join(path).join(".git").exists()
-        };
-        if paths.iter().any(|path| is_repository(path)) {
+        if self.holds_repository(paths)? {
             return Err(Denied::OtherRepository);
         }
         Ok(())
+    }
+
+    /// Whether a new folder among `paths` is another repository or has one inside.
+    fn holds_repository(&self, paths: &[&Path]) -> Result<bool, Denied> {
+        let is_folder = |path: &&&Path| path.as_os_str().as_bytes().ends_with(b"/");
+        let folders: Vec<&Path> = paths.iter().filter(is_folder).copied().collect();
+        if folders.is_empty() {
+            return Ok(false);
+        }
+        let mut list = ["ls-files", "--others", "--exclude-standard", "-z", "--"]
+            .map(OsStr::new)
+            .to_vec();
+        list.extend(folders.iter().map(|folder| folder.as_os_str()));
+        // Git lists files one by one, and only another repository as a folder.
+        let found = self.locally(&list, "")?;
+        Ok(found
+            .split(|byte| *byte == 0)
+            .any(|name| name.ends_with(b"/")))
     }
 
     pub(super) fn with_paths(&self, command: &[&str], paths: &[&Path]) -> Result<(), Denied> {

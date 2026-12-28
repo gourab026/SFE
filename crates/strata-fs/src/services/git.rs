@@ -24,6 +24,7 @@ use rustix::process::{Pid, Signal, kill_process_group};
 
 use strata_core::{storage, trusted_command};
 
+mod action;
 mod approvals;
 mod branches;
 mod change;
@@ -45,6 +46,7 @@ mod run;
 mod sync;
 mod trust;
 
+pub use action::{Action, Effect, Preview};
 pub use approvals::Approvals;
 pub use branches::{Branch, Upstreamed};
 pub use change::{Changer, Denied};

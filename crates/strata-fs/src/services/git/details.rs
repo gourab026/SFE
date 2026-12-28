@@ -48,7 +48,15 @@ impl Changer {
 
     /// The files `commit` changed. A merge is compared with the branch it was made on.
     pub fn committed_files(&self, commit: &str) -> Result<Vec<CommittedFile>, Denied> {
-        let parent = self.parent_of(commit)?;
+        self.files_between(&self.parent_of(commit)?, commit)
+    }
+
+    /// The files that differ from `before` to `after`.
+    pub(super) fn files_between(
+        &self,
+        before: &str,
+        after: &str,
+    ) -> Result<Vec<CommittedFile>, Denied> {
         let changes = [
             "diff",
             "--no-ext-diff",
@@ -56,8 +64,8 @@ impl Changer {
             "--find-renames",
             "--name-status",
             "-z",
-            &parent,
-            commit,
+            before,
+            after,
             "--",
         ];
         let names = self.locally(&changes, "")?;

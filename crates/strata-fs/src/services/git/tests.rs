@@ -4,6 +4,7 @@ use std::{fs, io::Write, os::unix::fs::PermissionsExt};
 
 use super::*;
 
+mod action;
 mod approvals;
 mod branches;
 mod change;

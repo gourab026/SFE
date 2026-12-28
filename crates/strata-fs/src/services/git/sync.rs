@@ -83,7 +83,7 @@ impl Changer {
     pub fn merge_upstream(&self, seen: &str) -> Result<Merged, Denied> {
         self.refuse_moved(seen)?;
         self.refuse_unfinished()?;
-        let upstream = self.route()?.upstream.ok_or(Denied::NoUpstream)?;
+        let upstream = self.upstream()?;
         let branch = self.branch()?.ok_or(Denied::NoBranch)?;
         let message = format!("Merge {} into {}", short(&upstream), short(&branch));
         let merge = ["merge", "--quiet", "--ff", "-m", &message, &upstream];
@@ -124,6 +124,11 @@ impl Changer {
             Err(Failure::Refused(refusal)) => Err(in_the_way(refusal)),
             Err(failure) => Err(failure.into()),
         }
+    }
+
+    /// The server's branch as the last fetch left it, in full.
+    pub(super) fn upstream(&self) -> Result<String, Denied> {
+        self.route()?.upstream.ok_or(Denied::NoUpstream)
     }
 
     fn fetch_from(&self, remote: &str, online: Online<'_>) -> Result<(), Denied> {

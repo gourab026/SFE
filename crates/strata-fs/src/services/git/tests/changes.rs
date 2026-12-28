@@ -189,13 +189,18 @@ fn a_conflict_and_another_repository_are_not_ticked() {
             .status
             .success()
     );
-    let inner = repository.top.join("inner");
-    fs::create_dir(&inner).expect("folder");
-    repository.git(&["init", "-q", "inner"]);
+    fs::create_dir_all(repository.top.join("new/deep")).expect("folders");
+    for place in ["inner", "new/deep/inner"] {
+        repository.git(&["init", "-q", place]);
+    }
     let changer = open(&repository);
     let files = changer.changes().expect("changes");
     assert!(files.iter().any(|file| file.conflict));
-    for (path, denied) in [("f", Denied::Conflict), ("inner/", Denied::OtherRepository)] {
+    for (path, denied) in [
+        ("f", Denied::Conflict),
+        ("inner/", Denied::OtherRepository),
+        ("new/", Denied::OtherRepository),
+    ] {
         assert_eq!(changer.tick(&[Path::new(path)]), Err(denied));
     }
 }

@@ -47,6 +47,20 @@ impl Changer {
         entry.ok_or(Denied::Unreadable)
     }
 
+    /// The commits `range` stands for, newest first and at most `count`.
+    pub(super) fn entries(
+        &self,
+        range: &[&str],
+        count: usize,
+    ) -> Result<Vec<HistoryEntry>, Denied> {
+        let count = format!("--max-count={count}");
+        let mut arguments = LOG.to_vec();
+        arguments.push(&count);
+        arguments.extend(range);
+        arguments.push("--");
+        read(&self.locally(&arguments, "")?).ok_or(Denied::Unreadable)
+    }
+
     /// `count` commits after the newest `skip`, newest first. With `file`, only those
     /// that changed it, also under its earlier names.
     pub fn history(
