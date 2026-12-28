@@ -12,6 +12,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use gio::prelude::*;
+
 use super::super::{
     MountTable,
     local_operations::{Deadline, delete_local_item},
