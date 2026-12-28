@@ -9,7 +9,11 @@ use gtk::{gio, prelude::*};
 use crate::{
     adapters::location_for_file,
     model::Location,
-    ui::{browser::BrowserView, preferences::PreferenceManager},
+    ui::{
+        backup::{self, ConnectedDrive},
+        browser::BrowserView,
+        preferences::PreferenceManager,
+    },
 };
 
 use super::{
@@ -146,11 +150,12 @@ impl DeviceMenu {
     }
 
     fn append_mounted(&self, properties: Option<&PropertiesTarget>) {
-        let mounted_location = properties
-            .and_then(|target| match target {
-                PropertiesTarget::Volume(volume) => volume.get_mount(),
-                PropertiesTarget::Mount(mount) => Some(mount.clone()),
-            })
+        let mount = properties.and_then(|target| match target {
+            PropertiesTarget::Volume(volume) => volume.get_mount(),
+            PropertiesTarget::Mount(mount) => Some(mount.clone()),
+        });
+        let mounted_location = mount
+            .as_ref()
             .and_then(|mount| location_for_file(&mount.root()));
         if let Some(location) = mounted_location {
             sidebar::append_open_in_tab(
@@ -161,6 +166,14 @@ impl DeviceMenu {
                 &location,
             );
             self.append_disk_usage(&location);
+        }
+        if let Some(drive) = mount.as_ref().and_then(ConnectedDrive::of) {
+            self.append_dialog(
+                crate::assets::icons::HARD_DRIVE,
+                "Back up to this drive…",
+                false,
+                move |parent| backup::set_up(parent, &drive),
+            );
         }
     }
 

@@ -73,7 +73,7 @@ pub(super) fn labelled_entry(body: &gtk::Box, label: &str, placeholder: &str) ->
     entry
 }
 
-pub(super) fn error_label(body: &gtk::Box) -> gtk::Label {
+pub(in crate::ui) fn error_label(body: &gtk::Box) -> gtk::Label {
     let error = form_error_label();
     error.set_wrap(true);
     error.set_wrap_mode(gtk::pango::WrapMode::WordChar);
@@ -81,7 +81,7 @@ pub(super) fn error_label(body: &gtk::Box) -> gtk::Label {
     error
 }
 
-pub(super) fn show_error(error: &gtk::Label, message: &str) {
+pub(in crate::ui) fn show_error(error: &gtk::Label, message: &str) {
     error.set_text(&tr(message));
     error.set_visible(true);
 }
@@ -206,7 +206,7 @@ pub(super) fn confirm_delete(anchor: &impl IsA<gtk::Widget>, project: &Project) 
 }
 
 /// Asks for a local folder and passes it on once chosen.
-pub(super) fn choose_folder(
+pub(in crate::ui) fn choose_folder(
     anchor: &impl IsA<gtk::Widget>,
     title: &str,
     chosen: impl FnOnce(Location) + 'static,

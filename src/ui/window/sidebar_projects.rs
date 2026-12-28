@@ -175,6 +175,8 @@ pub(super) fn follow_changes(state: &Rc<SidebarState>) {
     crate::ui::keep_until::follow(move || weak.upgrade().map(|state| state.view.clone()));
     let weak = Rc::downgrade(state);
     crate::ui::interrupted_copies::follow(move || weak.upgrade().map(|state| state.view.clone()));
+    let weak = Rc::downgrade(state);
+    crate::ui::backup::follow(move || weak.upgrade().map(|state| state.view.clone()));
     crate::ui::preferences::PreferenceManager::shared().bind_preference(
         &state.widget,
         crate::ui::preferences::PreferenceManager::watch_folder_rules,

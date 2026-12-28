@@ -30,7 +30,7 @@ mod calendar;
 mod chart;
 mod choice_list;
 mod command_dialog;
-mod dialogs;
+pub(in crate::ui) mod dialogs;
 mod edit_dialog;
 pub(crate) mod file_history;
 mod git;
