@@ -25,9 +25,11 @@ impl Changer {
             is_folder && file.unticked == Some(Change::New)
         });
         // Without the slash at the end that marks a folder in the list.
-        let folders = new.take(MOST).map(|file| file.path.components().collect());
+        let folders = new
+            .take(MOST)
+            .map(|file| file.path.components().collect::<PathBuf>());
         folders
-            .filter(|folder: &PathBuf| cleanup::is_build_folder(&self.top().join(folder)))
+            .filter(|folder| cleanup::is_build_folder(&self.top().join(folder)))
             .collect()
     }
 
