@@ -366,6 +366,10 @@ entry.form-control, colorchooser entry, .location-entry, .settings-dialog entry.
   padding: 0 8px;
 }
 entry.theme-search, entry.preview-command-entry { padding-right: 38px; }
+/* Room for the icon before the text and the button after it. */
+.settings-dialog entry.settings-search, .settings-action-library entry.settings-search {
+  padding-left: calc(1em + 24px); padding-right: calc(1em + 22px);
+}
 .location-entry { min-height: 24px; }
 .path-field {
   margin: 2px 8px;
