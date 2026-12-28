@@ -56,6 +56,23 @@ fn a_test_that_panics_settles_its_pending_work_on_its_own_thread() {
     }
 }
 
+#[test]
+fn a_test_that_passes_drops_its_pending_tasks_on_its_own_thread() {
+    let dropped = Arc::new(Mutex::new(None));
+    let marker = DroppedOn(dropped.clone());
+    let passing = thread::spawn(move || {
+        let _serial = ASYNC_MAIN_CONTEXT_DEFAULT.lock();
+        drop(glib::MainContext::default().spawn_local(async move {
+            let _marker = marker;
+            std::future::pending::<()>().await;
+        }));
+    });
+    let passing_thread = passing.thread().id();
+
+    passing.join().expect("the passing test");
+    assert_eq!(*dropped.lock().expect("drop record"), Some(passing_thread));
+}
+
 struct SpawnsOnDrop {
     context: glib::MainContext,
     marker: Option<DroppedOn>,

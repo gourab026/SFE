@@ -38,16 +38,24 @@ fn write(path: &Path, bytes: &[u8]) {
         .expect("a known file date");
 }
 
+/// Waits until a reading let go of `answers`, which its callback holds: one that outlives
+/// its test would answer on the thread of the next one.
+fn wait_for_reading<T>(answers: &Rc<T>) {
+    let deadline = Instant::now() + Duration::from_secs(10);
+    while Rc::strong_count(answers) > 1 && Instant::now() < deadline {
+        glib::MainContext::default().iteration(false);
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!(Rc::strong_count(answers), 1, "the reading ended");
+}
+
 /// Every answer about each path, in order.
 fn dates(paths: &[PathBuf], answers: usize) -> HashMap<PathBuf, Vec<(i32, u8)>> {
     let arrived = Rc::new(RefCell::new(Vec::new()));
     let slot = arrived.clone();
     let _reading = read(paths.to_vec(), move |dates| slot.borrow_mut().extend(dates));
-    let deadline = Instant::now() + Duration::from_secs(10);
-    while arrived.borrow().len() < answers && Instant::now() < deadline {
-        glib::MainContext::default().iteration(false);
-        std::thread::sleep(Duration::from_millis(5));
-    }
+    wait_for_reading(&arrived);
+    assert!(arrived.borrow().len() >= answers, "every answer arrived");
     let mut dates: HashMap<_, Vec<_>> = HashMap::new();
     for (path, taken) in arrived.take() {
         dates
@@ -89,10 +97,6 @@ fn a_dropped_reading_answers_nothing() {
     let answered = Rc::new(RefCell::new(0));
     let count = answered.clone();
     drop(read(vec![path], move |_| *count.borrow_mut() += 1));
-    let deadline = Instant::now() + Duration::from_millis(200);
-    while Instant::now() < deadline {
-        glib::MainContext::default().iteration(false);
-        std::thread::sleep(Duration::from_millis(5));
-    }
+    wait_for_reading(&answered);
     assert_eq!(*answered.borrow(), 0);
 }
