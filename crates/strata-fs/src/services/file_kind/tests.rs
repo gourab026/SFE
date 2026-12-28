@@ -107,6 +107,9 @@ fn a_folder_is_checked_without_links_or_hidden_items() {
     write("right.png", PNG);
     write(".hidden/photo.jpg", PNG);
     write("empty.jpg", b"");
+    write("invoice.pdf", ELF);
+    write("inside/report.pdf.desktop", b"[Desktop Entry]");
+    write("tool", ELF);
     std::os::unix::fs::symlink(
         folder.path().join("photo.jpg"),
         folder.path().join("link.jpg"),
@@ -119,6 +122,21 @@ fn a_folder_is_checked_without_links_or_hidden_items() {
         .map(|found| found.fitting_name.as_str())
         .collect();
     assert_eq!(names, ["scan.pdf", "photo.png"]);
+    let disguised: Vec<_> = report
+        .disguised
+        .iter()
+        .map(|(path, disguise)| (path.strip_prefix(&folder).expect("inside"), *disguise))
+        .collect();
+    assert_eq!(
+        disguised,
+        [
+            (
+                Path::new("inside/report.pdf.desktop"),
+                Disguise::DoubleEnding
+            ),
+            (Path::new("invoice.pdf"), Disguise::ProgramInside),
+        ]
+    );
     assert_eq!(report.unreadable, 0);
     assert!(scan(folder.path(), &AtomicBool::new(true), &mut |_| {}).is_none());
 }

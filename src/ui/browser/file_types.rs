@@ -101,7 +101,11 @@ impl Check {
     fn show(self: &Rc<Self>, report: Report) {
         self.status.set_text(&summary(&report));
         let mut chosen = Vec::new();
-        let mut rows = Vec::new();
+        let mut rows: Vec<gtk::Widget> = report
+            .disguised
+            .iter()
+            .map(|(path, disguise)| self.disguised_row(path, *disguise).upcast())
+            .collect();
         for found in report.found {
             let (row, check) = self.row(&found);
             let weak = Rc::downgrade(self);
@@ -143,6 +147,20 @@ impl Check {
         (row, check)
     }
 
+    fn disguised_row(&self, path: &Path, disguise: Disguise) -> gtk::Box {
+        let name = line("duplicates-status");
+        let shown = path.strip_prefix(&self.root).unwrap_or(path);
+        name.set_text(&file_kind::without_hidden_marks(&shown.to_string_lossy()));
+        let note = line("duplicates-note");
+        note.set_ellipsize(gtk::pango::EllipsizeMode::None);
+        note.set_wrap(true);
+        note.set_text(&warning(disguise, &ending_of(path)));
+        let row = gtk::Box::new(gtk::Orientation::Vertical, 0);
+        row.append(&name);
+        row.append(&note);
+        row
+    }
+
     fn folder_of(&self, path: &Path) -> Option<String> {
         let folder = path.parent()?.strip_prefix(&self.root).ok()?;
         (!folder.as_os_str().is_empty()).then(|| folder.display().to_string())
@@ -177,11 +195,17 @@ fn line(class: &str) -> gtk::Label {
 }
 
 fn summary(report: &Report) -> String {
-    let mut parts = vec![if report.found.is_empty() {
-        tr("Every ending fits its file.")
-    } else {
-        crate::i18n::count("unfitting_endings", report.found.len())
-    }];
+    let mut parts = Vec::new();
+    if !report.disguised.is_empty() {
+        let programs = report.disguised.len();
+        parts.push(crate::i18n::count("disguised_programs", programs));
+    }
+    if !report.found.is_empty() {
+        parts.push(crate::i18n::count("unfitting_endings", report.found.len()));
+    }
+    if parts.is_empty() {
+        parts.push(tr("Every ending fits its file."));
+    }
     if report.truncated {
         parts.push(tr("Only the first 500 files are shown."));
     }
@@ -292,10 +316,7 @@ pub(super) async fn may_open(location: &Location, parent: &glib::WeakRef<gtk::Wi
     let Some(path) = location.native_path().map(Path::to_path_buf) else {
         return true;
     };
-    let ending = path
-        .extension()
-        .map(|ending| ending.to_string_lossy().into_owned())
-        .unwrap_or_default();
+    let ending = ending_of(&path);
     let disguise = gio::spawn_blocking(move || file_kind::disguise_of(&path)).await;
     let Some(disguise) = disguise.ok().flatten() else {
         return true;
@@ -309,6 +330,12 @@ pub(super) async fn may_open(location: &Location, parent: &glib::WeakRef<gtk::Wi
         &warning(disguise, &ending),
     )
     .await
+}
+
+fn ending_of(path: &Path) -> String {
+    path.extension()
+        .map(|ending| ending.to_string_lossy().into_owned())
+        .unwrap_or_default()
 }
 
 fn warning(disguise: Disguise, ending: &str) -> String {

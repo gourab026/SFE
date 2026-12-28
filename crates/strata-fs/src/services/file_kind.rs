@@ -43,6 +43,8 @@ pub struct Mismatch {
 #[derive(Debug, Default)]
 pub struct Report {
     pub found: Vec<Mismatch>,
+    /// No other ending would fit these, so they are only named.
+    pub disguised: Vec<(PathBuf, Disguise)>,
     /// More were found than [`MAX_FOUND`].
     pub truncated: bool,
     pub unreadable: usize,
@@ -179,8 +181,12 @@ pub fn scan(root: &Path, cancel: &AtomicBool, progress: &mut dyn FnMut(usize)) -
     report
         .found
         .sort_by(|left, right| left.path.cmp(&right.path));
-    report.truncated = report.found.len() > MAX_FOUND;
+    report
+        .disguised
+        .sort_by(|(left, _), (right, _)| left.cmp(right));
+    report.truncated = report.found.len().max(report.disguised.len()) > MAX_FOUND;
     report.found.truncate(MAX_FOUND);
+    report.disguised.truncate(MAX_FOUND);
     report.mark_taken();
     Some(report)
 }
@@ -196,18 +202,23 @@ impl Report {
 
     fn check(&mut self, path: PathBuf) {
         let kind = match kind_of(&path) {
-            Ok(Some(kind)) => kind,
-            Ok(None) => return,
+            Ok(kind) => kind,
             Err(_) => {
                 self.unreadable += 1;
                 return;
             }
         };
-        let found = path
-            .file_name()
-            .and_then(OsStr::to_str)
-            .and_then(|name| mismatch(name, kind));
-        if let Some((ending, fitting_name)) = found {
+        let Some(name) = path.file_name().and_then(OsStr::to_str) else {
+            return;
+        };
+        if let Some(disguise) = disguise(name, kind) {
+            self.disguised.push((path, disguise));
+            return;
+        }
+        let Some(kind) = kind else {
+            return;
+        };
+        if let Some((ending, fitting_name)) = mismatch(name, kind) {
             self.found.push(Mismatch {
                 path,
                 kind,
