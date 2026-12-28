@@ -1436,5 +1436,6 @@
   "Snapshot %{name}": "Instantâneo %{name}",
   "Copy back": "Copiar de volta",
   "This system lets only the administrator read its snapshots.": "Este sistema permite que só o administrador leia os instantâneos.",
-  "The snapshots hold no other version of it.": "Os instantâneos não contêm outra versão dele."
+  "The snapshots hold no other version of it.": "Os instantâneos não contêm outra versão dele.",
+  "Compare": "Comparar"
 }

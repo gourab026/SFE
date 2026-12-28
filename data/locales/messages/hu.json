@@ -1436,5 +1436,6 @@
   "Snapshot %{name}": "%{name} pillanatkép",
   "Copy back": "Visszamásolás",
   "This system lets only the administrator read its snapshots.": "Ezen a rendszeren csak a rendszergazda olvashatja a pillanatképeket.",
-  "The snapshots hold no other version of it.": "A pillanatképek nem tartalmaznak belőle más verziót."
+  "The snapshots hold no other version of it.": "A pillanatképek nem tartalmaznak belőle más verziót.",
+  "Compare": "Összehasonlítás"
 }

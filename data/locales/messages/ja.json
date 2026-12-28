@@ -1436,5 +1436,6 @@
   "Snapshot %{name}": "スナップショット %{name}",
   "Copy back": "コピーして戻す",
   "This system lets only the administrator read its snapshots.": "このシステムでは、スナップショットを読めるのは管理者だけです。",
-  "The snapshots hold no other version of it.": "スナップショットにほかのバージョンはありません。"
+  "The snapshots hold no other version of it.": "スナップショットにほかのバージョンはありません。",
+  "Compare": "比較"
 }

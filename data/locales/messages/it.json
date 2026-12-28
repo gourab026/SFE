@@ -1436,5 +1436,6 @@
   "Snapshot %{name}": "Snapshot %{name}",
   "Copy back": "Ricopia qui",
   "This system lets only the administrator read its snapshots.": "Questo sistema consente solo all'amministratore di leggere gli snapshot.",
-  "The snapshots hold no other version of it.": "Gli snapshot non contengono altre versioni."
+  "The snapshots hold no other version of it.": "Gli snapshot non contengono altre versioni.",
+  "Compare": "Confronta"
 }

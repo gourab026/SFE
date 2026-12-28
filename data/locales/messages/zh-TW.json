@@ -1436,5 +1436,6 @@
   "Snapshot %{name}": "快照 %{name}",
   "Copy back": "複製回來",
   "This system lets only the administrator read its snapshots.": "此系統只允許管理員讀取快照。",
-  "The snapshots hold no other version of it.": "快照中沒有其他版本。"
+  "The snapshots hold no other version of it.": "快照中沒有其他版本。",
+  "Compare": "比較"
 }
