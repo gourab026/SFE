@@ -85,7 +85,7 @@ impl RecognitionView {
                 "Check the text before you rely on it: recognition can misread characters. You can correct it here before copying.",
             ),
             Err(RecognitionError::NotInstalled) => crate::i18n::tr(
-                "The text recognition models are not downloaded. Download them in Settings → General → Optional features.",
+                "The text recognition models are not downloaded. Download them in Settings → Search → Optional features.",
             ),
             Err(RecognitionError::Unreadable(error)) => rust_i18n::t!(
                 "Could not read the picture: %{error}",

@@ -30,7 +30,7 @@ pub(super) fn append(body: &gtk::Box, form: &Rc<Form>, entries: &[FileEntry]) {
     if !text_recognition::is_installed(&text_recognition::directory()) {
         check.set_sensitive(false);
         let missing = text_row(&tr(
-            "The text recognition models are not downloaded. Download them in Settings → General → Optional features.",
+            "The text recognition models are not downloaded. Download them in Settings → Search → Optional features.",
         ));
         body.insert_child_after(&missing, Some(&check));
         return;

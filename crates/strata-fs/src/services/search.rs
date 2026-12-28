@@ -349,9 +349,7 @@ impl SearchCoverage {
             if self.entry_limit || self.time_limit {
                 crate::i18n::join_sentences(
                     &message,
-                    &crate::i18n::tr(
-                        "Raise the limits in Settings → General → Search & filtering.",
-                    ),
+                    &crate::i18n::tr("Raise the limits in Settings → Search → Search & filtering."),
                 )
             } else {
                 message
