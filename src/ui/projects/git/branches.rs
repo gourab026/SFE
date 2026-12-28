@@ -70,6 +70,7 @@ pub(super) fn open(git: &Git) {
     let popover = gtk::Popover::builder()
         .child(&content)
         .has_arrow(false)
+        .halign(gtk::Align::Start)
         .build();
     popover.add_css_class("git-popover");
     content.append(&foot(git, &popover));

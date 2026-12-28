@@ -51,7 +51,7 @@ fn a_first_commit_is_searched_for_secrets_and_large_files() {
         secrets: false,
         ..ALL
     };
-    assert_eq!(risks(&changer, only_large), [large.clone()]);
+    assert_eq!(risks(&changer, only_large), [large]);
     assert_eq!(risks(&changer, ALL).len(), 4);
     assert!(risks(&changer, Checks::default()).is_empty());
 }

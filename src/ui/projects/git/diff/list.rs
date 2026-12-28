@@ -6,12 +6,13 @@ use std::{
     cell::{Cell, RefCell},
     collections::HashMap,
     ops::Range,
+    path::Path,
     rc::{Rc, Weak},
 };
 
 use gtk::{gio, glib, prelude::*};
 
-use super::{Git, Row, Ticked, lines::RowKind};
+use super::{Git, Row, Ticked, colours::Colours, lines::RowKind};
 use crate::{
     i18n::tr,
     services::git::LineKind,
@@ -24,11 +25,13 @@ const CLASSES: [&str; 7] = [
 const NUMBER_CHARS: i32 = 4;
 
 type Shown = Rc<RefCell<HashMap<gtk::ListItem, Rc<Line>>>>;
+type Painted = Rc<RefCell<Option<Colours>>>;
 
 pub(in crate::ui::projects::git) struct Rows {
     pub(in crate::ui::projects::git) list: gtk::ListView,
     model: gio::ListStore,
     shown: Shown,
+    colours: Painted,
 }
 
 /// The widgets of one row, used again for other lines while scrolling.
@@ -51,8 +54,9 @@ impl Rows {
     pub(in crate::ui::projects::git) fn new(git: &Weak<Git>, ticks: bool) -> Self {
         let model = gio::ListStore::new::<glib::BoxedAnyObject>();
         let shown = Shown::default();
+        let colours = Painted::default();
         let selection = gtk::NoSelection::new(Some(model.clone()));
-        let list = gtk::ListView::new(Some(selection), Some(factory(git, &shown, ticks)));
+        let list = gtk::ListView::new(Some(selection), Some(factory(git, &shown, &colours, ticks)));
         list.add_css_class("git-lines");
         accessibility::set_label(&list, &tr("Changed lines"));
         let (weak, lines) = (git.clone(), model.clone());
@@ -63,10 +67,30 @@ impl Rows {
                 git.diff.toggle(&git, &covers);
             }
         });
-        Self { list, model, shown }
+        Self {
+            list,
+            model,
+            shown,
+            colours,
+        }
     }
 
-    pub(in crate::ui::projects::git) fn show(&self, rows: Vec<Row>) {
+    /// The name of the file at `path` says how its code is coloured.
+    pub(in crate::ui::projects::git) fn show(&self, rows: Vec<Row>, path: &Path) {
+        let colours = Colours::new(&rows, path);
+        let (shown, painted) = (Rc::downgrade(&self.shown), Rc::downgrade(&self.colours));
+        colours.connect_theme_changed(move || {
+            let (shown, painted) = (shown.clone(), painted.clone());
+            // The widgets know the new colours only after this.
+            glib::idle_add_local_once(move || {
+                if let (Some(shown), Some(painted)) = (shown.upgrade(), painted.upgrade()) {
+                    for (item, line) in shown.borrow().iter() {
+                        line.paint(painted.borrow().as_ref(), item.position());
+                    }
+                }
+            });
+        });
+        self.colours.replace(Some(colours));
         let rows: Vec<_> = rows.into_iter().map(glib::BoxedAnyObject::new).collect();
         self.model.splice(0, self.model.n_items(), &rows);
     }
@@ -78,7 +102,12 @@ impl Rows {
     }
 }
 
-fn factory(git: &Weak<Git>, shown: &Shown, ticks: bool) -> gtk::SignalListItemFactory {
+fn factory(
+    git: &Weak<Git>,
+    shown: &Shown,
+    colours: &Painted,
+    ticks: bool,
+) -> gtk::SignalListItemFactory {
     let factory = gtk::SignalListItemFactory::new();
     let (weak, lines) = (git.clone(), shown.clone());
     factory.connect_setup(move |_, item| {
@@ -88,7 +117,7 @@ fn factory(git: &Weak<Git>, shown: &Shown, ticks: bool) -> gtk::SignalListItemFa
             lines.borrow_mut().insert(item.clone(), line);
         }
     });
-    let (weak, lines) = (git.clone(), shown.clone());
+    let (weak, lines, colours) = (git.clone(), shown.clone(), colours.clone());
     factory.connect_bind(move |_, item| {
         let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
             return;
@@ -98,6 +127,7 @@ fn factory(git: &Weak<Git>, shown: &Shown, ticks: bool) -> gtk::SignalListItemFa
         if let (Some(line), Some(row), Some(git)) = (line, row, weak.upgrade()) {
             let row = row.borrow::<Row>();
             line.show(&row);
+            line.paint(colours.borrow().as_ref(), item.position());
             if ticks {
                 line.show_tick(git.diff.ticked(&row.covers));
             }
@@ -120,6 +150,7 @@ impl Line {
         let cell = |class: &str| {
             let label = gtk::Label::new(None);
             label.add_css_class(class);
+            label.add_css_class("monospace");
             label
         };
         let [old, new] = [cell("git-line-number"), cell("git-line-number")];
@@ -212,6 +243,12 @@ impl Line {
             "Select line"
         };
         accessibility::set_label(&self.check, &tr(name));
+    }
+
+    fn paint(&self, colours: Option<&Colours>, position: u32) {
+        let index = usize::try_from(position).unwrap_or(usize::MAX);
+        let list = colours.and_then(|colours| colours.of(index, self.text.upcast_ref()));
+        self.text.set_attributes(list.as_ref());
     }
 
     fn show_tick(&self, ticked: Option<Ticked>) {

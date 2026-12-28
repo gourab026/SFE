@@ -7,7 +7,7 @@ use std::{
     rc::Weak,
 };
 
-use gtk::prelude::*;
+use gtk::{glib, prelude::*};
 
 use super::{
     Git, on_click,
@@ -65,6 +65,9 @@ impl Bar {
         left.append(&branch.button);
         let (parts, part_buttons) = segmented_control(&["Changes", "History"], 0);
         parts.set_valign(gtk::Align::Center);
+        for button in &part_buttons {
+            button.set_hexpand(false);
+        }
         let changes = add_number(&part_buttons[0]);
         let weak = git.clone();
         part_buttons[1].connect_toggled(move |button| {
@@ -140,10 +143,8 @@ impl Bar {
     }
 
     pub(super) fn show_age(&self, fetched: Option<i64>) {
-        let text = fetched.map(|at| {
-            let date = modified_date_for_seconds(at, DateDisplay::WithTime);
-            rust_i18n::t!("Fetched %{date}", date = date).into_owned()
-        });
+        let text =
+            fetched.map(|at| rust_i18n::t!("Fetched %{date}", date = since(at)).into_owned());
         self.age.set_text(&text.unwrap_or_default());
     }
 
@@ -177,6 +178,18 @@ fn add_number(button: &gtk::ToggleButton) -> gtk::Label {
     content.append(&number);
     accessibility::set_label(button, &tr("Changes"));
     number
+}
+
+/// Only the time when it was today.
+fn since(seconds: i64) -> String {
+    let at = glib::DateTime::from_unix_local(seconds).ok();
+    let now = glib::DateTime::now_local().ok();
+    match (at, now) {
+        (Some(at), Some(now)) if at.ymd() == now.ymd() => {
+            at.format("%H:%M").unwrap_or_default().into()
+        }
+        _ => modified_date_for_seconds(seconds, DateDisplay::WithTime),
+    }
 }
 
 pub(super) fn name_of(top: &Path) -> String {

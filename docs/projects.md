@@ -68,7 +68,7 @@ A project's page has three tabs, and a **Git** tab when one of its folders is in
   **Open project**. There is no picture while thumbnails are turned off.
 - **Worth a look** names at most three things: problems a security scan found, missing items,
   files waiting for a folder rule, and work in Git that was left uncommitted or unpushed for two
-  days or more. The rules are fixed and run on this computer, without AI. Dismissed advice
+  days or more, which **Show** opens on the Git page. The rules are fixed and run on this computer, without AI. Dismissed advice
   comes back for a new scan, other items or files, or the next commit.
 - **Numbers**: files changed this week and today, tasks done, the Git branch, and the size. One
   without anything to count is not shown.

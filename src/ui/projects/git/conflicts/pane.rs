@@ -2,7 +2,7 @@
 
 //! One version of a conflict, with a heading and its buttons.
 
-use std::rc::Weak;
+use std::{path::Path, rc::Weak};
 
 use gtk::prelude::*;
 
@@ -63,10 +63,10 @@ impl Pane {
         self.about.set_text(text);
     }
 
-    pub(super) fn show(&self, rows: Vec<Row>) {
+    pub(super) fn show(&self, rows: Vec<Row>, path: &Path) {
         let height = ROW_HEIGHT * rows.len().clamp(1, MOST_ROWS) as i32;
         self.scroll.set_min_content_height(height);
-        self.lines.show(rows);
+        self.lines.show(rows, path);
         self.scroll.vadjustment().set_value(0.0);
         self.scroll.hadjustment().set_value(0.0);
     }

@@ -23,7 +23,7 @@ use super::{
     files::Ticked,
     messages::{Message, Tone},
     on_click,
-    parts::{action, change_of, clear, counts, filling, label, letter, strip},
+    parts::{action, change_of, clear, counts, label, letter, room, strip, title},
 };
 use crate::{
     i18n::tr,
@@ -31,6 +31,7 @@ use crate::{
     ui::latest::Latest,
 };
 
+mod colours;
 mod lines;
 mod list;
 
@@ -112,10 +113,9 @@ impl DiffView {
     fn show_head(&self, file: &ChangedFile, count: Option<Count>) {
         clear(&self.head);
         self.head.append(&letter(change_of(file)));
-        let path = filling(&file.path.to_string_lossy(), "git-strong");
-        path.set_ellipsize(gtk::pango::EllipsizeMode::Start);
-        self.head.append(&path);
+        self.head.append(&title(&file.path));
         self.head.append(&counts(count));
+        self.head.append(&room());
         let is_there = ![file.ticked, file.unticked].contains(&Some(Change::Deleted));
         let history = action("File history");
         let path = file.path.clone();
@@ -134,7 +134,7 @@ impl DiffView {
     /// Shows `text` instead of lines.
     fn say(&self, text: &str) {
         self.open.take();
-        self.rows.show(Vec::new());
+        self.rows.show(Vec::new(), Path::new(""));
         self.scroll.set_visible(false);
         self.set_note(text);
     }
@@ -189,15 +189,14 @@ impl DiffView {
                 .as_ref()
                 .is_some_and(|open| open.picks.diff.has_lines_of(&picks.diff));
         // Its lines keep their place while only ticks change.
-        let rows = (!is_same).then(|| rows_of(&picks.diff));
+        if !is_same {
+            self.rows.show(rows_of(&picks.diff), &path);
+        }
         self.open.replace(Some(Open {
             path,
             wanted: picks.ticked.clone(),
             picks,
         }));
-        if let Some(rows) = rows {
-            self.rows.show(rows);
-        }
         if !is_same_file {
             self.scroll.vadjustment().set_value(0.0);
             self.scroll.hadjustment().set_value(0.0);

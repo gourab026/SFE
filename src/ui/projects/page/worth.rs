@@ -12,6 +12,7 @@ use crate::{
     services::projects::{Advice, Facts, advice as advice_for},
     ui::{
         page_parts::{clear, note},
+        preferences::PreferenceManager,
         projects::{advice, panel::Panel},
         security_scan::problems_found,
         settings::WrapRow,
@@ -72,13 +73,28 @@ pub(super) fn show(page: &Rc<Page>) {
     section.shown.replace(Some(found));
 }
 
+fn repository_name(advice: &Advice) -> Option<String> {
+    match advice {
+        Advice::NotCommitted { top, .. } | Advice::NotPushed { top, .. } => {
+            Some(top.file_name()?.to_string_lossy().into_owned())
+        }
+        _ => None,
+    }
+}
+
 fn row(page: &Rc<Page>, advice: &Advice) -> gtk::Box {
-    let row = advice::row(advice, None);
+    let of = repository_name(advice).filter(|_| page.repositories.borrow().len() > 1);
+    let row = advice::row(advice, of.as_deref());
     let weak = Rc::downgrade(page);
     let followed = advice.clone();
     on_click(&row.act, &weak, move |page, _| match &followed {
         Advice::Missing(_) => page.tabs.show_files(),
         Advice::Waiting(_) => automations::review_first(page),
+        Advice::NotCommitted { top, .. } | Advice::NotPushed { top, .. }
+            if PreferenceManager::shared().git_in_projects() && page.git.show_changes_in(top) =>
+        {
+            page.tabs.show_git();
+        }
         _ => {
             if let Some(view) = page.view() {
                 advice::follow(&view, &page.id, &followed);

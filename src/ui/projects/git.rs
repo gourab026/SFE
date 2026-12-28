@@ -398,6 +398,17 @@ impl Git {
         true
     }
 
+    pub(super) fn show_changes_in(&self, top: &Path) -> bool {
+        if !self.tops.borrow().iter().any(|known| known == top) {
+            return false;
+        }
+        if self.top().as_deref() != Some(top) {
+            self.show_repository(Some(top.to_owned()));
+        }
+        self.show_changes();
+        true
+    }
+
     /// Reads something about the repository beside the running work, for `done`.
     fn look_into<T: Send + 'static>(
         &self,

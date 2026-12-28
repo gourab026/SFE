@@ -46,6 +46,7 @@ pub(super) fn offer(git: &Git, anchor: &impl IsA<gtk::Widget>, choices: Vec<Choi
     let popover = gtk::Popover::builder()
         .child(&content)
         .has_arrow(false)
+        .halign(gtk::Align::Start)
         .build();
     popover.add_css_class("folder-context-popover");
     let options = choices.into_iter().map(|(name, run)| {

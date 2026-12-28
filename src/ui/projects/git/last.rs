@@ -5,7 +5,7 @@
 
 use std::{
     cell::{Cell, RefCell},
-    path::PathBuf,
+    path::{Path, PathBuf},
     rc::{Rc, Weak},
 };
 
@@ -19,7 +19,7 @@ use super::{
     on_click,
     parts::{
         action, button, clear, counts, file_content, file_name, filling, label, letter,
-        mark_selected, strip,
+        mark_selected, moment, room, strip, title,
     },
 };
 use crate::{
@@ -34,7 +34,6 @@ use crate::{
         projects::dialogs::present,
         settings::WrapRow,
     },
-    util::{DateDisplay, modified_date_for_seconds},
 };
 
 struct Shown {
@@ -218,7 +217,7 @@ impl CommitView {
             selected: 0,
         }));
         self.title.set_text(&entry.subject);
-        let date = modified_date_for_seconds(entry.written, DateDisplay::WithTime);
+        let date = moment(entry.written);
         self.about
             .set_text(&crate::i18n::list([entry.author.clone(), date]));
         self.id.set_text(short_id(&entry.id));
@@ -302,17 +301,21 @@ impl CommitView {
         let Some((commit, file)) = found else {
             // Such as a merge that changed nothing itself.
             self.reading_diff.cancel();
-            self.show_lines(&Diff::default(), "This commit changed no files");
+            self.show_lines(
+                &Diff::default(),
+                Path::new(""),
+                "This commit changed no files",
+            );
             return;
         };
         self.draw_head(&commit, &file);
-        let weak = self.weak.clone();
+        let (weak, path) = (self.weak.clone(), file.path.clone());
         git.look_into(
             &self.reading_diff,
             move |changer| changer.committed_diff(&commit, &file),
             move |_, diff| {
                 if let Some(view) = weak.upgrade() {
-                    view.show_lines(&diff, note_for(&diff));
+                    view.show_lines(&diff, &path, note_for(&diff));
                 }
             },
         );
@@ -320,10 +323,9 @@ impl CommitView {
 
     fn draw_head(&self, commit: &str, file: &CommittedFile) {
         self.head.append(&letter(Some(file.change)));
-        let path = filling(&file.path.to_string_lossy(), "git-strong");
-        path.set_ellipsize(gtk::pango::EllipsizeMode::Start);
-        self.head.append(&path);
+        self.head.append(&title(&file.path));
         self.head.append(&counts(file.count));
+        self.head.append(&room());
         let history = action("File history");
         let path = file.path.clone();
         on_click(&history, &self.git, move |git| git.show_history_of(&path));
@@ -338,12 +340,12 @@ impl CommitView {
         }
     }
 
-    fn show_lines(&self, diff: &Diff, note: &str) {
+    fn show_lines(&self, diff: &Diff, path: &Path, note: &str) {
         self.note.set_visible(!note.is_empty());
         if !note.is_empty() {
             self.note.set_text(&tr(note));
         }
-        self.lines.show(rows_of(diff));
+        self.lines.show(rows_of(diff), path);
         self.scroll.set_visible(!diff.hunks.is_empty());
         self.scroll.vadjustment().set_value(0.0);
         self.scroll.hadjustment().set_value(0.0);

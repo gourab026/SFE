@@ -19,7 +19,9 @@ use super::{
     history::short_id,
     messages::{Message, Tone},
     on_click,
-    parts::{action, button, clear, filling, label, letter, mark_selected, split, strip},
+    parts::{
+        action, button, clear, filling, label, letter, mark_selected, room, split, strip, title,
+    },
 };
 use crate::{
     assets::icons,
@@ -487,9 +489,7 @@ impl Conflicts {
     fn draw_head(&self, file: &ConflictFile) {
         clear(&self.head);
         self.head.append(&letter(None));
-        let path = filling(&file.path.to_string_lossy(), "git-strong");
-        path.set_ellipsize(gtk::pango::EllipsizeMode::Start);
-        self.head.append(&path);
+        self.head.append(&title(&file.path));
         if let Some(open) = self.open.borrow().as_ref() {
             let count = open.choices.len();
             let place = rust_i18n::t!(
@@ -498,6 +498,7 @@ impl Conflicts {
                 count = count
             );
             self.head.append(&label(&place, "git-quiet"));
+            self.head.append(&room());
             for (name, to) in [
                 ("Previous", open.index.checked_sub(1)),
                 ("Next", Some(open.index + 1).filter(|next| *next < count)),
@@ -535,7 +536,7 @@ impl Conflicts {
             (&self.result, Side::Result),
         ] {
             let rows = panes::rows(&open.conflicted, &open.choices, open.index, side);
-            pane.show(rows);
+            pane.show(rows, &open.path);
         }
         self.result.say(&tr(match open.choices.get(open.index) {
             None | Some(Choice::Open) => "Nothing chosen yet",

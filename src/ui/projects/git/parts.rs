@@ -4,13 +4,14 @@
 
 use std::path::Path;
 
-use gtk::prelude::*;
+use gtk::{glib, prelude::*};
 
 use crate::{
     assets,
     i18n::tr,
     services::git::{Change, ChangedFile, Count},
     ui::accessibility,
+    util::{DateDisplay, modified_date_for_seconds},
 };
 
 const ICON_SIZE: i32 = 14;
@@ -34,6 +35,45 @@ pub(super) fn filling(text: &str, class: &str) -> gtk::Label {
     label.set_width_chars(1);
     label.set_max_width_chars(1);
     label
+}
+
+/// As wide as its text, but cut when there is too little room.
+pub(super) fn yielding(text: &str, class: &str) -> gtk::Label {
+    let label = filling(text, class);
+    label.set_hexpand(false);
+    label.set_max_width_chars(-1);
+    label
+}
+
+/// The path of the file that shows below. Its end says the most.
+pub(super) fn title(path: &Path) -> gtk::Label {
+    let title = yielding(&path.to_string_lossy(), "git-strong");
+    title.set_ellipsize(gtk::pango::EllipsizeMode::Start);
+    title
+}
+
+/// Moves what follows to the far side.
+pub(super) fn room() -> gtk::Box {
+    gtk::Box::builder().hexpand(true).build()
+}
+
+/// Such as `Today 09:12`, or the day with its time.
+pub(super) fn moment(seconds: i64) -> String {
+    let date = || modified_date_for_seconds(seconds, DateDisplay::WithTime);
+    let at = glib::DateTime::from_unix_local(seconds).ok();
+    let (Some(at), Some(today)) = (at, glib::DateTime::now_local().ok()) else {
+        return date();
+    };
+    let yesterday = today.add_days(-1).ok();
+    let day = if at.ymd() == today.ymd() {
+        "Today"
+    } else if yesterday.is_some_and(|yesterday| at.ymd() == yesterday.ymd()) {
+        "Yesterday"
+    } else {
+        return date();
+    };
+    let time = at.format("%H:%M").unwrap_or_default();
+    format!("{} {time}", tr(day))
 }
 
 pub(super) fn button(text: &str) -> gtk::Button {
@@ -120,7 +160,7 @@ pub(super) fn letter(change: Option<Change>) -> gtk::Label {
     };
     let label = label(letter, "git-letter");
     label.add_css_class(class);
-    label.set_width_chars(1);
+    label.set_xalign(0.5);
     accessibility::set_label(&label, &change_name(change));
     label
 }

@@ -14,14 +14,13 @@ use super::{
     Git, graph,
     last::CommitView,
     on_click,
-    parts::{button, clear, filling, label, mark_selected, strip},
+    parts::{button, clear, filling, label, mark_selected, moment, room, strip, yielding},
 };
 use crate::{
     assets::{self, icons},
     i18n::tr,
     services::git::{self, Changer, Denied, GraphRow, HistoryEntry, Look},
     ui::{accessibility, controls::pane_header_action, latest::Latest, paged::ROWS},
-    util::{DateDisplay, modified_date_for_seconds},
 };
 
 const AUTHOR_WIDTH: i32 = 110;
@@ -205,10 +204,7 @@ impl History {
         if let Some(line) = &line {
             content.append(line);
         }
-        let subject = filling(&entry.subject, "");
-        subject.set_hexpand(false);
-        subject.set_max_width_chars(-1);
-        content.append(&subject);
+        content.append(&yielding(&entry.subject, ""));
         for (name, class) in names_of(entry).into_iter().take(MOST_NAMES) {
             let chip = label(&name, "git-chip");
             chip.add_css_class(class);
@@ -216,20 +212,19 @@ impl History {
             chip.set_max_width_chars(24);
             content.append(&chip);
         }
-        let room = gtk::Box::new(gtk::Orientation::Horizontal, 0);
-        room.set_hexpand(true);
-        content.append(&room);
+        content.append(&room());
         if look.unsent.contains(&entry.id) {
             let unsent = label(&tr("Not pushed"), "git-small");
             unsent.add_css_class("git-added");
             content.append(&unsent);
         }
-        let date = modified_date_for_seconds(entry.written, DateDisplay::WithTime);
+        let date = moment(entry.written);
         for (text, width) in [(entry.author.as_str(), AUTHOR_WIDTH), (&date, DATE_WIDTH)] {
             content.append(&column(text, width));
         }
         let id = column(short_id(&entry.id), ID_WIDTH);
         id.add_css_class("git-moved");
+        id.add_css_class("monospace");
         content.append(&id);
         let row = gtk::Button::builder()
             .child(&content)
@@ -237,6 +232,7 @@ impl History {
             .build();
         row.add_css_class("git-row-main");
         row.add_css_class("git-commit");
+        row.add_css_class("beside-graph");
         if self.selected.borrow().as_ref() == Some(&entry.id) {
             row.add_css_class("selected");
         }

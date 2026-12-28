@@ -1545,7 +1545,8 @@ colorchooser button.circular:disabled {
   border-color: @strata_accent;
 }
 
-.form-check:checked check {
+.form-check:checked check,
+.form-check:indeterminate check {
   background: @strata_accent;
   border-color: @strata_accent;
   color: @strata_bg;
@@ -8776,8 +8777,8 @@ textview.project-text text {
 }
 
 .git-automation {
-  min-height: 36px;
-  padding: 3px 0;
+  min-height: 46px;
+  padding: 0;
   border-top: 1px solid alpha(@strata_border, 0.7);
 }
 
@@ -8867,6 +8868,7 @@ button.git-action:focus-visible,
 }
 
 .git-letter {
+  min-width: 12px;
   font-weight: 700;
 }
 
@@ -8910,7 +8912,6 @@ button.git-action:focus-visible,
 .git-line {
   min-height: 21px;
   padding: 0 12px;
-  font-family: monospace;
 }
 
 .git-line.block {
@@ -8921,7 +8922,7 @@ button.git-action:focus-visible,
 }
 
 .git-line.block .git-line-text {
-  color: @strata_accent;
+  color: @strata_dim_text;
 }
 
 .git-line.added { background: alpha(@strata_tag_green, 0.14); }
@@ -8929,7 +8930,7 @@ button.git-action:focus-visible,
 .git-line.added .git-sign { color: @strata_tag_green; }
 .git-line.removed .git-sign { color: @strata_tag_red; }
 
-.git-line.mine { background: alpha(@strata_accent, 0.16); }
+.git-line.mine { background: alpha(@strata_tag_blue, 0.16); }
 .git-line.theirs { background: alpha(@strata_tag_purple, 0.16); }
 .git-line.result { background: alpha(@strata_tag_green, 0.16); }
 
@@ -8937,7 +8938,7 @@ button.git-action:focus-visible,
   min-width: 8px;
   min-height: 8px;
   border-radius: 2px;
-  background: @strata_accent;
+  background: @strata_tag_blue;
 }
 
 .git-strip.theirs .git-side { background: @strata_tag_purple; }
@@ -8975,8 +8976,7 @@ button.git-commit {
   border-radius: 0;
 }
 
-.git-heading + button.git-commit,
-button.git-commit + button.git-commit {
+button.git-commit.beside-graph {
   padding-left: 6px;
 }
 

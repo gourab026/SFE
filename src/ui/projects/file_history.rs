@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 
-//! The history of a file from its menu, which the Git page of its project shows.
+//! What the Git page of a project shows first when something elsewhere opens it.
 
 use std::{
     cell::RefCell,
-    path::PathBuf,
+    path::{Path, PathBuf},
     time::{Duration, Instant},
 };
 
@@ -18,9 +18,16 @@ use crate::{
 /// A page that takes longer to find its repositories does not jump to a file anymore.
 const WANTED_FOR: Duration = Duration::from_secs(10);
 
+pub(super) enum Target {
+    /// The history of this file.
+    History(PathBuf),
+    /// The changes in this repository.
+    Changes(PathBuf),
+}
+
 struct Wanted {
     project: String,
-    file: PathBuf,
+    target: Target,
     since: Instant,
 }
 
@@ -51,21 +58,32 @@ pub(crate) fn ask_for(entry: &FileEntry) -> Option<Location> {
     let file = entry.location.native_path()?.to_owned();
     let project = find(&at(&entry.location)?)?;
     let page = project.location()?;
-    let wanted = Wanted {
-        project: project.id,
-        file,
-        since: Instant::now(),
-    };
-    WANTED.replace(Some(wanted));
+    want(project.id, Target::History(file));
     Some(page)
 }
 
-pub(super) fn take_for(project: &str) -> Option<PathBuf> {
+/// Remembers the repository for the page, and returns where that page is.
+pub(super) fn ask_for_changes(project: &str, top: &Path) -> Option<Location> {
+    let page = Location::project(project)?;
+    want(project.to_owned(), Target::Changes(top.to_owned()));
+    Some(page)
+}
+
+fn want(project: String, target: Target) {
+    let wanted = Wanted {
+        project,
+        target,
+        since: Instant::now(),
+    };
+    WANTED.replace(Some(wanted));
+}
+
+pub(super) fn take_for(project: &str) -> Option<Target> {
     WANTED.with_borrow_mut(|wanted| {
         let is_meant = wanted
             .as_ref()
             .is_some_and(|wanted| wanted.project == project);
         let wanted = is_meant.then(|| wanted.take()).flatten()?;
-        (wanted.since.elapsed() < WANTED_FOR).then_some(wanted.file)
+        (wanted.since.elapsed() < WANTED_FOR).then_some(wanted.target)
     })
 }
