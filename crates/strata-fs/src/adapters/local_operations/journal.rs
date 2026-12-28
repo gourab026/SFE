@@ -394,7 +394,7 @@ fn lock<T>(mutex: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 static TEST_FOLDER: Mutex<Option<PathBuf>> = Mutex::new(None);
 
 /// Tests write no records unless they say where.
-#[cfg(any(test, feature = "test-support"))]
+#[cfg(test)]
 pub(super) fn set_folder_for_test(folder: Option<PathBuf>) {
     *lock(&TEST_FOLDER) = folder;
 }
