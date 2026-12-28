@@ -19,7 +19,8 @@ fn a_file_is_new_until_the_next_visit() {
                 writer::settle();
                 HUB.take();
             };
-            PreferenceManager::shared().set_new_file_dots(NewFileDots::Everywhere);
+            let preferences = PreferenceManager::shared();
+            preferences.set_new_file_dots(NewFileDots::Everywhere);
             look(folder, &["old.pdf"]);
             assert!(!is_new(&old), "nothing is new on the first visit");
 
@@ -33,7 +34,7 @@ fn a_file_is_new_until_the_next_visit() {
             enter(folder);
             assert!(!is_new(&new));
 
-            PreferenceManager::shared().set_new_file_dots(NewFileDots::Downloads);
+            preferences.set_new_file_dots(NewFileDots::Downloads);
             assert!(!is_new(&folder.join("later.pdf")));
             forget();
             writer::settle();
