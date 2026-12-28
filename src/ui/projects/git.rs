@@ -164,6 +164,8 @@ impl Git {
         self.hide_parts();
         self.commit.clear();
         self.diff.show(None, None);
+        self.last.show(self, None);
+        self.history.forget();
         self.bar
             .show_place(self.top.borrow().as_deref(), &self.tops.borrow());
         self.read();
@@ -331,12 +333,13 @@ impl Git {
         let cancel = latest.start();
         let weak = self.weak.clone();
         glib::spawn_future_local(async move {
-            let look = move || job(&Approvals::default().open(&top)?);
+            let place = top.clone();
+            let look = move || job(&Approvals::default().open(&place)?);
             let found = gio::spawn_blocking(look).await;
             let Some(git) = weak.upgrade() else {
                 return;
             };
-            if cancel.load(Ordering::Relaxed) {
+            if cancel.load(Ordering::Relaxed) || git.top().as_ref() != Some(&top) {
                 return;
             }
             match found.unwrap_or(Err(Denied::Unreadable)) {

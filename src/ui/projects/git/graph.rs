@@ -87,7 +87,10 @@ fn join(context: &gtk::cairo::Context, from: (f64, f64), to: (f64, f64)) {
     context.curve_to(from.0, middle, to.0, middle, to.0, to.1);
 }
 
-#[allow(deprecated)]
+#[expect(
+    deprecated,
+    reason = "GTK exposes named theme colors through StyleContext"
+)]
 fn set_colour(area: &gtk::DrawingArea, context: &gtk::cairo::Context, lane: usize) {
     let name = COLOURS[lane % COLOURS.len()];
     let colour = area.style_context().lookup_color(name);

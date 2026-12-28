@@ -111,6 +111,15 @@ impl History {
         }
     }
 
+    pub(super) fn forget(&self) {
+        self.reading.cancel();
+        self.file.take();
+        self.skip.set(0);
+        self.selected.take();
+        self.page.take();
+        clear(&self.rows);
+    }
+
     pub(super) fn show_file(&self, git: &Git, file: Option<PathBuf>) {
         self.file.replace(file);
         self.skip.set(0);

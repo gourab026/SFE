@@ -121,7 +121,8 @@ impl DiffView {
         let history = action("File history");
         let path = file.path.clone();
         on_click(&history, &self.git, move |git| git.show_history_of(&path));
-        history.set_visible(file.unticked != Some(Change::New));
+        let is_new = [file.ticked, file.unticked].contains(&Some(Change::New));
+        history.set_visible(!is_new);
         self.head.append(&history);
         if is_there {
             let open = action("Open file");

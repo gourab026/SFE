@@ -191,6 +191,7 @@ impl CommitView {
         self.widget.set_visible(entry.is_some());
         let Some(entry) = entry else {
             self.reading.cancel();
+            self.reading_diff.cancel();
             self.shown.take();
             return;
         };
@@ -201,14 +202,20 @@ impl CommitView {
         self.can_undo.set(is_last && is_free && !is_merge);
         self.undo.set_visible(self.can_undo.get());
         self.revert.set_visible(!self.can_undo.get() && !is_merge);
-        let before = self
+        let is_shown = self
             .shown
             .borrow()
             .as_ref()
-            .map(|shown| shown.entry.id.clone());
-        if before.as_ref() == Some(&entry.id) {
+            .is_some_and(|shown| shown.entry.id == entry.id && !shown.files.is_empty());
+        if is_shown {
             return;
         }
+        // The buttons act on this commit from now on, not once its files are read.
+        self.shown.replace(Some(Shown {
+            entry: entry.clone(),
+            files: Vec::new(),
+            selected: 0,
+        }));
         self.title.set_text(&entry.subject);
         let date = modified_date_for_seconds(entry.written, DateDisplay::WithTime);
         self.about
@@ -226,13 +233,12 @@ impl CommitView {
                 let Some(view) = weak.upgrade() else {
                     return;
                 };
-                view.pager.set_total(files.len());
-                view.pager.go_to(0);
                 // In the history of a file, that file is the one to look at.
                 let wanted = files
                     .iter()
                     .position(|file| Some(&file.path) == entry.path.as_ref());
                 let selected = wanted.unwrap_or(0);
+                view.pager.set_total(files.len());
                 view.pager.go_to(selected);
                 view.shown.replace(Some(Shown {
                     entry,
@@ -252,7 +258,9 @@ impl CommitView {
             return;
         };
         for index in self.pager.range() {
-            let file = &shown.files[index];
+            let Some(file) = shown.files.get(index) else {
+                break;
+            };
             let row = gtk::Button::builder()
                 .child(&file_content(Some(file.change), &file.path, file.count))
                 .has_frame(false)
@@ -274,8 +282,10 @@ impl CommitView {
     }
 
     fn select(&self, git: &Git, index: usize) {
-        if let Some(shown) = self.shown.borrow_mut().as_mut() {
-            shown.selected = index;
+        // The rows of the commit before stay until those of this one are read.
+        match self.shown.borrow_mut().as_mut() {
+            Some(shown) if index < shown.files.len() => shown.selected = index,
+            _ => return,
         }
         let first = self.pager.range().start;
         let rows = self.rows.observe_children();

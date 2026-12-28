@@ -96,8 +96,8 @@ pub(super) fn open(git: &Git) {
 fn matching<'a>(look: &'a Look, query: &str, remote: bool) -> Vec<&'a Branch> {
     let query = query.trim().to_lowercase();
     let is_followed = |name: &str| {
-        let upstreams = look.branches.iter().filter_map(|b| b.upstream.as_ref());
-        upstreams.into_iter().any(|upstream| upstream.name == name)
+        let mut upstreams = look.branches.iter().filter_map(|b| b.upstream.as_ref());
+        upstreams.any(|upstream| upstream.name == name)
     };
     let mut found: Vec<_> = look
         .branches
@@ -150,12 +150,12 @@ fn row(git: &Git, popover: &gtk::Popover, branch: &Branch) -> gtk::Widget {
     });
     row.append(&main);
     if !branch.remote {
-        row.append(&more_button(git, branch));
+        row.append(&more_button(git, popover, branch));
     }
     row.upcast()
 }
 
-fn more_button(git: &Git, branch: &Branch) -> gtk::Button {
+fn more_button(git: &Git, popover: &gtk::Popover, branch: &Branch) -> gtk::Button {
     let button = gtk::Button::builder()
         .child(&assets::primary_icon(icons::ELLIPSIS, 14))
         .has_frame(false)
@@ -163,19 +163,24 @@ fn more_button(git: &Git, branch: &Branch) -> gtk::Button {
     pane_header_action(&button);
     let name = rust_i18n::t!("Actions for %{name}", name = branch.name);
     accessibility::set_tooltip_and_label(&button, &name);
-    let (weak, branch) = (git.weak.clone(), branch.clone());
+    let (weak, branch, below) = (git.weak.clone(), branch.clone(), popover.downgrade());
     button.connect_clicked(move |button| {
         let Some(git) = weak.upgrade() else {
             return;
         };
-        let renamed = branch.clone();
-        let mut choices: Vec<Choice> = vec![(
-            tr("Rename…"),
-            Box::new(move |git| rename(git, &renamed.name)),
-        )];
+        let choice = |name: &str, run: fn(&Git, &Branch)| -> Choice {
+            let (branch, below) = (branch.clone(), below.clone());
+            let run = move |git: &Git| {
+                if let Some(popover) = below.upgrade() {
+                    popover.popdown();
+                }
+                run(git, &branch);
+            };
+            (tr(name), Box::new(run))
+        };
+        let mut choices = vec![choice("Rename…", rename)];
         if !branch.current {
-            let deleted = branch.clone();
-            choices.push((tr("Delete…"), Box::new(move |git| delete(git, &deleted))));
+            choices.push(choice("Delete…", delete));
         }
         offer(&git, button, choices);
     });
@@ -275,14 +280,14 @@ fn move_changes(git: &Git) {
     ask_name(git, &naming, |changer, name| changer.create_branch(name));
 }
 
-fn rename(git: &Git, name: &str) {
+fn rename(git: &Git, branch: &Branch) {
     let naming = Naming {
         title: "Rename branch",
         subtitle: "Its name on the server does not change.",
         confirm: "Rename",
-        name,
+        name: &branch.name,
     };
-    let old = name.to_owned();
+    let old = branch.name.clone();
     ask_name(git, &naming, move |changer, name| {
         changer.rename_branch(&old, name)
     });
