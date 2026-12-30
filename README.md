@@ -22,7 +22,7 @@
   <a href="#questions">Questions</a>
 </p>
 
-![A film of SFE in short stories: four scans are renamed after the text on them and the boiler warranty is found, a program dressed up as a wedding photo is stopped, a concert ticket is kept for 7 days and then goes to the Trash, two of three identical films and four of five similar photos are removed, a copy goes on after a power cut, folders are backed up to a USB drive that is recognised the next time, changes in a project are committed with Git, a security scan finds seven problems and the steps that fix one are copied, then previews, undo, search, split view and eight themes](docs/assets/sfe-film-0.7.6.webp)
+![A film of SFE told against a clock: a taxi comes in 75 seconds and seven jobs are on a list. Four scans are named after the text on them and the boiler warranty is found, a program dressed up as a photo is stopped, copies of a film and similar photos are removed, a copy goes on after a power cut, changes in a project are committed with Git and the history is shown, and a security scan runs while files are previewed, restored, moved, searched for, kept for seven days and shown in other themes. The scan finds seven problems, one of them a password in the code, and the steps that fix one are copied. Every job is crossed off as the clock reaches zero](docs/assets/sfe-film-0.7.6.webp)
 
 <p align="center"><sub>SFE 0.7.6 with made-up files and scan results. The security scan is optional and uses Sentrint, an online service.</sub></p>
 
